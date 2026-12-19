@@ -32,7 +32,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <header><h1>London Walks</h1><div class="sub">Твоя прогулка. Твои остановки. Твой маршрут.</div></header>
 <main>
 <div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
-<button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button></div>
+<button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
+<button class="secondary" onclick="loadChristmas()" style="width:100%;margin-top:8px">🎄 Загрузить «Рождество с детьми»</button>
+<button class="secondary" onclick="restorePrevious()" style="width:100%;margin-top:6px">↩ Вернуть предыдущий маршрут</button></div>
 <div class="right"><div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
 <div id="stops"></div>
 <div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
@@ -41,6 +43,14 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+const christmasStops=[
+{name:"Hamleys",address:"Hamleys, 188-196 Regent Street, London W1B 5BT",lat:51.5129,lon:-0.1395},
+{name:"LEGO Store Leicester Square",address:"3 Swiss Court, London W1D 6AP",lat:51.5107,lon:-0.1308},
+{name:"Covent Garden",address:"Covent Garden Piazza, London WC2E 8RF",lat:51.5117,lon:-0.1220},
+{name:"Shrek's Adventure / SEA LIFE",address:"Riverside Building, County Hall, London SE1 7PB",lat:51.5010,lon:-0.1195},
+{name:"Regent Street Christmas Lights",address:"Regent Street, London W1B, UK",lat:51.5133,lon:-0.1410},
+{name:"Hyde Park Winter Wonderland",address:"Winter Wonderland, Hyde Park, London W2 2UH",lat:51.5075,lon:-0.1657}
+];
 const initial=[
 {name:"St Paul's Cathedral",address:"St Paul's Cathedral, St Paul's Churchyard, London EC4M 8AD",lat:51.5138,lon:-0.0984},
 {name:"One New Change Roof Terrace",address:"One New Change, London EC4M 9AF",lat:51.5136,lon:-0.0955},
@@ -56,6 +66,16 @@ const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let markers=[],line;
 function save(){localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
+function loadChristmas(){
+ if(!confirm("Загрузить рождественский маршрут? Текущий маршрут будет сохранён, и его можно будет вернуть кнопкой ниже."))return;
+ localStorage.setItem("lw-previous-stops",JSON.stringify(stops));
+ stops=christmasStops.map(s=>({...s}));save();
+}
+function restorePrevious(){
+ const previous=localStorage.getItem("lw-previous-stops");
+ if(!previous){alert("Предыдущий маршрут ещё не сохранён.");return}
+ stops=JSON.parse(previous);localStorage.removeItem("lw-previous-stops");save();
+}
 function render(){
  document.getElementById('stops').innerHTML='';
  markers.forEach(m=>map.removeLayer(m));markers=[];
