@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>London Walks</title><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f5f5f2;--ink:#18201d;--muted:#737b76;--line:#e2e5df;--accent:#1d5c4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 14px;background:#111827;color:white}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:-.5px}.sub{color:#c4cbd3;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}
+#map{height:42vh;min-height:270px;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #15231a14}
+.stats{display:flex;gap:8px;margin:12px 0}.pill{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:99px;font-size:12px;color:#47534c}
+.section{display:flex;align-items:center;justify-content:space-between;margin:19px 2px 10px}.section h2{font-size:17px;margin:0}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:white;font-weight:600;font-size:13px}
+button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:#f8e9e6;color:#963b2b}
+.stop{display:flex;gap:11px;align-items:center;background:white;border:1px solid var(--line);border-radius:15px;padding:12px;margin:8px 0}
+.num{width:28px;height:28px;border-radius:50%;background:#e8f0ec;color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+.info{min-width:0;flex:1}.name{font-weight:650}.addr{font-size:12px;color:var(--muted);margin-top:3px}.actions{display:flex;gap:5px}.actions button{padding:8px 9px}
+#addPanel{display:none;background:white;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 3px 25px}
+a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
+@media(min-width:700px){#map{height:480px}main{padding:20px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.right{min-width:0}}
+</style></head>
+<body>
+<header><h1>London Walks</h1><div class="sub">Твоя прогулка. Твои остановки. Твой маршрут.</div></header>
+<main>
+<div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
+<button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button></div>
+<div class="right"><div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
+<div id="stops"></div>
+<div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
+<div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Для добавления места введи название и адрес. Маршрут строится по пешеходным улицам, когда доступен сервис маршрутизации.</div>
+</div></div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const initial=[
+{name:"St Paul's Cathedral",address:"St Paul's Cathedral, St Paul's Churchyard, London EC4M 8AD",lat:51.5138,lon:-0.0984},
+{name:"One New Change Roof Terrace",address:"One New Change, London EC4M 9AF",lat:51.5136,lon:-0.0955},
+{name:"On Flagship Store",address:"169-173 Regent Street, London W1B 4JQ",lat:51.5131,lon:-0.1419},
+{name:"Gentle Monster",address:"28-29 Argyll Street, London W1F 7TH",lat:51.5148,lon:-0.1401},
+{name:"Carnaby Street",address:"Carnaby Street, London W1F 9PS",lat:51.5135,lon:-0.1391},
+{name:"Liberty London",address:"Regent Street, London W1B 5AH",lat:51.5133,lon:-0.1407}
+];
+// Correct Liberty coordinates separately to keep the starter route valid.
+initial[5].lat=51.5133; initial[5].lon=-0.1407;
+let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||initial;
+const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let markers=[],line;
+function save(){localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
+function render(){
+ document.getElementById('stops').innerHTML='';
+ markers.forEach(m=>map.removeLayer(m));markers=[];
+ stops.forEach((s,i)=>{
+  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}`);markers.push(m);
+  const el=document.createElement('div');el.className='stop';
+  el.innerHTML=`<div class="num">${i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Вверх">↑</button><button class="secondary" aria-label="Вниз">↓</button><button class="danger" aria-label="Удалить">×</button></div>`;
+  el.querySelector('.name').textContent=s.name;el.querySelector('.addr').textContent=s.address;
+  const bs=el.querySelectorAll('button');bs[0].onclick=()=>move(i,-1);bs[1].onclick=()=>move(i,1);bs[2].onclick=()=>removeStop(i);
+  document.getElementById('stops').appendChild(el);
+ });
+}
+function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];save()}
+function removeStop(i){stops.splice(i,1);save()}
+function toggleAdd(){let p=document.getElementById('addPanel');p.style.display=p.style.display==='block'?'none':'block'}
+async function addStop(){
+ let name=document.getElementById('placeName').value.trim(),address=document.getElementById('placeAddress').value.trim();
+ if(!name||!address){alert('Укажи название и адрес места');return}
+ try{
+  let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(address+', London'));
+  let a=await r.json();if(!a.length){alert('Не удалось найти адрес. Попробуй указать его точнее.');return}
+  stops.push({name,address,lat:+a[0].lat,lon:+a[0].lon});document.getElementById('placeName').value='';document.getElementById('placeAddress').value='';toggleAdd();save()
+ }catch(e){alert('Не удалось найти место. Проверь подключение к интернету.')}
+}
+async function route(){
+ if(line)map.removeLayer(line);
+ if(stops.length<2){document.getElementById('distance').textContent='Добавь ещё места';document.getElementById('duration').textContent='';return}
+ document.getElementById('distance').textContent='Строю маршрут…';
+ try{
+  const coords=stops.map(s=>`${s.lon},${s.lat}`).join(';');
+  const r=await fetch(`https://router.project-osrm.org/route/v1/foot/${coords}?overview=full&geometries=geojson`);
+  const data=await r.json();if(data.code!=='Ok')throw Error();
+  const route=data.routes[0],latlng=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+  line=L.polyline(latlng,{color:'#1d5c4b',weight:5,opacity:.85}).addTo(map);
+  map.fitBounds(L.featureGroup([...markers,line]).getBounds().pad(.12));
+  document.getElementById('distance').textContent=(route.distance/1000).toFixed(1)+' км';
+  document.getElementById('duration').textContent=Math.round(route.duration/60)+' мин по дорогам*';
+ }catch(e){
+  map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
+  document.getElementById('distance').textContent='Точки на карте';
+  document.getElementById('duration').textContent='Маршрут недоступен';
+ }
+}
+function openMaps(){
+ if(!stops.length)return;
+ const dest=stops.map(s=>encodeURIComponent(s.address)).join('/');
+ window.open('https://www.google.com/maps/dir/'+dest+'/data=!4m2!4m1!3e2','_blank');
+}
+render();route();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
