@@ -80,29 +80,49 @@ async function addStop(){
   stops.push({name,address,lat:+a[0].lat,lon:+a[0].lon});document.getElementById('placeName').value='';document.getElementById('placeAddress').value='';toggleAdd();save()
  }catch(e){alert('Не удалось найти место. Проверь подключение к интернету.')}
 }
+function decodePolyline6(str){
+ let index=0,lat=0,lon=0,points=[];
+ while(index<str.length){
+  let result=0,shift=0,b;
+  do{b=str.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20);
+  lat+=(result&1)?~(result>>1):(result>>1);
+  result=0;shift=0;
+  do{b=str.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20);
+  lon+=(result&1)?~(result>>1):(result>>1);
+  points.push([lat/1e6,lon/1e6]);
+ }
+ return points;
+}
 async function route(){
  if(line)map.removeLayer(line);
  if(stops.length<2){document.getElementById('distance').textContent='Добавь ещё места';document.getElementById('duration').textContent='';return}
- document.getElementById('distance').textContent='Строю маршрут…';
+ document.getElementById('distance').textContent='Строю пеший маршрут…';
  try{
-  const coords=stops.map(s=>`${s.lon},${s.lat}`).join(';');
-  const r=await fetch(`https://router.project-osrm.org/route/v1/foot/${coords}?overview=full&geometries=geojson`);
-  const data=await r.json();if(data.code!=='Ok')throw Error();
-  const route=data.routes[0],latlng=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+  const r=await fetch('https://valhalla1.openstreetmap.de/route',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
+  });
+  if(!r.ok)throw Error('Routing service unavailable');
+  const data=await r.json();if(!data.trip||!data.trip.legs)throw Error('No pedestrian route');
+  const latlng=data.trip.legs.flatMap((leg,i)=>{const pts=decodePolyline6(leg.shape);return i?pts.slice(1):pts});
+  if(!latlng.length)throw Error('Empty route');
   line=L.polyline(latlng,{color:'#1d5c4b',weight:5,opacity:.85}).addTo(map);
   map.fitBounds(L.featureGroup([...markers,line]).getBounds().pad(.12));
-  document.getElementById('distance').textContent=(route.distance/1000).toFixed(1)+' км';
-  document.getElementById('duration').textContent=Math.round(route.duration/60)+' мин по дорогам*';
+  document.getElementById('distance').textContent=data.trip.summary.length.toFixed(1)+' км';
+  document.getElementById('duration').textContent=Math.round(data.trip.summary.time/60)+' мин пешком';
  }catch(e){
-  map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
+  if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
   document.getElementById('distance').textContent='Точки на карте';
-  document.getElementById('duration').textContent='Маршрут недоступен';
+  document.getElementById('duration').textContent='Пеший маршрут временно недоступен';
  }
 }
 function openMaps(){
  if(!stops.length)return;
- const dest=stops.map(s=>encodeURIComponent(s.address)).join('/');
- window.open('https://www.google.com/maps/dir/'+dest+'/data=!4m2!4m1!3e2','_blank');
+ const base='https://www.google.com/maps/dir/?api=1';
+ const origin='&origin='+encodeURIComponent(stops[0].address);
+ const destination='&destination='+encodeURIComponent(stops[stops.length-1].address);
+ const middle=stops.length>2?'&waypoints='+encodeURIComponent(stops.slice(1,-1).map(s=>s.address).join('|')):'';
+ window.open(base+origin+destination+middle+'&travelmode=walking','_blank');
 }
 render();route();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
