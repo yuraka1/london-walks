@@ -22,7 +22,7 @@ button.danger{background:#f8e9e6;color:#963b2b}
 .num{width:28px;height:28px;border-radius:50%;background:#e8f0ec;color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
 .info{min-width:0;flex:1}.name{font-weight:650}.addr{font-size:12px;color:var(--muted);margin-top:3px}.actions{display:flex;gap:5px}.actions button{padding:8px 9px}
 #addPanel{display:none;background:white;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px}
-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:5px 0 9px;resize:vertical} .planner{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:14px} input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 3px 25px}
 a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
@@ -35,7 +35,19 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
 <button class="secondary" onclick="loadChristmas()" style="width:100%;margin-top:8px">🎄 Загрузить «Рождество с детьми»</button>
 <button class="secondary" onclick="restorePrevious()" style="width:100%;margin-top:6px">↩ Вернуть предыдущий маршрут</button></div>
-<div class="right"><div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
+<div class="right"><div class="section"><h2>Новый маршрут с ChatGPT</h2></div>
+<div class="planner">
+ <p class="note" style="margin:4px 0 8px">Опиши город, дату, время старта, интересы и ограничения. Я подготовлю запрос для ChatGPT: он проверит часы работы и предложит логичный порядок остановок.</p>
+ <textarea id="tripRequest" rows="3" placeholder="Например: Рим на субботу, с 10:00 до 18:00, старт у отеля, история, красивые виды и хороший обед..."></textarea>
+ <button onclick="copyTripPrompt()" style="width:100%">Скопировать запрос для ChatGPT</button>
+ <p class="note" style="margin:8px 2px">Отправь скопированный запрос мне в ChatGPT. Попроси вернуть маршрут в JSON, затем вставь ответ ниже.</p>
+ <textarea id="routeJson" rows="5" placeholder='Вставь сюда JSON маршрута, который я подготовлю'></textarea>
+ <button onclick="importRoute()" style="width:100%">Импортировать маршрут</button>
+ <button class="secondary" onclick="optimizeRoute()" style="width:100%;margin-top:7px">Оптимизировать порядок остановок</button>
+ <button class="secondary" onclick="myLocation()" style="width:100%;margin-top:7px">Я здесь - перестроить от моего местоположения</button>
+ <div id="plannerStatus" class="note" aria-live="polite"></div>
+</div>
+<div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
 <div id="stops"></div>
 <div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
 <div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Для добавления места введи название и адрес. Маршрут строится по пешеходным улицам, когда доступен сервис маршрутизации.</div>
@@ -76,14 +88,69 @@ function restorePrevious(){
  if(!previous){alert("Предыдущий маршрут ещё не сохранён.");return}
  stops=JSON.parse(previous);localStorage.removeItem("lw-previous-stops");save();
 }
+
+function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
+function copyTripPrompt(){
+ const brief=document.getElementById('tripRequest').value.trim();
+ if(!brief){plannerMessage('Сначала опиши, какой маршрут хочешь.');return}
+ const prompt=`Составь оптимальный пешеходный маршрут. Мои пожелания: ${brief}
+Обязательно используй актуальные источники: проверь часы работы и доступность каждого места на указанную дату и время, укажи источник/ссылку и время проверки. Не включай закрытые места; учитывай время посещения, обед/перерывы, реальные расстояния и время пешком между точками. Оптимизируй порядок остановок, но сохрани указанный старт и финиш. Если часы работы или билеты не подтверждаются, явно пометь это, не выдумывай.
+Верни сначала краткое объяснение и расписание, а затем ТОЛЬКО валидный JSON в таком формате:
+{"title":"Название маршрута","city":"Город","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"name":"Название","address":"Полный адрес, город, страна","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"openingHours":"Часы работы на эту дату","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"URL источника","notes":"Что посмотреть / билет / оговорки"}]}
+Для каждой остановки укажи координаты lat/lon. В JSON не добавляй markdown fences. Не более 12 остановок.`;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>plannerMessage('Запрос скопирован. Отправь его мне в ChatGPT, затем вставь полученный JSON сюда.')).catch(()=>plannerMessage('Не удалось скопировать автоматически. Разреши доступ к буферу обмена или скопируй запрос вручную.'))}
+ else{plannerMessage('Буфер обмена недоступен в этом браузере.');}
+}
+function importRoute(){
+ try{
+  const data=JSON.parse(document.getElementById('routeJson').value);
+  if(!Array.isArray(data.stops)||!data.stops.length)throw Error('В JSON нет массива stops.');
+  const next=data.stops.map((p)=>{
+   if(!p.name||!p.address)throw Error('У каждой остановки должны быть name и address.');
+   const lat=Number(p.lat),lon=Number(p.lon);
+   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Для '+p.name+' не указаны корректные координаты lat/lon.');
+   return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||''};
+  });
+  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
+  stops=next;localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'Мой маршрут',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
+  save();plannerMessage('Маршрут загружен: '+(data.title||data.city||'Мой маршрут')+'. Прежний маршрут можно вернуть кнопкой выше.');
+ }catch(e){plannerMessage('Не удалось импортировать: '+e.message)}
+}
+async function optimizeRoute(){
+ if(stops.length<3){plannerMessage('Для оптимизации нужно минимум 3 остановки.');return}
+ plannerMessage('Подбираю более короткий порядок пешком…');
+ try{
+  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
+  if(!res.ok)throw Error('Сервис оптимизации временно недоступен.');
+  const data=await res.json();
+  if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==stops.length)throw Error('Не удалось получить оптимальный порядок.');
+  const ordered=data.trip.locations.map(loc=>{
+   const match=stops.find(s=>Math.abs(s.lat-loc.lat)<0.00001&&Math.abs(s.lon-loc.lon)<0.00001);
+   if(!match)throw Error('Не удалось сопоставить остановки.');
+   return match;
+  });
+  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=ordered;save();
+  plannerMessage('Порядок остановок оптимизирован для пешего маршрута. Проверь, подходит ли новый порядок по времени работы и билетам.');
+ }catch(e){plannerMessage(e.message)}
+}
+function myLocation(){
+ if(!navigator.geolocation){plannerMessage('Геолокация не поддерживается браузером.');return}
+ plannerMessage('Определяю местоположение…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const here={name:'Моё текущее местоположение',address:'Текущая геопозиция',lat:pos.coords.latitude,lon:pos.coords.longitude};
+  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[here,...stops.filter((s,i)=>i!==0)];save();
+  plannerMessage('Маршрут перестроен от твоего текущего местоположения. Чтобы вернуться к прежнему, нажми «Вернуть предыдущий маршрут».');
+ },()=>plannerMessage('Не удалось получить геопозицию. Проверь разрешение на доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
+}
+
 function render(){
  document.getElementById('stops').innerHTML='';
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
-  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}`);markers.push(m);
+  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}${s.arrivalTime?'<br>Прибытие: '+s.arrivalTime:''}${s.openingHours?'<br>Часы: '+s.openingHours:''}${s.notes?'<br>'+s.notes:''}`);markers.push(m);
   const el=document.createElement('div');el.className='stop';
   el.innerHTML=`<div class="num">${i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Вверх">↑</button><button class="secondary" aria-label="Вниз">↓</button><button class="danger" aria-label="Удалить">×</button></div>`;
-  el.querySelector('.name').textContent=s.name;el.querySelector('.addr').textContent=s.address;
+  el.querySelector('.name').textContent=s.name;el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
   const bs=el.querySelectorAll('button');bs[0].onclick=()=>move(i,-1);bs[1].onclick=()=>move(i,1);bs[2].onclick=()=>removeStop(i);
   document.getElementById('stops').appendChild(el);
  });
