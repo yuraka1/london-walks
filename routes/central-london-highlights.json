@@ -1,0 +1,46 @@
+{
+  "id": "central-london-highlights",
+  "title": "Central London Highlights",
+  "city": "London",
+  "date": "",
+  "startTime": "",
+  "travelMode": "walking",
+  "stops": [
+    {
+      "name": "St Paul's Cathedral",
+      "address": "St Paul's Cathedral, St Paul's Churchyard, London EC4M 8AD, UK",
+      "lat": 51.5138,
+      "lon": -0.0984
+    },
+    {
+      "name": "One New Change Roof Terrace",
+      "address": "One New Change, London EC4M 9AF, UK",
+      "lat": 51.5136,
+      "lon": -0.0955
+    },
+    {
+      "name": "On Flagship Store",
+      "address": "169-173 Regent Street, London W1B 4JQ, UK",
+      "lat": 51.5131,
+      "lon": -0.1419
+    },
+    {
+      "name": "Gentle Monster",
+      "address": "28-29 Argyll Street, London W1F 7TH, UK",
+      "lat": 51.5148,
+      "lon": -0.1401
+    },
+    {
+      "name": "Carnaby Street",
+      "address": "Carnaby Street, London W1F 9PS, UK",
+      "lat": 51.5135,
+      "lon": -0.1391
+    },
+    {
+      "name": "Liberty London",
+      "address": "Regent Street, London W1B 5AH, UK",
+      "lat": 51.5133,
+      "lon": -0.1407
+    }
+  ]
+}
