@@ -47,7 +47,7 @@ create table if not exists public.routes (
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check ((visibility = 'private' and family_id is not null) or visibility <> 'private' or family_id is not null)
+  check (visibility <> 'family' or family_id is not null)
 );
 
 create table if not exists public.route_access (
@@ -129,6 +129,30 @@ as $$ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists routes_set_updated_at on public.routes;
 create trigger routes_set_updated_at before update on public.routes
 for each row execute function public.set_updated_at();
+
+-- Keep ownership and family boundaries immutable from the client.
+-- Only the route owner may change visibility.
+create or replace function public.guard_route_scope()
+returns trigger language plpgsql security definer
+set search_path = public
+as $
+begin
+  if new.owner_id is distinct from old.owner_id then
+    raise exception 'Route owner cannot be changed';
+  end if;
+  if new.family_id is distinct from old.family_id then
+    raise exception 'Route family cannot be changed';
+  end if;
+  if new.visibility is distinct from old.visibility and old.owner_id <> auth.uid() then
+    raise exception 'Only the route owner can change visibility';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists routes_guard_scope on public.routes;
+create trigger routes_guard_scope before update on public.routes
+for each row execute function public.guard_route_scope();
 
 -- SECURITY DEFINER helpers avoid recursive RLS evaluation on family_members.
 create or replace function public.is_family_member(p_family_id uuid)
