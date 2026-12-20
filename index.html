@@ -377,7 +377,8 @@ window.lwSaveCloud=async()=>{
  let routeId=cloudRouteId;
  let routeError=null;
  if(routeId){
-  const upd=await db.from('routes').update(routePayload).eq('id',routeId);
+  const {owner_id,family_id,...editableRoute}=routePayload;
+  const upd=await db.from('routes').update(editableRoute).eq('id',routeId);
   routeError=upd.error;
   if(!routeError){const del=await db.from('route_stops').delete().eq('route_id',routeId);routeError=del.error}
  }else{
