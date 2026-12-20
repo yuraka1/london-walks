@@ -35,7 +35,23 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
 <button class="secondary" onclick="loadChristmas()" style="width:100%;margin-top:8px">🎄 Загрузить «Рождество с детьми»</button>
 <button class="secondary" onclick="restorePrevious()" style="width:100%;margin-top:6px">↩ Вернуть предыдущий маршрут</button></div>
-<div class="right"><div class="section"><h2>Новый маршрут с ChatGPT</h2></div>
+<div class="right"><div class="section"><h2>Аккаунт и облако</h2></div>
+<div class="planner" id="cloudPanel">
+ <div id="authStatus" class="note" style="margin:4px 0 8px">Проверяю подключение…</div>
+ <div class="row"><button id="googleSignIn" onclick="lwSignIn()">Войти через Google</button><button class="secondary" id="googleSignOut" onclick="lwSignOut()" style="display:none">Выйти</button></div>
+ <div id="familySetup" style="display:none;margin-top:12px">
+  <label for="familyName"><b>Название семейного пространства</b></label>
+  <input id="familyName" value="Наша семья" placeholder="Например, Karpenko Family">
+  <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Создать семейное пространство</button>
+ </div>
+ <div id="cloudActions" style="display:none;margin-top:12px">
+  <button onclick="lwSaveCloud()" style="width:100%">Сохранить маршрут в облако</button>
+  <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
+  <button class="secondary" onclick="lwRefreshCloud()" style="width:100%;margin-top:7px">↻ Обновить список</button>
+ </div>
+ <div id="cloudStatus" class="note" aria-live="polite"></div>
+</div>
+<div class="section"><h2>Новый маршрут с ChatGPT</h2></div>
 <div class="planner">
  <p class="note" style="margin:4px 0 8px">Опиши город, дату, время старта, интересы и ограничения. Я подготовлю запрос для ChatGPT: он проверит часы работы и предложит логичный порядок остановок.</p>
  <textarea id="tripRequest" rows="3" placeholder="Например: Рим на субботу, с 10:00 до 18:00, старт у отеля, история, красивые виды и хороший обед..."></textarea>
@@ -294,4 +310,109 @@ function openMaps(){
 render();route();
 refreshRouteLibrary();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script><script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://mvszvfehmexshvolvwnk.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_jim_eAU1qQZBZO7Kt-TYWA_pX8b4j1r';
+const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let user=null, familyId=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
+const el=id=>document.getElementById(id);
+function status(t){el('cloudStatus').textContent=t}
+function authUI(){
+ el('authStatus').textContent=user?'Выполнен вход: '+(user.email||'Google account')+(familyId?' · семейное пространство подключено':''):'Войди через Google, чтобы синхронизировать маршруты между устройствами.';
+ el('googleSignIn').style.display=user?'none':'block';
+ el('googleSignOut').style.display=user?'block':'none';
+ el('familySetup').style.display=user&&!familyId?'block':'none';
+ el('cloudActions').style.display=user&&familyId?'block':'none';
+}
+async function loadFamily(){
+ familyId=null;
+ if(!user){authUI();return}
+ const {data,error}=await db.from('family_members').select('family_id').eq('user_id',user.id).limit(1);
+ if(error){status('Не удалось проверить семейное пространство: '+error.message);authUI();return}
+ if(data&&data.length)familyId=data[0].family_id;
+ authUI();
+ if(familyId)await refreshCloud();
+}
+window.lwSignIn=async()=>{
+ status('Перенаправляю в Google…');
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+ if(error)status('Ошибка входа: '+error.message);
+};
+window.lwSignOut=async()=>{
+ const {error}=await db.auth.signOut();
+ if(error)status('Ошибка выхода: '+error.message);
+};
+window.lwCreateFamily=async()=>{
+ const name=el('familyName').value.trim();
+ if(!name){status('Укажи название семейного пространства.');return}
+ el('createFamily').disabled=true;status('Создаю семейное пространство…');
+ const {data,error}=await db.rpc('create_family',{p_name:name});
+ el('createFamily').disabled=false;
+ if(error){status('Не удалось создать семью: '+error.message);return}
+ familyId=data;authUI();status('Семейное пространство создано. Теперь можно сохранять маршруты в облако.');
+ await refreshCloud();
+};
+async function refreshCloud(){
+ if(!familyId)return;
+ status('Загружаю семейные маршруты…');
+ const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
+ if(error){status('Ошибка загрузки маршрутов: '+error.message);return}
+ const select=el('cloudRouteSelect');select.innerHTML='';
+ if(!data||!data.length){select.add(new Option('Пока нет облачных маршрутов',''));status('Облачная библиотека пока пуста.');return}
+ data.forEach(r=>select.add(new Option(r.title+(r.city?' · '+r.city:''),r.id)));
+ if(cloudRouteId&&data.some(r=>r.id===cloudRouteId))select.value=cloudRouteId;
+ status('Семейных маршрутов в облаке: '+data.length+'.');
+}
+window.lwRefreshCloud=refreshCloud;
+window.lwSaveCloud=async()=>{
+ if(!user||!familyId){status('Сначала войди и создай семейное пространство.');return}
+ const stops=JSON.parse(localStorage.getItem('lw-stops')||'[]');
+ if(!stops.length){status('В текущем маршруте нет остановок.');return}
+ const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
+ const title=meta.title||prompt('Название маршрута:', 'Мой маршрут');
+ if(!title)return;
+ status('Сохраняю маршрут и остановки…');
+ const routePayload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
+ let routeId=cloudRouteId;
+ let routeError=null;
+ if(routeId){
+  const upd=await db.from('routes').update(routePayload).eq('id',routeId);
+  routeError=upd.error;
+  if(!routeError){const del=await db.from('route_stops').delete().eq('route_id',routeId);routeError=del.error}
+ }else{
+  const ins=await db.from('routes').insert(routePayload).select('id').single();
+  routeError=ins.error;if(!routeError)routeId=ins.data.id;
+ }
+ if(routeError){status('Не удалось сохранить маршрут: '+routeError.message);return}
+ const rows=stops.map((s,i)=>({route_id:routeId,position:i,name:s.name,address:s.address,latitude:Number.isFinite(Number(s.lat))?Number(s.lat):null,longitude:Number.isFinite(Number(s.lon))?Number(s.lon):null,arrival_time:s.arrivalTime||null,visit_minutes:s.visitMinutes?Number(s.visitMinutes):null,opening_hours:s.openingHours||null,hours_source:s.hoursSource||null,notes:s.notes||null}));
+ const insStops=await db.from('route_stops').insert(rows);
+ if(insStops.error){status('Маршрут создан, но остановки не сохранились: '+insStops.error.message);return}
+ cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
+ status('Маршрут «'+title+'» сохранён в Supabase. Остановок: '+rows.length+'.');
+ await refreshCloud();
+};
+window.lwLoadCloud=async()=>{
+ const id=el('cloudRouteSelect').value;
+ if(!id){status('Выбери маршрут из списка.');return}
+ status('Загружаю маршрут…');
+ const [{data:route,error:re},{data:stops,error:se}]=await Promise.all([
+  db.from('routes').select('id,title,city,travel_date,start_time,travel_mode').eq('id',id).single(),
+  db.from('route_stops').select('*').eq('route_id',id).order('position')
+ ]);
+ if(re||se){status('Ошибка загрузки: '+(re||se).message);return}
+ const next=stops.map(s=>({name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||''}));
+ localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
+ localStorage.setItem('lw-stops',JSON.stringify(next));
+ localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
+ cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);
+ location.reload();
+};
+db.auth.onAuthStateChange(async(_event,session)=>{
+ user=session?.user||null;
+ await loadFamily();
+});
+const {data:{session}}=await db.auth.getSession();
+user=session?.user||null;
+await loadFamily();
 </script></body></html>
