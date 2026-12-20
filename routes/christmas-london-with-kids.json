@@ -1,0 +1,46 @@
+{
+  "id": "christmas-london-with-kids",
+  "title": "Рождество с детьми",
+  "city": "London",
+  "date": "",
+  "startTime": "",
+  "travelMode": "walking",
+  "stops": [
+    {
+      "name": "Hamleys",
+      "address": "Hamleys, 188-196 Regent Street, London W1B 5BT, UK",
+      "lat": 51.5129,
+      "lon": -0.1395
+    },
+    {
+      "name": "LEGO Store Leicester Square",
+      "address": "3 Swiss Court, London W1D 6AP, UK",
+      "lat": 51.5107,
+      "lon": -0.1308
+    },
+    {
+      "name": "Covent Garden",
+      "address": "Covent Garden Piazza, London WC2E 8RF, UK",
+      "lat": 51.5117,
+      "lon": -0.122
+    },
+    {
+      "name": "Shrek's Adventure / SEA LIFE",
+      "address": "Riverside Building, County Hall, London SE1 7PB, UK",
+      "lat": 51.501,
+      "lon": -0.1195
+    },
+    {
+      "name": "Regent Street Christmas Lights",
+      "address": "Regent Street, London W1B, UK",
+      "lat": 51.5133,
+      "lon": -0.141
+    },
+    {
+      "name": "Hyde Park Winter Wonderland",
+      "address": "Winter Wonderland, Hyde Park, London W2 2UH, UK",
+      "lat": 51.5075,
+      "lon": -0.1657
+    }
+  ]
+}
