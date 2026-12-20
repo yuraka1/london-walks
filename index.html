@@ -188,8 +188,8 @@ function myLocation(){
  plannerMessage('Определяю местоположение…');
  navigator.geolocation.getCurrentPosition(pos=>{
   const here={name:'Моё текущее местоположение',address:'Текущая геопозиция',lat:pos.coords.latitude,lon:pos.coords.longitude};
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[here,...stops.filter((s,i)=>i!==0)];save();
-  plannerMessage('Маршрут перестроен от твоего текущего местоположения. Чтобы вернуться к прежнему, нажми «Вернуть предыдущий маршрут».');
+  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[here,...stops];save();
+  plannerMessage('Маршрут пересчитан от твоего текущего местоположения через все остановки. Прежний маршрут можно вернуть кнопкой выше.');
  },()=>plannerMessage('Не удалось получить геопозицию. Проверь разрешение на доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
 }
 
@@ -207,7 +207,7 @@ function render(){
 }
 function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];save()}
 function removeStop(i){stops.splice(i,1);save()}
-function toggleAdd(){const p=document.getElementById('addPanel');const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
+function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(){
  const name=document.getElementById('placeName').value.trim();
  const address=document.getElementById('placeAddress').value.trim();
