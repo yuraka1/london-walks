@@ -1,7 +1,28 @@
+-- Clean reset of London Walks objects only. Does not drop Supabase schemas, auth users, or extensions.
+drop table if exists public.route_versions cascade;
+drop table if exists public.itinerary_proposals cascade;
+drop table if exists public.route_suggestions cascade;
+drop table if exists public.route_stops cascade;
+drop table if exists public.route_access cascade;
+drop table if exists public.routes cascade;
+drop table if exists public.family_invites cascade;
+drop table if exists public.family_members cascade;
+drop table if exists public.families cascade;
+
+drop function if exists public.accept_family_invite(text) cascade;
+drop function if exists public.create_family_invite(uuid,text,text) cascade;
+drop function if exists public.create_family(text) cascade;
+drop function if exists public.can_edit_route(uuid) cascade;
+drop function if exists public.can_view_route(uuid) cascade;
+drop function if exists public.can_manage_family(uuid) cascade;
+drop function if exists public.is_family_member(uuid) cascade;
+drop function if exists public.guard_route_scope() cascade;
+drop function if exists public.set_updated_at() cascade;
+
+begin;
+
 -- London Walks: initial Supabase schema
--- Run once in Supabase Dashboard -> SQL Editor.
--- This schema supports multiple families, Google-authenticated users,
--- shared/private/public routes, collaborative suggestions and AI itinerary proposals.
+-- Run the entire script in Supabase SQL Editor.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -397,7 +418,8 @@ with check (changed_by = auth.uid() and public.can_edit_route(route_id));
 
 grant usage on schema public to authenticated;
 grant select on public.families, public.family_members, public.family_invites to authenticated;
-grant select, insert, update, delete on public.routes, public.route_access, public.route_stops to authenticated;
+grant select, insert, update on public.routes to authenticated;
+grant select, insert, update, delete on public.route_access, public.route_stops to authenticated;
 grant select, insert, update on public.route_suggestions, public.itinerary_proposals to authenticated;
 grant select, insert on public.route_versions to authenticated;
 grant execute on function public.create_family(text) to authenticated;
@@ -407,3 +429,5 @@ grant execute on function public.is_family_member(uuid) to authenticated;
 grant execute on function public.can_manage_family(uuid) to authenticated;
 grant execute on function public.can_view_route(uuid) to authenticated;
 grant execute on function public.can_edit_route(uuid) to authenticated;
+
+commit;
