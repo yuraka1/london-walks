@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-20",
+  "routes": [
+    {
+      "id": "central-london-highlights",
+      "title": "Central London Highlights",
+      "city": "London",
+      "file": "routes/central-london-highlights.json"
+    },
+    {
+      "id": "christmas-london-with-kids",
+      "title": "Рождество с детьми",
+      "city": "London",
+      "file": "routes/christmas-london-with-kids.json"
+    }
+  ]
+}
