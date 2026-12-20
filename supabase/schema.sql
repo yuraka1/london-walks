@@ -135,7 +135,7 @@ for each row execute function public.set_updated_at();
 create or replace function public.guard_route_scope()
 returns trigger language plpgsql security definer
 set search_path = public
-as $
+as $$
 begin
   if new.owner_id is distinct from old.owner_id then
     raise exception 'Route owner cannot be changed';
@@ -148,7 +148,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists routes_guard_scope on public.routes;
 create trigger routes_guard_scope before update on public.routes
