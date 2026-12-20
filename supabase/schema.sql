@@ -177,31 +177,36 @@ for each row execute function public.guard_route_scope();
 
 -- SECURITY DEFINER helpers avoid recursive RLS evaluation on family_members.
 create or replace function public.is_family_member(p_family_id uuid)
-returns boolean language sql stable security definer
+returns boolean language plpgsql stable security definer
 set search_path = public
-as $$
-  select exists (
+as $
+begin
+  return exists (
     select 1 from public.family_members fm
     where fm.family_id = p_family_id and fm.user_id = auth.uid()
   );
-$$;
+end;
+$;
 
 create or replace function public.can_manage_family(p_family_id uuid)
-returns boolean language sql stable security definer
+returns boolean language plpgsql stable security definer
 set search_path = public
-as $$
-  select exists (
+as $
+begin
+  return exists (
     select 1 from public.family_members fm
     where fm.family_id = p_family_id and fm.user_id = auth.uid()
       and fm.role in ('owner','admin')
   );
-$$;
+end;
+$;
 
 create or replace function public.can_view_route(p_route_id uuid)
-returns boolean language sql stable security definer
+returns boolean language plpgsql stable security definer
 set search_path = public
-as $$
-  select exists (
+as $
+begin
+  return exists (
     select 1 from public.routes r
     where r.id = p_route_id and r.deleted_at is null
       and (
@@ -213,13 +218,15 @@ as $$
         ))
       )
   );
-$$;
+end;
+$;
 
 create or replace function public.can_edit_route(p_route_id uuid)
-returns boolean language sql stable security definer
+returns boolean language plpgsql stable security definer
 set search_path = public
-as $$
-  select exists (
+as $
+begin
+  return exists (
     select 1 from public.routes r
     where r.id = p_route_id and r.deleted_at is null
       and (
@@ -231,7 +238,8 @@ as $$
         )
       )
   );
-$$;
+end;
+$;
 
 -- Create a family and make its creator the owner.
 create or replace function public.create_family(p_name text)
