@@ -391,6 +391,15 @@ function authUI(){
  el('googleSignOut').style.display=user?'block':'none';
  el('familySetup').style.display=user&&!familyId?'block':'none';
  el('cloudActions').style.display=user&&familyId?'block':'none';
+ if(el('cloudEditMode')){
+  const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
+  if(cloudRouteId){
+   if(!el('cloudRouteTitle').value)el('cloudRouteTitle').value=meta.title||'';
+   el('cloudEditMode').textContent='Режим: редактирование «'+(meta.title||'выбранного маршрута')+'»';
+  }else{
+   el('cloudEditMode').textContent='Режим: новый маршрут';
+  }
+ }
  el('familyTools').style.display=user&&familyId?'block':'none';
  el('suggestionTools').style.display=user&&familyId?'block':'none';
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
@@ -581,6 +590,7 @@ window.lwLoadCloud=async()=>{
 };
 window.lwStartNewCloudRoute=()=>{
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
+ const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');delete meta.title;localStorage.setItem('lw-route-meta',JSON.stringify(meta));
  el('cloudRouteTitle').value='';
  el('cloudEditMode').textContent='Режим: новый маршрут. Сохранение создаст отдельную запись.';
  el('cloudActionFeedback').textContent='Новый маршрут готов. Добавь или загрузи остановки и сохрани.';
