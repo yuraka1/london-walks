@@ -236,6 +236,7 @@ function importRoute(){
  }catch(e){plannerMessage('Не удалось импортировать: '+e.message)}
 }
 async function recommendBestStart(){
+ const returnToStart=confirm('Как закончить прогулку?\\n\\nOK - вернуться в точку начала (кольцевой маршрут).\\nОтмена - закончить на последней остановке.');
  const remaining=stops.filter(s=>!s.visited);
  const root=document.getElementById('smartStartResults');
  if(remaining.length<2){root.textContent='Нужно минимум две непосещённые остановки.';return}
@@ -255,19 +256,25 @@ async function recommendBestStart(){
     for(let j=0;j<remaining.length;j++){if(used.has(j))continue;const cell=matrix[current]&&matrix[current][j];if(cell&&Number.isFinite(cell.distance)&&cell.distance<bestDist){best=j;bestDist=cell.distance;bestTime=Number(cell.time)||0;}}
     if(best<0)break;used.add(best);order.push(best);total+=bestDist;minutes+=bestTime;current=best;
    }
-   if(order.length===remaining.length)candidates.push({order,total,minutes,start});
+   if(order.length===remaining.length){
+    const returnLeg=matrix[current]&&matrix[start]&&matrix[current][start];
+    const loopDistance=returnLeg&&Number.isFinite(returnLeg.distance)?returnLeg.distance:0;
+    const loopTime=returnLeg&&Number.isFinite(returnLeg.time)?returnLeg.time:0;
+    candidates.push({order,total:total+(returnToStart?loopDistance:0),minutes:minutes+(returnToStart?loopTime:0),start,loopDistance,loopTime});
+   }
   }
   if(!candidates.length)throw Error('Не удалось построить полный маршрут между остановками.');
   candidates.sort((a,b)=>a.total-b.total);
-  const best=candidates[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0];
+  const best=candidates.sort((a,b)=>a.total-b.total)[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0];
+  window.lwSmartStartLoop=returnToStart;
   window.lwSmartStartOrder=recommended;
   root.innerHTML='';
   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
   const heading=document.createElement('b');heading.textContent='Рекомендую начать с: '+first.name;
-  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Ориентировочно '+best.total.toFixed(1)+' км между остановками · '+Math.round(best.minutes/60)+' ч '+Math.round(best.minutes%60)+' мин ходьбы. Посещённые остановки сохранены отдельно.';
+  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Ориентировочно '+best.total.toFixed(1)+' км · '+Math.round(best.minutes/60)+' ч '+Math.round(best.minutes%60)+' мин пешком. '+(returnToStart?'Кольцевой маршрут: возвращение к старту ('+best.loopDistance.toFixed(1)+' км дополнительно).':'Финиш на последней остановке, без возврата к старту.')+' Посещённые остановки исключены.';
   const list=document.createElement('ol');list.style.paddingLeft='22px';recommended.forEach(s=>{const li=document.createElement('li');li.textContent=s.name;list.appendChild(li)});
   const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Применить рекомендованный порядок';
-  apply.onclick=()=>{const visited=stops.filter(s=>s.visited);stops=[...visited,...recommended];save();root.textContent='Готово. Маршрут начинается с «'+first.name+'». Сохрани изменения в семейное облако, если хочешь синхронизировать их с семьёй.';routeActionMessage('Применён рекомендованный старт: '+first.name+'.')};
+  apply.onclick=()=>{const visited=stops.filter(s=>s.visited);stops=[...visited,...recommended];save();route();root.textContent='Готово. '+(returnToStart?'Кольцевой маршрут начинается и заканчивается у «'+first.name+'».':'Маршрут начинается у «'+first.name+'» и заканчивается на последней остановке.')+' Сохрани изменения в семейное облако для синхронизации.';routeActionMessage('Применён рекомендованный маршрут. '+(returnToStart?'Возврат к старту включён.':'Финиш на последней остановке.'))};
   card.append(heading,details,list,apply);root.appendChild(card);
   routeActionMessage('Нашёл наиболее короткий порядок обхода по пешему времени между всеми остановками.');
  }catch(e){root.textContent='Не удалось подобрать старт: '+(e.message||e)}
@@ -278,7 +285,7 @@ async function optimizeRoute(){
  if(!confirm('Изменить порядок остановок, чтобы сократить пеший маршрут? Текущий порядок можно будет восстановить только вручную.'))return;
  routeActionMessage('Подбираю более короткий порядок пешком…');
  try{
-  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...activeStops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers'})});
+  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...activeStops.map(s=>({lat:s.lat,lon:s.lon})),...(window.lwSmartStartLoop&&activeStops.length>1?[{lat:activeStops[0].lat,lon:activeStops[0].lon}]:[])],costing:'pedestrian',units:'kilometers'})});
   if(!res.ok)throw Error('Сервис оптимизации временно недоступен.');
   const data=await res.json();
   if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==activeStops.length)throw Error('Не удалось получить оптимальный порядок.');
@@ -492,7 +499,7 @@ function openMaps(){
  if(!activeStops.length){routeActionMessage('Все остановки уже посещены.');return}
  const base='https://www.google.com/maps/dir/?api=1';
  const origin='&origin='+encodeURIComponent(activeStops[0].address);
- const destination='&destination='+encodeURIComponent(activeStops[activeStops.length-1].address);
+ const destination='&destination='+encodeURIComponent(window.lwSmartStartLoop?activeStops[0].address:activeStops[activeStops.length-1].address);
  const middle=activeStops.length>2?'&waypoints='+encodeURIComponent(activeStops.slice(1,-1).map(s=>s.address).join('|')):'';
  window.open(base+origin+destination+middle+'&travelmode=walking','_blank');
 }
