@@ -370,53 +370,49 @@ async function searchAlongRoute(){
  const root=document.getElementById('routeExtraResults'),status=document.getElementById('nearbySearchStatus'),button=document.getElementById('nearbySearchButton');
  if(!root||!status||!button)return;
  const theme=document.getElementById('nearbyTheme').value,offset=Number(document.getElementById('nearbyWhen').value),detour=Number(document.getElementById('nearbyDetour').value);
- const category={
-  food:['["amenity"~"restaurant|fast_food|food_court"]'],
-  coffee:['["amenity"~"cafe|ice_cream"]'],
-  sights:['["tourism"~"attraction|viewpoint|museum|gallery|artwork"]','["historic"]'],
-  culture:['["tourism"~"museum|gallery"]','["amenity"~"arts_centre|theatre"]'],
-  shopping:['["shop"]'],
-  parks:['["leisure"~"park|garden"]','["tourism"="viewpoint"]'],
-  pubs:['["amenity"~"pub|bar"]'],
-  all:['["amenity"~"restaurant|fast_food|cafe|pub|bar|theatre|arts_centre"]','["tourism"]','["historic"]','["leisure"~"park|garden"]','["shop"]']
+ const typeMap={
+  food:['restaurant','fast_food_restaurant','meal_takeaway','food_court'],
+  coffee:['cafe','coffee_shop','bakery','ice_cream_shop'],
+  sights:['tourist_attraction','historical_landmark','museum','observation_deck'],
+  culture:['museum','art_gallery','performing_arts_theater','cultural_center'],
+  shopping:['shopping_mall','clothing_store','department_store','store'],
+  parks:['park','garden','national_park'],
+  pubs:['bar','pub','wine_bar'],
+  all:['restaurant','cafe','tourist_attraction','museum','art_gallery','park','bar','shopping_mall']
  };
  const active=stops.filter(x=>!x.visited);
  let path=[];
- if(line&&line.getLatLngs){const pts=line.getLatLngs();let cumulative=0,last=null;for(const p of pts){if(last)cumulative+=haversine(last.lat,last.lng,p.lat,p.lng);path.push({lat:p.lat,lon:p.lng,at:cumulative});last=p;}}
- if(path.length<2){path=active.map((p,i)=>({lat:Number(p.lat),lon:Number(p.lon),at:i*1000}));}
- const targetMetres=offset*75;
- let startAt=0;while(startAt<path.length-1&&path[startAt].at<targetMetres)startAt++;
- const future=path.slice(startAt);
- let samples=[];
- if(future.length){let lastAt=-Infinity;for(const p of future){if(p.at-lastAt>=850||!samples.length){samples.push(p);lastAt=p.at;}}if(samples.length<8&&future.length)samples.push(future[future.length-1]);}
- if(!samples.length)samples=active.map(p=>({lat:Number(p.lat),lon:Number(p.lon)}));
- samples=samples.slice(0,12);
- const clauses=samples.flatMap(p=>category[theme].flatMap(filter=>['node(around:'+detour+','+p.lat+','+p.lon+')'+filter+';','way(around:'+detour+','+p.lat+','+p.lon+')'+filter+';'])).join('');
- const query='[out:json][timeout:25];('+clauses+');out center tags 100;';
- button.disabled=true;button.textContent='Ищу…';status.textContent='Ищу места вдоль оставшегося маршрута. Время прибытия ориентировочное.';
+ if(line&&line.getLatLngs){const pts=line.getLatLngs();let cumulative=0,last=null;for(const p of pts){if(last)cumulative+=haversine(last.lat,last.lng,p.lat,p.lng);path.push({lat:p.lat,longitude:p.lng,at:cumulative});last=p;}}
+ if(path.length<2)path=active.map((p,i)=>({lat:Number(p.lat),longitude:Number(p.lon),at:i*1000}));
+ const targetMetres=offset*75;let startAt=0;while(startAt<path.length-1&&path[startAt].at<targetMetres)startAt++;
+ const future=path.slice(startAt);let samples=[];
+ if(future.length){let lastAt=-Infinity;for(const p of future){if(p.at-lastAt>=1800||!samples.length){samples.push({latitude:p.lat,longitude:p.longitude});lastAt=p.at;}}if(samples.length<5)samples.push({latitude:future[future.length-1].lat,longitude:future[future.length-1].longitude});}
+ if(!samples.length)samples=active.map(p=>({latitude:Number(p.lat),longitude:Number(p.lon)}));
+ samples=samples.slice(0,5);
+ button.disabled=true;button.textContent='Ищу…';status.textContent='Ищу места Google вдоль оставшейся части маршрута…';
  try{
-  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));if(!res.ok)throw Error('Поиск временно недоступен');
-  const data=await res.json();
-  const candidates=(data.elements||[]).map(e=>({lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,tags:e.tags||{}})).filter(x=>x.tags.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)).map(x=>({...x,distance:Math.min(...samples.map(p=>haversine(p.lat,p.lon,x.lat,x.lon)))})).filter(x=>x.distance<=detour&&!stops.some(t=>haversine(t.lat,t.lon,x.lat,x.lon)<45));
-  const unique=[...new Map(candidates.map(x=>[x.tags.name+'|'+x.lat.toFixed(4)+'|'+x.lon.toFixed(4),x])).values()].sort((a,b)=>a.distance-b.distance).slice(0,20);
+  if(!window.lwSearchPlaces)throw Error('Функция Google Places ещё не подключена к приложению.');
+  const data=await window.lwSearchPlaces({points:samples,radius:detour,includedTypes:typeMap[theme]||typeMap.all});
+  const candidates=(data.places||[]).map(p=>({...p,lat:p.location?.latitude,lon:p.location?.longitude})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.displayName?.text).map(p=>({...p,distance:Math.min(...samples.map(s=>haversine(s.latitude,s.longitude,p.lat,p.lon)))})).filter(p=>p.distance<=detour&&!stops.some(t=>haversine(t.lat,t.lon,p.lat,p.lon)<45));
+  const unique=[...new Map(candidates.map(p=>[p.id||p.displayName.text,p])).values()].sort((a,b)=>a.distance-b.distance).slice(0,20);
   const results=document.createElement('div');results.style.marginTop='10px';
-  const arrival=new Date(Date.now()+offset*60000);
-  const when=arrival.toLocaleTimeString('ru-GB',{hour:'2-digit',minute:'2-digit'});
-  const heading=document.createElement('div');heading.className='note';heading.textContent='Ориентир по времени: '+when+'. '+(offset?'Оценка по оставшемуся пешему пути; фактическое время зависит от темпа и остановок.':'По ближайшей части маршрута.');results.appendChild(heading);
-  if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Подходящих мест с данными OpenStreetMap не нашлось. Попробуй увеличить отклонение или выбрать «Всё интересное».';results.appendChild(empty);}
-  const names={restaurant:'Ресторан',fast_food:'Быстро перекусить',food_court:'Фуд-корт',cafe:'Кафе',ice_cream:'Мороженое',pub:'Паб',bar:'Бар',museum:'Музей',gallery:'Галерея',theatre:'Театр',arts_centre:'Арт-центр',park:'Парк',garden:'Сад',viewpoint:'Смотровая площадка',attraction:'Достопримечательность',historic:'Историческое место',shop:'Магазин'};
-  unique.forEach(x=>{
-   const t=x.tags,kind=t.amenity||t.tourism||t.historic||t.leisure||(t.shop?'shop':'place'),card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-   const title=document.createElement('b');title.textContent=t.name;
-   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(names[kind]||kind)+' · '+Math.round(x.distance)+' м от маршрута';
-   const detail=document.createElement('div');detail.className='note';detail.style.margin='4px 0';detail.textContent=t.opening_hours?'Часы по OpenStreetMap: '+t.opening_hours:'Часы работы не указаны в OpenStreetMap.';
-   const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=kind==='museum'?'Подойдёт, если хочется культурной остановки.':kind==='viewpoint'?'Интересно ради вида и фотографий.':kind==='park'||kind==='garden'?'Хорошее место для короткой прогулки и передышки.':kind==='restaurant'||kind==='cafe'||kind==='pub'?'Вариант для еды или отдыха по пути.':'Может стать дополнительной тематической остановкой.';
-   const rating=document.createElement('div');rating.className='note';rating.style.margin='4px 0';rating.textContent='Рейтинг посетителей для этого места в OpenStreetMap не предоставляется.';
-   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{const pos=stops.findIndex(z=>!z.visited);stops.splice(pos<0?stops.length:pos+1,0,{name:t.name,address:t['addr:full']||[t['addr:street'],t['addr:housenumber'],t['addr:city']].filter(Boolean).join(' ')||t.name+', London',lat:x.lat,lon:x.lon});save();add.textContent='Добавлено';add.disabled=true;};
-   const maps=document.createElement('a');maps.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.name+' '+(t['addr:full']||''));maps.target='_blank';maps.rel='noopener';maps.textContent='Открыть на карте ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
-   card.append(title,meta,detail,why,rating,add,maps);results.appendChild(card);
+  const arrival=new Date(Date.now()+offset*60000),when=arrival.toLocaleTimeString('ru-GB',{hour:'2-digit',minute:'2-digit'});
+  const heading=document.createElement('div');heading.className='note';heading.textContent='Ориентир по времени: '+when+'. Время прибытия приблизительное, по оставшемуся пешему маршруту.';results.appendChild(heading);
+  if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Google не нашёл подходящих мест. Попробуй увеличить отклонение или выбрать другую тему.';results.appendChild(empty);}
+  const labels={restaurant:'Ресторан',fast_food_restaurant:'Быстро перекусить',meal_takeaway:'Еда навынос',food_court:'Фуд-корт',cafe:'Кафе',coffee_shop:'Кофейня',bakery:'Пекарня',ice_cream_shop:'Мороженое',tourist_attraction:'Достопримечательность',historical_landmark:'Историческое место',museum:'Музей',observation_deck:'Смотровая площадка',art_gallery:'Галерея',performing_arts_theater:'Театр',cultural_center:'Культурный центр',shopping_mall:'Торговый центр',clothing_store:'Магазин одежды',department_store:'Универмаг',store:'Магазин',park:'Парк',garden:'Сад',national_park:'Природная зона',bar:'Бар',pub:'Паб',wine_bar:'Винный бар'};
+  unique.forEach(p=>{
+   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
+   const title=document.createElement('b');title.textContent=p.displayName.text;
+   const type=(p.types||[]).find(t=>labels[t])||p.primaryType||'place';
+   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(labels[type]||type.replaceAll('_',' '))+' · '+Math.round(p.distance)+' м от маршрута';
+   const rating=document.createElement('div');rating.className='note';rating.style.margin='4px 0';rating.textContent=p.rating?'★ '+p.rating.toFixed(1)+(p.userRatingCount?' · '+p.userRatingCount.toLocaleString('en-GB')+' отзывов':''):'Рейтинг Google не указан';
+   const hours=document.createElement('div');hours.className='note';hours.style.margin='4px 0';const opening=p.currentOpeningHours?.openNow;hours.textContent=opening===true?'Открыто сейчас':opening===false?'Сейчас закрыто':(p.regularOpeningHours?.weekdayDescriptions?.length?'Часы работы указаны в Google Maps':'Часы работы не указаны');
+   const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=(labels[type]||'Интересное место')+' по пути. '+(p.priceLevel?'Уровень цен: '+p.priceLevel.replace('PRICE_LEVEL_','').toLowerCase()+'.':'');
+   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{const pos=stops.findIndex(z=>!z.visited);stops.splice(pos<0?stops.length:pos+1,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||''});save();add.textContent='Добавлено';add.disabled=true;};
+   const maps=document.createElement('a');maps.href=p.googleMapsUri||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.displayName.text));maps.target='_blank';maps.rel='noopener';maps.textContent='Открыть в Google Maps ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
+   card.append(title,meta,rating,hours,why,add,maps);results.appendChild(card);
   });
-  root.appendChild(results);status.textContent='Найдено мест: '+unique.length+'. Источник: OpenStreetMap. Доступность и часы стоит перепроверить перед визитом.';
+  root.appendChild(results);status.textContent='Найдено мест: '+unique.length+'. Источник: Google Places.';
  }catch(e){status.textContent='Не удалось выполнить поиск: '+(e.message||e)+'. Попробуй ещё раз.';}
  finally{button.disabled=false;button.textContent='Искать вдоль маршрута';}
 }
@@ -592,6 +588,15 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://mvszvfehmexshvolvwnk.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_jim_eAU1qQZBZO7Kt-TYWA_pX8b4j1r';
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+window.lwSearchPlaces=async(body)=>{
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!data.session?.access_token)throw new Error('Войди в семейный аккаунт перед поиском Google Places.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/nearby-places',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+data.session.access_token},body:JSON.stringify(body)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||'Google Places request failed ('+response.status+')');
+ return result;
+};
 let user=null, familyId=null, familyRole=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
 const el=id=>document.getElementById(id);
 function status(t){el('cloudStatus').textContent=t}
