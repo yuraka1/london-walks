@@ -104,12 +104,12 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  <div id="plannerStatus" class="note" aria-live="polite"></div>
 </div>
 
-<div class="section"><h2>Мои маршруты</h2><button class="secondary" onclick="refreshRouteLibrary()">↻ Обновить</button></div>
+<div class="section"><h2>Сохранённые маршруты семьи</h2><button class="secondary" onclick="lwRefreshCloud()">↻ Обновить</button></div>
 <div class="planner">
- <p class="note" style="margin:4px 0 8px">Маршруты хранятся в GitHub и синхронизируются с ChatGPT. Напиши мне название маршрута и что изменить - я обновлю его в библиотеке. Затем нажми «Обновить» здесь.</p>
- <select id="routeLibrarySelect" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px"><option value="">Загружаю библиотеку…</option></select>
- <button onclick="loadSelectedLibraryRoute()" style="width:100%">Загрузить выбранный маршрут</button>
- <div id="libraryStatus" class="note" aria-live="polite"></div>
+ <p class="note" style="margin:4px 0 8px">Общие маршруты, сохранённые в семейном облаке. Они доступны всем участникам семьи.</p>
+ <select id="familyRouteTopSelect" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px"><option value="">Войдите и выберите семейный маршрут</option></select>
+ <button onclick="lwLoadTopCloud()" style="width:100%">Загрузить выбранный маршрут</button>
+ <div id="familyRouteTopStatus" class="note" aria-live="polite"></div>
 </div>
 <div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
 <div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
@@ -420,14 +420,30 @@ async function refreshCloud(){
  if(!familyId)return;
  status('Загружаю семейные маршруты…');
  const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
- if(error){status('Ошибка загрузки маршрутов: '+error.message);return}
+ if(error){status('Ошибка загрузки маршрутов: '+error.message);el('familyRouteTopStatus').textContent=error.message;return}
  const select=el('cloudRouteSelect');select.innerHTML='';
- if(!data||!data.length){select.add(new Option('Пока нет облачных маршрутов',''));status('Облачная библиотека пока пуста.');return}
- data.forEach(r=>select.add(new Option(r.title+(r.city?' · '+r.city:''),r.id)));
- if(cloudRouteId&&data.some(r=>r.id===cloudRouteId))select.value=cloudRouteId;
+ const top=el('familyRouteTopSelect');top.innerHTML='';
+ if(!data||!data.length){
+  select.add(new Option('Пока нет облачных маршрутов',''));
+  top.add(new Option('Пока нет сохранённых маршрутов',''));
+  el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
+  status('Облачная библиотека пока пуста.');return
+ }
+ data.forEach(r=>{
+  const label=r.title+(r.city?' · '+r.city:'');
+  select.add(new Option(label,r.id));top.add(new Option(label,r.id));
+ });
+ if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
+ el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
  status('Семейных маршрутов в облаке: '+data.length+'.');
  await lwLoadSuggestions();
 }
+window.lwLoadTopCloud=async()=>{
+ const id=el('familyRouteTopSelect').value;
+ if(!id){el('familyRouteTopStatus').textContent='Сначала выбери маршрут.';return}
+ el('cloudRouteSelect').value=id;
+ await lwLoadCloud();
+};
 window.lwRefreshCloud=refreshCloud;
 
 async function loadFamilyMembers(){
