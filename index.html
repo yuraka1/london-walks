@@ -300,17 +300,20 @@ async function compareTransport(){
 }
 async function findNearbyPlaces(){
  if(!stops.length){routeExtraMessage('Сначала добавь остановку, рядом с которой искать места.');return}
- routeExtraMessage('Ищу интересные места в радиусе 700 метров от следующей остановки…');
- const s=stops[0],q='[out:json][timeout:20];(node(around:700,'+s.lat+','+s.lon+')["tourism"];node(around:700,'+s.lat+','+s.lon+')["historic"];node(around:700,'+s.lat+','+s.lon+')["leisure"~"park|garden"];node(around:700,'+s.lat+','+s.lon+')["amenity"~"museum|arts_centre|theatre|cafe|restaurant"];way(around:700,'+s.lat+','+s.lon+')["tourism"];way(around:700,'+s.lat+','+s.lon+')["historic"];);out center tags 35;';
+ const s=stops.find(x=>!x.visited)||stops[0];
+ routeExtraMessage('Ищу интересные места в радиусе 700 метров от '+s.name+'…');
+ const q='[out:json][timeout:20];(node(around:700,'+s.lat+','+s.lon+')["tourism"];node(around:700,'+s.lat+','+s.lon+')["historic"];node(around:700,'+s.lat+','+s.lon+')["leisure"~"park|garden"];node(around:700,'+s.lat+','+s.lon+')["amenity"~"museum|arts_centre|theatre|cafe|restaurant"];way(around:700,'+s.lat+','+s.lon+')["tourism"];way(around:700,'+s.lat+','+s.lon+')["historic"];);out center tags 35;';
  try{
   const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));if(!res.ok)throw Error('Overpass HTTP '+res.status);
   const data=await res.json(),root=document.getElementById('routeExtraResults');root.innerHTML='';
-  const candidates=(data.elements||[]).map(e=>({e,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,name:e.tags?.name,type:e.tags?.tourism||e.tags?.historic||e.tags?.amenity||e.tags?.leisure})).filter(x=>x.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&!stops.some(t=>Math.abs(t.lat-x.lat)<.0004&&Math.abs(t.lon-x.lon)<.0004)).slice(0,12);
-  if(!candidates.length){root.textContent='Поблизости не нашёл подходящих объектов с названиями. Попробуй увеличить радиус позже.';return}
+  const candidates=(data.elements||[]).map(e=>({e,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,name:e.tags?.name,type:e.tags?.tourism||e.tags?.historic||e.tags?.amenity||e.tags?.leisure})).filter(x=>x.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&!stops.some(t=>Math.abs(t.lat-x.lat)<.0004&&Math.abs(t.lon-x.lon)<.0004)).map(x=>({...x,distance:haversine(s.lat,s.lon,x.lat,x.lon)})).filter(x=>x.distance<=700).sort((a,b)=>a.distance-b.distance);
+  if(!candidates.length){root.textContent='В радиусе 700 метров не нашёл подходящих объектов с названиями.';return}
   candidates.slice(0,8).forEach(x=>{
    const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
    const title=document.createElement('b');title.textContent=x.name;
-   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(x.type||'Интересное место')+' · около '+Math.round(haversine(s.lat,s.lon,x.lat,x.lon)*1000)+' м от остановки';
+   const categoryNames={restaurant:'Ресторан',cafe:'Кафе',theatre:'Театр',museum:'Музей',arts_centre:'Арт-центр',park:'Парк',garden:'Сад',attraction:'Достопримечательность',gallery:'Галерея',artwork:'Арт-объект',viewpoint:'Смотровая площадка',castle:'Замок',monument:'Памятник',memorial:'Мемориал',archaeological_site:'Археологическое место',yes:'Интересное место'};
+   const distance=x.distance<1000?Math.round(x.distance)+' м':(x.distance/1000).toFixed(1).replace('.',',')+' км';
+   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(categoryNames[x.type]||'Интересное место')+' · '+distance+' от остановки';
    const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{stops.splice(1,0,{name:x.name,address:x.name+', near '+s.name,lat:x.lat,lon:x.lon});save();add.textContent='Добавлено';add.disabled=true;};
    card.append(title,meta,add);root.appendChild(card);
   });
