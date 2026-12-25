@@ -413,7 +413,7 @@ async function editStop(i){
  s.name=name.trim();s.address=address.trim();if(coords){s.lat=coords.lat;s.lon=coords.lon}
  s.arrivalTime=arrival.trim();s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
 }
-function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];save()}
+function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];window.lwSmartStartLoop=false;save();routeActionMessage('Порядок остановок изменён. Маршрут перестроен; финиш теперь на последней остановке списка.')}
 function removeStop(i){stops.splice(i,1);save()}
 function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(){
@@ -468,7 +468,9 @@ function decodePolyline6(str){
  }
  return points;
 }
+let routeBuildToken=0;
 async function route(origin=null){
+ const buildToken=++routeBuildToken;
  if(line)map.removeLayer(line);
  const activeStops=stops.filter(s=>!s.visited);
  if(!activeStops.length){document.getElementById('distance').textContent='Все остановки посещены';document.getElementById('duration').textContent='Добавь новое место, чтобы продолжить';return}
@@ -482,6 +484,7 @@ async function route(origin=null){
   });
   if(!r.ok)throw Error('Routing service unavailable');
   const data=await r.json();if(!data.trip||!data.trip.legs)throw Error('No pedestrian route');
+  if(buildToken!==routeBuildToken)return;
   const latlng=data.trip.legs.flatMap((leg,i)=>{const pts=decodePolyline6(leg.shape);return i?pts.slice(1):pts});
   if(!latlng.length)throw Error('Empty route');
   line=L.polyline(latlng,{color:'#1d5c4b',weight:5,opacity:.85}).addTo(map);
@@ -489,6 +492,7 @@ async function route(origin=null){
   document.getElementById('distance').textContent=data.trip.summary.length.toFixed(1)+' км';
   document.getElementById('duration').textContent=Math.round(data.trip.summary.time/60)+' мин пешком';
  }catch(e){
+  if(buildToken!==routeBuildToken)return;
   if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
   document.getElementById('distance').textContent='Точки на карте';
   document.getElementById('duration').textContent='Пеший маршрут временно недоступен';
