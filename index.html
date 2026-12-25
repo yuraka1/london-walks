@@ -370,6 +370,7 @@ async function searchAlongRoute(){
  const root=document.getElementById('routeExtraResults'),status=document.getElementById('nearbySearchStatus'),button=document.getElementById('nearbySearchButton');
  if(!root||!status||!button)return;
  const theme=document.getElementById('nearbyTheme').value,offset=Number(document.getElementById('nearbyWhen').value),detour=Number(document.getElementById('nearbyDetour').value);
+ document.getElementById('nearbyResults')?.remove();
  const typeMap={
   food:['restaurant','fast_food_restaurant','meal_takeaway','food_court'],
   coffee:['cafe','coffee_shop','bakery','ice_cream_shop'],
@@ -397,7 +398,7 @@ async function searchAlongRoute(){
   const minRating=Number(document.getElementById('nearbyMinRating')?.value||0),sortBy=document.getElementById('nearbySort')?.value||'distance';
   const arrival=new Date(Date.now()+offset*60000);
   const unique=[...new Map(candidates.map(p=>[p.id||p.displayName.text,p])).values()].filter(p=>{if(p.rating==null)return minRating===0;if(p.rating<minRating)return false;const open=lwPlaceOpenAt(p,arrival);return open!==false;}).sort((a,b)=>sortBy==='rating'?((b.rating||0)-(a.rating||0)||b.distance-a.distance):sortBy==='reviews'?((b.userRatingCount||0)-(a.userRatingCount||0)||a.distance-b.distance):a.distance-b.distance).slice(0,20);
-  const results=document.createElement('div');results.style.marginTop='10px';
+  const results=document.createElement('div');results.id='nearbyResults';results.style.marginTop='10px';
   const when=arrival.toLocaleTimeString('ru-GB',{hour:'2-digit',minute:'2-digit'});
   const heading=document.createElement('div');heading.className='note';heading.textContent='Ориентир по времени: '+when+'. Время прибытия приблизительное, по оставшемуся пешему маршруту.';results.appendChild(heading);
   if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Google не нашёл подходящих мест. Попробуй увеличить отклонение или выбрать другую тему.';results.appendChild(empty);}
