@@ -621,9 +621,9 @@ window.lwImportLegacyRoutes=async()=>{
    const payload={owner_id:user.id,family_id:familyId,title:route.title||entry.title,city:route.city||entry.city||null,travel_date:route.date||null,start_time:route.startTime||null,travel_mode:route.travelMode||'walking',visibility:'family'};
    const {data:newRoute,error:insertError}=await db.rpc('create_family_route',{p_family_id:familyId,p_title:payload.title,p_city:payload.city,p_travel_date:payload.travel_date,p_start_time:payload.start_time,p_travel_mode:payload.travel_mode});
    if(insertError)throw insertError;
-   const rows=route.stops.map((x,i)=>({route_id:newRoute.id,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
-   const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:newRoute.id,p_stops:rows.map(({route_id,...stop})=>stop)});
-   if(stopError){await db.from('routes').delete().eq('id',newRoute.id);throw stopError;}
+   const rows=route.stops.map((x,i)=>({route_id:newRoute,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
+   const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:newRoute,p_stops:rows.map(({route_id,...stop})=>stop)});
+   if(stopError){await db.from('routes').delete().eq('id',newRoute);throw stopError;}
    imported++;
   }
   await refreshCloud();
