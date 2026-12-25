@@ -448,10 +448,40 @@ async function addStop(){
    }catch(e){lastError=e}
   }
   if(!coords)throw Error(lastError?'Сервисы поиска адреса сейчас недоступны. Проверь соединение и попробуй ещё раз.':'Адрес не найден. Укажи более точный адрес или название места.');
-  stops.push({name,address,lat:coords.lat,lon:coords.lon});
+  const newStop={name,address,lat:coords.lat,lon:coords.lon};
+  // Insert the new stop where it adds the least extra walking distance,
+  // preserving the relative order of all existing unvisited stops.
+  const active=stops.filter(s=>!s.visited);
+  let insertAt=active.length;
+  if(active.length){
+   try{
+    const locations=[...active,newStop].map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
+    const matrixResponse=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({sources:locations,targets:locations,costing:'pedestrian',units:'kilometers'})
+    });
+    if(!matrixResponse.ok)throw Error('Matrix unavailable');
+    const matrixData=await matrixResponse.json(),matrix=matrixData.sources_to_targets;
+    if(!Array.isArray(matrix)||matrix.length!==locations.length)throw Error('Invalid distance matrix');
+    const n=active.length,newIndex=n;
+    let bestExtra=Infinity;
+    for(let pos=0;pos<=n;pos++){
+     const before=pos>0?pos-1:null,after=pos<n?pos:null;
+     const a=before===null?0:Number(matrix[newIndex]?.[before]?.distance);
+     const b=after===null?0:Number(matrix[newIndex]?.[after]?.distance);
+     const oldLeg=before!==null&&after!==null?Number(matrix[before]?.[after]?.distance):0;
+     const extra=a+b-oldLeg;
+     if(Number.isFinite(extra)&&extra<bestExtra){bestExtra=extra;insertAt=pos;}
+    }
+   }catch(e){insertAt=active.length;}
+  }
+  const activeIndices=stops.map((s,i)=>s.visited?-1:i).filter(i=>i>=0);
+  const targetIndex=insertAt<activeIndices.length?activeIndices[insertAt]:stops.length;
+  stops.splice(targetIndex,0,newStop);
   document.getElementById('placeName').value='';
   document.getElementById('placeAddress').value='';
   toggleAdd();save();
+  routeActionMessage('Остановка добавлена в наиболее удобное место порядка маршрута. Проверь последовательность и при необходимости измени её стрелками.');
  }catch(e){alert(e.message||'Не удалось найти место.')}
  finally{button.disabled=false;button.textContent=originalLabel}
 }
