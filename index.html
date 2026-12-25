@@ -515,25 +515,25 @@ async function refreshCloud(){
   const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(error)throw error;
   const select=el('cloudRouteSelect');select.innerHTML='';
-  const top=el('familyRouteTopSelect');top.innerHTML='';
+  const top=el('familyRouteTopSelect');if(top)top.innerHTML='';
   const cards=el('familyRouteCards');cards.innerHTML='';
   if(!data||!data.length){
    select.add(new Option('Пока нет облачных маршрутов',''));
-   top.add(new Option('Пока нет сохранённых маршрутов',''));
+   if(top)top.add(new Option('Пока нет сохранённых маршрутов',''));
    cards.innerHTML='<div class="note">Семейная библиотека пока пуста. Создай маршрут и сохрани его в облако.</div>';
    if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
    status('Семейное облако доступно, но маршрутов пока нет.');el('cloudActionFeedback').textContent='Облако доступно, сохранённых маршрутов пока нет.';return;
   }
   data.forEach(r=>{
-   const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));top.add(new Option(label,r.id));
+   const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));if(top)top.add(new Option(label,r.id));
    const card=document.createElement('button');card.type='button';card.className='route-card';
    const title=document.createElement('div');title.className='route-card-title';title.textContent=r.title||'Без названия';
    const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('ru-GB'):null].filter(Boolean).join(' · ')||'Семейный маршрут';
    const action=document.createElement('div');action.className='route-card-action';action.textContent='Открыть маршрут →';
-   card.append(title,meta,action);card.onclick=()=>{select.value=r.id;top.value=r.id;void window.lwLoadCloud();};
+   card.append(title,meta,action);card.onclick=()=>{select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
    cards.appendChild(card);
   });
-  if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
+  if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;if(top)top.value=cloudRouteId;}
   if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
   status('Список обновлён. Семейных маршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. Маршрутов: '+data.length+'.';
   await lwLoadSuggestions();
