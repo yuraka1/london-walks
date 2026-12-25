@@ -390,7 +390,7 @@ function render(){
 }
 
 function toggleVisited(i){if(!stops[i])return;stops[i].visited=!stops[i].visited;save();const next=stops.find(s=>!s.visited);routeActionMessage(stops[i].visited?(next?'Отмечено: '+stops[i].name+'. Следующая: '+next.name+'.':'Все остановки посещены!'):'Отметка снята: '+stops[i].name+'.');}
-function editStop(i){
+async function editStop(i){
  const s=stops[i];if(!s)return;
  const name=prompt('Название остановки',s.name||'');if(name===null)return;
  const address=prompt('Адрес',s.address||'');if(address===null)return;
@@ -398,8 +398,13 @@ function editStop(i){
  const visit=prompt('Время посещения в минутах',s.visitMinutes||'');if(visit===null)return;
  const notes=prompt('Заметки',s.notes||'');if(notes===null)return;
  if(!name.trim()||!address.trim()){alert('Название и адрес не могут быть пустыми.');return}
- s.name=name.trim();s.address=address.trim();s.arrivalTime=arrival.trim();
- s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
+ let coords=null;
+ if(address.trim()!==s.address){
+  try{const response=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(address.trim()+', London, UK'));if(response.ok){const data=await response.json(),feature=data.features&&data.features[0];if(feature&&feature.geometry&&feature.geometry.coordinates){const [lon,lat]=feature.geometry.coordinates;coords={lat,lon};}}}catch(e){}
+  if(!coords){alert('Не удалось найти новый адрес. Координаты оставлены прежними, маршрут не изменён.');return}
+ }
+ s.name=name.trim();s.address=address.trim();if(coords){s.lat=coords.lat;s.lon=coords.lon}
+ s.arrivalTime=arrival.trim();s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
 }
 function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];save()}
 function removeStop(i){stops.splice(i,1);save()}
