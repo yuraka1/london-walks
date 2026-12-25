@@ -98,6 +98,8 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
 <div class="planner" id="routeTools" style="margin-top:10px">
  <div style="font-weight:700;margin-bottom:9px">Инструменты прогулки</div>
+ <button class="secondary" type="button" style="width:100%;margin-bottom:8px" onclick="recommendBestStart()">✦ Подобрать лучший старт автоматически</button>
+ <div id="smartStartResults" style="margin:8px 0" aria-live="polite"></div>
  <div class="row">
   <button class="secondary" type="button" onclick="recalculateRoute()">↻ Пересчитать маршрут</button>
   <button class="secondary" type="button" onclick="optimizeRoute()">⇄ Оптимизировать порядок</button>
@@ -232,6 +234,43 @@ function importRoute(){
   localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'Мой маршрут',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
   save();plannerMessage('Маршрут загружен: '+(data.title||data.city||'Мой маршрут')+'. Прежний маршрут можно вернуть кнопкой выше.');
  }catch(e){plannerMessage('Не удалось импортировать: '+e.message)}
+}
+async function recommendBestStart(){
+ const remaining=stops.filter(s=>!s.visited);
+ const root=document.getElementById('smartStartResults');
+ if(remaining.length<2){root.textContent='Нужно минимум две непосещённые остановки.';return}
+ root.textContent='Сравниваю все возможные точки старта и рассчитываю самый удобный пеший порядок…';
+ try{
+  const locations=remaining.map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
+  if(locations.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)))throw Error('У одной из остановок нет координат.');
+  const response=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:locations,targets:locations,costing:'pedestrian',units:'kilometers'})});
+  if(!response.ok)throw Error('Сервис расчёта маршрутов временно недоступен.');
+  const data=await response.json(),matrix=data.sources_to_targets;
+  if(!Array.isArray(matrix)||matrix.length!==remaining.length)throw Error('Не удалось получить матрицу расстояний.');
+  const candidates=[];
+  for(let start=0;start<remaining.length;start++){
+   const order=[start],used=new Set(order);let total=0,minutes=0,current=start;
+   while(order.length<remaining.length){
+    let best=-1,bestDist=Infinity,bestTime=Infinity;
+    for(let j=0;j<remaining.length;j++){if(used.has(j))continue;const cell=matrix[current]&&matrix[current][j];if(cell&&Number.isFinite(cell.distance)&&cell.distance<bestDist){best=j;bestDist=cell.distance;bestTime=Number(cell.time)||0;}}
+    if(best<0)break;used.add(best);order.push(best);total+=bestDist;minutes+=bestTime;current=best;
+   }
+   if(order.length===remaining.length)candidates.push({order,total,minutes,start});
+  }
+  if(!candidates.length)throw Error('Не удалось построить полный маршрут между остановками.');
+  candidates.sort((a,b)=>a.total-b.total);
+  const best=candidates[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0];
+  window.lwSmartStartOrder=recommended;
+  root.innerHTML='';
+  const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
+  const heading=document.createElement('b');heading.textContent='Рекомендую начать с: '+first.name;
+  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Ориентировочно '+best.total.toFixed(1)+' км между остановками · '+Math.round(best.minutes/60)+' ч '+Math.round(best.minutes%60)+' мин ходьбы. Посещённые остановки сохранены отдельно.';
+  const list=document.createElement('ol');list.style.paddingLeft='22px';recommended.forEach(s=>{const li=document.createElement('li');li.textContent=s.name;list.appendChild(li)});
+  const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Применить рекомендованный порядок';
+  apply.onclick=()=>{const visited=stops.filter(s=>s.visited);stops=[...visited,...recommended];save();root.textContent='Готово. Маршрут начинается с «'+first.name+'». Сохрани изменения в семейное облако, если хочешь синхронизировать их с семьёй.';routeActionMessage('Применён рекомендованный старт: '+first.name+'.')};
+  card.append(heading,details,list,apply);root.appendChild(card);
+  routeActionMessage('Нашёл наиболее короткий порядок обхода по пешему времени между всеми остановками.');
+ }catch(e){root.textContent='Не удалось подобрать старт: '+(e.message||e)}
 }
 async function optimizeRoute(){
  if(stops.length<3){routeActionMessage('Для оптимизации нужно минимум 3 остановки.');return}
