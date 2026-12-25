@@ -179,7 +179,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 
 <div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
 <div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
-<div id="stops"></div>
+<div id="visitProgress" class="planner" style="margin:10px 0" aria-live="polite"></div><div id="stops"></div>
 <div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Для добавления места введи название и адрес. Маршрут строится по пешеходным улицам, когда доступен сервис маршрутизации.</div>
 </div></div>
 </main>
@@ -266,7 +266,8 @@ function navigateToNextStop(){
  if(!navigator.geolocation){routeActionMessage('Геолокация не поддерживается браузером.');return}
  routeActionMessage('Определяю местоположение для навигации…');
  navigator.geolocation.getCurrentPosition(pos=>{
-  const next=stops[0];
+  const next=stops.find(s=>!s.visited);
+  if(!next){routeActionMessage('Все остановки уже посещены.');return}
   const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(pos.coords.latitude+','+pos.coords.longitude)+'&destination='+encodeURIComponent(next.lat+','+next.lon)+'&travelmode=walking';
   window.open(url,'_blank');
   routeActionMessage('Открываю навигацию к первой остановке: '+next.name+'.');
@@ -320,17 +321,20 @@ function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;
 
 function render(){
  document.getElementById('stops').innerHTML='';
+ const done=stops.filter(s=>s.visited).length,remaining=stops.length-done,nextIndex=stops.findIndex(s=>!s.visited),progress=document.getElementById('visitProgress');
+ if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Прогресс прогулки';const c=document.createElement('span');c.textContent=done+' из '+stops.length;head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';info.textContent=remaining?'Следующая: '+stops[nextIndex].name:'Все остановки посещены. Отличная прогулка!';progress.appendChild(info);if(remaining){const next=document.createElement('button');next.style.width='100%';next.textContent='Навигация к следующей остановке';next.onclick=navigateToNextStop;progress.appendChild(next);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}${s.arrivalTime?'<br>Прибытие: '+s.arrivalTime:''}${s.openingHours?'<br>Часы: '+s.openingHours:''}${s.notes?'<br>'+s.notes:''}`);markers.push(m);
   const el=document.createElement('div');el.className='stop';
-  el.innerHTML=`<div class="num">${i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Редактировать" title="Редактировать">✎</button><button class="secondary" aria-label="Вверх">↑</button><button class="secondary" aria-label="Вниз">↓</button><button class="danger" aria-label="Удалить">×</button></div>`;
-  el.querySelector('.name').textContent=s.name;el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
-  const bs=el.querySelectorAll('button');bs[0].onclick=()=>editStop(i);bs[1].onclick=()=>move(i,-1);bs[2].onclick=()=>move(i,1);bs[3].onclick=()=>removeStop(i);
+  el.innerHTML=`<div class="num">${s.visited?'✓':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Посетили" title="Отметить посещённой">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="Редактировать" title="Редактировать">✎</button><button class="secondary" aria-label="Вверх">↑</button><button class="secondary" aria-label="Вниз">↓</button><button class="danger" aria-label="Удалить">×</button></div>`;
+  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
+  const bs=el.querySelectorAll('button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>editStop(i);bs[2].onclick=()=>move(i,-1);bs[3].onclick=()=>move(i,1);bs[4].onclick=()=>removeStop(i);
   document.getElementById('stops').appendChild(el);
  });
 }
 
+function toggleVisited(i){if(!stops[i])return;stops[i].visited=!stops[i].visited;save();const next=stops.find(s=>!s.visited);routeActionMessage(stops[i].visited?(next?'Отмечено: '+stops[i].name+'. Следующая: '+next.name+'.':'Все остановки посещены!'):'Отметка снята: '+stops[i].name+'.');}
 function editStop(i){
  const s=stops[i];if(!s)return;
  const name=prompt('Название остановки',s.name||'');if(name===null)return;
@@ -646,7 +650,7 @@ window.lwImportLegacyRoutes=async()=>{
     if(countError)throw countError;
     if(count>0){skipped++;continue;}
     const routeId=existing[0].id;
-    const rows=route.stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
+    const rows=route.stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited}));
     const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(stopError)throw stopError;
     imported++;continue;
    }
@@ -707,7 +711,7 @@ window.lwLoadCloud=async()=>{
   db.from('route_stops').select('*').eq('route_id',id).order('position')
  ]);
  if(re||se){status('Ошибка загрузки: '+(re||se).message);return}
- const next=stops.map(s=>({name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||''}));
+ const next=stops.map(s=>({name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited}));
  localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
