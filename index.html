@@ -96,6 +96,18 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 </nav>
 <div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
+<div class="planner" id="routeTools" style="margin-top:10px">
+ <div style="font-weight:700;margin-bottom:9px">Инструменты прогулки</div>
+ <div class="row">
+  <button class="secondary" type="button" onclick="recalculateRoute()">↻ Пересчитать маршрут</button>
+  <button class="secondary" type="button" onclick="optimizeRoute()">⇄ Оптимизировать порядок</button>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <button class="secondary" type="button" onclick="routeFromHere()">◎ Маршрут от меня</button>
+  <button class="secondary" type="button" onclick="navigateToNextStop()">➜ К следующей остановке</button>
+ </div>
+ <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Пересчитай маршрут после изменений или начни навигацию от своего местоположения.</div>
+</div>
 </div>
 <div class="right"><div class="section"><h2>Семейное облако</h2></div>
 <div class="planner" id="cloudPanel">
@@ -156,7 +168,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  <textarea id="routeJson" rows="5" placeholder='Вставь сюда JSON маршрута, который я подготовлю'></textarea>
  <button onclick="importRoute()" style="width:100%">Импортировать маршрут</button>
  <button class="secondary" onclick="optimizeRoute()" style="width:100%;margin-top:7px">Оптимизировать порядок остановок</button>
- <button class="secondary" onclick="myLocation()" style="width:100%;margin-top:7px">Я здесь - перестроить от моего местоположения</button>
+ <button class="secondary" onclick="routeFromHere()" style="width:100%;margin-top:7px">Я здесь - перестроить от моего местоположения</button>
  <div id="plannerStatus" class="note" aria-live="polite"></div>
 </div>
 
@@ -217,10 +229,11 @@ function importRoute(){
  }catch(e){plannerMessage('Не удалось импортировать: '+e.message)}
 }
 async function optimizeRoute(){
- if(stops.length<3){plannerMessage('Для оптимизации нужно минимум 3 остановки.');return}
- plannerMessage('Подбираю более короткий порядок пешком…');
+ if(stops.length<3){routeActionMessage('Для оптимизации нужно минимум 3 остановки.');return}
+ if(!confirm('Изменить порядок остановок, чтобы сократить пеший маршрут? Текущий порядок можно будет восстановить только вручную.'))return;
+ routeActionMessage('Подбираю более короткий порядок пешком…');
  try{
-  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
+  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...stops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers'})});
   if(!res.ok)throw Error('Сервис оптимизации временно недоступен.');
   const data=await res.json();
   if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==stops.length)throw Error('Не удалось получить оптимальный порядок.');
@@ -230,17 +243,29 @@ async function optimizeRoute(){
    return match;
   });
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=ordered;save();
-  plannerMessage('Порядок остановок оптимизирован для пешего маршрута. Проверь, подходит ли новый порядок по времени работы и билетам.');
+  routeActionMessage('Порядок оптимизирован. Проверь часы работы и билеты, затем сохрани изменения в семейное облако.');
  }catch(e){plannerMessage(e.message)}
 }
-function myLocation(){
- if(!navigator.geolocation){plannerMessage('Геолокация не поддерживается браузером.');return}
- plannerMessage('Определяю местоположение…');
+function routeActionMessage(message){const el=document.getElementById('routeActionStatus');if(el)el.textContent=message;plannerMessage(message)}
+async function recalculateRoute(){routeActionMessage('Пересчитываю пеший маршрут…');await route();routeActionMessage('Маршрут пересчитан по текущему порядку остановок.');}
+function routeFromHere(){
+ if(!navigator.geolocation){routeActionMessage('Геолокация не поддерживается браузером.');return}
+ routeActionMessage('Определяю местоположение…');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  await route({lat:pos.coords.latitude,lon:pos.coords.longitude});
+  routeActionMessage('Пеший маршрут пересчитан от твоего текущего местоположения. Текущая позиция не добавлена в сохранённые остановки.');
+ },()=>routeActionMessage('Не удалось получить геопозицию. Разреши доступ к местоположению в настройках браузера.'),{enableHighAccuracy:true,timeout:12000});
+}
+function navigateToNextStop(){
+ if(!stops.length){routeActionMessage('В маршруте пока нет остановок.');return}
+ if(!navigator.geolocation){routeActionMessage('Геолокация не поддерживается браузером.');return}
+ routeActionMessage('Определяю местоположение для навигации…');
  navigator.geolocation.getCurrentPosition(pos=>{
-  const here={name:'Моё текущее местоположение',address:'Текущая геопозиция',lat:pos.coords.latitude,lon:pos.coords.longitude};
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[here,...stops];save();
-  plannerMessage('Маршрут пересчитан от твоего текущего местоположения через все остановки. Прежний маршрут можно вернуть кнопкой выше.');
- },()=>plannerMessage('Не удалось получить геопозицию. Проверь разрешение на доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
+  const next=stops[0];
+  const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(pos.coords.latitude+','+pos.coords.longitude)+'&destination='+encodeURIComponent(next.lat+','+next.lon)+'&travelmode=walking';
+  window.open(url,'_blank');
+  routeActionMessage('Открываю навигацию к первой остановке: '+next.name+'.');
+ },()=>routeActionMessage('Не удалось определить местоположение. Проверь разрешение браузера.'),{enableHighAccuracy:true,timeout:12000});
 }
 
 function render(){
@@ -322,7 +347,7 @@ function decodePolyline6(str){
  }
  return points;
 }
-async function route(){
+async function route(origin=null){
  if(line)map.removeLayer(line);
  if(stops.length<2){document.getElementById('distance').textContent='Добавь ещё места';document.getElementById('duration').textContent='';return}
  document.getElementById('distance').textContent='Строю пеший маршрут…';
