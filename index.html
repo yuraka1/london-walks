@@ -273,20 +273,21 @@ async function recommendBestStart(){
  }catch(e){root.textContent='Не удалось подобрать старт: '+(e.message||e)}
 }
 async function optimizeRoute(){
- if(stops.length<3){routeActionMessage('Для оптимизации нужно минимум 3 остановки.');return}
+ const activeStops=stops.filter(s=>!s.visited);
+ if(activeStops.length<3){routeActionMessage('Для оптимизации нужно минимум 3 остановки.');return}
  if(!confirm('Изменить порядок остановок, чтобы сократить пеший маршрут? Текущий порядок можно будет восстановить только вручную.'))return;
  routeActionMessage('Подбираю более короткий порядок пешком…');
  try{
-  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...stops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers'})});
+  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...activeStops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers'})});
   if(!res.ok)throw Error('Сервис оптимизации временно недоступен.');
   const data=await res.json();
-  if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==stops.length)throw Error('Не удалось получить оптимальный порядок.');
+  if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==activeStops.length)throw Error('Не удалось получить оптимальный порядок.');
   const ordered=data.trip.locations.map(loc=>{
-   const match=stops.find(s=>Math.abs(s.lat-loc.lat)<0.00001&&Math.abs(s.lon-loc.lon)<0.00001);
+   const match=activeStops.find(s=>Math.abs(s.lat-loc.lat)<0.00001&&Math.abs(s.lon-loc.lon)<0.00001);
    if(!match)throw Error('Не удалось сопоставить остановки.');
    return match;
   });
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=ordered;save();
+  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[...stops.filter(s=>s.visited),...ordered];save();
   routeActionMessage('Порядок оптимизирован. Проверь часы работы и билеты, затем сохрани изменения в семейное облако.');
  }catch(e){plannerMessage(e.message)}
 }
@@ -351,7 +352,7 @@ async function compareTransport(){
 }
 async function findNearbyPlaces(){
  if(!stops.length){routeExtraMessage('Сначала добавь остановку, рядом с которой искать места.');return}
- const s=stops.find(x=>!x.visited)||stops[0];
+ const s=stops.find(x=>!x.visited);if(!s){routeExtraMessage('Все остановки уже посещены.');return}
  routeExtraMessage('Ищу интересные места в радиусе 700 метров от '+s.name+'…');
  const q='[out:json][timeout:20];(node(around:700,'+s.lat+','+s.lon+')["tourism"];node(around:700,'+s.lat+','+s.lon+')["historic"];node(around:700,'+s.lat+','+s.lon+')["leisure"~"park|garden"];node(around:700,'+s.lat+','+s.lon+')["amenity"~"museum|arts_centre|theatre|cafe|restaurant"];way(around:700,'+s.lat+','+s.lon+')["tourism"];way(around:700,'+s.lat+','+s.lon+')["historic"];);out center tags 35;';
  try{
@@ -457,12 +458,15 @@ function decodePolyline6(str){
 }
 async function route(origin=null){
  if(line)map.removeLayer(line);
- if(stops.length<2){document.getElementById('distance').textContent='Добавь ещё места';document.getElementById('duration').textContent='';return}
- document.getElementById('distance').textContent='Строю пеший маршрут…';
+ const activeStops=stops.filter(s=>!s.visited);
+ if(!activeStops.length){document.getElementById('distance').textContent='Все остановки посещены';document.getElementById('duration').textContent='Добавь новое место, чтобы продолжить';return}
+ if(activeStops.length===1&&!origin){document.getElementById('distance').textContent='1 остановка впереди';document.getElementById('duration').textContent='Маршрут завершится в '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return}
+ if(activeStops.length===1&&origin){document.getElementById('distance').textContent='До следующей остановки';document.getElementById('duration').textContent=activeStops[0].name}
+ else {document.getElementById('distance').textContent='Строю маршрут по оставшимся остановкам…';}
  try{
   const r=await fetch('https://valhalla1.openstreetmap.de/route',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...stops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
+   body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...activeStops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
   });
   if(!r.ok)throw Error('Routing service unavailable');
   const data=await r.json();if(!data.trip||!data.trip.legs)throw Error('No pedestrian route');
@@ -479,11 +483,12 @@ async function route(origin=null){
  }
 }
 function openMaps(){
- if(!stops.length)return;
+ const activeStops=stops.filter(s=>!s.visited);
+ if(!activeStops.length){routeActionMessage('Все остановки уже посещены.');return}
  const base='https://www.google.com/maps/dir/?api=1';
- const origin='&origin='+encodeURIComponent(stops[0].address);
- const destination='&destination='+encodeURIComponent(stops[stops.length-1].address);
- const middle=stops.length>2?'&waypoints='+encodeURIComponent(stops.slice(1,-1).map(s=>s.address).join('|')):'';
+ const origin='&origin='+encodeURIComponent(activeStops[0].address);
+ const destination='&destination='+encodeURIComponent(activeStops[activeStops.length-1].address);
+ const middle=activeStops.length>2?'&waypoints='+encodeURIComponent(activeStops.slice(1,-1).map(s=>s.address).join('|')):'';
  window.open(base+origin+destination+middle+'&travelmode=walking','_blank');
 }
 let lwAppActivated=false;
