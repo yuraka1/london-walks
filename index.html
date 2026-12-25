@@ -358,26 +358,67 @@ async function compareTransport(){
  },()=>routeExtraMessage('Не удалось определить геопозицию. Разреши доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
 }
 async function findNearbyPlaces(){
- if(!stops.length){routeExtraMessage('Сначала добавь остановку, рядом с которой искать места.');return}
- const s=stops.find(x=>!x.visited);if(!s){routeExtraMessage('Все остановки уже посещены.');return}
- routeExtraMessage('Ищу интересные места в радиусе 700 метров от '+s.name+'…');
- const q='[out:json][timeout:20];(node(around:700,'+s.lat+','+s.lon+')["tourism"];node(around:700,'+s.lat+','+s.lon+')["historic"];node(around:700,'+s.lat+','+s.lon+')["leisure"~"park|garden"];node(around:700,'+s.lat+','+s.lon+')["amenity"~"museum|arts_centre|theatre|cafe|restaurant"];way(around:700,'+s.lat+','+s.lon+')["tourism"];way(around:700,'+s.lat+','+s.lon+')["historic"];);out center tags 35;';
+ if(!stops.some(x=>!x.visited)){routeExtraMessage('Сначала добавь остановку в маршрут.');return}
+ const root=document.getElementById('routeExtraResults');
+ root.innerHTML='';
+ const panel=document.createElement('div');panel.className='planner';
+ panel.innerHTML='<b style="display:block;margin-bottom:8px">Найти интересное вдоль маршрута</b><label for="nearbyTheme">Тема</label><select id="nearbyTheme" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="food">Поесть</option><option value="coffee">Кофе и десерты</option><option value="sights">Достопримечательности и история</option><option value="culture">Музеи, галереи и театры</option><option value="shopping">Магазины</option><option value="parks">Парки и красивые места</option><option value="pubs">Пабы и бары</option><option value="all">Всё интересное</option></select><label for="nearbyWhen">Когда планируешь попасть?</label><select id="nearbyWhen" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="0">Сейчас</option><option value="60">Примерно через час</option><option value="120">Примерно через 2 часа</option><option value="180">Примерно через 3 часа</option></select><label for="nearbyDetour">Допустимое отклонение от маршрута</label><select id="nearbyDetour" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="300">До 5 минут пешком</option><option value="600" selected>До 10 минут пешком</option><option value="900">До 15 минут пешком</option><option value="1200">До 20 минут пешком</option></select><button id="nearbySearchButton" style="width:100%">Искать вдоль маршрута</button><div id="nearbySearchStatus" class="note" aria-live="polite" style="margin:8px 0 0"></div></div>';
+ root.appendChild(panel);
+ document.getElementById('nearbySearchButton').onclick=()=>searchAlongRoute();
+}
+async function searchAlongRoute(){
+ const root=document.getElementById('routeExtraResults'),status=document.getElementById('nearbySearchStatus'),button=document.getElementById('nearbySearchButton');
+ if(!root||!status||!button)return;
+ const theme=document.getElementById('nearbyTheme').value,offset=Number(document.getElementById('nearbyWhen').value),detour=Number(document.getElementById('nearbyDetour').value);
+ const category={
+  food:'node["amenity"~"restaurant|fast_food|food_court"];way["amenity"~"restaurant|fast_food|food_court"]',
+  coffee:'node["amenity"~"cafe|ice_cream"];way["amenity"~"cafe|ice_cream"]',
+  sights:'node["tourism"~"attraction|viewpoint|museum|gallery|artwork"];way["tourism"~"attraction|viewpoint|museum|gallery|artwork"];node["historic"];way["historic"]',
+  culture:'node["tourism"~"museum|gallery"];way["tourism"~"museum|gallery"];node["amenity"~"arts_centre|theatre"];way["amenity"~"arts_centre|theatre"]',
+  shopping:'node["shop"];way["shop"]',
+  parks:'node["leisure"~"park|garden"];way["leisure"~"park|garden"];node["tourism"="viewpoint"];way["tourism"="viewpoint"]',
+  pubs:'node["amenity"~"pub|bar"];way["amenity"~"pub|bar"]',
+  all:'node["amenity"~"restaurant|fast_food|cafe|pub|bar|theatre|arts_centre"];way["amenity"~"restaurant|fast_food|cafe|pub|bar|theatre|arts_centre"];node["tourism"];way["tourism"];node["historic"];way["historic"];node["leisure"~"park|garden"];way["leisure"~"park|garden"];node["shop"];way["shop"]'
+ };
+ const active=stops.filter(x=>!x.visited);
+ let path=[];
+ if(line&&line.getLatLngs){const pts=line.getLatLngs();let cumulative=0,last=null;for(const p of pts){if(last)cumulative+=haversine(last.lat,last.lng,p.lat,p.lng);path.push({lat:p.lat,lon:p.lng,at:cumulative});last=p;}}
+ if(path.length<2){path=active.map((p,i)=>({lat:Number(p.lat),lon:Number(p.lon),at:i*1000}));}
+ const targetMetres=offset*75;
+ let startAt=0;while(startAt<path.length-1&&path[startAt].at<targetMetres)startAt++;
+ const future=path.slice(startAt);
+ let samples=[];
+ if(future.length){let lastAt=-Infinity;for(const p of future){if(p.at-lastAt>=850||!samples.length){samples.push(p);lastAt=p.at;}}if(samples.length<8&&future.length)samples.push(future[future.length-1]);}
+ if(!samples.length)samples=active.map(p=>({lat:Number(p.lat),lon:Number(p.lon)}));
+ samples=samples.slice(0,12);
+ const clauses=samples.map(p=>'node(around:'+detour+','+p.lat+','+p.lon+')'+category[theme]+';way(around:'+detour+','+p.lat+','+p.lon+')'+category[theme]).join(';');
+ const query='[out:json][timeout:25];('+clauses+');out center tags 100;';
+ button.disabled=true;button.textContent='Ищу…';status.textContent='Ищу места вдоль оставшегося маршрута. Время прибытия ориентировочное.';
  try{
-  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));if(!res.ok)throw Error('Overpass HTTP '+res.status);
-  const data=await res.json(),root=document.getElementById('routeExtraResults');root.innerHTML='';
-  const candidates=(data.elements||[]).map(e=>({e,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,name:e.tags?.name,type:e.tags?.tourism||e.tags?.historic||e.tags?.amenity||e.tags?.leisure})).filter(x=>x.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&!stops.some(t=>Math.abs(t.lat-x.lat)<.0004&&Math.abs(t.lon-x.lon)<.0004)).map(x=>({...x,distance:haversine(s.lat,s.lon,x.lat,x.lon)})).filter(x=>x.distance<=700).sort((a,b)=>a.distance-b.distance);
-  if(!candidates.length){root.textContent='В радиусе 700 метров не нашёл подходящих объектов с названиями.';return}
-  candidates.slice(0,8).forEach(x=>{
-   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-   const title=document.createElement('b');title.textContent=x.name;
-   const categoryNames={restaurant:'Ресторан',cafe:'Кафе',theatre:'Театр',museum:'Музей',arts_centre:'Арт-центр',park:'Парк',garden:'Сад',attraction:'Достопримечательность',gallery:'Галерея',artwork:'Арт-объект',viewpoint:'Смотровая площадка',castle:'Замок',monument:'Памятник',memorial:'Мемориал',archaeological_site:'Археологическое место',yes:'Интересное место'};
-   const distance=x.distance<1000?Math.round(x.distance)+' м':(x.distance/1000).toFixed(1).replace('.',',')+' км';
-   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(categoryNames[x.type]||'Интересное место')+' · '+distance+' от остановки';
-   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{stops.splice(1,0,{name:x.name,address:x.name+', near '+s.name,lat:x.lat,lon:x.lon});save();add.textContent='Добавлено';add.disabled=true;};
-   card.append(title,meta,add);root.appendChild(card);
+  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));if(!res.ok)throw Error('Поиск временно недоступен');
+  const data=await res.json();
+  const candidates=(data.elements||[]).map(e=>({lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,tags:e.tags||{}})).filter(x=>x.tags.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)).map(x=>({...x,distance:Math.min(...samples.map(p=>haversine(p.lat,p.lon,x.lat,x.lon)))})).filter(x=>x.distance<=detour&&!stops.some(t=>haversine(t.lat,t.lon,x.lat,x.lon)<45));
+  const unique=[...new Map(candidates.map(x=>[x.tags.name+'|'+x.lat.toFixed(4)+'|'+x.lon.toFixed(4),x])).values()].sort((a,b)=>a.distance-b.distance).slice(0,20);
+  const results=document.createElement('div');results.style.marginTop='10px';
+  const arrival=new Date(Date.now()+offset*60000);
+  const when=arrival.toLocaleTimeString('ru-GB',{hour:'2-digit',minute:'2-digit'});
+  const heading=document.createElement('div');heading.className='note';heading.textContent='Ориентир по времени: '+when+'. '+(offset?'Оценка по оставшемуся пешему пути; фактическое время зависит от темпа и остановок.':'По ближайшей части маршрута.');results.appendChild(heading);
+  if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Подходящих мест с данными OpenStreetMap не нашлось. Попробуй увеличить отклонение или выбрать «Всё интересное».';results.appendChild(empty);}
+  const names={restaurant:'Ресторан',fast_food:'Быстро перекусить',food_court:'Фуд-корт',cafe:'Кафе',ice_cream:'Мороженое',pub:'Паб',bar:'Бар',museum:'Музей',gallery:'Галерея',theatre:'Театр',arts_centre:'Арт-центр',park:'Парк',garden:'Сад',viewpoint:'Смотровая площадка',attraction:'Достопримечательность',historic:'Историческое место',shop:'Магазин'};
+  unique.forEach(x=>{
+   const t=x.tags,kind=t.amenity||t.tourism||t.historic||t.leisure||(t.shop?'shop':'place'),card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
+   const title=document.createElement('b');title.textContent=t.name;
+   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(names[kind]||kind)+' · '+Math.round(x.distance)+' м от маршрута';
+   const detail=document.createElement('div');detail.className='note';detail.style.margin='4px 0';detail.textContent=t.opening_hours?'Часы по OpenStreetMap: '+t.opening_hours:'Часы работы не указаны в OpenStreetMap.';
+   const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=kind==='museum'?'Подойдёт, если хочется культурной остановки.':kind==='viewpoint'?'Интересно ради вида и фотографий.':kind==='park'||kind==='garden'?'Хорошее место для короткой прогулки и передышки.':kind==='restaurant'||kind==='cafe'||kind==='pub'?'Вариант для еды или отдыха по пути.':'Может стать дополнительной тематической остановкой.';
+   const rating=document.createElement('div');rating.className='note';rating.style.margin='4px 0';rating.textContent='Рейтинг посетителей для этого места в OpenStreetMap не предоставляется.';
+   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{const pos=stops.findIndex(z=>!z.visited);stops.splice(pos<0?stops.length:pos+1,0,{name:t.name,address:t['addr:full']||[t['addr:street'],t['addr:housenumber'],t['addr:city']].filter(Boolean).join(' ')||t.name+', London',lat:x.lat,lon:x.lon});save();add.textContent='Добавлено';add.disabled=true;};
+   const maps=document.createElement('a');maps.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.name+' '+(t['addr:full']||''));maps.target='_blank';maps.rel='noopener';maps.textContent='Открыть на карте ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
+   card.append(title,meta,detail,why,rating,add,maps);results.appendChild(card);
   });
-  routeActionMessage('Нашёл места поблизости. Данные OpenStreetMap; часы работы нужно проверить отдельно.');
- }catch(e){routeExtraMessage('Сервис поиска мест временно недоступен. Попробуй ещё раз позже.');}
+  root.appendChild(results);status.textContent='Найдено мест: '+unique.length+'. Источник: OpenStreetMap. Доступность и часы стоит перепроверить перед визитом.';
+ }catch(e){status.textContent='Не удалось выполнить поиск: '+(e.message||e)+'. Попробуй ещё раз.';}
+ finally{button.disabled=false;button.textContent='Искать вдоль маршрута';}
 }
 function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dn/2)**2))}
 
