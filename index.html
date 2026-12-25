@@ -615,14 +615,14 @@ window.lwImportLegacyRoutes=async()=>{
     if(count>0){skipped++;continue;}
     const routeId=existing[0].id;
     const rows=route.stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
-    const {error:stopError}=await db.from('route_stops').insert(rows);if(stopError)throw stopError;
+    const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(stopError)throw stopError;
     imported++;continue;
    }
    const payload={owner_id:user.id,family_id:familyId,title:route.title||entry.title,city:route.city||entry.city||null,travel_date:route.date||null,start_time:route.startTime||null,travel_mode:route.travelMode||'walking',visibility:'family'};
    const {data:newRoute,error:insertError}=await db.rpc('create_family_route',{p_family_id:familyId,p_title:payload.title,p_city:payload.city,p_travel_date:payload.travel_date,p_start_time:payload.start_time,p_travel_mode:payload.travel_mode});
    if(insertError)throw insertError;
    const rows=route.stops.map((x,i)=>({route_id:newRoute.id,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
-   const {error:stopError}=await db.from('route_stops').insert(rows);
+   const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:newRoute.id,p_stops:rows.map(({route_id,...stop})=>stop)});
    if(stopError){await db.from('routes').delete().eq('id',newRoute.id);throw stopError;}
    imported++;
   }
@@ -652,14 +652,14 @@ window.lwSaveCloud=async()=>{
    const {owner_id,family_id,...editable}=payload;
    const upd=await db.from('routes').update(editable).eq('id',routeId);if(upd.error)throw upd.error;
    stage('Шаг 3/5: очищаю старые остановки…');
-   const del=await db.from('route_stops').delete().eq('route_id',routeId);if(del.error)throw del.error;
+   /* Existing stops are replaced atomically by the authorised RPC below. */
   }else{
    stage('Шаг 2/5: создаю маршрут в Supabase…');
    const ins=await db.rpc('create_family_route',{p_family_id:familyId,p_title:payload.title,p_city:payload.city,p_travel_date:payload.travel_date,p_start_time:payload.start_time,p_travel_mode:payload.travel_mode});if(ins.error)throw ins.error;routeId=ins.data;
   }
   stage('Шаг 4/5: сохраняю остановки ('+stops.length+')…');
   const rows=stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
-  const inserted=await db.from('route_stops').insert(rows);if(inserted.error)throw inserted.error;
+  const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   stage('Сохранено: '+title+'. Остановок: '+rows.length+'. Обновляю список…');
   await refreshCloud();
