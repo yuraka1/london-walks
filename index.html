@@ -56,7 +56,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Создать семейное пространство</button>
  </div>
  <div id="cloudActions" style="display:none;margin-top:12px">
-  <button onclick="lwSaveCloud()" style="width:100%">Сохранить маршрут в облако</button>
+  <label for="cloudRouteTitle"><b>Название сохраняемого маршрута</b></label>
+  <input id="cloudRouteTitle" placeholder="Например, Edinburgh family trip" style="margin:6px 0 10px">
+  <button id="saveCloudButton" onclick="lwSaveCloud()" style="width:100%">Сохранить маршрут в облако</button>
   <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
   <button class="secondary" onclick="lwRefreshCloud()" style="width:100%;margin-top:7px">↻ Обновить список</button>
  </div>
@@ -417,33 +419,26 @@ window.lwCreateFamily=async()=>{
  await refreshCloud();
 };
 async function refreshCloud(){
- if(!familyId)return;
- status('Загружаю семейные маршруты…');
- const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
- if(error){status('Ошибка загрузки маршрутов: '+error.message);el('familyRouteTopStatus').textContent=error.message;return}
- const select=el('cloudRouteSelect');select.innerHTML='';
- const top=el('familyRouteTopSelect');top.innerHTML='';
- if(!data||!data.length){
-  select.add(new Option('Пока нет облачных маршрутов',''));
-  top.add(new Option('Пока нет сохранённых маршрутов',''));
-  el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
-  status('Облачная библиотека пока пуста.');return
- }
- data.forEach(r=>{
-  const label=r.title+(r.city?' · '+r.city:'');
-  select.add(new Option(label,r.id));top.add(new Option(label,r.id));
- });
- if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
- el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
- status('Семейных маршрутов в облаке: '+data.length+'.');
- await lwLoadSuggestions();
+ if(!familyId){status('Семейное пространство не найдено. Выйди и войди снова.');return}
+ status('Обновляю список семейных маршрутов…');
+ try{
+  const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
+  if(error)throw error;
+  const select=el('cloudRouteSelect');select.innerHTML='';
+  const top=el('familyRouteTopSelect');top.innerHTML='';
+  if(!data||!data.length){
+   select.add(new Option('Пока нет облачных маршрутов',''));
+   top.add(new Option('Пока нет сохранённых маршрутов',''));
+   el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
+   status('Семейное облако доступно, но маршрутов пока нет.');return;
+  }
+  data.forEach(r=>{const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));top.add(new Option(label,r.id));});
+  if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
+  el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
+  status('Список обновлён. Семейных маршрутов: '+data.length+'.');
+  await lwLoadSuggestions();
+ }catch(e){status('Не удалось обновить список: '+(e?.message||e));el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e));}
 }
-window.lwLoadTopCloud=async()=>{
- const id=el('familyRouteTopSelect').value;
- if(!id){el('familyRouteTopStatus').textContent='Сначала выбери маршрут.';return}
- el('cloudRouteSelect').value=id;
- await lwLoadCloud();
-};
 window.lwRefreshCloud=refreshCloud;
 
 async function loadFamilyMembers(){
@@ -528,32 +523,32 @@ window.lwReviewSuggestion=async(id,statusValue)=>{
 };
 
 window.lwSaveCloud=async()=>{
- if(!user||!familyId){status('Сначала войди и создай семейное пространство.');return}
+ const button=el('saveCloudButton');
+ if(!user||!familyId){status('Сначала войди и подключи семейное пространство.');return}
  const stops=JSON.parse(localStorage.getItem('lw-stops')||'[]');
  if(!stops.length){status('В текущем маршруте нет остановок.');return}
  const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
- const title=meta.title||prompt('Название маршрута:', 'Мой маршрут');
- if(!title)return;
- status('Сохраняю маршрут и остановки…');
- const routePayload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
- let routeId=cloudRouteId;
- let routeError=null;
- if(routeId){
-  const {owner_id,family_id,...editableRoute}=routePayload;
-  const upd=await db.from('routes').update(editableRoute).eq('id',routeId);
-  routeError=upd.error;
-  if(!routeError){const del=await db.from('route_stops').delete().eq('route_id',routeId);routeError=del.error}
- }else{
-  const ins=await db.from('routes').insert(routePayload).select('id').single();
-  routeError=ins.error;if(!routeError)routeId=ins.data.id;
- }
- if(routeError){status('Не удалось сохранить маршрут: '+routeError.message);return}
- const rows=stops.map((s,i)=>({route_id:routeId,position:i,name:s.name,address:s.address,latitude:Number.isFinite(Number(s.lat))?Number(s.lat):null,longitude:Number.isFinite(Number(s.lon))?Number(s.lon):null,arrival_time:s.arrivalTime||null,visit_minutes:s.visitMinutes?Number(s.visitMinutes):null,opening_hours:s.openingHours||null,hours_source:s.hoursSource||null,notes:s.notes||null}));
- const insStops=await db.from('route_stops').insert(rows);
- if(insStops.error){status('Маршрут создан, но остановки не сохранились: '+insStops.error.message);return}
- cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
- status('Маршрут «'+title+'» сохранён в Supabase. Остановок: '+rows.length+'.');
- await refreshCloud();
+ const title=(el('cloudRouteTitle').value||meta.title||meta.city||'Мой маршрут').trim();
+ if(!title){status('Введи название маршрута.');el('cloudRouteTitle').focus();return}
+ el('cloudRouteTitle').value=title;button.disabled=true;button.textContent='Сохраняю…';
+ status('Сохраняю «'+title+'» и '+stops.length+' остановок…');
+ try{
+  const payload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
+  let routeId=cloudRouteId;
+  if(routeId){
+   const {owner_id,family_id,...editable}=payload;
+   const upd=await db.from('routes').update(editable).eq('id',routeId);if(upd.error)throw upd.error;
+   const del=await db.from('route_stops').delete().eq('route_id',routeId);if(del.error)throw del.error;
+  }else{
+   const ins=await db.from('routes').insert(payload).select('id').single();if(ins.error)throw ins.error;routeId=ins.data.id;
+  }
+  const rows=stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
+  const inserted=await db.from('route_stops').insert(rows);if(inserted.error)throw inserted.error;
+  cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
+  status('Готово! «'+title+'» сохранён в семейном облаке. Остановок: '+rows.length+'.');
+  await refreshCloud();
+ }catch(err){status('Не удалось сохранить маршрут: '+(err?.message||err));}
+ finally{button.disabled=false;button.textContent='Сохранить маршрут в облако';}
 };
 window.lwLoadCloud=async()=>{
  const id=el('cloudRouteSelect').value;
