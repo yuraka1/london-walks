@@ -16,6 +16,27 @@ Deno.serve(async (req: Request) => {
   if (!apiKey) return json({ error: "GOOGLE_MAPS_API_KEY is not configured in Supabase secrets." }, 500);
 
   try {
+    const authorization = req.headers.get("Authorization") || "";
+    if (!authorization.startsWith("Bearer ")) {
+      return json({ error: "Authentication required." }, 401);
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return json({ error: "Supabase authentication is not configured." }, 500);
+    }
+
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        "apikey": supabaseAnonKey,
+        "Authorization": authorization,
+      },
+    });
+    if (!authResponse.ok) {
+      return json({ error: "A valid signed-in session is required." }, 401);
+    }
+
     const body = await req.json();
     const points = Array.isArray(body.points) ? body.points.slice(0, 5) : [];
     const radius = Math.max(100, Math.min(Number(body.radius) || 600, 2000));
