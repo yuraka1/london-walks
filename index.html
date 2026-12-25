@@ -40,16 +40,24 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 </style></head>
 <body>
 <div id="appShell">
-<header><h1>London Walks</h1><div class="sub">Твоя прогулка. Твои остановки. Твой маршрут.</div></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+ <div><h1>London Walks</h1><div class="sub">Твоя прогулка. Твои остановки. Твой маршрут.</div></div>
+ <div style="position:relative;flex:none">
+  <button class="secondary" id="menuToggle" type="button" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1">☰</button>
+  <div id="accountMenu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(290px,85vw);padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003">
+   <div id="authStatus" class="note" style="margin:0 0 10px">Проверяю подключение…</div>
+   <button id="googleSignIn" onclick="lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Войти через Google</button>
+   <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Выйти</button>
+  </div>
+ </div>
+</header>
 <main>
 <div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
 <button class="secondary" onclick="loadChristmas()" style="width:100%;margin-top:8px">🎄 Загрузить «Рождество с детьми»</button>
 <button class="secondary" onclick="restorePrevious()" style="width:100%;margin-top:6px">↩ Вернуть предыдущий маршрут</button></div>
-<div class="right"><div class="section"><h2>Аккаунт и облако</h2></div>
+<div class="right"><div class="section"><h2>Семейное облако</h2></div>
 <div class="planner" id="cloudPanel">
- <div id="authStatus" class="note" style="margin:4px 0 8px">Проверяю подключение…</div>
- <div class="row"><button id="googleSignIn" onclick="lwSignIn()">Войти через Google</button><button class="secondary" id="googleSignOut" onclick="lwSignOut()" style="display:none">Выйти</button></div>
  <div id="familySetup" style="display:none;margin-top:12px">
   <label for="familyName"><b>Название семейного пространства</b></label>
   <input id="familyName" value="Наша семья" placeholder="Например, Karpenko Family">
@@ -386,6 +394,15 @@ let user=null, familyId=null, familyRole=null, cloudRouteId=localStorage.getItem
 const el=id=>document.getElementById(id);
 function status(t){el('cloudStatus').textContent=t}
 function loginStatus(t){el('loginStatus').textContent=t}
+window.lwToggleAccountMenu=(force)=>{
+ const menu=el('accountMenu'),toggle=el('menuToggle');
+ const open=typeof force==='boolean'?force:menu.style.display==='none';
+ menu.style.display=open?'block':'none';
+ toggle.setAttribute('aria-expanded',String(open));
+};
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#accountMenu')&&!event.target.closest('#menuToggle'))window.lwToggleAccountMenu(false);
+});
 function authUI(){
  el('authStatus').textContent=user?'Выполнен вход: '+(user.email||'Google account')+(familyId?' · семейное пространство подключено':''):'Войди через Google, чтобы синхронизировать маршруты между устройствами.';
  el('googleSignIn').style.display=user?'none':'block';
