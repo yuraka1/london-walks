@@ -275,27 +275,39 @@ function navigateToNextStop(){
 }
 
 
-function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;routeActionMessage(msg)}
+function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
 async function compareTransport(){
  if(!stops.length){routeExtraMessage('Сначала добавь остановку.');return}
  if(!navigator.geolocation){routeExtraMessage('Для сравнения транспорта нужен доступ к геопозиции.');return}
- routeExtraMessage('Определяю местоположение и запрашиваю варианты TfL…');
+ routeExtraMessage('Определяю местоположение и проверяю варианты общественного транспорта…');
  navigator.geolocation.getCurrentPosition(async pos=>{
   const from=pos.coords.latitude+','+pos.coords.longitude,to=stops[0].lat+','+stops[0].lon;
-  const url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(from)+'/to/'+encodeURIComponent(to)+'?mode=walking%2Cpublic-bus%2Ctube%2Coverground%2Cdlr%2Celizabeth-line&journeyPreference=leasttime';
+  const mapsUrl='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode=transit';
+  const root=document.getElementById('routeExtraResults');
   try{
-   const res=await fetch(url);if(!res.ok)throw Error('TfL HTTP '+res.status);
-   const data=await res.json();const journeys=data.journeys||[];
-   const root=document.getElementById('routeExtraResults');root.innerHTML='';
-   if(!journeys.length){root.textContent='TfL не вернул варианты. Попробуй открыть Google Maps для альтернатив.';return}
+   const url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(from)+'/to/'+encodeURIComponent(to)+'?mode=walking%2Cbus%2Ctube%2Coverground%2Cdlr%2Celizabeth-line&journeyPreference=leasttime';
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+   let res;try{res=await fetch(url,{signal:controller.signal});}finally{clearTimeout(timer);}
+   if(!res.ok)throw Error('TfL HTTP '+res.status);
+   const data=await res.json(),journeys=data.journeys||[];
+   root.innerHTML='';
+   if(!journeys.length)throw Error('TfL не вернул варианты');
    journeys.slice(0,4).forEach(j=>{
     const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
     const title=document.createElement('b');title.textContent=(j.duration||'?')+' мин · '+(j.legs||[]).map(l=>l.mode&&l.mode.name==='walking'?'Пешком':(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||l.mode&&l.mode.name||'Транспорт').filter(Boolean).join(' → ');
     const detail=document.createElement('div');detail.className='note';detail.style.margin='6px 0 0';detail.textContent=(j.legs||[]).map(l=>(l.instruction&&l.instruction.summary)||((l.mode&&l.mode.name)||'')+' '+((l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'')).join(' · ');
     card.append(title,detail);root.appendChild(card);
    });
-   routeActionMessage('Варианты транспорта получены от TfL. Время зависит от текущего движения и ожидания.');
-  }catch(e){routeExtraMessage('Не удалось получить маршрут TfL. Возможно, API требует ключ или временно недоступен. Можно открыть Google Maps для сравнения.');}
+   routeActionMessage('Варианты транспорта получены от TfL. Перед выходом проверь изменения движения.');
+  }catch(e){
+   root.innerHTML='';
+   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
+   const title=document.createElement('b');title.textContent='Маршрут общественным транспортом';
+   const detail=document.createElement('div');detail.className='note';detail.textContent='Планировщик TfL не ответил на запрос. Это может происходить, если начало маршрута находится за пределами зоны TfL. Google Maps подберёт метро, автобусы и поезда от вашего текущего местоположения.';
+   const link=document.createElement('a');link.href=mapsUrl;link.target='_blank';link.rel='noopener';link.textContent='Открыть варианты транспорта в Google Maps ↗';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='700';
+   card.append(title,detail,link);root.appendChild(card);
+   routeActionMessage('TfL недоступен для этой точки. Подготовил альтернативу в Google Maps.');
+  }
  },()=>routeExtraMessage('Не удалось определить геопозицию. Разреши доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
 }
 async function findNearbyPlaces(){
