@@ -107,6 +107,11 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <button class="secondary" type="button" onclick="navigateToNextStop()">➜ К следующей остановке</button>
  </div>
  <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Пересчитай маршрут после изменений или начни навигацию от своего местоположения.</div>
+ <div class="row" style="margin-top:8px">
+  <button class="secondary" type="button" onclick="compareTransport()">🚇 Сравнить транспорт</button>
+  <button class="secondary" type="button" onclick="findNearbyPlaces()">✦ Что рядом?</button>
+ </div>
+ <div id="routeExtraResults" style="margin-top:10px"></div>
 </div>
 </div>
 <div class="right"><div class="section"><h2>Семейное облако</h2></div>
@@ -268,6 +273,51 @@ function navigateToNextStop(){
  },()=>routeActionMessage('Не удалось определить местоположение. Проверь разрешение браузера.'),{enableHighAccuracy:true,timeout:12000});
 }
 
+
+function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;routeActionMessage(msg)}
+async function compareTransport(){
+ if(!stops.length){routeExtraMessage('Сначала добавь остановку.');return}
+ if(!navigator.geolocation){routeExtraMessage('Для сравнения транспорта нужен доступ к геопозиции.');return}
+ routeExtraMessage('Определяю местоположение и запрашиваю варианты TfL…');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const from=pos.coords.latitude+','+pos.coords.longitude,to=stops[0].lat+','+stops[0].lon;
+  const url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(from)+'/to/'+encodeURIComponent(to)+'?mode=walking%2Cpublic-bus%2Ctube%2Coverground%2Cdlr%2Celizabeth-line&journeyPreference=leasttime';
+  try{
+   const res=await fetch(url);if(!res.ok)throw Error('TfL HTTP '+res.status);
+   const data=await res.json();const journeys=data.journeys||[];
+   const root=document.getElementById('routeExtraResults');root.innerHTML='';
+   if(!journeys.length){root.textContent='TfL не вернул варианты. Попробуй открыть Google Maps для альтернатив.';return}
+   journeys.slice(0,4).forEach(j=>{
+    const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
+    const title=document.createElement('b');title.textContent=(j.duration||'?')+' мин · '+(j.legs||[]).map(l=>l.mode&&l.mode.name==='walking'?'Пешком':(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||l.mode&&l.mode.name||'Транспорт').filter(Boolean).join(' → ');
+    const detail=document.createElement('div');detail.className='note';detail.style.margin='6px 0 0';detail.textContent=(j.legs||[]).map(l=>(l.instruction&&l.instruction.summary)||((l.mode&&l.mode.name)||'')+' '+((l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'')).join(' · ');
+    card.append(title,detail);root.appendChild(card);
+   });
+   routeActionMessage('Варианты транспорта получены от TfL. Время зависит от текущего движения и ожидания.');
+  }catch(e){routeExtraMessage('Не удалось получить маршрут TfL. Возможно, API требует ключ или временно недоступен. Можно открыть Google Maps для сравнения.');}
+ },()=>routeExtraMessage('Не удалось определить геопозицию. Разреши доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
+}
+async function findNearbyPlaces(){
+ if(!stops.length){routeExtraMessage('Сначала добавь остановку, рядом с которой искать места.');return}
+ routeExtraMessage('Ищу интересные места в радиусе 700 метров от следующей остановки…');
+ const s=stops[0],q='[out:json][timeout:20];(node(around:700,'+s.lat+','+s.lon+')["tourism"];node(around:700,'+s.lat+','+s.lon+')["historic"];node(around:700,'+s.lat+','+s.lon+')["leisure"~"park|garden"];node(around:700,'+s.lat+','+s.lon+')["amenity"~"museum|arts_centre|theatre|cafe|restaurant"];way(around:700,'+s.lat+','+s.lon+')["tourism"];way(around:700,'+s.lat+','+s.lon+')["historic"];);out center tags 35;';
+ try{
+  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));if(!res.ok)throw Error('Overpass HTTP '+res.status);
+  const data=await res.json(),root=document.getElementById('routeExtraResults');root.innerHTML='';
+  const candidates=(data.elements||[]).map(e=>({e,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,name:e.tags?.name,type:e.tags?.tourism||e.tags?.historic||e.tags?.amenity||e.tags?.leisure})).filter(x=>x.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&!stops.some(t=>Math.abs(t.lat-x.lat)<.0004&&Math.abs(t.lon-x.lon)<.0004)).slice(0,12);
+  if(!candidates.length){root.textContent='Поблизости не нашёл подходящих объектов с названиями. Попробуй увеличить радиус позже.';return}
+  candidates.slice(0,8).forEach(x=>{
+   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
+   const title=document.createElement('b');title.textContent=x.name;
+   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(x.type||'Интересное место')+' · около '+Math.round(haversine(s.lat,s.lon,x.lat,x.lon)*1000)+' м от остановки';
+   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{stops.splice(1,0,{name:x.name,address:x.name+', near '+s.name,lat:x.lat,lon:x.lon});save();add.textContent='Добавлено';add.disabled=true;};
+   card.append(title,meta,add);root.appendChild(card);
+  });
+  routeActionMessage('Нашёл места поблизости. Данные OpenStreetMap; часы работы нужно проверить отдельно.');
+ }catch(e){routeExtraMessage('Сервис поиска мест временно недоступен. Попробуй ещё раз позже.');}
+}
+function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dn/2)**2))}
+
 function render(){
  document.getElementById('stops').innerHTML='';
  markers.forEach(m=>map.removeLayer(m));markers=[];
@@ -354,7 +404,7 @@ async function route(origin=null){
  try{
   const r=await fetch('https://valhalla1.openstreetmap.de/route',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
+   body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...stops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
   });
   if(!r.ok)throw Error('Routing service unavailable');
   const data=await r.json();if(!data.trip||!data.trip.legs)throw Error('No pedestrian route');
