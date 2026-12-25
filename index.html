@@ -27,8 +27,19 @@ textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px
 .note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 3px 25px}
 a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 @media(min-width:700px){#map{height:480px}main{padding:20px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.right{min-width:0}}
+#appShell{display:none}.authenticated #appShell{display:block}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;background:#111827;color:#fff}
+.authenticated #loginScreen{display:none}
+.login-card{width:min(100%,420px);text-align:center;padding:34px 26px;background:#1f2937;border:1px solid #374151;border-radius:24px;box-shadow:0 18px 60px #0004}
+.login-mark{width:58px;height:58px;border-radius:18px;margin:0 auto 20px;background:#1d5c4b;display:grid;place-items:center;font-size:21px;font-weight:800;letter-spacing:-1px}
+.login-card h1{font-size:28px;margin:0 0 10px}.login-card p{color:#cbd5e1;line-height:1.5;margin:0 0 24px}
+#loginStatus{color:#cbd5e1;font-size:13px;min-height:20px;margin-bottom:14px}
+#loginGoogle{width:100%;padding:14px;background:#fff;color:#18201d;font-size:15px}
+#loginGoogle:disabled{opacity:.55}
+.login-card small{display:block;color:#9ca3af;line-height:1.45;margin-top:18px}
 </style></head>
 <body>
+<div id="appShell">
 <header><h1>London Walks</h1><div class="sub">Твоя прогулка. Твои остановки. Твой маршрут.</div></header>
 <main>
 <div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
@@ -77,6 +88,17 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Для добавления места введи название и адрес. Маршрут строится по пешеходным улицам, когда доступен сервис маршрутизации.</div>
 </div></div>
 </main>
+</div>
+<section id="loginScreen" aria-live="polite">
+ <div class="login-card">
+  <div class="login-mark">LW</div>
+  <h1>London Walks</h1>
+  <p>Планируй прогулки, сохраняй маршруты и делись ими с семьёй.</p>
+  <div id="loginStatus">Проверяем авторизацию…</div>
+  <button id="loginGoogle" onclick="lwSignIn()" disabled>Продолжить с Google</button>
+  <small>Для использования приложения необходим вход через Google.</small>
+ </div>
+</section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const christmasStops=[
@@ -307,9 +329,14 @@ function openMaps(){
  const middle=stops.length>2?'&waypoints='+encodeURIComponent(stops.slice(1,-1).map(s=>s.address).join('|')):'';
  window.open(base+origin+destination+middle+'&travelmode=walking','_blank');
 }
-render();route();
-refreshRouteLibrary();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+let lwAppActivated=false;
+window.lwActivateApp=()=>{
+ if(lwAppActivated)return;
+ lwAppActivated=true;
+ render();route();refreshRouteLibrary();
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+ setTimeout(()=>map.invalidateSize(),150);
+};
 </script><script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://mvszvfehmexshvolvwnk.supabase.co';
@@ -318,6 +345,7 @@ const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let user=null, familyId=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
 const el=id=>document.getElementById(id);
 function status(t){el('cloudStatus').textContent=t}
+function loginStatus(t){el('loginStatus').textContent=t}
 function authUI(){
  el('authStatus').textContent=user?'Выполнен вход: '+(user.email||'Google account')+(familyId?' · семейное пространство подключено':''):'Войди через Google, чтобы синхронизировать маршруты между устройствами.';
  el('googleSignIn').style.display=user?'none':'block';
@@ -335,9 +363,9 @@ async function loadFamily(){
  if(familyId)await refreshCloud();
 }
 window.lwSignIn=async()=>{
- status('Перенаправляю в Google…');
+ status('Перенаправляю в Google…');loginStatus('Перенаправляем в Google…');el('loginGoogle').disabled=true;
  const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
- if(error)status('Ошибка входа: '+error.message);
+ if(error){status('Ошибка входа: '+error.message);loginStatus('Ошибка входа: '+error.message);el('loginGoogle').disabled=false;}
 };
 window.lwSignOut=async()=>{
  const {error}=await db.auth.signOut();
@@ -409,11 +437,26 @@ window.lwLoadCloud=async()=>{
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);
  location.reload();
 };
-db.auth.onAuthStateChange(async(_event,session)=>{
+let applyingSession=false;
+async function applySession(session){
+ if(applyingSession)return;
+ applyingSession=true;
  user=session?.user||null;
- await loadFamily();
-});
-const {data:{session}}=await db.auth.getSession();
-user=session?.user||null;
-await loadFamily();
+ document.body.classList.toggle('authenticated',!!user);
+ el('loginGoogle').disabled=!!user;
+ if(user){
+  loginStatus('Вход выполнен. Загружаем приложение…');
+  window.lwActivateApp();
+  await loadFamily();
+ }else{
+  familyId=null;
+  authUI();
+  loginStatus('Для использования London Walks войди через Google.');
+ }
+ applyingSession=false;
+}
+db.auth.onAuthStateChange((_event,session)=>{void applySession(session)});
+const {data:{session},error:sessionError}=await db.auth.getSession();
+if(sessionError)loginStatus('Не удалось проверить сессию: '+sessionError.message);
+await applySession(session);
 </script></body></html>
