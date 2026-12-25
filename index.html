@@ -58,9 +58,10 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  <div id="cloudActions" style="display:none;margin-top:12px">
   <label for="cloudRouteTitle"><b>Название сохраняемого маршрута</b></label>
   <input id="cloudRouteTitle" placeholder="Например, Edinburgh family trip" style="margin:6px 0 10px">
-  <button id="saveCloudButton" onclick="lwSaveCloud()" style="width:100%">Сохранить маршрут в облако</button>
+  <button id="saveCloudButton" type="button" style="width:100%">Сохранить маршрут в облако</button>
+  <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Готово к сохранению.</div>
   <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
-  <button class="secondary" onclick="lwRefreshCloud()" style="width:100%;margin-top:7px">↻ Обновить список</button>
+  <button class="secondary" id="refreshCloudButton" type="button" style="width:100%;margin-top:7px">↻ Обновить список</button>
  </div>
  <div id="familyTools" style="display:none;margin-top:14px">
   <h3>Семья и участники</h3>
@@ -420,7 +421,7 @@ window.lwCreateFamily=async()=>{
 };
 async function refreshCloud(){
  if(!familyId){status('Семейное пространство не найдено. Выйди и войди снова.');return}
- status('Обновляю список семейных маршрутов…');
+ status('Обновляю список семейных маршрутов…');el('cloudActionFeedback').textContent='Обновляю список…';
  try{
   const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(error)throw error;
@@ -430,16 +431,26 @@ async function refreshCloud(){
    select.add(new Option('Пока нет облачных маршрутов',''));
    top.add(new Option('Пока нет сохранённых маршрутов',''));
    el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
-   status('Семейное облако доступно, но маршрутов пока нет.');return;
+   status('Семейное облако доступно, но маршрутов пока нет.');el('cloudActionFeedback').textContent='Облако доступно, сохранённых маршрутов пока нет.';return;
   }
   data.forEach(r=>{const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));top.add(new Option(label,r.id));});
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
   el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
-  status('Список обновлён. Семейных маршрутов: '+data.length+'.');
+  status('Список обновлён. Семейных маршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. Маршрутов: '+data.length+'.';
   await lwLoadSuggestions();
- }catch(e){status('Не удалось обновить список: '+(e?.message||e));el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);}
+ }catch(e){status('Не удалось обновить список: '+(e?.message||e));el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);el('cloudActionFeedback').textContent='Ошибка обновления: '+(e?.message||e);}
 }
 window.lwRefreshCloud=refreshCloud;
+const saveButton=el('saveCloudButton');
+const refreshButton=el('refreshCloudButton');
+saveButton.addEventListener('click',()=>{void window.lwSaveCloud().catch(e=>{
+ const message='Ошибка сохранения: '+(e?.message||String(e));
+ el('cloudActionFeedback').textContent=message;status(message);
+});});
+refreshButton.addEventListener('click',()=>{void refreshCloud().catch(e=>{
+ const message='Ошибка обновления: '+(e?.message||String(e));
+ el('cloudActionFeedback').textContent=message;status(message);
+});});
 
 async function loadFamilyMembers(){
  if(!familyId)return;
@@ -531,7 +542,7 @@ window.lwSaveCloud=async()=>{
  const title=(el('cloudRouteTitle').value||meta.title||meta.city||'Мой маршрут').trim();
  if(!title){status('Введи название маршрута.');el('cloudRouteTitle').focus();return}
  el('cloudRouteTitle').value=title;button.disabled=true;button.textContent='Сохраняю…';
- status('Сохраняю «'+title+'» и '+stops.length+' остановок…');
+ status('Сохраняю «'+title+'» и '+stops.length+' остановок…');el('cloudActionFeedback').textContent='Сохраняю '+stops.length+' остановок…';
  try{
   const payload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
   let routeId=cloudRouteId;
@@ -545,7 +556,7 @@ window.lwSaveCloud=async()=>{
   const rows=stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
   const inserted=await db.from('route_stops').insert(rows);if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
-  status('Готово! «'+title+'» сохранён в семейном облаке. Остановок: '+rows.length+'.');
+  status('Готово! «'+title+'» сохранён в семейном облаке. Остановок: '+rows.length+'.');el('cloudActionFeedback').textContent='Сохранено: '+title+'. Остановок: '+rows.length+'.';
   await refreshCloud();
  }catch(err){status('Не удалось сохранить маршрут: '+(err?.message||err));}
  finally{button.disabled=false;button.textContent='Сохранить маршрут в облако';}
