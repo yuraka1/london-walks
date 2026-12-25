@@ -60,6 +60,35 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
   <button class="secondary" onclick="lwRefreshCloud()" style="width:100%;margin-top:7px">↻ Обновить список</button>
  </div>
+ <div id="familyTools" style="display:none;margin-top:14px">
+  <h3>Семья и участники</h3>
+  <div id="familyMembers" class="note">Загружаю участников…</div>
+  <div id="inviteControls" style="margin-top:10px">
+   <label for="inviteEmail"><b>Пригласить по email</b></label>
+   <input id="inviteEmail" type="email" placeholder="name@gmail.com" autocomplete="email">
+   <div class="row" style="margin-top:7px">
+    <select id="inviteRole" style="flex:1;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:white">
+     <option value="member">Участник</option><option value="admin">Администратор</option>
+    </select>
+    <button class="secondary" onclick="lwInviteMember()">Создать приглашение</button>
+   </div>
+   <div id="inviteLinkWrap" style="display:none;margin-top:8px">
+    <input id="inviteLink" readonly aria-label="Ссылка приглашения">
+    <button class="secondary" onclick="lwCopyInvite()" style="width:100%;margin-top:6px">Скопировать ссылку приглашения</button>
+   </div>
+  </div>
+  <div id="familyToolsStatus" class="note" aria-live="polite"></div>
+ </div>
+ <div id="suggestionTools" style="display:none;margin-top:16px">
+  <h3>Предложения участников</h3>
+  <div class="note">Выбери семейный маршрут выше, чтобы предложить новые места или альтернативный вариант.</div>
+  <label for="suggestionTitle"><b>Что предлагаешь?</b></label>
+  <input id="suggestionTitle" placeholder="Например, добавить Natural History Museum">
+  <label for="suggestionMessage" style="display:block;margin-top:8px"><b>Почему стоит добавить?</b></label>
+  <textarea id="suggestionMessage" rows="3" placeholder="Коротко опиши идею, место или альтернативу…"></textarea>
+  <button onclick="lwSubmitSuggestion()" style="width:100%;margin-top:8px">Отправить предложение</button>
+  <div id="suggestionList" style="margin-top:12px"></div>
+ </div>
  <div id="cloudStatus" class="note" aria-live="polite"></div>
 </div>
 <div class="section"><h2>Новый маршрут с ChatGPT</h2></div>
@@ -342,7 +371,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://mvszvfehmexshvolvwnk.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_jim_eAU1qQZBZO7Kt-TYWA_pX8b4j1r';
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let user=null, familyId=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
+let user=null, familyId=null, familyRole=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
 const el=id=>document.getElementById(id);
 function status(t){el('cloudStatus').textContent=t}
 function loginStatus(t){el('loginStatus').textContent=t}
@@ -352,19 +381,22 @@ function authUI(){
  el('googleSignOut').style.display=user?'block':'none';
  el('familySetup').style.display=user&&!familyId?'block':'none';
  el('cloudActions').style.display=user&&familyId?'block':'none';
+ el('familyTools').style.display=user&&familyId?'block':'none';
+ el('suggestionTools').style.display=user&&familyId?'block':'none';
+ el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
 }
 async function loadFamily(){
  familyId=null;
  if(!user){authUI();return}
- const {data,error}=await db.from('family_members').select('family_id').eq('user_id',user.id).limit(1);
+ const {data,error}=await db.from('family_members').select('family_id,role').eq('user_id',user.id).limit(1);
  if(error){status('Не удалось проверить семейное пространство: '+error.message);authUI();return}
- if(data&&data.length)familyId=data[0].family_id;
+ if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;}
  authUI();
- if(familyId)await refreshCloud();
+ if(familyId){await refreshCloud();await loadFamilyMembers();}
 }
 window.lwSignIn=async()=>{
  status('Перенаправляю в Google…');loginStatus('Перенаправляем в Google…');el('loginGoogle').disabled=true;
- const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname+window.location.search}});
  if(error){status('Ошибка входа: '+error.message);loginStatus('Ошибка входа: '+error.message);el('loginGoogle').disabled=false;}
 };
 window.lwSignOut=async()=>{
@@ -391,8 +423,91 @@ async function refreshCloud(){
  data.forEach(r=>select.add(new Option(r.title+(r.city?' · '+r.city:''),r.id)));
  if(cloudRouteId&&data.some(r=>r.id===cloudRouteId))select.value=cloudRouteId;
  status('Семейных маршрутов в облаке: '+data.length+'.');
+ await lwLoadSuggestions();
 }
 window.lwRefreshCloud=refreshCloud;
+
+async function loadFamilyMembers(){
+ if(!familyId)return;
+ const box=el('familyMembers');box.textContent='Загружаю участников…';
+ const {data:members,error}=await db.from('family_members').select('user_id,role,joined_at').eq('family_id',familyId).order('joined_at');
+ if(error){box.textContent='Не удалось загрузить участников: '+error.message;return}
+ if(!members?.length){box.textContent='Пока нет участников.';return}
+ const ids=members.map(m=>m.user_id);
+ const {data:profiles}=await db.from('profiles').select('user_id,email,display_name').in('user_id',ids);
+ const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
+ box.innerHTML='';
+ members.forEach(m=>{
+  const p=byId[m.user_id]||{};
+  const line=document.createElement('div');
+  line.style.cssText='padding:7px 0;border-bottom:1px solid var(--line)';
+  const name=p.display_name||p.email||m.user_id.slice(0,8);
+  line.textContent=name+' · '+({owner:'Владелец',admin:'Администратор',member:'Участник'}[m.role]||m.role)+(m.user_id===user?.id?' · вы':'');
+  box.appendChild(line);
+ });
+}
+window.lwInviteMember=async()=>{
+ const email=el('inviteEmail').value.trim().toLowerCase();
+ const role=el('inviteRole').value;
+ const out=el('familyToolsStatus');out.textContent='';
+ if(!email||!email.includes('@')){out.textContent='Укажи корректный email.';return}
+ const {data:token,error}=await db.rpc('create_family_invite',{p_family_id:familyId,p_email:email,p_role:role});
+ if(error){out.textContent='Не удалось создать приглашение: '+error.message;return}
+ const link=new URL(window.location.pathname,window.location.origin);
+ link.searchParams.set('invite',token);
+ el('inviteLink').value=link.toString();
+ el('inviteLinkWrap').style.display='block';
+ out.textContent='Приглашение для '+email+' создано. Ссылка действует 7 дней и предназначена только для этого email.';
+};
+window.lwCopyInvite=async()=>{
+ const value=el('inviteLink').value;
+ try{await navigator.clipboard.writeText(value);el('familyToolsStatus').textContent='Ссылка скопирована. Отправь её приглашённому участнику.'}
+ catch(e){el('inviteLink').focus();el('inviteLink').select();el('familyToolsStatus').textContent='Ссылка выделена. Скопируй её вручную.'}
+};
+window.lwSubmitSuggestion=async()=>{
+ const routeId=el('cloudRouteSelect').value;
+ const title=el('suggestionTitle').value.trim();
+ const message=el('suggestionMessage').value.trim();
+ if(!routeId){el('suggestionList').textContent='Сначала выбери семейный маршрут из списка.';return}
+ if(!title&&!message){el('suggestionList').textContent='Добавь название идеи или комментарий.';return}
+ const {error}=await db.from('route_suggestions').insert({route_id:routeId,proposed_by:user.id,title:title||'Предложение',message});
+ if(error){el('suggestionList').textContent='Не удалось отправить предложение: '+error.message;return}
+ el('suggestionTitle').value='';el('suggestionMessage').value='';
+ await lwLoadSuggestions();
+};
+window.lwLoadSuggestions=async()=>{
+ const routeId=el('cloudRouteSelect').value;
+ const box=el('suggestionList');
+ if(!routeId){box.textContent='Выбери маршрут из списка.';return}
+ const {data:items,error}=await db.from('route_suggestions').select('id,proposed_by,title,message,status,created_at').eq('route_id',routeId).order('created_at',{ascending:false});
+ if(error){box.textContent='Не удалось загрузить предложения: '+error.message;return}
+ if(!items?.length){box.textContent='Пока нет предложений. Будь первым!';return}
+ const ids=[...new Set(items.map(x=>x.proposed_by))];
+ const {data:profiles}=await db.from('profiles').select('user_id,email,display_name').in('user_id',ids);
+ const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
+ box.innerHTML='';
+ items.forEach(item=>{
+  const card=document.createElement('div');
+  card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0';
+  const heading=document.createElement('strong');heading.textContent=item.title||'Предложение';
+  const author=document.createElement('div');author.className='note';author.textContent=(byId[item.proposed_by]?.display_name||byId[item.proposed_by]?.email||'Участник')+' · '+({pending:'На рассмотрении',accepted:'Принято',rejected:'Отклонено',withdrawn:'Отозвано'}[item.status]||item.status);
+  const body=document.createElement('p');body.textContent=item.message||'';body.style.margin='8px 0';
+  card.append(heading,author,body);
+  if(['owner','admin'].includes(familyRole)&&item.status==='pending'){
+   const actions=document.createElement('div');actions.className='row';
+   const accept=document.createElement('button');accept.textContent='Принять';accept.onclick=()=>lwReviewSuggestion(item.id,'accepted');
+   const reject=document.createElement('button');reject.className='secondary';reject.textContent='Отклонить';reject.onclick=()=>lwReviewSuggestion(item.id,'rejected');
+   actions.append(accept,reject);card.append(actions);
+  }
+  box.append(card);
+ });
+};
+window.lwReviewSuggestion=async(id,statusValue)=>{
+ const {error}=await db.from('route_suggestions').update({status:statusValue,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
+ if(error){el('suggestionList').textContent='Не удалось обновить предложение: '+error.message;return}
+ await lwLoadSuggestions();
+};
+
 window.lwSaveCloud=async()=>{
  if(!user||!familyId){status('Сначала войди и создай семейное пространство.');return}
  const stops=JSON.parse(localStorage.getItem('lw-stops')||'[]');
@@ -442,6 +557,12 @@ async function applySession(session){
  if(applyingSession)return;
  applyingSession=true;
  user=session?.user||null;
+ if(user&&inviteToken&&!window.lwInviteConsumed){
+  window.lwInviteConsumed=true;
+  const {data:joined,error:joinError}=await db.rpc('accept_family_invite',{p_token:inviteToken});
+  if(joinError){loginStatus('Не удалось принять приглашение: '+joinError.message);}
+  else{familyId=joined;history.replaceState({},'',window.location.origin+window.location.pathname);}
+ }
  document.body.classList.toggle('authenticated',!!user);
  el('loginGoogle').disabled=!!user;
  if(user){
@@ -456,6 +577,7 @@ async function applySession(session){
  applyingSession=false;
 }
 db.auth.onAuthStateChange((_event,session)=>{void applySession(session)});
+const inviteToken=new URLSearchParams(window.location.search).get('invite');
 const {data:{session},error:sessionError}=await db.auth.getSession();
 if(sessionError)loginStatus('Не удалось проверить сессию: '+sessionError.message);
 await applySession(session);
