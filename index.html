@@ -56,8 +56,10 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Создать семейное пространство</button>
  </div>
  <div id="cloudActions" style="display:none;margin-top:12px">
-  <label for="cloudRouteTitle"><b>Название сохраняемого маршрута</b></label>
+  <div id="cloudEditMode" role="status" style="font-size:13px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--soft);color:var(--muted)">Режим: новый маршрут</div>
+  <label for="cloudRouteTitle"><b>Название маршрута</b></label>
   <input id="cloudRouteTitle" placeholder="Например, Edinburgh family trip" style="margin:6px 0 10px">
+  <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Создать новый маршрут</button>
   <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Запускаю сохранение…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Сохранить маршрут в облако</button>
   <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Готово к сохранению.</div>
   <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
@@ -540,7 +542,8 @@ window.lwSaveCloud=async()=>{
   const payload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
   let routeId=cloudRouteId;
   if(routeId){
-   stage('Шаг 2/5: обновляю маршрут в Supabase…');
+   if(!confirm('Обновить существующий маршрут «'+title+'»? Его текущий список остановок в облаке будет заменён содержимым редактора.')){stage('Сохранение отменено. Облачный маршрут не изменён.');return;}
+   stage('Шаг 2/5: обновляю маршрут «'+title+'» в Supabase…');
    const {owner_id,family_id,...editable}=payload;
    const upd=await db.from('routes').update(editable).eq('id',routeId);if(upd.error)throw upd.error;
    stage('Шаг 3/5: очищаю старые остановки…');
@@ -572,7 +575,16 @@ window.lwLoadCloud=async()=>{
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);
+ el('cloudRouteTitle').value=route.title||'';
+ el('cloudEditMode').textContent='Режим: редактирование «'+route.title+'»';
  location.reload();
+};
+window.lwStartNewCloudRoute=()=>{
+ cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
+ el('cloudRouteTitle').value='';
+ el('cloudEditMode').textContent='Режим: новый маршрут. Сохранение создаст отдельную запись.';
+ el('cloudActionFeedback').textContent='Новый маршрут готов. Добавь или загрузи остановки и сохрани.';
+ status('Создание нового семейного маршрута.');
 };
 let applyingSession=false;
 async function applySession(session){
