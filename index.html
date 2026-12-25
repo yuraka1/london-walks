@@ -587,9 +587,14 @@ window.lwImportLegacyRoutes=async()=>{
  const button=el('importLegacyRoutesButton'),feedback=el('cloudActionFeedback');
  if(!user||!familyId){feedback.textContent='Сначала войди и подключи семейное пространство.';return}
  if(!confirm('Перенести готовые маршруты из старой библиотеки в семейную базу? Уже перенесённые маршруты с остановками будут пропущены.'))return;
- button.disabled=true;button.textContent='Переношу маршруты…';
+ button.disabled=true;button.textContent='Проверяю доступ…';
  try{
-  feedback.textContent='Загружаю список старых маршрутов…';
+  feedback.textContent='Проверяю членство пользователя в семейном пространстве…';
+  const membership=await db.rpc('is_family_member',{p_family_id:familyId});
+  if(membership.error)throw new Error('Не удалось проверить членство в семье: '+membership.error.message+' (family_id='+familyId+', user_id='+user.id+')');
+  if(membership.data!==true)throw new Error('Supabase не подтверждает членство текущего пользователя в выбранной семье. family_id='+familyId+', user_id='+user.id+'. Проверь family_members.');
+  feedback.textContent='Членство подтверждено. Загружаю список старых маршрутов…';
+  button.textContent='Переношу маршруты…';
   const base='https://raw.githubusercontent.com/yuraka1/london-walks/main/';
   const indexResponse=await fetch(base+'routes/index.json?migration='+Date.now(),{cache:'no-store'});
   if(!indexResponse.ok)throw new Error('Не удалось прочитать старую библиотеку ('+indexResponse.status+').');
