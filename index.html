@@ -37,6 +37,22 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 #loginGoogle{width:100%;padding:14px;background:#fff;color:#18201d;font-size:15px}
 #loginGoogle:disabled{opacity:.55}
 .login-card small{display:block;color:#9ca3af;line-height:1.45;margin-top:18px}
+
+/* Four-screen mobile app navigation */
+.lw-screens{min-height:calc(100vh - 150px);padding-bottom:86px}
+.lw-screen{display:none;max-width:900px;margin:0 auto}
+.lw-screen.active{display:block}
+.lw-screen .section:first-child{margin-top:8px}
+.lw-bottom-nav{position:fixed;z-index:1500;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.lw-tab{background:transparent;color:#68736c;border-radius:12px;padding:8px 3px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600}
+.lw-tab .lw-tab-icon{font-size:19px;line-height:1.1}
+.lw-tab.active{background:#e8f0ec;color:var(--accent)}
+.lw-screen .planner{margin-bottom:12px}
+#screen-route #map{height:48vh;min-height:300px}
+#screen-family #familyTools,#screen-family #suggestionTools{display:block!important}
+#screen-library #cloudPanel{display:block}
+#screen-library #familyTools,#screen-library #suggestionTools{display:none!important}
+@media(min-width:700px){.lw-screens{padding-bottom:90px}.lw-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:12px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0002;padding:8px}.lw-screen{width:100%}}
 </style></head>
 <body>
 <div id="appShell">
@@ -52,6 +68,19 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  </div>
 </header>
 <main>
+
+<div class="lw-screens" id="lwScreens">
+ <section class="lw-screen active" id="screen-route" aria-label="Мой маршрут"></section>
+ <section class="lw-screen" id="screen-library" aria-label="Библиотека"></section>
+ <section class="lw-screen" id="screen-create" aria-label="Создать маршрут"></section>
+ <section class="lw-screen" id="screen-family" aria-label="Семья"></section>
+</div>
+<nav class="lw-bottom-nav" aria-label="Основная навигация">
+ <button class="lw-tab active" type="button" data-screen="route" onclick="lwShowScreen('route')"><span class="lw-tab-icon">⌖</span><span>Маршрут</span></button>
+ <button class="lw-tab" type="button" data-screen="library" onclick="lwShowScreen('library')"><span class="lw-tab-icon">▤</span><span>Библиотека</span></button>
+ <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Создать</span></button>
+ <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Семья</span></button>
+</nav>
 <div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
 <button class="secondary" onclick="loadChristmas()" style="width:100%;margin-top:8px">🎄 Загрузить «Рождество с детьми»</button>
@@ -687,4 +716,58 @@ const inviteToken=new URLSearchParams(window.location.search).get('invite');
 const {data:{session},error:sessionError}=await db.auth.getSession();
 if(sessionError)loginStatus('Не удалось проверить сессию: '+sessionError.message);
 await applySession(session);
+</script>
+<script>
+(function(){
+ function moveScreens(){
+  const screens={route:document.getElementById('screen-route'),library:document.getElementById('screen-library'),create:document.getElementById('screen-create'),family:document.getElementById('screen-family')};
+  if(!screens.route||screens.route.dataset.ready)return;
+  screens.route.dataset.ready='1';
+  const main=document.querySelector('#appShell main');
+  const layout=main.querySelector('.layout');
+  const left=layout&&layout.firstElementChild;
+  const right=layout&&layout.querySelector('.right');
+  if(left)screens.route.appendChild(left);
+  if(right){
+   const children=Array.from(right.children);
+   const cloudHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Семейное облако'));
+   const cloud=right.querySelector('#cloudPanel');
+   if(cloudHeading)screens.library.appendChild(cloudHeading);
+   if(cloud)screens.library.appendChild(cloud);
+   const createHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Новый маршрут с ChatGPT'));
+   const createPlanner=createHeading&&createHeading.nextElementSibling;
+   if(createHeading)screens.create.appendChild(createHeading);
+   if(createPlanner)screens.create.appendChild(createPlanner);
+   const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Сохранённые маршруты семьи'));
+   const savedPlanner=savedHeading&&savedHeading.nextElementSibling;
+   if(savedHeading)screens.library.appendChild(savedHeading);
+   if(savedPlanner)screens.library.appendChild(savedPlanner);
+   const stopsHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Остановки'));
+   if(stopsHeading){
+    let node=stopsHeading;
+    while(node){const next=node.nextElementSibling;screens.route.appendChild(node);node=next;}
+   }
+   const familySetup=cloud&&cloud.querySelector('#familySetup');
+   const familyTools=cloud&&cloud.querySelector('#familyTools');
+   const suggestionTools=cloud&&cloud.querySelector('#suggestionTools');
+   const cloudStatus=cloud&&cloud.querySelector('#cloudStatus');
+   if(familySetup)screens.family.appendChild(familySetup);
+   if(familyTools)screens.family.appendChild(familyTools);
+   if(suggestionTools)screens.family.appendChild(suggestionTools);
+   if(cloudStatus)screens.family.appendChild(cloudStatus);
+  }
+  layout.style.display='block';
+  layout.style.maxWidth='none';
+  layout.style.margin='0';
+  window.dispatchEvent(new Event('resize'));
+ }
+ window.lwShowScreen=function(name){
+  moveScreens();
+  document.querySelectorAll('.lw-screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));
+  document.querySelectorAll('.lw-tab').forEach(b=>{const active=b.dataset.screen===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});
+  if(name==='route')setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScreens,{once:true});else moveScreens();
+})();
 </script></body></html>
