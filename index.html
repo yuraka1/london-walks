@@ -53,6 +53,19 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 #screen-library #cloudPanel{display:block}
 #screen-library #familyTools,#screen-library #suggestionTools{display:none!important}
 @media(min-width:700px){.lw-screens{padding-bottom:90px}.lw-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:12px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0002;padding:8px}.lw-screen{width:100%}}
+
+/* Family route cards and stop editing */
+.route-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 14px}
+.route-card{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #15231a08}
+.route-card:active{transform:scale(.99)}
+.route-card-title{font-size:15px;font-weight:700;line-height:1.3}
+.route-card-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.route-card-action{font-size:12px;color:var(--accent);font-weight:650;margin-top:10px}
+.stop-edit{display:grid;gap:7px;padding:12px;background:#f8faf8;border:1px solid var(--line);border-radius:12px;margin:0 0 10px}
+.stop-edit label{font-size:12px;color:var(--muted);font-weight:600}
+.stop-edit input,.stop-edit textarea{margin:3px 0 0;background:white}
+.stop-edit .row{gap:7px}
+@media(min-width:600px){.route-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <div id="appShell">
@@ -99,7 +112,8 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <button class="secondary" type="button" id="importLegacyRoutesButton" onclick="lwImportLegacyRoutes()" style="width:100%;margin-bottom:8px">Перенести готовые маршруты в семейную базу</button>
   <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Запускаю сохранение…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Сохранить маршрут в облако</button>
   <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Готово к сохранению.</div>
-  <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
+  <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Загружаю семейную библиотеку…</div></div>
+  <select id="cloudRouteSelect" aria-label="Выбранный семейный маршрут" style="display:none"><option value="">Мои семейные маршруты</option></select>
   <button class="secondary" id="refreshCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Обновляю список…';if(typeof window.lwRefreshCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwRefreshCloud();}).catch(function(e){x.textContent='Ошибка обновления: '+(e&&e.message||e);});})()" style="width:100%;margin-top:7px">↻ Обновить список</button>
  </div>
  <div id="familyTools" style="display:none;margin-top:14px">
@@ -235,11 +249,23 @@ function render(){
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}${s.arrivalTime?'<br>Прибытие: '+s.arrivalTime:''}${s.openingHours?'<br>Часы: '+s.openingHours:''}${s.notes?'<br>'+s.notes:''}`);markers.push(m);
   const el=document.createElement('div');el.className='stop';
-  el.innerHTML=`<div class="num">${i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Вверх">↑</button><button class="secondary" aria-label="Вниз">↓</button><button class="danger" aria-label="Удалить">×</button></div>`;
+  el.innerHTML=`<div class="num">${i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Редактировать" title="Редактировать">✎</button><button class="secondary" aria-label="Вверх">↑</button><button class="secondary" aria-label="Вниз">↓</button><button class="danger" aria-label="Удалить">×</button></div>`;
   el.querySelector('.name').textContent=s.name;el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
-  const bs=el.querySelectorAll('button');bs[0].onclick=()=>move(i,-1);bs[1].onclick=()=>move(i,1);bs[2].onclick=()=>removeStop(i);
+  const bs=el.querySelectorAll('button');bs[0].onclick=()=>editStop(i);bs[1].onclick=()=>move(i,-1);bs[2].onclick=()=>move(i,1);bs[3].onclick=()=>removeStop(i);
   document.getElementById('stops').appendChild(el);
  });
+}
+
+function editStop(i){
+ const s=stops[i];if(!s)return;
+ const name=prompt('Название остановки',s.name||'');if(name===null)return;
+ const address=prompt('Адрес',s.address||'');if(address===null)return;
+ const arrival=prompt('Время прибытия (например, 10:30)',s.arrivalTime||'');if(arrival===null)return;
+ const visit=prompt('Время посещения в минутах',s.visitMinutes||'');if(visit===null)return;
+ const notes=prompt('Заметки',s.notes||'');if(notes===null)return;
+ if(!name.trim()||!address.trim()){alert('Название и адрес не могут быть пустыми.');return}
+ s.name=name.trim();s.address=address.trim();s.arrivalTime=arrival.trim();
+ s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
 }
 function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];save()}
 function removeStop(i){stops.splice(i,1);save()}
@@ -408,13 +434,23 @@ async function refreshCloud(){
   if(error)throw error;
   const select=el('cloudRouteSelect');select.innerHTML='';
   const top=el('familyRouteTopSelect');top.innerHTML='';
+  const cards=el('familyRouteCards');cards.innerHTML='';
   if(!data||!data.length){
    select.add(new Option('Пока нет облачных маршрутов',''));
    top.add(new Option('Пока нет сохранённых маршрутов',''));
+   cards.innerHTML='<div class="note">Семейная библиотека пока пуста. Создай маршрут и сохрани его в облако.</div>';
    el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
    status('Семейное облако доступно, но маршрутов пока нет.');el('cloudActionFeedback').textContent='Облако доступно, сохранённых маршрутов пока нет.';return;
   }
-  data.forEach(r=>{const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));top.add(new Option(label,r.id));});
+  data.forEach(r=>{
+   const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));top.add(new Option(label,r.id));
+   const card=document.createElement('button');card.type='button';card.className='route-card';
+   const title=document.createElement('div');title.className='route-card-title';title.textContent=r.title||'Без названия';
+   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('ru-GB'):null].filter(Boolean).join(' · ')||'Семейный маршрут';
+   const action=document.createElement('div');action.className='route-card-action';action.textContent='Открыть маршрут →';
+   card.append(title,meta,action);card.onclick=()=>{select.value=r.id;top.value=r.id;void window.lwLoadCloud();};
+   cards.appendChild(card);
+  });
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
   el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
   status('Список обновлён. Семейных маршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. Маршрутов: '+data.length+'.';
