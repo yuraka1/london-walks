@@ -437,7 +437,7 @@ async function refreshCloud(){
   el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
   status('Список обновлён. Семейных маршрутов: '+data.length+'.');
   await lwLoadSuggestions();
- }catch(e){status('Не удалось обновить список: '+(e?.message||e));el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e));}
+ }catch(e){status('Не удалось обновить список: '+(e?.message||e));el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);}
 }
 window.lwRefreshCloud=refreshCloud;
 
