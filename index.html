@@ -285,7 +285,7 @@ async function optimizeRoute(){
  if(!confirm('Изменить порядок остановок, чтобы сократить пеший маршрут? Текущий порядок можно будет восстановить только вручную.'))return;
  routeActionMessage('Подбираю более короткий порядок пешком…');
  try{
-  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...activeStops.map(s=>({lat:s.lat,lon:s.lon})),...(window.lwSmartStartLoop&&activeStops.length>1?[{lat:activeStops[0].lat,lon:activeStops[0].lon}]:[])],costing:'pedestrian',units:'kilometers'})});
+  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:activeStops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
   if(!res.ok)throw Error('Сервис оптимизации временно недоступен.');
   const data=await res.json();
   if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==activeStops.length)throw Error('Не удалось получить оптимальный порядок.');
@@ -471,7 +471,8 @@ function decodePolyline6(str){
 let routeBuildToken=0;
 async function route(origin=null){
  const buildToken=++routeBuildToken;
- if(line)map.removeLayer(line);
+ map.eachLayer(layer=>{if(layer instanceof L.Polyline && !(layer instanceof L.Polygon))map.removeLayer(layer);});
+ line=null;
  const activeStops=stops.filter(s=>!s.visited);
  if(!activeStops.length){document.getElementById('distance').textContent='Все остановки посещены';document.getElementById('duration').textContent='Добавь новое место, чтобы продолжить';return}
  if(activeStops.length===1&&!origin){document.getElementById('distance').textContent='1 остановка впереди';document.getElementById('duration').textContent='Маршрут завершится в '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return}
@@ -503,7 +504,7 @@ function openMaps(){
  if(!activeStops.length){routeActionMessage('Все остановки уже посещены.');return}
  const base='https://www.google.com/maps/dir/?api=1';
  const origin='&origin='+encodeURIComponent(activeStops[0].address);
- const destination='&destination='+encodeURIComponent(window.lwSmartStartLoop?activeStops[0].address:activeStops[activeStops.length-1].address);
+ const destination='&destination='+encodeURIComponent(activeStops[activeStops.length-1].address);
  const middle=activeStops.length>2?'&waypoints='+encodeURIComponent(activeStops.slice(1,-1).map(s=>s.address).join('|')):'';
  window.open(base+origin+destination+middle+'&travelmode=walking','_blank');
 }
