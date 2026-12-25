@@ -58,10 +58,10 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  <div id="cloudActions" style="display:none;margin-top:12px">
   <label for="cloudRouteTitle"><b>Название сохраняемого маршрута</b></label>
   <input id="cloudRouteTitle" placeholder="Например, Edinburgh family trip" style="margin:6px 0 10px">
-  <button id="saveCloudButton" type="button" onclick="window.lwSaveCloud()" style="width:100%">Сохранить маршрут в облако</button>
+  <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Запускаю сохранение…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Сохранить маршрут в облако</button>
   <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Готово к сохранению.</div>
   <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
-  <button class="secondary" id="refreshCloudButton" type="button" onclick="window.lwRefreshCloud()" style="width:100%;margin-top:7px">↻ Обновить список</button>
+  <button class="secondary" id="refreshCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Обновляю список…';if(typeof window.lwRefreshCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwRefreshCloud();}).catch(function(e){x.textContent='Ошибка обновления: '+(e&&e.message||e);});})()" style="width:100%;margin-top:7px">↻ Обновить список</button>
  </div>
  <div id="familyTools" style="display:none;margin-top:14px">
   <h3>Семья и участники</h3>
