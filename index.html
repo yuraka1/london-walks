@@ -152,6 +152,8 @@ const initial=[
 // Correct Liberty coordinates separately to keep the starter route valid.
 initial[5].lat=51.5133; initial[5].lon=-0.1407;
 let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||initial;
+// Persist the starter route too: cloud saving reads the same localStorage key.
+if(!localStorage.getItem("lw-stops"))localStorage.setItem("lw-stops",JSON.stringify(stops));
 const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let markers=[],line;
