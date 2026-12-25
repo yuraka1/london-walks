@@ -229,7 +229,10 @@ function importRoute(){
    return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||''};
   });
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
-  stops=next;localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'Мой маршрут',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
+  stops=next;
+  cloudRouteId=null;
+  localStorage.removeItem('lw-cloud-route-id');
+  localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'Мой маршрут',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
   save();plannerMessage('Маршрут загружен: '+(data.title||data.city||'Мой маршрут')+'. Прежний маршрут можно вернуть кнопкой выше.');
  }catch(e){plannerMessage('Не удалось импортировать: '+e.message)}
 }
