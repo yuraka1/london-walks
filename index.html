@@ -521,7 +521,7 @@ async function refreshCloud(){
    select.add(new Option('Пока нет облачных маршрутов',''));
    top.add(new Option('Пока нет сохранённых маршрутов',''));
    cards.innerHTML='<div class="note">Семейная библиотека пока пуста. Создай маршрут и сохрани его в облако.</div>';
-   el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
+   if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
    status('Семейное облако доступно, но маршрутов пока нет.');el('cloudActionFeedback').textContent='Облако доступно, сохранённых маршрутов пока нет.';return;
   }
   data.forEach(r=>{
@@ -534,10 +534,10 @@ async function refreshCloud(){
    cards.appendChild(card);
   });
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;top.value=cloudRouteId;}
-  el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
+  if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
   status('Список обновлён. Семейных маршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. Маршрутов: '+data.length+'.';
   await lwLoadSuggestions();
- }catch(e){status('Не удалось обновить список: '+(e?.message||e));el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);el('cloudActionFeedback').textContent='Ошибка обновления: '+(e?.message||e);}
+ }catch(e){status('Не удалось обновить список: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);el('cloudActionFeedback').textContent='Ошибка обновления: '+(e?.message||e);}
 }
 window.lwRefreshCloud=refreshCloud;
 
