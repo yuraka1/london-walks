@@ -60,6 +60,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <label for="cloudRouteTitle"><b>Название маршрута</b></label>
   <input id="cloudRouteTitle" placeholder="Например, Edinburgh family trip" style="margin:6px 0 10px">
   <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Создать новый маршрут</button>
+  <button class="secondary" type="button" id="importLegacyRoutesButton" onclick="lwImportLegacyRoutes()" style="width:100%;margin-bottom:8px">Перенести готовые маршруты в семейную базу</button>
   <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Запускаю сохранение…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Сохранить маршрут в облако</button>
   <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Готово к сохранению.</div>
   <div class="row" style="margin-top:8px"><select id="cloudRouteSelect" style="min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white"><option value="">Мои семейные маршруты</option></select><button class="secondary" onclick="lwLoadCloud()">Загрузить</button></div>
@@ -534,6 +535,50 @@ window.lwReviewSuggestion=async(id,statusValue)=>{
  const {error}=await db.from('route_suggestions').update({status:statusValue,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
  if(error){el('suggestionList').textContent='Не удалось обновить предложение: '+error.message;return}
  await lwLoadSuggestions();
+};
+
+window.lwImportLegacyRoutes=async()=>{
+ const button=el('importLegacyRoutesButton'),feedback=el('cloudActionFeedback');
+ if(!user||!familyId){feedback.textContent='Сначала войди и подключи семейное пространство.';return}
+ if(!confirm('Перенести готовые маршруты из старой библиотеки в семейную базу? Уже перенесённые маршруты с остановками будут пропущены.'))return;
+ button.disabled=true;button.textContent='Переношу маршруты…';
+ try{
+  feedback.textContent='Загружаю список старых маршрутов…';
+  const base='https://raw.githubusercontent.com/yuraka1/london-walks/main/';
+  const indexResponse=await fetch(base+'routes/index.json?migration='+Date.now(),{cache:'no-store'});
+  if(!indexResponse.ok)throw new Error('Не удалось прочитать старую библиотеку ('+indexResponse.status+').');
+  const index=await indexResponse.json();
+  if(!Array.isArray(index.routes)||!index.routes.length)throw new Error('В старой библиотеке нет маршрутов.');
+  let imported=0,skipped=0;
+  for(const entry of index.routes){
+   feedback.textContent='Проверяю «'+entry.title+'»…';
+   const fileResponse=await fetch(base+entry.file+'?migration='+Date.now(),{cache:'no-store'});
+   if(!fileResponse.ok)throw new Error('Не удалось загрузить '+entry.title+'.');
+   const route=await fileResponse.json();
+   if(!Array.isArray(route.stops)||!route.stops.length)throw new Error('В маршруте «'+entry.title+'» нет остановок.');
+   const {data:existing,error:findError}=await db.from('routes').select('id').eq('family_id',familyId).eq('title',route.title||entry.title).is('deleted_at',null).limit(1);
+   if(findError)throw findError;
+   if(existing&&existing.length){
+    const {count,error:countError}=await db.from('route_stops').select('id',{count:'exact',head:true}).eq('route_id',existing[0].id);
+    if(countError)throw countError;
+    if(count>0){skipped++;continue;}
+    const routeId=existing[0].id;
+    const rows=route.stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
+    const {error:stopError}=await db.from('route_stops').insert(rows);if(stopError)throw stopError;
+    imported++;continue;
+   }
+   const payload={owner_id:user.id,family_id:familyId,title:route.title||entry.title,city:route.city||entry.city||null,travel_date:route.date||null,start_time:route.startTime||null,travel_mode:route.travelMode||'walking',visibility:'family'};
+   const {data:newRoute,error:insertError}=await db.from('routes').insert(payload).select('id').single();
+   if(insertError)throw insertError;
+   const rows=route.stops.map((x,i)=>({route_id:newRoute.id,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
+   const {error:stopError}=await db.from('route_stops').insert(rows);
+   if(stopError){await db.from('routes').delete().eq('id',newRoute.id);throw stopError;}
+   imported++;
+  }
+  await refreshCloud();
+  feedback.textContent='Готово. Перенесено: '+imported+'. Уже были в базе: '+skipped+'. Маршруты теперь доступны в семейной библиотеке.';
+ }catch(e){feedback.textContent='Ошибка переноса: '+(e?.message||e);status('Ошибка переноса: '+(e?.message||e));}
+ finally{button.disabled=false;button.textContent='Перенести готовые маршруты в семейную базу';}
 };
 
 window.lwSaveCloud=async()=>{
