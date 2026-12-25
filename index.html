@@ -83,8 +83,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 </nav>
 <div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
 <button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
-<button class="secondary" onclick="loadChristmas()" style="width:100%;margin-top:8px">🎄 Загрузить «Рождество с детьми»</button>
-<button class="secondary" onclick="restorePrevious()" style="width:100%;margin-top:6px">↩ Вернуть предыдущий маршрут</button></div>
+</div>
 <div class="right"><div class="section"><h2>Семейное облако</h2></div>
 <div class="planner" id="cloudPanel">
  <div id="familySetup" style="display:none;margin-top:12px">
@@ -147,13 +146,6 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  <div id="plannerStatus" class="note" aria-live="polite"></div>
 </div>
 
-<div class="section"><h2>Сохранённые маршруты семьи</h2><button class="secondary" onclick="lwRefreshCloud()">↻ Обновить</button></div>
-<div class="planner">
- <p class="note" style="margin:4px 0 8px">Общие маршруты, сохранённые в семейном облаке. Они доступны всем участникам семьи.</p>
- <select id="familyRouteTopSelect" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px"><option value="">Войдите и выберите семейный маршрут</option></select>
- <button onclick="lwLoadTopCloud()" style="width:100%">Загрузить выбранный маршрут</button>
- <div id="familyRouteTopStatus" class="note" aria-live="polite"></div>
-</div>
 <div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
 <div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
 <div id="stops"></div>
@@ -173,84 +165,13 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const christmasStops=[
-{name:"Hamleys",address:"Hamleys, 188-196 Regent Street, London W1B 5BT",lat:51.5129,lon:-0.1395},
-{name:"LEGO Store Leicester Square",address:"3 Swiss Court, London W1D 6AP",lat:51.5107,lon:-0.1308},
-{name:"Covent Garden",address:"Covent Garden Piazza, London WC2E 8RF",lat:51.5117,lon:-0.1220},
-{name:"Shrek's Adventure / SEA LIFE",address:"Riverside Building, County Hall, London SE1 7PB",lat:51.5010,lon:-0.1195},
-{name:"Regent Street Christmas Lights",address:"Regent Street, London W1B, UK",lat:51.5133,lon:-0.1410},
-{name:"Hyde Park Winter Wonderland",address:"Winter Wonderland, Hyde Park, London W2 2UH",lat:51.5075,lon:-0.1657}
-];
-const initial=[
-{name:"St Paul's Cathedral",address:"St Paul's Cathedral, St Paul's Churchyard, London EC4M 8AD",lat:51.5138,lon:-0.0984},
-{name:"One New Change Roof Terrace",address:"One New Change, London EC4M 9AF",lat:51.5136,lon:-0.0955},
-{name:"On Flagship Store",address:"169-173 Regent Street, London W1B 4JQ",lat:51.5131,lon:-0.1419},
-{name:"Gentle Monster",address:"28-29 Argyll Street, London W1F 7TH",lat:51.5148,lon:-0.1401},
-{name:"Carnaby Street",address:"Carnaby Street, London W1F 9PS",lat:51.5135,lon:-0.1391},
-{name:"Liberty London",address:"Regent Street, London W1B 5AH",lat:51.5133,lon:-0.1407}
-];
-// Correct Liberty coordinates separately to keep the starter route valid.
-initial[5].lat=51.5133; initial[5].lon=-0.1407;
-let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||initial;
+let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||[];
 // Persist the starter route too: cloud saving reads the same localStorage key.
 if(!localStorage.getItem("lw-stops"))localStorage.setItem("lw-stops",JSON.stringify(stops));
 const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let markers=[],line;
 function save(){localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
-function loadChristmas(){
- if(!confirm("Загрузить рождественский маршрут? Текущий маршрут будет сохранён, и его можно будет вернуть кнопкой ниже."))return;
- localStorage.setItem("lw-previous-stops",JSON.stringify(stops));
- stops=christmasStops.map(s=>({...s}));save();
-}
-function restorePrevious(){
- const previous=localStorage.getItem("lw-previous-stops");
- if(!previous){alert("Предыдущий маршрут ещё не сохранён.");return}
- stops=JSON.parse(previous);localStorage.removeItem("lw-previous-stops");save();
-}
-
-
-const ROUTE_LIBRARY_URL='https://raw.githubusercontent.com/yuraka1/london-walks/main/routes/index.json';
-let routeLibrary=[];
-function libraryMessage(message){document.getElementById('libraryStatus').textContent=message}
-async function refreshRouteLibrary(){
- const select=document.getElementById('routeLibrarySelect');
- libraryMessage('Синхронизирую библиотеку маршрутов…');
- try{
-  const response=await fetch(ROUTE_LIBRARY_URL+'?v='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw Error('Библиотека пока недоступна ('+response.status+').');
-  const data=await response.json();
-  if(!Array.isArray(data.routes))throw Error('Неверный формат библиотеки.');
-  routeLibrary=data.routes;
-  select.innerHTML='';
-  if(!routeLibrary.length){select.add(new Option('Пока нет сохранённых маршрутов',''));libraryMessage('Библиотека пуста.');return}
-  routeLibrary.forEach(route=>select.add(new Option(route.title+(route.city?' · '+route.city:''),route.id)));
-  libraryMessage('Маршрутов в библиотеке: '+routeLibrary.length+'. Последняя синхронизация: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'.');
- }catch(e){select.innerHTML='<option value="">Не удалось загрузить библиотеку</option>';libraryMessage(e.message)}
-}
-async function loadSelectedLibraryRoute(){
- const id=document.getElementById('routeLibrarySelect').value;
- const entry=routeLibrary.find(r=>r.id===id);
- if(!entry){libraryMessage('Сначала выбери маршрут из списка.');return}
- libraryMessage('Загружаю «'+entry.title+'»…');
- try{
-  const response=await fetch('https://raw.githubusercontent.com/yuraka1/london-walks/main/'+entry.file+'?v='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw Error('Не удалось загрузить файл маршрута.');
-  const data=await response.json();
-  if(!Array.isArray(data.stops)||!data.stops.length)throw Error('В файле нет остановок.');
-  const next=data.stops.map(p=>{
-   if(!p.name||!p.address)throw Error('В маршруте есть остановка без названия или адреса.');
-   const lat=Number(p.lat),lon=Number(p.lon);
-   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Некорректные координаты: '+p.name);
-   return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||''};
-  });
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
-  stops=next;
-  localStorage.setItem('lw-route-meta',JSON.stringify({id:data.id||entry.id,title:data.title||entry.title,city:data.city||entry.city||'',date:data.date||'',startTime:data.startTime||'',travelMode:data.travelMode||'walking'}));
-  save();
-  libraryMessage('Загружен маршрут «'+(data.title||entry.title)+'». Остановок: '+stops.length+'.');
- }catch(e){libraryMessage('Ошибка: '+e.message)}
-}
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
 function copyTripPrompt(){
  const brief=document.getElementById('tripRequest').value.trim();
@@ -410,7 +331,7 @@ let lwAppActivated=false;
 window.lwActivateApp=()=>{
  if(lwAppActivated)return;
  lwAppActivated=true;
- render();route();refreshRouteLibrary();
+ render();route();
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
  setTimeout(()=>map.invalidateSize(),150);
 };
