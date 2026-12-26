@@ -1113,8 +1113,8 @@ window.lwRecordVisit=async(sessionId,index,action,p)=>{
   if(error)throw error;
   if(events?.length){const {error:ev}=await db.from('route_visit_events').update({departed_at:now}).eq('id',events[0].id);if(ev)throw ev;}
   else{const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,session_id:sessionId,departed_at:now,source:'manual',confidence:'low'});if(ev)throw ev;}
-  const {error}=await db.from('route_stops').update({actual_departure_at:now,visited:true}).eq('id',stop.id);
-  if(error)throw error;
+  const {error:stopUpdateError}=await db.from('route_stops').update({actual_departure_at:now,visited:true}).eq('id',stop.id);
+  if(stopUpdateError)throw stopUpdateError;
  }
 };
 window.lwFinishTrackSession=async(sessionId)=>{
