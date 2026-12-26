@@ -8,6 +8,29 @@ alter table public.route_stops
   add column if not exists actual_arrival_at timestamptz,
   add column if not exists actual_departure_at timestamptz;
 
+create table if not exists public.route_days (
+  id uuid primary key default gen_random_uuid(),
+  route_id uuid not null references public.routes(id) on delete cascade,
+  day_number integer not null check (day_number > 0),
+  travel_date date,
+  title text,
+  start_time time,
+  end_time time,
+  time_budget_minutes integer,
+  notes text,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.route_day_stops (
+  id uuid primary key default gen_random_uuid(),
+  day_id uuid not null references public.route_days(id) on delete cascade,
+  stop_id uuid not null references public.route_stops(id) on delete cascade,
+  position integer not null check (position >= 0),
+  planned_arrival time,
+  planned_departure time,
+  status text not null default 'planned',
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.route_track_sessions (
   id uuid primary key default gen_random_uuid(),
   route_id uuid not null references public.routes(id) on delete cascade,
@@ -38,28 +61,6 @@ create table if not exists public.route_visit_events (
   departed_at timestamptz,
   source text not null default 'gps',
   confidence text not null default 'medium',
-  created_at timestamptz not null default now()
-);
-create table if not exists public.route_days (
-  id uuid primary key default gen_random_uuid(),
-  route_id uuid not null references public.routes(id) on delete cascade,
-  day_number integer not null check (day_number > 0),
-  travel_date date,
-  title text,
-  start_time time,
-  end_time time,
-  time_budget_minutes integer,
-  notes text,
-  created_at timestamptz not null default now()
-);
-create table if not exists public.route_day_stops (
-  id uuid primary key default gen_random_uuid(),
-  day_id uuid not null references public.route_days(id) on delete cascade,
-  stop_id uuid not null references public.route_stops(id) on delete cascade,
-  position integer not null check (position >= 0),
-  planned_arrival time,
-  planned_departure time,
-  status text not null default 'planned',
   created_at timestamptz not null default now()
 );
 
@@ -100,6 +101,19 @@ alter table public.route_days enable row level security;
 alter table public.route_day_stops enable row level security;
 
 -- Replace the existing permissive write policies rather than adding overlapping policies.
+drop policy if exists route_track_sessions_select on public.route_track_sessions;
+create policy route_track_sessions_select on public.route_track_sessions
+for select to authenticated using (can_view_route(route_id));
+drop policy if exists route_track_points_select on public.route_track_points;
+create policy route_track_points_select on public.route_track_points
+for select to authenticated using (exists (
+  select 1 from public.route_track_sessions s
+  where s.id = session_id and can_view_route(s.route_id)
+));
+drop policy if exists route_visit_events_select on public.route_visit_events;
+create policy route_visit_events_select on public.route_visit_events
+for select to authenticated using (can_view_route(route_id));
+
 drop policy if exists route_track_sessions_insert on public.route_track_sessions;
 create policy route_track_sessions_insert on public.route_track_sessions
 for insert to authenticated with check (user_id = (select auth.uid()) and can_edit_route(route_id));
@@ -172,6 +186,26 @@ create policy route_day_stops_delete on public.route_day_stops
 for delete to authenticated using (exists (
   select 1 from public.route_days d where d.id = day_id and can_edit_route(d.route_id)
 ));
+
+-- Keep privileged helper/trigger functions out of the anonymous Data API.
+revoke execute on function public.accept_family_invite(text) from public, anon;
+revoke execute on function public.can_edit_route(uuid) from public, anon;
+revoke execute on function public.can_manage_family(uuid) from public, anon;
+revoke execute on function public.can_view_route(uuid) from public, anon;
+revoke execute on function public.create_family_invite(uuid,text,text) from public, anon;
+revoke execute on function public.create_family(text) from public, anon;
+revoke execute on function public.create_family_route(uuid,text,text,date,time,text) from public, anon;
+revoke execute on function public.is_family_member(uuid) from public, anon;
+revoke execute on function public.guard_route_scope() from public, anon, authenticated;
+revoke execute on function public.sync_profile_from_auth() from public, anon, authenticated;
+grant execute on function public.accept_family_invite(text) to authenticated;
+grant execute on function public.can_edit_route(uuid) to authenticated;
+grant execute on function public.can_manage_family(uuid) to authenticated;
+grant execute on function public.can_view_route(uuid) to authenticated;
+grant execute on function public.create_family_invite(uuid,text,text) to authenticated;
+grant execute on function public.create_family(text) to authenticated;
+grant execute on function public.create_family_route(uuid,text,text,date,time,text) to authenticated;
+grant execute on function public.is_family_member(uuid) to authenticated;
 
 grant select,insert,update on public.route_track_sessions to authenticated;
 grant select,insert on public.route_track_points to authenticated;
