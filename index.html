@@ -58,6 +58,14 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .finish-mode button{background:white;color:var(--ink);border:1px solid var(--line);min-height:44px}
 .finish-mode button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
 
+.stop.off .name,.stop.off .addr{color:var(--muted)}
+.stop-state{font-size:12px;color:var(--muted);margin-top:4px}
+button.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px}
+#passedCard:empty{display:none}
+#passedCard .planner{border-color:var(--accent);margin:0 0 12px}
+.passed-row{padding:10px 0;border-top:1px solid var(--line)}
+.passed-row .finish-mode{margin-top:6px}.passed-row .finish-mode button{padding:10px 6px;font-size:12.5px}
+
 /* Family route cards and stop editing */
 .route-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 14px}
 .route-card{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #15231a08}
@@ -102,7 +110,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span></div>
+<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span></div>
 <button id="openMapsButton" onclick="openMaps()" style="width:100%">Open route in Google Maps ↗</button>
 <div id="mapsAppChoice" style="display:none;margin-top:8px">
  <div id="mapsAppLabel" class="note" style="margin:0 2px 6px">Open directions in</div>
@@ -240,9 +248,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,att
 let markers=[],line;
 // Finish mode is an explicit setting: 'last' ends at the last stop, 'loop' returns to the start.
 let finishMode=localStorage.getItem('lw-finish-mode')==='loop'?'loop':'last';
-function activeStopsNow(){return stops.filter(s=>!s.visited)}
-// The walk starts at the first visited stop, or at the first stop when nothing is visited yet.
-function walkStart(){return stops.find(s=>s.visited)||stops[0]||null}
+// A stop is still ahead unless it was visited, skipped, or passed without an answer yet ('unsure').
+function isAhead(s){return !s.visited&&!s.skip}
+function activeStopsNow(){return stops.filter(isAhead)}
+// The walk starts at the first visited stop, or at the first stop ahead when nothing is visited yet.
+function walkStart(){return stops.find(s=>s.visited)||stops.find(isAhead)||null}
 // The stop to return to after the remaining stops, or null when the walk ends at the last one.
 function loopEnd(){const start=walkStart(),active=activeStopsNow();return finishMode==='loop'&&start&&active.some(s=>s!==start)?start:null}
 function showFinishMode(){
@@ -281,7 +291,7 @@ function finishText(){
  if(!stops.length)return finishMode==='loop'?'The walk will return to its start.':'The walk will finish at the last stop.';
  const end=loopEnd(),active=activeStopsNow();
  if(end)return 'The walk returns to “'+end.name+'”.';
- return active.length?'The walk finishes at “'+active[active.length-1].name+'”.':'All stops visited.';
+ return active.length?'The walk finishes at “'+active[active.length-1].name+'”.':'No stops left to visit.';
 }
 // Where a new stop adds the least walking. legs(a,b) returns the distance between two stops.
 function cheapestInsertIndex(newStop,active,legs){
@@ -367,7 +377,7 @@ async function recommendBestStart(){
   const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Apply recommended order';
   apply.onclick=()=>{
    if(!sameActiveStops(remaining)){root.textContent='The stops have changed since this was calculated. Find the best starting point again.';return}
-   stops=[...stops.filter(s=>s.visited),...recommended];save();
+   stops=[...stops.filter(s=>!isAhead(s)),...recommended];save();
    root.textContent='';routeActionMessage('Recommended order applied. '+finishText()+' Save changes to the family cloud to sync them.');
   };
   card.append(heading,details,list,apply);root.appendChild(card);
@@ -388,7 +398,7 @@ async function optimizeRoute(){
   if(order.length!==points.length||new Set(order).size!==points.length||order.some(i=>!points[i]))throw Error('Could not retrieve an optimised order.');
   if(!sameActiveStops(active))throw Error('The stops changed during the calculation. Try again.');
   const ordered=order.filter(i=>i<active.length).map(i=>active[i]);
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[...stops.filter(s=>s.visited),...ordered];save();
+  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[...stops.filter(s=>!isAhead(s)),...ordered];save();
   routeActionMessage('Stop order optimised. '+finishText()+' Check opening hours and tickets, then save changes to the family cloud.');
  }catch(e){routeActionMessage(e.message||String(e))}
 }
@@ -405,8 +415,8 @@ function routeFromHere(){
 }
 function navigateToNextStop(){
  if(!stops.length){routeActionMessage('There are no stops in this route yet.');return}
- const next=stops.find(s=>!s.visited)||(finishMode==='loop'&&stops.length>1?walkStart():null);
- if(!next){routeActionMessage('All stops have been visited.');return}
+ const next=stops.find(isAhead)||(finishMode==='loop'&&stops.length>1?walkStart():null);
+ if(!next){routeActionMessage('There are no stops left to visit.');return}
  // Opened straight from the tap: Safari blocks windows opened after waiting for GPS.
  window.open(directionsUrl([next]),'_blank');
  routeActionMessage('Opening navigation in '+mapsAppName()+': '+next.name+'.');
@@ -415,8 +425,8 @@ function navigateToNextStop(){
 
 function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
 async function compareTransport(){
- const target=stops.find(s=>!s.visited);
- if(!target){routeExtraMessage(stops.length?'All stops have been visited.':'Add a stop first.');return}
+ const target=stops.find(isAhead);
+ if(!target){routeExtraMessage(stops.length?'There are no stops left to visit.':'Add a stop first.');return}
  if(!navigator.geolocation){routeExtraMessage('Location access is required to compare transport options.');return}
  routeExtraMessage('Getting your location and checking public transport options…');
  navigator.geolocation.getCurrentPosition(async pos=>{
@@ -450,7 +460,7 @@ async function compareTransport(){
  },()=>routeExtraMessage('Could not determine your location. Allow location access.'),{enableHighAccuracy:true,timeout:12000});
 }
 async function findNearbyPlaces(){
- if(!stops.some(x=>!x.visited)){routeExtraMessage('Add a stop to the route first.');return}
+ if(!stops.some(isAhead)){routeExtraMessage('Add a stop to the route first.');return}
  const root=document.getElementById('routeExtraResults');
  root.innerHTML='';
  const panel=document.createElement('div');panel.className='planner';
@@ -473,7 +483,7 @@ async function searchAlongRoute(){
   pubs:['bar','pub','wine_bar'],
   all:['restaurant','cafe','tourist_attraction','museum','art_gallery','park','bar','shopping_mall']
  };
- const active=stops.filter(x=>!x.visited);
+ const active=activeStopsNow();
  let path=[];
  if(line&&line.getLatLngs){const pts=line.getLatLngs();let cumulative=0,last=null;for(const p of pts){if(last)cumulative+=haversine(last.lat,last.lng,p.lat,p.lng);path.push({lat:p.lat,longitude:p.lng,at:cumulative});last=p;}}
  if(path.length<2)path=active.map((p,i)=>({lat:Number(p.lat),longitude:Number(p.lon),at:i*1000}));
@@ -537,18 +547,22 @@ function stopPopup(s,i){
 }
 function render(){
  document.getElementById('stops').innerHTML='';
- const done=stops.filter(s=>s.visited).length,remaining=stops.length-done,nextIndex=stops.findIndex(s=>!s.visited),progress=document.getElementById('visitProgress');
- if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length;head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'All stops visited. Head back to '+back.name+'.':stops.length?'All stops visited. Great walk!':'Add your first stop to plan a walk.';progress.appendChild(info);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}}
+ const done=stops.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=stops.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
+ if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.appendChild(info);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
   const el=document.createElement('div');el.className='stop';
-  el.innerHTML=`<div class="num">${s.visited?'✓':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="Edit" title="Edit">✎</button><button class="secondary" aria-label="Move up">↑</button><button class="secondary" aria-label="Move down">↓</button><button class="danger" aria-label="Delete">×</button></div>`;
+  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="Edit" title="Edit">✎</button><button class="secondary" aria-label="Move up">↑</button><button class="secondary" aria-label="Move down">↓</button><button class="danger" aria-label="Delete">×</button></div>`;
+  if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
+  if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
-  const bs=el.querySelectorAll('button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>editStop(i);bs[2].onclick=()=>move(i,-1);bs[3].onclick=()=>move(i,1);bs[4].onclick=()=>removeStop(i);
+  const bs=el.querySelectorAll('.actions button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>editStop(i);bs[2].onclick=()=>move(i,-1);bs[3].onclick=()=>move(i,1);bs[4].onclick=()=>removeStop(i);
   document.getElementById('stops').appendChild(el);
  });
  lwWalkRefreshStops();
+ // Keep an open question in step with the list; ask what is still open once nothing is left.
+ if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
 }
 
 
@@ -560,9 +574,9 @@ function lwWalkRefreshStops(){
  const sel=document.getElementById('lwWalkStopSelect');if(!sel)return;
  // Keep the chosen stop when the order changes; otherwise suggest the next unvisited one.
  let chosen=stops.indexOf(lwWalkSelectedStop);
- if(chosen<0)chosen=Math.max(0,stops.findIndex(s=>!s.visited));
+ if(chosen<0)chosen=Math.max(0,stops.findIndex(isAhead));
  sel.innerHTML='';
- stops.forEach((st,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(st.visited?'✓ ':'')+(i+1)+'. '+st.name;sel.appendChild(o);});
+ stops.forEach((st,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(st.visited?'✓ ':st.skip==='unsure'?'? ':st.skip?'– ':'')+(i+1)+'. '+st.name;sel.appendChild(o);});
  if(stops.length)lwWalkSelect(chosen);
  const active=!!lwWalkSession;
  document.getElementById('lwWalkArrive').disabled=!active||!stops.length;
@@ -579,7 +593,7 @@ function lwAttachWalkGps(){
   lwWalkSetGps('GPS ±'+Math.round(c.accuracy)+' m');
   const point={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,recordedAt:new Date(pos.timestamp||now).toISOString()};
   if(lwWalkLastPoint){const d=haversine(lwWalkLastPoint.lat,lwWalkLastPoint.lon,point.lat,point.lon);if(d>3&&d<500)lwWalkDistanceM+=d;}
-  lwWalkLastPoint=point;
+  lwWalkLastPoint=point;watchForPassed(point);
   const de=document.getElementById('lwWalkDistance');if(de)de.textContent=(lwWalkDistanceM/1000).toFixed(1)+' km';
   if(now-lwWalkLastWrite>=10000){lwWalkLastWrite=now;try{await window.lwSaveTrackPoint(lwWalkSession,point);}catch(e){lwWalkMessage('GPS received, but could not sync the point: '+(e.message||e));}}
   let nearest=null,nearestD=Infinity;
@@ -641,7 +655,7 @@ async function lwWalkArrive(){
   let pos=null;
   if(lwWalkLastPoint)pos=lwWalkLastPoint;
   await window.lwRecordVisit(lwWalkSession,i,'arrive',pos);
-  st.actualArrivalAt=new Date().toISOString();st.visited=false;save();lwWalkRefreshStops();
+  st.actualArrivalAt=new Date().toISOString();st.visited=false;st.skip='';save();passedBefore(st);
   lwWalkMessage('Arrival recorded: '+st.name+'. When you\'re ready to leave, tap “Continue”.');
  }catch(e){lwWalkMessage('Could not record arrival: '+(e.message||e));}
 }
@@ -650,10 +664,10 @@ async function lwWalkLeave(){
  const i=lwWalkSelectedIndex(),st=stops[i];if(!st)return;
  try{
   await window.lwRecordVisit(lwWalkSession,i,'depart',lwWalkLastPoint);
-  st.visited=true;st.actualDepartureAt=new Date().toISOString();save();lwWalkRefreshStops();
-  const next=stops.findIndex(x=>!x.visited);
+  st.visited=true;st.skip='';st.actualDepartureAt=new Date().toISOString();save();passedBefore(st);
+  const next=stops.findIndex(isAhead);
   if(next>=0)lwWalkSelect(next);
-  lwWalkMessage('Visit saved: '+st.name+'. '+(next>=0?'Next stop: '+stops[next].name:'All stops visited!'));
+  lwWalkMessage('Visit saved: '+st.name+'. '+(next>=0?'Next stop: '+stops[next].name:'No stops left.'));
  }catch(e){lwWalkMessage('Could not record departure: '+(e.message||e));}
 }
 async function lwFinishWalk(){
@@ -667,6 +681,7 @@ async function lwFinishWalk(){
   document.getElementById('lwWalkBadge').textContent='Finished';
   document.getElementById('lwWalkStart').disabled=false;
   lwWalkSetGps('Recording stopped');lwWalkMessage('Walk finished. GPS track and visit check-ins saved to the family cloud.');
+  if(unsureStops().length)showPassed({scroll:true});
   lwWalkRefreshStops();
  }catch(e){b.disabled=false;lwWalkMessage('Could not finish session: '+(e.message||e));}
 }
@@ -677,7 +692,17 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 
-function toggleVisited(i){if(!stops[i])return;stops[i].visited=!stops[i].visited;save();const next=stops.find(s=>!s.visited);routeActionMessage(stops[i].visited?(next?'Marked as visited: '+stops[i].name+'. Next: '+next.name+'.':'All stops visited!'):'Visit mark removed: '+stops[i].name+'.');}
+function toggleVisited(i){
+ const s=stops[i];if(!s)return;
+ s.visited=!s.visited;s.skip='';s.markedAt=s.visited?new Date().toISOString():'';
+ // Removing the mark also takes back the question it raised.
+ if(!s.visited&&passed?.at===s&&passed.gap){passed.gap.forEach(x=>{if(x.skip==='unsure')x.skip=''});closePassed();}
+ save();
+ const next=stops.find(isAhead);
+ routeActionMessage(s.visited?(next?'Marked as visited: '+s.name+'. Next: '+next.name+'.':'No stops left to visit.'):'Visit mark removed: '+s.name+'.');
+ if(s.visited)passedBefore(s);
+ void startPassedWatch();
+}
 async function editStop(i){
  const s=stops[i];if(!s)return;
  const name=prompt('Stop name',s.name||'');if(name===null)return;
@@ -780,7 +805,7 @@ async function route(origin=null){
  line=null;
  const distance=document.getElementById('distance'),duration=document.getElementById('duration');
  const activeStops=activeStopsNow(),end=loopEnd();
- if(!activeStops.length){distance.textContent=stops.length?'All stops visited':'No stops yet';duration.textContent=stops.length?'Add another place to continue':'Add a place to start';return true}
+ if(!activeStops.length){distance.textContent=stops.length?'No stops left':'No stops yet';duration.textContent=stops.length?'Add another place to continue':'Add a place to start';return true}
  const points=[...(origin?[origin]:[]),...activeStops,...(end?[end]:[])];
  if(points.length===1){distance.textContent='1 stop remaining';duration.textContent='Route ends at '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return true}
  distance.textContent='Building route for remaining stops…';duration.textContent='Walking';
@@ -809,16 +834,145 @@ async function route(origin=null){
 }
 function openMaps(){
  const activeStops=activeStopsNow(),end=loopEnd();
- if(!activeStops.length){routeActionMessage(stops.length?'All stops have been visited.':'There are no stops in this route yet.');return}
+ if(!activeStops.length){routeActionMessage(stops.length?'There are no stops left to visit.':'There are no stops in this route yet.');return}
  window.open(directionsUrl(end?[...activeStops,end]:activeStops),'_blank');
 }
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline support is unavailable:',e)));
 window.addEventListener('online',()=>{if(lwAppActivated&&!line)route();});
+// ---- Stops that were passed without a mark ----
+// Being further along suggests a visit but does not prove it, so the app asks once.
+let passed=null; // {at, waiting}: the stop the person is at; waiting = only suspected from GPS
+let passedNear=null,passedWatch=null,passedChoices=new Map();
+function unsureStops(){return stops.filter(s=>!s.visited&&s.skip==='unsure')}
+// Stops still ahead that come before this one. 'keep' marks those the person plans to return to.
+function skippedOver(at){const index=stops.indexOf(at);return index<0?[]:stops.slice(0,index).filter(s=>isAhead(s)&&!s.keep)}
+function passedBefore(at){
+ const gap=skippedOver(at);if(!gap.length)return false;
+ suggestAnswers(gap,at);
+ gap.forEach(s=>{s.skip='unsure'});
+ passed={at,waiting:false,gap};save();showPassed({scroll:true});
+ return true;
+}
+function lastMark(except=null){
+ let best=null;
+ stops.forEach(s=>{if(!s.visited||s===except)return;const time=Date.parse(s.actualDepartureAt||s.markedAt||s.actualArrivalAt||'');if(Number.isFinite(time)&&(!best||time>best.time))best={stop:s,time};});
+ return best;
+}
+// Preselects an answer when the time since the last mark makes one of them likely.
+function suggestAnswers(gap,at){
+ passedChoices=new Map();
+ const mark=lastMark(at);if(!mark||Date.now()-mark.time>18*3600000)return;
+ const elapsed=(Date.now()-mark.time)/60000,walk=(a,b)=>haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon))*1.3/75,stay=s=>Math.min(Number(s.visitMinutes)||20,20);
+ const path=[mark.stop,...gap,at];
+ const all=path.slice(1).reduce((n,s,i)=>n+walk(path[i],s),0)+gap.reduce((n,s)=>n+stay(s),0);
+ gap.forEach(s=>{
+  if(elapsed>=all)passedChoices.set(s,'visited');
+  else if(elapsed<walk(mark.stop,s)*.7+walk(s,at)*.7+Math.min(stay(s),5))passedChoices.set(s,'skipped');
+ });
+}
+function applyAnswers(answers){
+ const changed=[];
+ answers.forEach((choice,s)=>{
+  if(!stops.includes(s)||s.visited)return;
+  s.visited=choice==='visited';s.skip=choice==='skipped'?'skipped':'';s.keep=choice==='later';changed.push(s);
+ });
+ passedChoices=new Map();
+ if(!unsureStops().length)passed=null;
+ save();showPassed();
+ if(changed.length)routeActionMessage('Answers saved. '+finishText()+(lwWalkSession?'':' Save changes to the family cloud to sync them.'));
+ // During a recorded walk marks go to the cloud at once, like other check-ins.
+ if(lwWalkSession&&changed.length&&window.lwSaveStopProgress)window.lwSaveStopProgress(changed).catch(e=>lwWalkMessage('Answers are saved on this device but not in the cloud yet: '+(e.message||e)));
+}
+function closePassed(){passed=null;passedChoices=new Map();document.getElementById('passedCard').innerHTML='';}
+function showPassed({scroll=false}={}){
+ const root=document.getElementById('passedCard'),waiting=!!passed?.waiting;root.innerHTML='';
+ const list=waiting?skippedOver(passed.at):unsureStops();
+ if(!list.length){if(waiting)passed=null;return}
+ const button=(text,cls,click)=>{const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=click;return b};
+ const card=document.createElement('div');card.className='planner';
+ const title=document.createElement('b');title.textContent=waiting?'You seem to be at '+passed.at.name+'.':passed?.at?'You\'re at '+passed.at.name+'.':'Some stops need an answer.';
+ const note=document.createElement('div');note.className='note';note.style.margin='4px 0 8px';note.textContent=list.length===1?'Did you visit this stop?':'Did you visit these stops?';
+ card.append(title,note);
+ // Any answer to a suspected position also confirms it.
+ const confirm=()=>{if(passed?.waiting){skippedOver(passed.at).forEach(s=>{s.skip='unsure'});passed.waiting=false;}};
+ list.forEach(s=>{
+  const line=document.createElement('div');line.className='passed-row';
+  const name=document.createElement('div');name.className='name';name.textContent=s.name;
+  const options=document.createElement('div');options.className='row finish-mode';options.setAttribute('role','group');options.setAttribute('aria-label',s.name);
+  [['visited','Visited'],['skipped','Skipped'],['later','Going later']].forEach(([value,label])=>{
+   const b=button(label,'',()=>{passedChoices.set(s,value);[...options.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));done.disabled=false;});
+   b.setAttribute('aria-pressed',String(passedChoices.get(s)===value));options.appendChild(b);
+  });
+  line.append(name,options);card.appendChild(line);
+ });
+ const done=button('Save answers','',()=>{const answers=new Map([...passedChoices].filter(([s])=>list.includes(s)));confirm();applyAnswers(answers);});
+ done.style.cssText='width:100%;margin-top:8px';done.disabled=!list.some(s=>passedChoices.has(s));card.appendChild(done);
+ const links=document.createElement('div');links.style.cssText='display:flex;flex-wrap:wrap;gap:0 22px;justify-content:center;margin-top:4px';
+ const all=value=>()=>{confirm();applyAnswers(new Map(list.map(s=>[s,value])));};
+ if(list.length>3)links.append(button('All visited','link',all('visited')),button('All skipped','link',all('skipped')));
+ if(waiting)links.append(button('I\'m not there','link',()=>{passed.at.notHereAt=Date.now();localStorage.setItem('lw-stops',JSON.stringify(stops));closePassed();}));
+ links.append(button('Ask me later','link',()=>{const was=passed?.waiting;confirm();if(was)save();closePassed();routeActionMessage('The route continues from here. The app will ask again at the end of the walk.');}));
+ card.appendChild(links);
+ root.appendChild(card);
+ if(scroll)card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function putBack(i){const s=stops[i];if(!s)return;s.skip='';s.keep=true;save();routeActionMessage('Back in the route: '+s.name+'.');}
+function skipStop(i){const s=stops[i];if(!s)return;s.skip='skipped';save();const next=stops.find(isAhead);routeActionMessage('Skipped: '+s.name+'. '+(next?'Next: '+next.name+'.':'No stops left to visit.')+' You can put it back from the list.');}
+function progressActions(nextIndex,remaining){
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:22px;justify-content:center;margin-top:4px';
+ const add=(text,click)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=text;b.onclick=click;row.appendChild(b)};
+ if(remaining>1)add('I\'m further along',findMeOnRoute);
+ add('Skip this stop',()=>skipStop(nextIndex));
+ return row;
+}
+// The closest stop still ahead within the given distance.
+function stopNear(point,metres){
+ let best=null,bestD=Infinity;
+ stops.forEach(s=>{const d=haversine(point.lat,point.lon,Number(s.lat),Number(s.lon));if(d<bestD){bestD=d;best=s;}});
+ return best&&bestD<=metres&&isAhead(best)?best:null;
+}
+function findMeOnRoute(){
+ if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
+ routeActionMessage('Getting your location…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const at=stopNear({lat:pos.coords.latitude,lon:pos.coords.longitude},150);
+  if(!at){routeActionMessage('No remaining stop within 150 m of you. Mark the last stop you visited in the list instead.');return}
+  if(!passedBefore(at))routeActionMessage(at===stops.find(isAhead)?'You are at your next stop: '+at.name+'.':'You are at '+at.name+'.');
+ },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000,maximumAge:15000});
+}
+// Suggests that stops were passed: at once when the app is opened next to a later stop,
+// otherwise after two minutes nearby, so that walking past does not raise the question.
+function watchForPassed(point,justOpened=false){
+ if(passed||point.accuracy>80)return;
+ const at=stopNear(point,60);
+ if(!at){passedNear=null;return}
+ if(passedNear?.at!==at)passedNear={at,since:Date.now()};
+ if(!justOpened&&Date.now()-passedNear.since<120000)return;
+ if(at.notHereAt&&Date.now()-at.notHereAt<3*3600000)return;
+ const gap=skippedOver(at);if(!gap.length)return;
+ suggestAnswers(gap,at);passed={at,waiting:true};showPassed();
+}
+// Runs only during a walk that has begun today, and only where location access was already
+// given, so opening the app never brings up a permission request by itself.
+async function startPassedWatch(){
+ if(passedWatch!==null||lwWalkSession||document.visibilityState!=='visible'||!lwAppActivated||!navigator.geolocation)return;
+ const mark=lastMark();if(!mark||Date.now()-mark.time>18*3600000||activeStopsNow().length<2)return;
+ try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}catch(e){return}
+ if(passedWatch!==null||document.visibilityState!=='visible')return;
+ let first=true;
+ passedWatch=navigator.geolocation.watchPosition(pos=>{
+  const c=pos.coords;watchForPassed({lat:c.latitude,lon:c.longitude,accuracy:c.accuracy},first);
+  if(c.accuracy<=80)first=false;
+ },error=>{if(error.code===1)stopPassedWatch();},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+function stopPassedWatch(){if(passedWatch!==null)navigator.geolocation.clearWatch(passedWatch);passedWatch=null;passedNear=null;}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void startPassedWatch();else stopPassedWatch();});
+
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
  if(lwAppActivated)return;
  lwAppActivated=true;
- showFinishMode();showMapsApp();render();route();
+ showFinishMode();showMapsApp();render();route();void startPassedWatch();
  setTimeout(()=>map.invalidateSize(),150);
 };
 </script><script>
@@ -1117,7 +1271,7 @@ window.lwSaveCloud=async()=>{
   stage('Step 4/5: saving stops ('+stops.length+')…');
   // Stop IDs and actual visit timestamps are preserved by the incremental upsert RPC.
   const stopIds=await resolveStopIds(routeId,stops);
-  const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
+  const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
   const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
@@ -1135,7 +1289,7 @@ window.lwLoadCloud=async()=>{
   db.from('route_stops').select('*').eq('route_id',id).order('position')
  ]);
  if(re||se){status('Loading error: '+(re||se).message);return}
- const next=stops.map(s=>({id:s.id,name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
+ const next=stops.map(s=>({id:s.id,name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,skip:s.visited?'':s.skip_status||'',actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
  localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
@@ -1254,7 +1408,7 @@ window.lwRecordVisit=async(sessionId,index,action,p)=>{
  const local=stops[index],stop=(rs||[]).find(x=>x.id===local?.id)||(rs||[]).find(x=>x.name===local?.name&&x.address===local?.address);if(!stop)throw new Error('Stop not found in the cloud route. Save your route changes first.');
  const now=new Date().toISOString();
  if(action==='arrive'){
-  const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false}).eq('id',stop.id);
+  const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false,skip_status:null}).eq('id',stop.id);
   if(error)throw error;
   const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,stop_name:stops[index]?.name||null,stop_address:stops[index]?.address||null,session_id:sessionId,arrived_at:now,source:'manual',confidence:p?'high':'medium'});
   if(ev)throw ev;
@@ -1263,8 +1417,17 @@ window.lwRecordVisit=async(sessionId,index,action,p)=>{
   if(error)throw error;
   if(events?.length){const {error:ev}=await db.from('route_visit_events').update({departed_at:now}).eq('id',events[0].id);if(ev)throw ev;}
   else{const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,stop_name:stops[index]?.name||null,stop_address:stops[index]?.address||null,session_id:sessionId,departed_at:now,source:'manual',confidence:'low'});if(ev)throw ev;}
-  const {error:stopUpdateError}=await db.from('route_stops').update({actual_departure_at:now,visited:true}).eq('id',stop.id);
+  const {error:stopUpdateError}=await db.from('route_stops').update({actual_departure_at:now,visited:true,skip_status:null}).eq('id',stop.id);
   if(stopUpdateError)throw stopUpdateError;
+ }
+};
+window.lwSaveStopProgress=async(list)=>{
+ if(!cloudRouteId)return;
+ const ids=await resolveStopIds(cloudRouteId,stops);
+ for(const s of list){
+  const id=ids[stops.indexOf(s)];if(!id)continue;
+  const {error}=await db.from('route_stops').update({visited:!!s.visited,skip_status:s.visited?null:s.skip||null}).eq('id',id);
+  if(error)throw error;
  }
 };
 window.lwFinishTrackSession=async(sessionId)=>{
@@ -1274,12 +1437,12 @@ window.lwFinishTrackSession=async(sessionId)=>{
 
 window.lwPersistDayPlan=async(days)=>{
  if(!user||!cloudRouteId)throw new Error('Save the trip to the family cloud first.');
- const {data:routeStops,error:loadError}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
- if(loadError)throw loadError;
+ const stopIds=await resolveStopIds(cloudRouteId,stops);
+ if(days.some(day=>day.stopIndexes.some(idx=>!stopIds[idx])))throw new Error('Save your route changes first, then save the plan.');
  const payload=days.map(day=>({
   day_number:day.dayNumber,travel_date:day.date||null,title:day.title||('Day '+day.dayNumber),
   start_time:day.startTime||'10:00',end_time:day.endTime||'18:00',time_budget_minutes:day.timeBudgetMinutes||480,
-  stops:day.stopIndexes.map((idx,position)=>({stop_id:routeStops[idx]?.id,position,planned_arrival:day.arrivals?.[position]||null,status:'planned'})).filter(x=>x.stop_id)
+  stops:day.stopIndexes.map((idx,position)=>({stop_id:stopIds[idx],position,planned_arrival:day.arrivals?.[position]||null,status:'planned'}))
  }));
  const {data,error}=await db.rpc('replace_route_day_plan',{p_route_id:cloudRouteId,p_days:payload});
  if(error)throw error;
