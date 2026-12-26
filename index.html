@@ -96,6 +96,10 @@ button.late-option[aria-pressed=true]{border-color:var(--accent);background:#e8f
 .late-option small{display:block;font-size:12.5px;font-weight:400;color:#56605a;margin-top:2px}.late-time{text-align:right;flex:none}.late-option .late-time small{color:var(--accent);font-weight:600}.late-option .late-time small.bad{color:#963b2b}
 .late-route{font-size:13px;line-height:1.7;padding:4px 2px 0;color:#46524b}.late-route div{display:flex;gap:12px}.late-route span:first-child{width:48px;flex:none}
 .late-links{display:flex;flex-wrap:wrap;gap:0 22px;justify-content:center;margin-top:4px}
+.transport{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.transport .note{margin:5px 0 10px}
+a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
+#rainCard:empty,#planCard:empty{display:none}.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plan-grid button{min-height:48px}.plan-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #cfdde8}.plan-row button{min-height:44px}#rainCard .planner,#planCard .planner{background:#eef4f9;border-color:#bfd3e2;margin:0 0 12px}#rainCard .note,#planCard .note{margin:4px 0 8px;color:#445663}
+.rain-facts{font-size:13px;line-height:1.5;color:#2f3f4a}.rain-facts .link{padding:4px 6px;min-height:32px}.rain-credit{font-size:11.5px!important;margin-bottom:0!important}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* Family route cards and stop editing */
@@ -149,7 +153,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
+<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="planCard" aria-live="polite"></div><div id="rainCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
@@ -226,6 +230,7 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="smartStartResults" aria-live="polite"></div>
  <button class="secondary" type="button" onclick="optimizeRoute()">Optimise stop order</button>
  <button class="secondary" type="button" onclick="routeFromHere()">Show the route from my location</button>
+ <button class="secondary" type="button" onclick="checkRain()">Check the rain forecast</button>
 </div></details>
 <details class="more" id="walkRecorder"><summary>Record this walk</summary><div class="more-body">
 <div class="planner" id="liveWalkPanel" style="margin-top:10px">
@@ -238,9 +243,9 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. The route must be saved to the family cloud first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
 </div>
 </div></details>
-<details class="more" id="aroundRoute"><summary>Nearby places and transport</summary><div class="more-body">
+<details class="more" id="aroundRoute"><summary>Nearby places</summary><div class="more-body">
  <button class="secondary" type="button" onclick="findNearbyPlaces()">Find places along the route</button>
- <button class="secondary" type="button" onclick="compareTransport()">Compare public transport</button>
+ <button class="secondary" type="button" onclick="openPlanB()">Plan B for bad weather</button>
  <div id="routeExtraResults"></div>
 </div></details>
 <div class="note">Changes are saved on this device. Save the route in Library to share it with your family.</div>
@@ -453,41 +458,6 @@ function routeFromHere(){
  },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000});
 }
 function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
-async function compareTransport(){
- const target=stops.find(isAhead);
- if(!target){routeExtraMessage(stops.length?'There are no stops left to visit.':'Add a stop first.');return}
- if(!navigator.geolocation){routeExtraMessage('Location access is required to compare transport options.');return}
- routeExtraMessage('Getting your location and checking public transport options…');
- navigator.geolocation.getCurrentPosition(async pos=>{
-  const from=pos.coords.latitude+','+pos.coords.longitude,to=target.lat+','+target.lon;
-  const mapsUrl=directionsUrl([target],'transit');
-  const root=document.getElementById('routeExtraResults');
-  try{
-   const url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(from)+'/to/'+encodeURIComponent(to)+'?mode=walking%2Cbus%2Ctube%2Coverground%2Cdlr%2Celizabeth-line&journeyPreference=leasttime';
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
-   let res;try{res=await fetch(url,{signal:controller.signal});}finally{clearTimeout(timer);}
-   if(!res.ok)throw Error('TfL HTTP '+res.status);
-   const data=await res.json(),journeys=data.journeys||[];
-   root.innerHTML='';
-   if(!journeys.length)throw Error('TfL returned no options');
-   journeys.slice(0,4).forEach(j=>{
-    const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-    const title=document.createElement('b');title.textContent=(j.duration||'?')+' min · '+(j.legs||[]).map(l=>l.mode&&l.mode.name==='walking'?'Walking':(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||l.mode&&l.mode.name||'Transport').filter(Boolean).join(' → ');
-    const detail=document.createElement('div');detail.className='note';detail.style.margin='6px 0 0';detail.textContent=(j.legs||[]).map(l=>(l.instruction&&l.instruction.summary)||((l.mode&&l.mode.name)||'')+' '+((l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'')).join(' · ');
-    card.append(title,detail);root.appendChild(card);
-   });
-   routeActionMessage('Transport options received from TfL. Check for service changes before setting off.');
-  }catch(e){
-   root.innerHTML='';
-   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-   const title=document.createElement('b');title.textContent='Public transport route';
-   const detail=document.createElement('div');detail.className='note';detail.textContent='The TfL journey planner did not respond. This can happen if the route starts outside the TfL area. '+mapsAppName()+' can find Underground, bus and train options from your current location.';
-   const link=externalLink(document.createElement('a'),mapsUrl);link.textContent='View public transport options in '+mapsAppName()+' ↗';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='700';
-   card.append(title,detail,link);root.appendChild(card);
-   routeActionMessage('TfL is unavailable for this location. An alternative is ready in '+mapsAppName()+'.');
-  }
- },()=>routeExtraMessage('Could not determine your location. Allow location access.'),{enableHighAccuracy:true,timeout:12000});
-}
 async function findNearbyPlaces(){
  if(!stops.some(isAhead)){routeExtraMessage('Add a stop to the route first.');return}
  const root=document.getElementById('routeExtraResults');
@@ -589,7 +559,7 @@ function stopMenu(s,i){
 function render(){
  document.getElementById('stops').innerHTML='';
  const done=stops.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=stops.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
- if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
+ if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
@@ -944,10 +914,11 @@ function showPassed({scroll=false}={}){
 function putBack(i){const s=stops[i];if(!s)return;s.skip='';s.keep=true;save();routeActionMessage('Back in the route: '+s.name+'.');}
 function skipStop(i){const s=stops[i];if(!s)return;s.skip='skipped';save();const next=stops.find(isAhead);routeActionMessage('Skipped: '+s.name+'. '+(next?'Next: '+next.name+'.':'No stops left to visit.')+' You can put it back from the list.');}
 function progressActions(nextIndex,remaining){
- const row=document.createElement('div');row.style.cssText='display:flex;gap:22px;justify-content:center;margin-top:4px';
+ const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;margin-top:4px';
  const add=(text,click)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=text;b.onclick=click;row.appendChild(b)};
  if(remaining>1)add('I\'m further along',findMeOnRoute);
  add('Skip this stop',()=>skipStop(nextIndex));
+ add('By transport?',checkTransport);
  return row;
 }
 // The closest stop still ahead within the given distance.
@@ -1052,9 +1023,9 @@ function whereNow(){
 function timeline(from,{list=from.list,stay=new Map(),free=from.free}={}){
  let point=from.point,time=free;
  return list.map(stop=>{
-  const eta=time+(point?walkMinutes(point,stop)*MIN:0),begin=hasSetTime(stop)?Math.max(eta,clockMs(stop.arrivalTime)):eta;
+  const left=time,eta=time+(point?walkMinutes(point,stop)*MIN:0),begin=hasSetTime(stop)?Math.max(eta,clockMs(stop.arrivalTime)):eta;
   time=begin+(stay.get(stop)??stayMinutes(stop))*MIN;point=stop;
-  return {stop,eta};
+  return {stop,eta,left,begin,leave:time};
  });
 }
 function lateBy(rows,stop){const row=rows.find(r=>r.stop===stop);return row?(row.eta-clockMs(stop.arrivalTime))/MIN:NaN}
@@ -1106,7 +1077,7 @@ function lateText(minutes){const n=Math.round(minutes/5)*5;return n<=0?'on time'
 function changeWithUndo(change,title,note){
  const before=stops.map(s=>({s,copy:{...s}}));
  change();late=null;save();
- lateDone={before,title,note,after:JSON.stringify(stops)};showLate();
+ lateDone={before,title,note,after:JSON.stringify(stops)};refreshTimes();
 }
 function undoLate(){
  const {before}=lateDone;lateDone=null;
@@ -1125,7 +1096,7 @@ function showLate(){
   if(lateShown==='done:'+lateDone.title)return;
   lateShown='done:'+lateDone.title;root.innerHTML='';
   const card=make('div','planner late-done'),links=make('div','late-links');
-  links.append(button('Undo','link',undoLate),button('Close','link',()=>{lateDone=null;showLate()}));
+  links.append(button('Undo','link',undoLate),button('Close','link',()=>{lateDone=null;refreshTimes()}));
   card.append(make('b','',lateDone.title),make('div','note',lateDone.note),links);root.appendChild(card);return;
  }
  const found=findLate();
@@ -1200,7 +1171,7 @@ function refreshTimes(){
  if(!lwAppActivated)return;
  const line=document.getElementById('setTimeLine'),text=setTimeLine();
  if(line&&line.textContent!==text){line.textContent=text;line.style.display=text?'':'none';}
- showLate();
+ showLate();showRain();void loadForecast();
 }
 setInterval(()=>{if(document.visibilityState==='visible')refreshTimes()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshTimes()});
@@ -1251,6 +1222,262 @@ function stopForm(s){
  editForm={stop:s,node:form};return form;
 }
 function editStop(i){const s=stops[i];if(!s)return;openStop=s;stopForm(s);render();}
+
+// ---- Walk or transport to the next stop ----
+let transport=null; // {stop, node}: the answer stays in the card while the list is redrawn
+function londonNow(){return Date.parse(new Date().toLocaleString('sv-SE',{timeZone:'Europe/London'}).replace(' ','T')+'Z')}
+async function walkFrom(point,stop){
+ try{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{
+   const r=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[{lat:point.lat,lon:point.lon},{lat:Number(stop.lat),lon:Number(stop.lon)}],costing:'pedestrian',units:'kilometers'})});
+   const minutes=Number((await r.json()).trip?.summary?.time)/60;if(Number.isFinite(minutes))return minutes;
+  }finally{clearTimeout(timer);}
+ }catch(e){}
+ return walkMinutes(point,stop);
+}
+// The journey that arrives first, counted from now, so that waiting is included.
+async function fastestJourney(point,stop){
+ const url='https://api.tfl.gov.uk/Journey/JourneyResults/'+encodeURIComponent(point.lat+','+point.lon)+'/to/'+encodeURIComponent(stop.lat+','+stop.lon)+'?mode=walking%2Cbus%2Ctube%2Coverground%2Cdlr%2Celizabeth-line&journeyPreference=leasttime';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('TfL HTTP '+r.status);
+  const rides=((await r.json()).journeys||[]).filter(j=>(j.legs||[]).some(l=>l.mode?.id!=='walking'));
+  return rides.map(j=>({legs:j.legs,minutes:(Date.parse(j.arrivalDateTime+'Z')-londonNow())/MIN,outside:j.legs.filter(l=>l.mode?.id==='walking').reduce((n,l)=>n+(Number(l.duration)||0),0)})).filter(j=>Number.isFinite(j.minutes)).sort((a,b)=>a.minutes-b.minutes)[0]||null;
+ }finally{clearTimeout(timer);}
+}
+function rideName(leg){const name=leg.routeOptions?.[0]?.name||'';return leg.mode?.id==='bus'?'Bus '+name:name?name+(/line$/i.test(name)||leg.mode?.id!=='tube'?'':' line'):leg.mode?.name||'Transport'}
+function checkTransport(){
+ const stop=stops.find(isAhead);if(!stop)return;
+ const node=document.createElement('div');node.className='transport';node.setAttribute('role','status');transport={stop,node};
+ const say=(...parts)=>{node.innerHTML='';node.append(...parts)};
+ const text=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=value;return e};
+ const finish=(title,note,walking)=>{
+  const link=externalLink(text('a','button',(walking?'See transport anyway':'Go by transport')+' in '+mapsAppName()+' ↗'),directionsUrl([stop],'transit'));if(walking)link.classList.add('plain');
+  const close=text('button','link','Close');close.type='button';close.onclick=()=>{transport=null;render()};
+  const row=text('div','late-links','');row.appendChild(close);
+  say(text('b','',title),text('div','note',note),link,row);
+ };
+ say(text('div','note','Finding out where you are…'));render();
+ if(!navigator.geolocation){finish('Cannot compare without your location','The map can still find transport to '+stop.name+'.');return}
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const point={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy};notePosition(point);
+  say(text('div','note','Comparing walking and transport to '+stop.name+'…'));
+  const [walk,ride]=await Promise.all([walkFrom(point,stop),fastestJourney(point,stop).catch(()=>undefined)]);
+  if(transport?.node!==node)return;
+  const onFoot='On foot about '+Math.max(1,Math.round(walk))+' min.';
+  if(ride===undefined){finish('Could not compare times here',onFoot+' Times for buses and trains come from TfL and cover London only. The map can still show transport.');return}
+  if(!ride){finish('Walking is the way to go',onFoot+' TfL found no bus or train that helps.',true);return}
+  const rides=ride.legs.filter(l=>l.mode?.id!=='walking').map(rideName),saved=walk-ride.minutes,rain=forecastWet(Date.now(),Date.now()+walk*MIN);
+  const detail=onFoot+' By transport about '+Math.round(ride.minutes)+' min with waiting: '+rides.join(', then ')+(ride.outside?', and '+ride.outside+' min of it on foot':'')+'.';
+  const dry=rain>=5&&ride.outside+4<walk?' It is likely to rain: transport means about '+ride.outside+' min outside instead of '+Math.round(walk)+'.':'';
+  const n=Math.round(Math.abs(saved));
+  finish(saved>=3?rides[0]+(rides.length>1?' and '+rides.slice(1).join(', '):'')+(rides.length>1?' are':' is')+' about '+n+' min faster':saved<=-3?'Walking is about '+n+' min faster':'Both take about the same time',detail+dry,saved<3&&!dry);
+ },()=>{if(transport?.node===node)finish('Could not get your location','Allow location access to compare times. The map can still find transport to '+stop.name+'.')},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
+
+// ---- Rain on the way ----
+// Hourly forecast from the Norwegian Meteorological Institute, for the area of the route.
+let forecast=null,forecastBusy=false,forecastRetry=0,rainPicked='',rainShown='',rainAsked=false;
+function walkOffset(){const date=routeMeta().date;if(onTheWalk()||!date)return 0;return Math.round((Date.parse(date+'T12:00:00Z')-Date.parse(dayKey()+'T12:00:00Z'))/86400000)*86400000}
+function rainWanted(){const offset=walkOffset();return !!stops.find(isAhead)&&(rainAsked||onTheWalk()||(!!routeMeta().date&&offset>=0))&&offset>=0&&offset<=2*86400000}
+function forecastPlace(){const s=stops.find(isAhead);return {lat:Number(s.lat).toFixed(2),lon:Number(s.lon).toFixed(2)}}
+async function loadForecast(){
+ if(forecastBusy||Date.now()<forecastRetry||!rainWanted())return;
+ const place=forecastPlace(),key=place.lat+','+place.lon;
+ if(!forecast){try{forecast=JSON.parse(localStorage.getItem('lw-forecast')||'null')}catch(e){}}
+ if(forecast?.key===key&&Date.now()-forecast.at<60*MIN)return;
+ forecastBusy=true;
+ try{
+  const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+place.lat+'&lon='+place.lon);if(!r.ok)throw Error('HTTP '+r.status);
+  const hours=(await r.json()).properties.timeseries.filter(x=>x.data.next_1_hours).map(x=>({t:Date.parse(x.time),mm:Number(x.data.next_1_hours.details?.precipitation_amount)||0,sky:x.data.next_1_hours.summary?.symbol_code||''}));
+  forecast={key,at:Date.now(),hours};localStorage.setItem('lw-forecast',JSON.stringify(forecast));
+ }catch(e){forecastRetry=Date.now()+10*MIN;if(forecast?.key!==key)forecast=null;}
+ finally{forecastBusy=false;}
+ showRain();
+}
+function wetHours(){return (forecast?.hours||[]).filter(h=>h.mm>=.2)}
+function forecastWet(a,b,offset=0){return wetHours().reduce((n,h)=>n+Math.max(0,Math.min(b+offset,h.t+60*MIN)-Math.max(a+offset,h.t)),0)/MIN}
+const INDOORS=/museum|galler|theatre|theater|cinema|cathedral|church|abbey|chapel|minster|library|arcade|shop|store|mall|café|\bcafe|coffee|restaurant|\bpub\b|\bbar\b|kitchen|bakery|tea ?room|hotel|\bhall\b|palace|aquarium|station|exhibition|centre|bookshop|\binn\b|tavern|covered market/i;
+const OUTDOORS=/\bparks?\b|garden|square|bridge|heath|common\b|\bhill\b|river|canal|lake|\bpond|pier\b|view|terrace|roof|street|\blane\b|\bwalk\b|embankment|\bzoo\b|market|cemetery|beach|trail|mews|\byard\b|wood\b|woods|forest|meadow|monument|statue|circus|\bwharf|dock/i;
+const MUDDY=/heath|common\b|\bhill\b|trail|wood\b|woods|forest|meadow/i;
+function placeKey(s){return (s.name||'')+'|'+(s.address||'')}
+function knownIndoors(){try{return JSON.parse(localStorage.getItem('lw-indoors')||'[]')}catch(e){return []}}
+function isOutdoors(s){return !INDOORS.test(s.name||'')&&OUTDOORS.test(s.name||'')&&!knownIndoors().includes(placeKey(s))}
+// Minutes outside in the rain: outdoor stops and the walks between stops.
+function rainExposure(from,offset,{list=from.list,indoors=null}={}){
+ let total=0;const wetStops=[],wetWalks=[];
+ const stay=(stop,a,b)=>{if(stop===indoors||!isOutdoors(stop))return;const n=forecastWet(a,b,offset);total+=n;if(n>=10)wetStops.push({stop,at:a,minutes:n})};
+ if(from.current)stay(from.current,Math.max(Date.now(),from.since),from.free);
+ let previous=from.current;
+ timeline(from,{list}).forEach(row=>{const n=forecastWet(row.left,row.eta,offset);total+=n;if(n>=10)wetWalks.push({stop:row.stop,from:previous,at:row.left,minutes:(row.eta-row.left)/MIN});stay(row.stop,row.begin,row.leave);previous=row.stop;});
+ return {total,wetStops,wetWalks};
+}
+// Reorders what is left, from where the person is now, to keep outdoor stops and long walks out of
+// the rain. It starts from the planned order and changes it only while each change is worth it.
+function replanAroundRain(from,offset,fine){
+ const list=from.list,walking=order=>timeline(from,{list:order}).reduce((n,r)=>n+r.eta-r.left,0)/MIN,usual=walking(list);
+ const measure=order=>{
+  const extra=walking(order)-usual;let swapped=0;
+  for(let a=0;a<order.length;a++)for(let b=a+1;b<order.length;b++)if(list.indexOf(order[a])>list.indexOf(order[b]))swapped++;
+  const score=rainExposure(from,offset,{list:order}).total;return {order,extra,score,cost:score+Math.max(0,extra)*.8+swapped*1.5};
+ };
+ let best=measure(list);
+ for(let round=0;round<12;round++){
+  let better=null;
+  best.order.forEach((stop,i)=>{if(hasSetTime(stop))return;const rest=best.order.filter(s=>s!==stop);
+   for(let j=0;j<=rest.length;j++){if(j===i)continue;const next=measure([...rest.slice(0,j),stop,...rest.slice(j)]);if(next.extra<=25&&next.cost<(better||best).cost-1&&fine(timeline(from,{list:next.order})))better=next;}});
+  if(!better)break;best=better;
+ }
+ if(best.order===list)return null;
+ // The stops that really moved: everything outside the longest run that kept its order.
+ const keep=[];
+ best.order.forEach((s,i)=>{let run=[s];for(let k=0;k<i;k++)if(list.indexOf(best.order[k])<list.indexOf(s)&&keep[k].length+1>run.length)run=[...keep[k],s];keep.push(run)});
+ const stay=keep.reduce((a,b)=>b.length>a.length?b:a,[]);
+ return {...best,moved:best.order.filter(s=>!stay.includes(s))};
+}
+function rainOptions(from,offset,now){
+ const options=[],list=from.list,fine=rows=>{const before=timeline(from);return rows.every(({stop})=>!hasSetTime(stop)||!isLate(stop,lateBy(rows,stop))||isLate(stop,lateBy(before,stop)))};
+ const plan=replanAroundRain(from,offset,fine);
+ if(plan&&plan.score<=now.total-15){
+  const {order,moved}=plan,only=moved.length===1?moved[0]:null,after=only&&order[order.indexOf(only)-1];
+  options.push({id:'move',name:!only?'Replan the rest of the walk':after?'Visit '+only.name+' after '+after.name:'Go to '+only.name+' first',
+   note:(only?'':moved.length+' stops change places, none is dropped. ')+(plan.extra>=3?'About '+Math.round(plan.extra)+' min more walking':'About the same walking'),minutes:plan.score,rows:timeline(from,{list:order}),moved,
+   apply:()=>{const slots=stops.map((s,i)=>list.includes(s)?i:-1).filter(i=>i>=0),next=[...stops];slots.forEach((slot,k)=>{next[slot]=order[k]});stops=next;}});
+ }
+ const worst=now.wetStops.filter(w=>w.stop!==from.current&&!hasSetTime(w.stop)).sort((a,b)=>b.minutes-a.minutes)[0];
+ if(worst)options.push({id:'planb',name:'Plan B: go indoors',note:'Instead of '+worst.stop.name+': gallery, shops, café…',stop:worst.stop,minutes:rainExposure(from,offset,{indoors:worst.stop}).total});
+ else options.push({id:'planb',name:'Plan B: go indoors',note:'Wait for it to stop: gallery, shops, café…',stop:null,minutes:null});
+ const first=now.wetWalks[0];
+ if(options.length<2&&onTheWalk()&&first&&first.stop===stops.find(isAhead))options.push({id:'ride',name:'Take transport to '+first.stop.name,note:'Check if it is faster too',minutes:Math.max(0,now.total-first.minutes)});
+ options.push({id:'keep',name:'Keep the route',note:'Take an umbrella',minutes:now.total});
+ return options;
+}
+function rainTitle(from,rows,offset){
+ const begin=from.current?Date.now():rows[0]?.left??Date.now(),end=rows.length?rows[rows.length-1].leave:from.free,wet=wetHours().filter(h=>h.t+60*MIN>begin+offset&&h.t<end+offset);
+ if(!wet.length)return '';
+ let last=wet[0];for(const h of wet.slice(1)){if(h.t-last.t>60*MIN)break;last=h;}
+ const top=Math.max(...wet.map(h=>h.mm)),kind=wet.some(h=>/snow/.test(h.sky))?'Snow':wet.some(h=>/sleet/.test(h.sky))?'Sleet':top>=4?'Heavy rain':top<.7?'Light rain':'Rain',until=timeText(last.t+60*MIN);
+ return kind+(wet[0].t<=begin+offset?' until about '+until:' from about '+timeText(wet[0].t)+' to '+until);
+}
+function showRain(){
+ const root=document.getElementById('rainCard'),clear=()=>{if(root.firstChild)root.innerHTML='';rainShown=''};
+ // One card at a time; missing a set time matters more than the rain.
+ if(document.getElementById('passedCard').firstChild||document.getElementById('lateCard').firstChild||document.getElementById('planCard').firstChild||!rainWanted()||!forecast){clear();return}
+ const offset=walkOffset(),list=activeStopsNow(),start=clockMs(routeMeta().startTime),from=whereNow()||{point:null,free:Number.isFinite(start)?start:Date.now(),current:null,list};
+ if(!forecast.hours.some(h=>h.t+60*MIN>from.free+offset)){clear();return}
+ const now=rainExposure(from,offset),rows=timeline(from),title=rainTitle(from,rows,offset);
+ let muted=null;try{muted=JSON.parse(localStorage.getItem('lw-rain-ok')||'null')}catch(e){}
+ const quiet=now.total<20||!title||(muted?.day===dayKey()&&now.total<=muted.minutes+20);
+ if(quiet){clear();if(rainAsked){rainAsked=false;if(now.total<20)routeActionMessage(title?title+'. You are mostly indoors or done by then.':'No rain is expected during this walk.');}return}
+ const options=rainOptions(from,offset,now);if(!options.some(o=>o.id===rainPicked))rainPicked=options[0].id;
+ const picked=options.find(o=>o.id===rainPicked),round=n=>Math.round(n/5)*5;
+ const sign=JSON.stringify([title,rainPicked,options.map(o=>[o.name,o.note,o.minutes==null?'':round(o.minutes)]),now.wetStops.map(w=>w.stop.name+about(w.at)),now.wetWalks.map(w=>w.stop.name)]);
+ if(sign===rainShown)return;rainShown=sign;root.innerHTML='';
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},button=(text,cls,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b},again=()=>{rainShown='';showRain()};
+ const card=make('div','planner');card.append(make('b','late-title',title),make('div','note','With this route you spend about '+round(now.total)+' min outside in it.'));
+ const facts=make('div','rain-facts');
+ now.wetStops.slice(0,2).forEach(w=>{const line=make('div','',w.stop.name+' at about '+about(w.at)+(MUDDY.test(w.stop.name)?': outdoors, paths may be muddy ':': outdoors '));line.appendChild(button('It\'s indoors','link',()=>{localStorage.setItem('lw-indoors',JSON.stringify([...knownIndoors(),placeKey(w.stop)]));again()}));facts.appendChild(line)});
+ now.wetWalks.slice(0,2).forEach(w=>facts.appendChild(make('div','',Math.round(w.minutes)+' min walk to '+w.stop.name+' at about '+about(w.at))));
+ card.appendChild(facts);
+ options.forEach(o=>{const b=button('','late-option',()=>{rainPicked=o.id;again()});b.setAttribute('aria-pressed',String(o===picked));const text=make('span','late-name',o.name);text.appendChild(make('small','',o.note));const time=make('span','late-time',o.minutes==null?'':'~'+round(o.minutes)+' min');if(o.minutes!=null)time.appendChild(make('small',o.id==='keep'?'bad':'','in the rain'));b.append(text,time);card.appendChild(b)});
+ if(picked.rows){const route=make('div','late-route');picked.rows.slice(0,6).forEach(r=>{const line=make('div','');line.append(make('span','','~'+about(r.eta)),make(picked.moved.includes(r.stop)?'b':'span','',r.stop.name));route.appendChild(line)});if(picked.rows.length>6)route.appendChild(make('div','','and '+(picked.rows.length-6)+' more'));card.appendChild(route);}
+ const go=button({move:'Change the route',planb:'Choose a plan B',ride:'Compare with transport',keep:'Keep the route'}[picked.id],'',()=>{
+  if(picked.id==='move')changeWithUndo(picked.apply,'Route changed','About '+round(picked.minutes)+' min in the rain instead of '+round(now.total)+'.');
+  else if(picked.id==='planb')openPlanB(picked.stop);
+  else if(picked.id==='ride'){checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'});}
+  else{localStorage.setItem('lw-rain-ok',JSON.stringify({day:dayKey(),minutes:now.total}));rainAsked=false;clear();}
+ });go.style.cssText='width:100%;margin-top:10px';card.appendChild(go);
+ if(onTheWalk()&&!(herePoint&&Date.now()-herePoint.at<5*MIN)){const row=make('div','late-links');row.appendChild(button('Use my location','link',locateForTimes));card.appendChild(row);}
+ const credit=make('div','note rain-credit','Forecast for the area, by the hour: '),link=externalLink(make('a','','MET Norway, CC BY 4.0'),'https://api.met.no/doc/License');credit.appendChild(link);card.appendChild(credit);
+ root.appendChild(card);
+}
+async function checkRain(){
+ if(!stops.some(isAhead)){routeActionMessage('Add a stop first.');return}
+ if(walkOffset()>2*86400000){routeActionMessage('The hourly forecast covers the next two days. Check again closer to the walk.');return}
+ if(walkOffset()<0){const meta=routeMeta();delete meta.date;localStorage.setItem('lw-route-meta',JSON.stringify(meta));}
+ rainAsked=true;forecastRetry=0;localStorage.removeItem('lw-rain-ok');rainShown='';routeActionMessage('Checking the forecast…');
+ await loadForecast();
+ if(!forecast){rainAsked=false;routeActionMessage('The forecast is not available right now. Please try again later.');return}
+ showRain();if(document.getElementById('rainCard').firstChild)document.getElementById('rainCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// ---- Plan B: somewhere dry nearby ----
+const PLAN_B=[
+ ['Museum or gallery',['museum','art_gallery','cultural_center']],
+ ['Shopping',['shopping_mall','department_store','clothing_store','market']],
+ ['Souvenirs',['gift_shop','book_store']],
+ ['Café or pub',['cafe','coffee_shop','bakery','pub']],
+ ['Show or cinema',['performing_arts_theater','movie_theater','aquarium']],
+ ['Anything dry',['museum','art_gallery','shopping_mall','gift_shop','book_store','cafe']]
+];
+let planB=null; // {stop, point, near, found}: stop is the one to replace, or null to go there before the next stop
+function openPlanB(stop=null){
+ const next=stops.find(isAhead),here=herePoint&&Date.now()-herePoint.at<5*MIN?herePoint:null,place=stop||here||next;
+ if(!place){routeActionMessage('Add a stop first.');return}
+ planB={stop,next,point:{lat:Number(place.lat),lon:Number(place.lon)},near:stop?stop.name:here?'you':next.name,found:new Map()};
+ planChoices();document.getElementById('rainCard').innerHTML='';rainShown='';
+ document.getElementById('planCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closePlanB(){planB=null;document.getElementById('planCard').innerHTML='';refreshTimes();}
+function planBox(title,note){
+ const root=document.getElementById('planCard'),card=document.createElement('div'),b=document.createElement('b'),n=document.createElement('div');
+ root.innerHTML='';card.className='planner';b.className='late-title';b.textContent=title;n.className='note';n.textContent=note;card.append(b,n);root.appendChild(card);return card;
+}
+function planLinks(card,...links){
+ const row=document.createElement('div');row.className='late-links';
+ links.forEach(([text,click])=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=text;b.onclick=click;row.appendChild(b)});card.appendChild(row);
+}
+function planChoices(){
+ const card=planBox('Plan B: what do you feel like?',(planB.stop?'Instead of '+planB.stop.name+', ':'')+(planB.stop?'close to it':'Close to '+planB.near)+' and under a roof.');
+ const grid=document.createElement('div');grid.className='plan-grid';
+ PLAN_B.forEach(([name,types])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.onclick=()=>void planSearch(name,types);grid.appendChild(b)});
+ card.appendChild(grid);planLinks(card,['Close',closePlanB]);
+}
+async function planSearch(name,types){
+ const plan=planB;let places=plan.found.get(name);
+ if(!places){
+  planBox(name,'Looking for places near '+plan.near+'…');
+  try{
+   if(!window.lwSearchPlaces)throw Error('Sign in to search for places');
+   const data=await window.lwSearchPlaces({points:[{latitude:plan.point.lat,longitude:plan.point.lon}],radius:1000,includedTypes:types,customQuery:''});
+   const arrival=new Date(planArrival(plan));
+   places=(data.places||[]).map(p=>({p,lat:p.location?.latitude,lon:p.location?.longitude,name:p.displayName?.text,open:lwPlaceOpenAt(p,arrival)}))
+    .filter(x=>x.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.open!==false&&(!x.p.businessStatus||x.p.businessStatus==='OPERATIONAL')&&!stops.some(s=>haversine(Number(s.lat),Number(s.lon),x.lat,x.lon)<45))
+    .map(x=>({...x,walk:haversine(plan.point.lat,plan.point.lon,x.lat,x.lon)*1.3/75}))
+    // A good place is worth a slightly longer walk, but not a long one in the rain.
+    .sort((a,b)=>(a.walk-planScore(a.p))-(b.walk-planScore(b.p)));
+   plan.found.set(name,places);
+  }catch(e){
+   if(planB!==plan)return;
+   planLinks(planBox(name,'Search failed: '+(e.message||e)+'.'),['Something else',planChoices],['Close',closePlanB]);return;
+  }
+ }
+ if(planB===plan)planResults(name,places,4);
+}
+function planScore(p){return p.rating?(p.rating-3.5)*4+Math.min(3,Math.log10((p.userRatingCount||0)+1)):0}
+function planArrival(plan){const from=plan.stop&&whereNow(),row=from&&timeline(from).find(r=>r.stop===plan.stop);return (row?row.eta:Date.now())+walkOffset()}
+function planResults(name,places,count){
+ const plan=planB,when=timeText(planArrival(plan));
+ if(plan.stop&&!stops.includes(plan.stop)){closePlanB();return}
+ const card=planBox(name,places.length?'Closest and best rated near '+plan.near+'.':'Nothing suitable within a 15 min walk of '+plan.near+'.');
+ places.slice(0,count).forEach(x=>{
+  const row=document.createElement('div'),info=document.createElement('div'),title=document.createElement('div'),meta=document.createElement('div'),go=document.createElement('button');
+  row.className='plan-row';info.className='info';title.className='name';title.textContent=x.name;meta.className='addr';
+  meta.textContent=['about '+Math.max(1,Math.round(x.walk))+' min on foot',x.p.rating?'★ '+x.p.rating.toFixed(1):'',x.open?'open at '+when:'check opening hours'].filter(Boolean).join(' · ');
+  go.type='button';go.className='secondary';go.textContent=plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=()=>takePlanB(x);
+  info.append(title,meta);row.append(info,go);card.appendChild(row);
+ });
+ const links=[['Something else',planChoices],['Close',closePlanB]];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
+ planLinks(card,...links);
+}
+function takePlanB(x){
+ const {stop,next}=planB,place={name:x.name,address:x.p.formattedAddress||x.name,lat:x.lat,lon:x.lon,googlePlaceId:x.p.id,openingHours:x.p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visitMinutes:stop?.visitMinutes||45,visited:false};
+ localStorage.setItem('lw-indoors',JSON.stringify([...knownIndoors(),placeKey(place)]));
+ const before=stops.includes(stop)?stop:stops.includes(next)?next:null;
+ planB=null;document.getElementById('planCard').innerHTML='';
+ changeWithUndo(()=>{stops.splice(before?stops.indexOf(before):stops.length,0,place);if(stop)stop.skip='skipped';},stop?'Plan B: '+x.name:'Next: '+x.name,stop?stop.name+' is skipped. You can put it back from the list.':'Then on to '+(before?.name||'the rest of the walk')+'.');
+ document.getElementById('lateCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
