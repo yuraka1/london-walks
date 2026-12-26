@@ -1,4 +1,4 @@
-const CACHE='london-walks-v52';
+const CACHE='london-walks-v53';
 
 self.addEventListener('install', event => {
   self.skipWaiting();

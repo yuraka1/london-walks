@@ -54,6 +54,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 #screen-library #familyTools,#screen-library #suggestionTools{display:none!important}
 @media(min-width:700px){.lw-screens{padding-bottom:90px}.lw-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 32px));bottom:12px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0002;padding:8px}.lw-screen{width:100%}}
 
+.finish-mode button{background:white;color:var(--ink);border:1px solid var(--line);min-height:44px}
+.finish-mode button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+
 /* Family route cards and stop editing */
 .route-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 14px}
 .route-card{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #15231a08}
@@ -102,6 +105,11 @@ button.route-card-delete:disabled{opacity:.5}
 <button onclick="openMaps()" style="width:100%">Open route in Google Maps ↗</button>
 <div class="planner" id="routeTools" style="margin-top:10px">
  <div style="font-weight:700;margin-bottom:9px">Walk tools</div>
+ <div id="finishModeLabel" class="note" style="margin:0 2px 6px">Where does the walk finish?</div>
+ <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel" style="margin-bottom:8px">
+  <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">Finish at last stop</button>
+  <button type="button" id="finishLoop" aria-pressed="false" onclick="setFinishMode('loop')">↺ Return to start</button>
+ </div>
  <button class="secondary" type="button" style="width:100%;margin-bottom:8px" onclick="recommendBestStart()">✦ Find the best starting point</button>
  <div id="smartStartResults" style="margin:8px 0" aria-live="polite"></div>
  <div class="row">
@@ -222,6 +230,43 @@ if(!localStorage.getItem("lw-stops"))localStorage.setItem("lw-stops",JSON.string
 const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let markers=[],line;
+// Finish mode is an explicit setting: 'last' ends at the last stop, 'loop' returns to the start.
+let finishMode=localStorage.getItem('lw-finish-mode')==='loop'?'loop':'last';
+function activeStopsNow(){return stops.filter(s=>!s.visited)}
+// The walk starts at the first visited stop, or at the first stop when nothing is visited yet.
+function walkStart(){return stops.find(s=>s.visited)||stops[0]||null}
+// The stop to return to after the remaining stops, or null when the walk ends at the last one.
+function loopEnd(){const start=walkStart(),active=activeStopsNow();return finishMode==='loop'&&start&&active.some(s=>s!==start)?start:null}
+function showFinishMode(){
+ document.getElementById('finishLast').setAttribute('aria-pressed',String(finishMode==='last'));
+ document.getElementById('finishLoop').setAttribute('aria-pressed',String(finishMode==='loop'));
+}
+function setFinishMode(mode){
+ finishMode=mode==='loop'?'loop':'last';
+ localStorage.setItem('lw-finish-mode',finishMode);
+ document.getElementById('smartStartResults').innerHTML='';
+ showFinishMode();render();route();
+ routeActionMessage(finishText());
+}
+function finishText(){
+ if(!stops.length)return finishMode==='loop'?'The walk will return to its start.':'The walk will finish at the last stop.';
+ const end=loopEnd(),active=activeStopsNow();
+ if(end)return 'The walk returns to “'+end.name+'”.';
+ return active.length?'The walk finishes at “'+active[active.length-1].name+'”.':'All stops visited.';
+}
+// Where a new stop adds the least walking. legs(a,b) returns the distance between two stops.
+function cheapestInsertIndex(newStop,active,legs){
+ if(!active.length)return stops.length;
+ const end=loopEnd()||(finishMode==='loop'?walkStart():null),n=active.length;let best=n,bestExtra=Infinity;
+ // In a loop that has not started yet, the first stop stays the start.
+ for(let pos=end&&end===active[0]?1:0;pos<=n;pos++){
+  const before=pos>0?active[pos-1]:null,after=pos<n?active[pos]:end;
+  const extra=(before?legs(before,newStop):0)+(after?legs(newStop,after):0)-(before&&after?legs(before,after):0);
+  if(Number.isFinite(extra)&&extra<bestExtra){bestExtra=extra;best=pos;}
+ }
+ if(best<n){const index=stops.indexOf(active[best]);if(index>=0)return index;}
+ const last=stops.indexOf(active[n-1]);return last<0?stops.length:last+1;
+}
 function save(){localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
 function copyTripPrompt(){
@@ -255,76 +300,78 @@ function importRoute(){
  }catch(e){plannerMessage('Import failed: '+e.message)}
 }
 async function recommendBestStart(){
- const returnToStart=confirm('How would you like to finish the walk?\\n\\nOK - return to the starting point (loop route).\\nCancel - finish at the last stop.');
- const remaining=stops.filter(s=>!s.visited);
- const root=document.getElementById('smartStartResults');
+ const remaining=activeStopsNow(),root=document.getElementById('smartStartResults'),loop=finishMode==='loop';
  if(remaining.length<2){root.textContent='At least two unvisited stops are required.';return}
- root.textContent='Comparing possible starting points and calculating the most convenient walking order…';
+ // Once the walk has started, a loop returns to where it began, not to the next stop.
+ const begun=loop&&stops.some(s=>s.visited)?walkStart():null;
+ root.textContent='Comparing possible starting points and calculating a convenient walking order…';
  try{
-  const locations=remaining.map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
+  const locations=[...remaining,...(begun?[begun]:[])].map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
   if(locations.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)))throw Error('One of the stops has no coordinates.');
   const response=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:locations,targets:locations,costing:'pedestrian',units:'kilometers'})});
   if(!response.ok)throw Error('The routing service is temporarily unavailable.');
   const data=await response.json(),matrix=data.sources_to_targets;
-  if(!Array.isArray(matrix)||matrix.length!==remaining.length)throw Error('Could not retrieve the distance matrix.');
+  if(!Array.isArray(matrix)||matrix.length!==locations.length)throw Error('Could not retrieve the distance matrix.');
+  if(loop!==(finishMode==='loop')){root.innerHTML='';return}
+  const cell=(a,b)=>{const c=matrix[a]?.[b];return c&&Number.isFinite(c.distance)?c:null};
   const candidates=[];
   for(let start=0;start<remaining.length;start++){
-   const order=[start],used=new Set(order);let total=0,minutes=0,current=start;
+   const order=[start],used=new Set(order);let total=0,seconds=0,current=start;
    while(order.length<remaining.length){
-    let best=-1,bestDist=Infinity,bestTime=Infinity;
-    for(let j=0;j<remaining.length;j++){if(used.has(j))continue;const cell=matrix[current]&&matrix[current][j];if(cell&&Number.isFinite(cell.distance)&&cell.distance<bestDist){best=j;bestDist=cell.distance;bestTime=Number(cell.time)||0;}}
-    if(best<0)break;used.add(best);order.push(best);total+=bestDist;minutes+=bestTime;current=best;
+    let best=-1,bestCell=null;
+    for(let j=0;j<remaining.length;j++){if(used.has(j))continue;const c=cell(current,j);if(c&&(!bestCell||c.distance<bestCell.distance)){best=j;bestCell=c;}}
+    if(best<0)break;used.add(best);order.push(best);total+=bestCell.distance;seconds+=Number(bestCell.time)||0;current=best;
    }
-   if(order.length===remaining.length){
-    const returnLeg=matrix[current]&&matrix[start]&&matrix[current][start];
-    const loopDistance=returnLeg&&Number.isFinite(returnLeg.distance)?returnLeg.distance:0;
-    const loopTime=returnLeg&&Number.isFinite(returnLeg.time)?returnLeg.time:0;
-    candidates.push({order,total:total+(returnToStart?loopDistance:0),minutes:minutes+(returnToStart?loopTime:0),start,loopDistance,loopTime});
-   }
+   if(order.length<remaining.length)continue;
+   const back=loop?cell(current,begun?remaining.length:start):null;
+   if(loop&&!back)continue;
+   candidates.push({order,total:total+(back?back.distance:0),seconds:seconds+(back?Number(back.time)||0:0),back:back?back.distance:0});
   }
   if(!candidates.length)throw Error('Could not build a complete route between the stops.');
-  candidates.sort((a,b)=>a.total-b.total);
-  const best=candidates.sort((a,b)=>a.total-b.total)[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0];
-  window.lwSmartStartLoop=returnToStart;
-  window.lwSmartStartOrder=recommended;
+  const best=candidates.sort((a,b)=>a.total-b.total)[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0],end=begun||first;
+  const minutes=Math.round(best.seconds/60),time=(minutes>=60?Math.floor(minutes/60)+' h ':'')+minutes%60+' min';
   root.innerHTML='';
   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
   const heading=document.createElement('b');heading.textContent='Recommended starting point: '+first.name;
-  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Approximately '+best.total.toFixed(1)+' km · '+Math.round(best.minutes/60)+' h '+Math.round(best.minutes%60)+' min walk. '+(returnToStart?'Loop route: return to start ('+best.loopDistance.toFixed(1)+' km extra).':'Finish at the last stop, without returning to the start.')+' Visited stops are excluded.';
+  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Approximately '+best.total.toFixed(1)+' km · '+time+' walk. '+(loop?'Returns to “'+end.name+'” ('+best.back.toFixed(1)+' km of the total).':'Finishes at “'+recommended[recommended.length-1].name+'”.')+' Visited stops are excluded.';
   const list=document.createElement('ol');list.style.paddingLeft='22px';recommended.forEach(s=>{const li=document.createElement('li');li.textContent=s.name;list.appendChild(li)});
   const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Apply recommended order';
-  apply.onclick=()=>{const visited=stops.filter(s=>s.visited);stops=[...visited,...recommended];save();route();root.textContent='Done. '+(returnToStart?'The loop route starts and ends at “'+first.name+'”.':'The route starts at “'+first.name+'” and ends at the last stop.')+' Save changes to the family cloud to sync them.';routeActionMessage('Recommended route applied. '+(returnToStart?'Return to start is enabled.':'Finish at the last stop.'))};
+  apply.onclick=()=>{
+   if(!sameActiveStops(remaining)){root.textContent='The stops have changed since this was calculated. Find the best starting point again.';return}
+   stops=[...stops.filter(s=>s.visited),...recommended];save();
+   root.textContent='';routeActionMessage('Recommended order applied. '+finishText()+' Save changes to the family cloud to sync them.');
+  };
   card.append(heading,details,list,apply);root.appendChild(card);
-  routeActionMessage('Found the shortest stop order based on walking time.');
+  routeActionMessage('Found a short stop order. Check it below and apply it if it suits you.');
  }catch(e){root.textContent='Could not find a starting point: '+(e.message||e)}
 }
+// Guards slow calculations against edits made while they were running.
+function sameActiveStops(before){const now=activeStopsNow();return now.length===before.length&&now.every(s=>before.includes(s))}
 async function optimizeRoute(){
- const activeStops=stops.filter(s=>!s.visited);
- if(activeStops.length<3){routeActionMessage('At least 3 stops are required to optimise the route.');return}
- if(!confirm('Reorder the stops to shorten the walk? The current order can only be restored manually.'))return;
+ const active=activeStopsNow(),end=loopEnd(),points=end?[...active,end]:active;
+ if(points.length<4){routeActionMessage(end?'At least 3 stops are required to optimise a loop.':'At least 4 stops are required: the first and last stops stay in place.');return}
+ if(!confirm('Reorder the stops to shorten the walk? '+(end?'The next stop stays first and the walk returns to “'+end.name+'”.':'The first and last stops stay in place.')))return;
  routeActionMessage('Finding a shorter walking order…');
  try{
-  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:activeStops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
+  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:points.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
   if(!res.ok)throw Error('The optimisation service is temporarily unavailable.');
-  const data=await res.json();
-  if(!data.trip||!Array.isArray(data.trip.locations)||data.trip.locations.length!==activeStops.length)throw Error('Could not retrieve an optimised order.');
-  const ordered=data.trip.locations.map(loc=>{
-   const match=activeStops.find(s=>Math.abs(s.lat-loc.lat)<0.00001&&Math.abs(s.lon-loc.lon)<0.00001);
-   if(!match)throw Error('Could not match the stops.');
-   return match;
-  });
+  const data=await res.json(),order=(data.trip?.locations||[]).map(loc=>loc.original_index);
+  if(order.length!==points.length||new Set(order).size!==points.length||order.some(i=>!points[i]))throw Error('Could not retrieve an optimised order.');
+  if(!sameActiveStops(active))throw Error('The stops changed during the calculation. Try again.');
+  const ordered=order.filter(i=>i<active.length).map(i=>active[i]);
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[...stops.filter(s=>s.visited),...ordered];save();
-  routeActionMessage('Stop order optimised. Check opening hours and tickets, then save changes to the family cloud.');
- }catch(e){plannerMessage(e.message)}
+  routeActionMessage('Stop order optimised. '+finishText()+' Check opening hours and tickets, then save changes to the family cloud.');
+ }catch(e){routeActionMessage(e.message||String(e))}
 }
 function routeActionMessage(message){const el=document.getElementById('routeActionStatus');if(el)el.textContent=message;plannerMessage(message)}
-async function recalculateRoute(){routeActionMessage('Recalculating walking route…');await route();routeActionMessage('Route recalculated using the current stop order.');}
+async function recalculateRoute(){routeActionMessage('Recalculating walking route…');const ok=await route();if(ok===null)return;routeActionMessage(ok?'Route recalculated using the current stop order. '+finishText():'Could not calculate the walking route. Please try again.');}
 function routeFromHere(){
  if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
  routeActionMessage('Getting your location…');
  navigator.geolocation.getCurrentPosition(async pos=>{
-  await route({lat:pos.coords.latitude,lon:pos.coords.longitude});
-  routeActionMessage('Walking route recalculated from your current location. Your current position has not been added to the saved stops.');
+  const ok=await route({lat:pos.coords.latitude,lon:pos.coords.longitude});
+  if(ok===null)return;
+  routeActionMessage(!ok?'Could not calculate a walking route from your location. Please try again.':'Walking route recalculated from your current location. Your current position has not been added to the saved stops.');
  },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000});
 }
 function navigateToNextStop(){
@@ -332,22 +379,23 @@ function navigateToNextStop(){
  if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
  routeActionMessage('Getting your location for navigation…');
  navigator.geolocation.getCurrentPosition(pos=>{
-  const next=stops.find(s=>!s.visited);
+  const next=stops.find(s=>!s.visited)||(finishMode==='loop'&&stops.length>1?walkStart():null);
   if(!next){routeActionMessage('All stops have been visited.');return}
   const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(pos.coords.latitude+','+pos.coords.longitude)+'&destination='+encodeURIComponent(next.lat+','+next.lon)+'&travelmode=walking';
   window.open(url,'_blank');
-  routeActionMessage('Opening navigation to the first stop: '+next.name+'.');
+  routeActionMessage('Opening navigation to: '+next.name+'.');
  },()=>routeActionMessage('Could not determine your location. Check your browser permissions.'),{enableHighAccuracy:true,timeout:12000});
 }
 
 
 function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
 async function compareTransport(){
- if(!stops.length){routeExtraMessage('Add a stop first.');return}
+ const target=stops.find(s=>!s.visited);
+ if(!target){routeExtraMessage(stops.length?'All stops have been visited.':'Add a stop first.');return}
  if(!navigator.geolocation){routeExtraMessage('Location access is required to compare transport options.');return}
  routeExtraMessage('Getting your location and checking public transport options…');
  navigator.geolocation.getCurrentPosition(async pos=>{
-  const from=pos.coords.latitude+','+pos.coords.longitude,to=stops[0].lat+','+stops[0].lon;
+  const from=pos.coords.latitude+','+pos.coords.longitude,to=target.lat+','+target.lon;
   const mapsUrl='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode=transit';
   const root=document.getElementById('routeExtraResults');
   try{
@@ -431,7 +479,7 @@ async function searchAlongRoute(){
    const rating=document.createElement('div');rating.className='note';rating.style.margin='4px 0';rating.textContent=p.rating?'★ '+p.rating.toFixed(1)+(p.userRatingCount?' · '+p.userRatingCount.toLocaleString('en-GB')+' reviews':''):'Google rating not available';
    const hours=document.createElement('div');hours.className='note';hours.style.margin='4px 0';const openingAt=lwPlaceOpenAt(p,arrival);hours.textContent=openingAt===true?'Open at '+when:openingAt===false?'Closed at '+when:(p.regularOpeningHours?.weekdayDescriptions?.length?'Opening hours are listed in Google Maps, but the exact time is unconfirmed':'Opening hours not listed');
    const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=(labels[type]||'Place of interest')+' along your route. '+(p.priceLevel?'Price level: '+p.priceLevel.replace('PRICE_LEVEL_','').toLowerCase()+'.':'');
-   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Add to route';add.onclick=()=>{const activeStart=stops.findIndex(z=>!z.visited);const start=activeStart<0?stops.length:activeStart;const active=stops.slice(start);let bestPos=stops.length,bestExtra=Infinity;if(!active.length){bestPos=stops.length;}else if(active.length===1){bestPos=start+1;}else{for(let i=0;i<=active.length;i++){let extra;if(i===0)extra=haversine(p.lat,p.lon,Number(active[0].lat),Number(active[0].lon));else if(i===active.length)extra=haversine(Number(active[i-1].lat),Number(active[i-1].lon),p.lat,p.lon);else extra=haversine(Number(active[i-1].lat),Number(active[i-1].lon),p.lat,p.lon)+haversine(p.lat,p.lon,Number(active[i].lat),Number(active[i].lon))-haversine(Number(active[i-1].lat),Number(active[i-1].lon),Number(active[i].lat),Number(active[i].lon));if(extra<bestExtra){bestExtra=extra;bestPos=start+i;}}}stops.splice(bestPos,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visited:false});save();add.textContent='Added · route updated';add.disabled=true;routeActionMessage('Added “'+p.displayName.text+'” at a suitable point in your route and recalculating the walk.');};
+   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Add to route';add.onclick=()=>{const bestPos=cheapestInsertIndex(p,activeStopsNow(),(x,y)=>haversine(Number(x.lat),Number(x.lon),Number(y.lat),Number(y.lon)));stops.splice(bestPos,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visited:false});save();add.textContent='Added · route updated';add.disabled=true;routeActionMessage('Added “'+p.displayName.text+'” at a suitable point in your route and recalculating the walk.');};
    const maps=document.createElement('a');maps.href=p.googleMapsUri||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.displayName.text));maps.target='_blank';maps.rel='noopener';maps.textContent='Open in Google Maps ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
    card.append(title,meta,rating,hours,why,add,maps);results.appendChild(card);
   });
@@ -457,7 +505,7 @@ function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;
 function render(){
  document.getElementById('stops').innerHTML='';
  const done=stops.filter(s=>s.visited).length,remaining=stops.length-done,nextIndex=stops.findIndex(s=>!s.visited),progress=document.getElementById('visitProgress');
- if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length;head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';info.textContent=remaining?'Next: '+stops[nextIndex].name:'All stops visited. Great walk!';progress.appendChild(info);if(remaining){const next=document.createElement('button');next.style.width='100%';next.textContent='Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}}
+ if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length;head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'All stops visited. Head back to '+back.name+'.':stops.length?'All stops visited. Great walk!':'Add your first stop to plan a walk.';progress.appendChild(info);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}${s.arrivalTime?'<br>Arrival: '+s.arrivalTime:''}${s.openingHours?'<br>Hours: '+s.openingHours:''}${s.notes?'<br>'+s.notes:''}`);markers.push(m);
@@ -607,7 +655,7 @@ async function editStop(i){
  s.name=name.trim();s.address=address.trim();if(coords){s.lat=coords.lat;s.lon=coords.lon}
  s.arrivalTime=arrival.trim();s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
 }
-function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];window.lwSmartStartLoop=false;save();routeActionMessage('Stop order changed. Route rebuilt; the finish is now at the last stop in the list.')}
+function move(i,d){let j=i+d;if(!stops[i]||!stops[j])return;[stops[i],stops[j]]=[stops[j],stops[i]];save();routeActionMessage('Stop order changed. '+finishText())}
 function removeStop(i){stops.splice(i,1);save()}
 function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(){
@@ -645,32 +693,24 @@ async function addStop(){
   const newStop={name,address,lat:coords.lat,lon:coords.lon};
   // Insert the new stop where it adds the least extra walking distance,
   // preserving the relative order of all existing unvisited stops.
-  const active=stops.filter(s=>!s.visited);
-  let insertAt=active.length;
+  const active=activeStopsNow(),start=walkStart(),places=[...active,...(start&&!active.includes(start)?[start]:[]),newStop];
+  let legs=(a,b)=>haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon));
   if(active.length){
    try{
-    const locations=[...active,newStop].map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
+    const locations=places.map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
     const matrixResponse=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{
      method:'POST',headers:{'Content-Type':'application/json'},
      body:JSON.stringify({sources:locations,targets:locations,costing:'pedestrian',units:'kilometers'})
     });
     if(!matrixResponse.ok)throw Error('Matrix unavailable');
-    const matrixData=await matrixResponse.json(),matrix=matrixData.sources_to_targets;
+    const matrix=(await matrixResponse.json()).sources_to_targets;
     if(!Array.isArray(matrix)||matrix.length!==locations.length)throw Error('Invalid distance matrix');
-    const n=active.length,newIndex=n;
-    let bestExtra=Infinity;
-    for(let pos=0;pos<=n;pos++){
-     const before=pos>0?pos-1:null,after=pos<n?pos:null;
-     const a=before===null?0:Number(matrix[newIndex]?.[before]?.distance);
-     const b=after===null?0:Number(matrix[newIndex]?.[after]?.distance);
-     const oldLeg=before!==null&&after!==null?Number(matrix[before]?.[after]?.distance):0;
-     const extra=a+b-oldLeg;
-     if(Number.isFinite(extra)&&extra<bestExtra){bestExtra=extra;insertAt=pos;}
-    }
-   }catch(e){insertAt=active.length;}
+    legs=(a,b)=>matrix[places.indexOf(a)]?.[places.indexOf(b)]?.distance??NaN;
+   }catch(e){/* straight-line distances are used instead */}
   }
-  const activeIndices=stops.map((s,i)=>s.visited?-1:i).filter(i=>i>=0);
-  const targetIndex=insertAt<activeIndices.length?activeIndices[insertAt]:stops.length;
+  // Stops may have been edited while the services were responding.
+  if(!sameActiveStops(active))legs=(a,b)=>haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon));
+  const targetIndex=cheapestInsertIndex(newStop,activeStopsNow(),legs);
   stops.splice(targetIndex,0,newStop);
   document.getElementById('placeName').value='';
   document.getElementById('placeAddress').value='';
@@ -693,50 +733,55 @@ function decodePolyline6(str){
  return points;
 }
 let routeBuildToken=0;
+// Draws one line through the current unvisited stops. Resolves to true when drawn,
+// false when it could not be, and null when a newer rebuild replaced this one.
 async function route(origin=null){
  const buildToken=++routeBuildToken;
  map.eachLayer(layer=>{if(layer instanceof L.Polyline && !(layer instanceof L.Polygon))map.removeLayer(layer);});
  line=null;
- const activeStops=stops.filter(s=>!s.visited);
- if(!activeStops.length){document.getElementById('distance').textContent='All stops visited';document.getElementById('duration').textContent='Add another place to continue';return}
- if(activeStops.length===1&&!origin){document.getElementById('distance').textContent='1 stop remaining';document.getElementById('duration').textContent='Route ends at '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return}
- if(activeStops.length===1&&origin){document.getElementById('distance').textContent='To next stop';document.getElementById('duration').textContent=activeStops[0].name}
- else {document.getElementById('distance').textContent='Building route for remaining stops…';}
+ const distance=document.getElementById('distance'),duration=document.getElementById('duration');
+ const activeStops=activeStopsNow(),end=loopEnd();
+ if(!activeStops.length){distance.textContent=stops.length?'All stops visited':'No stops yet';duration.textContent=stops.length?'Add another place to continue':'Add a place to start';return true}
+ const points=[...(origin?[origin]:[]),...activeStops,...(end?[end]:[])];
+ if(points.length===1){distance.textContent='1 stop remaining';duration.textContent='Route ends at '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return true}
+ distance.textContent='Building route for remaining stops…';duration.textContent='Walking';
  try{
   const r=await fetch('https://valhalla1.openstreetmap.de/route',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({locations:[...(origin?[{lat:origin.lat,lon:origin.lon}]:[]),...activeStops.map(s=>({lat:s.lat,lon:s.lon}))],costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
+   body:JSON.stringify({locations:points.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})
   });
   if(!r.ok)throw Error('Routing service unavailable');
   const data=await r.json();if(!data.trip||!data.trip.legs)throw Error('No pedestrian route');
-  if(buildToken!==routeBuildToken)return;
+  if(buildToken!==routeBuildToken)return null;
   const latlng=data.trip.legs.flatMap((leg,i)=>{const pts=decodePolyline6(leg.shape);return i?pts.slice(1):pts});
   if(!latlng.length)throw Error('Empty route');
   line=L.polyline(latlng,{color:'#1d5c4b',weight:5,opacity:.85}).addTo(map);
   map.fitBounds(L.featureGroup([...markers,line]).getBounds().pad(.12));
-  document.getElementById('distance').textContent=data.trip.summary.length.toFixed(1)+' km';
-  document.getElementById('duration').textContent=Math.round(data.trip.summary.time/60)+' min walk';
+  distance.textContent=data.trip.summary.length.toFixed(1)+' km';
+  duration.textContent=Math.round(data.trip.summary.time/60)+' min walk'+(end?' · returns to '+end.name:'');
+  return true;
  }catch(e){
-  if(buildToken!==routeBuildToken)return;
+  if(buildToken!==routeBuildToken)return null;
   if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
-  document.getElementById('distance').textContent='Map points';
-  document.getElementById('duration').textContent='Walking route temporarily unavailable';
+  distance.textContent='Map points';
+  duration.textContent='Walking route temporarily unavailable';
+  return false;
  }
 }
 function openMaps(){
- const activeStops=stops.filter(s=>!s.visited);
- if(!activeStops.length){routeActionMessage('All stops have been visited.');return}
- const base='https://www.google.com/maps/dir/?api=1';
- const origin='&origin='+encodeURIComponent(activeStops[0].address);
- const destination='&destination='+encodeURIComponent(activeStops[activeStops.length-1].address);
- const middle=activeStops.length>2?'&waypoints='+encodeURIComponent(activeStops.slice(1,-1).map(s=>s.address).join('|')):'';
- window.open(base+origin+destination+middle+'&travelmode=walking','_blank');
+ const activeStops=activeStopsNow(),end=loopEnd();
+ if(!activeStops.length){routeActionMessage(stops.length?'All stops have been visited.':'There are no stops in this route yet.');return}
+ // With a single point left, Google Maps starts from the current location.
+ const points=end?[...activeStops,end]:activeStops,place=s=>encodeURIComponent(s.address);
+ const origin=points.length>1?'&origin='+place(points[0]):'';
+ const middle=points.length>2?'&waypoints='+encodeURIComponent(points.slice(1,-1).map(s=>s.address).join('|')):'';
+ window.open('https://www.google.com/maps/dir/?api=1'+origin+'&destination='+place(points[points.length-1])+middle+'&travelmode=walking','_blank');
 }
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
  if(lwAppActivated)return;
  lwAppActivated=true;
- render();route();
+ showFinishMode();render();route();
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
  setTimeout(()=>map.invalidateSize(),150);
 };
