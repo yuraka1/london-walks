@@ -49,7 +49,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .lw-tab .lw-tab-icon{font-size:19px;line-height:1.1}
 .lw-tab.active{background:#e8f0ec;color:var(--accent)}
 .lw-screen .planner{margin-bottom:12px}
-#screen-route #map{height:48vh;min-height:300px}
+#screen-route #map{height:38vh;min-height:240px}
 #screen-family #familyTools,#screen-family #suggestionTools{display:block!important}
 #screen-library #cloudPanel{display:block}
 #screen-library #familyTools,#screen-library #suggestionTools{display:none!important}
@@ -65,6 +65,22 @@ button.link{background:none;border:0;color:var(--accent);padding:8px 0;min-heigh
 #passedCard .planner{border-color:var(--accent);margin:0 0 12px}
 .passed-row{padding:10px 0;border-top:1px solid var(--line)}
 .passed-row .finish-mode{margin-top:6px}.passed-row .finish-mode button{padding:10px 6px;font-size:12.5px}
+
+.stats{align-items:center;flex-wrap:wrap}.stats .link{margin-left:auto;white-space:nowrap}
+#visitProgress{margin:0 0 12px}
+#routeActionStatus{position:fixed;z-index:1600;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#18201d;color:#fff;font-size:13px;line-height:1.45;box-shadow:0 8px 30px #0004;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#routeActionStatus.show{opacity:1;visibility:visible}
+details.more{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0}
+details.more>summary{list-style:none;cursor:pointer;padding:15px 14px;font-weight:650;display:flex;justify-content:space-between;align-items:center}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:'›';font-size:20px;line-height:1;color:var(--muted);transition:transform .15s}
+details.more[open]>summary::after{transform:rotate(90deg)}
+.more-body{padding:0 14px 14px;display:grid;gap:8px}
+.more-body>.planner{border:0;padding:0;margin:0}
+.stop{flex-wrap:wrap}.stop .actions button{min-width:44px;min-height:44px}
+.stop-menu{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.stop-menu button{flex:1 1 30%;padding:10px 8px}
+.stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* Family route cards and stop editing */
 .route-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 14px}
@@ -91,6 +107,13 @@ button.route-card-delete:disabled{opacity:.5}
   <button class="secondary" id="menuToggle" type="button" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1">☰</button>
   <div id="accountMenu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(290px,85vw);padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003">
    <div id="authStatus" class="note" style="margin:0 0 10px">Checking connection…</div>
+   <div id="mapsAppChoice" style="display:none;margin:0 0 12px">
+ <div id="mapsAppLabel" class="note" style="margin:0 2px 6px">Open directions in</div>
+ <div class="row finish-mode" role="group" aria-labelledby="mapsAppLabel">
+  <button type="button" id="mapsAppGoogle" aria-pressed="true" onclick="setMapsApp('google')">Google Maps</button>
+  <button type="button" id="mapsAppApple" aria-pressed="false" onclick="setMapsApp('apple')">Apple Maps</button>
+ </div>
+</div>
    <button id="googleSignIn" onclick="window.lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
    <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
   </div>
@@ -110,48 +133,9 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span></div>
-<button id="openMapsButton" onclick="openMaps()" style="width:100%">Open route in Google Maps ↗</button>
-<div id="mapsAppChoice" style="display:none;margin-top:8px">
- <div id="mapsAppLabel" class="note" style="margin:0 2px 6px">Open directions in</div>
- <div class="row finish-mode" role="group" aria-labelledby="mapsAppLabel">
-  <button type="button" id="mapsAppGoogle" aria-pressed="true" onclick="setMapsApp('google')">Google Maps</button>
-  <button type="button" id="mapsAppApple" aria-pressed="false" onclick="setMapsApp('apple')">Apple Maps</button>
- </div>
-</div>
-<div class="planner" id="routeTools" style="margin-top:10px">
- <div style="font-weight:700;margin-bottom:9px">Walk tools</div>
- <div id="finishModeLabel" class="note" style="margin:0 2px 6px">Where does the walk finish?</div>
- <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel" style="margin-bottom:8px">
-  <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">Finish at last stop</button>
-  <button type="button" id="finishLoop" aria-pressed="false" onclick="setFinishMode('loop')">↺ Return to start</button>
- </div>
- <button class="secondary" type="button" style="width:100%;margin-bottom:8px" onclick="recommendBestStart()">✦ Find the best starting point</button>
- <div id="smartStartResults" style="margin:8px 0" aria-live="polite"></div>
- <div class="row">
-  <button class="secondary" type="button" onclick="recalculateRoute()">↻ Recalculate route</button>
-  <button class="secondary" type="button" onclick="optimizeRoute()">⇄ Optimise stop order</button>
- </div>
- <div class="row" style="margin-top:8px">
-  <button class="secondary" type="button" onclick="routeFromHere()">◎ Route from my location</button>
-  <button class="secondary" type="button" onclick="navigateToNextStop()">➜ Navigate to next stop</button>
- </div>
- <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Recalculate after making changes, or start navigation from your current location.</div>
- <div class="planner" id="liveWalkPanel" style="margin-top:10px">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · actual walk</b><span id="lwWalkBadge" class="pill">Not started</span></div>
- <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS off</span></div>
- <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Start walk</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Finish</button></div>
- <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Stop</b></label>
- <select id="lwWalkStopSelect" onchange="lwWalkSelect(Number(this.value))" style="width:100%;margin:5px 0 8px"></select>
- <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
- <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. The route must be saved to the family cloud first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
-</div>
- <div class="row" style="margin-top:8px">
-  <button class="secondary" type="button" onclick="compareTransport()">🚇 Compare transport</button>
-  <button class="secondary" type="button" onclick="findNearbyPlaces()">✦ What's nearby?</button>
- </div>
- <div id="routeExtraResults" style="margin-top:10px"></div>
-</div>
+<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><button type="button" class="link" id="openMapsButton" onclick="openMaps()">Google Maps ↗</button></div>
+<div id="visitProgress" class="planner" aria-live="polite"></div>
+<div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
 <div class="right"><div class="section"><h2>Family cloud</h2></div>
 <div class="planner" id="cloudPanel">
@@ -210,15 +194,40 @@ button.route-card-delete:disabled{opacity:.5}
  <p class="note" style="margin:8px 2px">Send the copied prompt to ChatGPT. Ask it to return the route as JSON, then paste the response below.</p>
  <textarea id="routeJson" rows="5" placeholder='Paste the route JSON here'></textarea>
  <button onclick="importRoute()" style="width:100%">Import route</button>
- <button class="secondary" onclick="optimizeRoute()" style="width:100%;margin-top:7px">Optimise stop order</button>
- <button class="secondary" onclick="routeFromHere()" style="width:100%;margin-top:7px">I'm here - rebuild from my location</button>
  <div id="plannerStatus" class="note" aria-live="polite"></div>
 </div>
 
 <div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
 <div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div></div>
-<div id="visitProgress" class="planner" style="margin:10px 0" aria-live="polite"></div><div id="stops"></div>
-<div class="note">Changes are saved automatically on this device. Reorder stops with ↑ ↓. To add a place, enter its name and address. Routes follow pedestrian streets when the routing service is available.</div>
+<div id="stops"></div>
+<details class="more" id="routeOptions"><summary>Plan the route</summary><div class="more-body">
+ <div><div id="finishModeLabel" class="note" style="margin:0 2px 6px">Where does the walk finish?</div>
+ <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel" >
+  <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">Finish at last stop</button>
+  <button type="button" id="finishLoop" aria-pressed="false" onclick="setFinishMode('loop')">↺ Return to start</button>
+ </div></div>
+ <button class="secondary" type="button" onclick="recommendBestStart()">Find the best starting point</button>
+ <div id="smartStartResults" aria-live="polite"></div>
+ <button class="secondary" type="button" onclick="optimizeRoute()">Optimise stop order</button>
+ <button class="secondary" type="button" onclick="routeFromHere()">Show the route from my location</button>
+</div></details>
+<details class="more" id="walkRecorder"><summary>Record this walk</summary><div class="more-body">
+<div class="planner" id="liveWalkPanel" style="margin-top:10px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · actual walk</b><span id="lwWalkBadge" class="pill">Not started</span></div>
+ <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS off</span></div>
+ <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Start walk</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Finish</button></div>
+ <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Stop</b></label>
+ <select id="lwWalkStopSelect" onchange="lwWalkSelect(Number(this.value))" style="width:100%;margin:5px 0 8px"></select>
+ <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
+ <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. The route must be saved to the family cloud first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
+</div>
+</div></details>
+<details class="more" id="aroundRoute"><summary>Nearby places and transport</summary><div class="more-body">
+ <button class="secondary" type="button" onclick="findNearbyPlaces()">Find places along the route</button>
+ <button class="secondary" type="button" onclick="compareTransport()">Compare public transport</button>
+ <div id="routeExtraResults"></div>
+</div></details>
+<div class="note">Changes are saved on this device. Save the route in Library to share it with your family.</div>
 </div></div>
 </main>
 </div>
@@ -274,7 +283,7 @@ function showMapsApp(){
  document.getElementById('mapsAppChoice').style.display=appleDevice?'block':'none';
  document.getElementById('mapsAppGoogle').setAttribute('aria-pressed',String(mapsApp==='google'));
  document.getElementById('mapsAppApple').setAttribute('aria-pressed',String(mapsApp==='apple'));
- document.getElementById('openMapsButton').textContent='Open route in '+mapsAppName()+' ↗';
+ document.getElementById('openMapsButton').textContent=mapsAppName()+' ↗';
 }
 function setMapsApp(app){mapsApp=app==='apple'?'apple':'google';localStorage.setItem('lw-maps-app',mapsApp);showMapsApp();}
 // With one point, both apps start from the current location.
@@ -402,7 +411,12 @@ async function optimizeRoute(){
   routeActionMessage('Stop order optimised. '+finishText()+' Check opening hours and tickets, then save changes to the family cloud.');
  }catch(e){routeActionMessage(e.message||String(e))}
 }
-function routeActionMessage(message){const el=document.getElementById('routeActionStatus');if(el)el.textContent=message;plannerMessage(message)}
+let routeMessageTimer=null;
+function routeActionMessage(message){
+ const el=document.getElementById('routeActionStatus');
+ if(el){el.textContent=message;el.classList.add('show');clearTimeout(routeMessageTimer);routeMessageTimer=setTimeout(()=>el.classList.remove('show'),Math.max(4000,message.length*70));}
+ plannerMessage(message);
+}
 async function recalculateRoute(){routeActionMessage('Recalculating walking route…');const ok=await route();if(ok===null)return;routeActionMessage(ok?'Route recalculated using the current stop order. '+finishText():'Could not calculate the walking route. Please try again.');}
 function routeFromHere(){
  if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
@@ -545,6 +559,17 @@ function stopPopup(s,i){
   .forEach(text=>{const row=document.createElement('div');row.textContent=text;box.appendChild(row);});
  return box;
 }
+let openStop=null; // the stop whose menu is open
+function stopMenu(s,i){
+ const parts=[];
+ if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;parts.push(hours);}
+ const menu=document.createElement('div');menu.className='stop-menu';
+ const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
+ add('↑ Up',()=>move(i,-1),{disabled:i===0});add('↓ Down',()=>move(i,1),{disabled:i===stops.length-1});add('Edit',()=>editStop(i));
+ if(isAhead(s))add('Skip',()=>skipStop(i));
+ add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'))removeStop(i)},{cls:'danger'});
+ parts.push(menu);return parts;
+}
 function render(){
  document.getElementById('stops').innerHTML='';
  const done=stops.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=stops.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
@@ -553,11 +578,12 @@ function render(){
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
   const el=document.createElement('div');el.className='stop';
-  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="Edit" title="Edit">✎</button><button class="secondary" aria-label="Move up">↑</button><button class="secondary" aria-label="Move down">↓</button><button class="danger" aria-label="Delete">×</button></div>`;
+  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="More actions" aria-expanded="${openStop===s}">⋯</button></div>`;
   if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
-  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
-  const bs=el.querySelectorAll('.actions button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>editStop(i);bs[2].onclick=()=>move(i,-1);bs[3].onclick=()=>move(i,1);bs[4].onclick=()=>removeStop(i);
+  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'');
+  const bs=el.querySelectorAll('.actions button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>{openStop=openStop===s?null:s;render();};
+  if(openStop===s)el.append(...stopMenu(s,i));
   document.getElementById('stops').appendChild(el);
  });
  lwWalkRefreshStops();
@@ -624,7 +650,7 @@ async function lwRestoreActiveWalk(){
   });
   lwWalkLastPoint=prev;
   const d=document.getElementById('lwWalkDistance');if(d)d.textContent=(lwWalkDistanceM/1000).toFixed(1)+' km';
-  document.getElementById('lwWalkBadge').textContent='Restored';
+  document.getElementById('lwWalkBadge').textContent='Restored';document.getElementById('walkRecorder').open=true;
   document.getElementById('lwWalkFinish').disabled=false;document.getElementById('lwWalkStart').disabled=true;
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();lwAttachWalkGps();
   const pending=await window.lwGetOpenVisit(active.id);
@@ -698,9 +724,9 @@ function toggleVisited(i){
  // Removing the mark also takes back the question it raised.
  if(!s.visited&&passed?.at===s&&passed.gap){passed.gap.forEach(x=>{if(x.skip==='unsure')x.skip=''});closePassed();}
  save();
+ if(s.visited)passedBefore(s);
  const next=stops.find(isAhead);
  routeActionMessage(s.visited?(next?'Marked as visited: '+s.name+'. Next: '+next.name+'.':'No stops left to visit.'):'Visit mark removed: '+s.name+'.');
- if(s.visited)passedBefore(s);
  void startPassedWatch();
 }
 async function editStop(i){
@@ -802,7 +828,7 @@ let routeBuildToken=0;
 async function route(origin=null){
  const buildToken=++routeBuildToken;
  map.eachLayer(layer=>{if(layer instanceof L.Polyline && !(layer instanceof L.Polygon))map.removeLayer(layer);});
- line=null;
+ line=null;document.getElementById('routeRetry').style.display='none';
  const distance=document.getElementById('distance'),duration=document.getElementById('duration');
  const activeStops=activeStopsNow(),end=loopEnd();
  if(!activeStops.length){distance.textContent=stops.length?'No stops left':'No stops yet';duration.textContent=stops.length?'Add another place to continue':'Add a place to start';return true}
@@ -828,7 +854,7 @@ async function route(origin=null){
   if(buildToken!==routeBuildToken)return null;
   if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
   distance.textContent='Map points';
-  duration.textContent='Walking route temporarily unavailable';
+  duration.textContent='Walking route unavailable';document.getElementById('routeRetry').style.display='';
   return false;
  }
 }
