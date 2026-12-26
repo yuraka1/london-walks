@@ -70,6 +70,11 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .stop .name{cursor:pointer}.stop .addr:empty{display:none}#liveWalkPanel .rec{display:none}.recording #liveWalkPanel .rec{display:block}.recording #liveWalkPanel .stats.rec,.recording #liveWalkPanel .row.rec{display:flex}.recording #lwWalkStart{display:none}
 .order-card{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}.order-card .note{margin:0}.order-card ol{margin:0;padding-left:22px;line-height:1.5}#smartStartResults:empty,#routeExtraResults:empty{display:none}#smartStartResults{font-size:14px;line-height:1.45}
 @media(pointer:coarse){.leaflet-control-zoom{display:none}}
+#kidScreen{display:none;max-width:600px;margin:0 auto;padding:4px 0 30px}.simple #kidScreen{display:block}.simple #lwScreens,.simple .lw-bottom-nav,.simple #notice,.simple #sheet,.simple #routeActionStatus,.simple #mapsAppChoice{display:none!important}
+.simple header{min-height:158px;align-items:flex-start}.simple header .skyline{display:block}.kid-title{font-size:21px;margin:0 0 2px;line-height:1.25;overflow-wrap:anywhere}.kid-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 12px}.kid-head .note{margin:0;font-size:14px}.kid-head .link{flex:none}
+.kid-next{background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px;font-size:16px;line-height:1.4}.kid-next strong{font-size:25px;line-height:1.2;overflow-wrap:anywhere}.kid-next .button{background:#fff;color:var(--accent);margin-top:6px}
+.kid-stops{list-style:none;margin:14px 0 0;padding:0}.kid-stops li{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}.kid-stops li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.kid-stops .note{margin:0;font-size:14px;font-weight:400}.kid-stops .done{color:var(--muted);font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.simple #suggestionTools>h3{display:none}.simple #suggestionTools label{font-size:18px}.simple #suggestionTitle{font-size:17px;min-height:50px}.simple #ideaSend{min-height:50px;font-size:16px}#kidChoose{margin:0 0 14px}.idea-reply{margin-top:6px;font-size:15px;line-height:1.4}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
 a.link{display:inline-flex;align-items:center;text-decoration:none}
@@ -170,6 +175,7 @@ button.route-card-delete:disabled{opacity:.5}
  </div>
 </div>
    <button class="secondary" id="refreshAppButton" type="button" onclick="refreshApp(this)" style="width:100%;margin-bottom:8px">Refresh the app</button>
+   <button class="secondary" id="simpleViewButton" type="button" style="display:none;width:100%;margin-bottom:8px">Simple view for kids</button>
    <button id="googleSignIn" onclick="window.lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
    <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
   </div>
@@ -177,6 +183,7 @@ button.route-card-delete:disabled{opacity:.5}
 </header>
 <main>
 
+<section id="kidScreen" aria-label="Our walk"><div id="kidWalk" aria-live="polite"></div><div id="kidChoose" hidden></div><div id="kidIdeas"></div></section>
 <div class="lw-screens" id="lwScreens">
  <section class="lw-screen active" id="screen-route" aria-label="My route"></section>
  <section class="lw-screen" id="screen-library" aria-label="Library"></section>
@@ -659,7 +666,7 @@ function render(){
   if(isAhead(s)){if(before&&before.day===s.day){const leg=document.createElement('div');leg.className='leg';leg.hidden=true;document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:s});}before=s;}
   document.getElementById('stops').appendChild(el);
  });
- showLegs();showMapsLink();lwWalkRefreshStops();window.lwShowSaveState?.();
+ showLegs();showMapsLink();lwWalkRefreshStops();window.lwShowSaveState?.();window.lwSendMarksSoon?.();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
  refreshTimes();
@@ -920,7 +927,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=61;
+const APP_VERSION=62;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -1857,13 +1864,15 @@ function routeSign(){
  const text=v=>v==null?'':String(v),meta=savedMeta();
  return JSON.stringify([meta.date||'',clock(meta.startTime),dayPlan.map(d=>[d.n,d.date||'',clock(d.startTime)]),stops.map(x=>[x.name,x.address,Number(x.lat),Number(x.lon),clock(x.arrivalTime),text(x.visitMinutes),text(x.openingHours),text(x.hoursSource),text(x.notes),!!x.visited,x.visited?'':text(x.skip),!!x.fixed,x.fixed?slackOf(x):'',x.day||''])]);
 }
-function markSaved(sign=routeSign()){localStorage.setItem('lw-saved-sign',JSON.stringify({id:cloudRouteId,sign}))}
+function markSaved(sign=routeSign()){localStorage.setItem('lw-saved-sign',JSON.stringify({id:cloudRouteId,sign}));if(sign!=='opened')rememberMarks();}
+// Marks travel on their own, so they do not make a route unsaved unless they could not be sent.
+function withoutMarks(sign){try{const parts=JSON.parse(sign);parts[3].forEach(s=>{s[9]=s[10]=''});return JSON.stringify(parts)}catch(e){return sign}}
 function hasUnsaved(){
  if(!stops.length)return false;if(!cloudRouteId)return true;
  let saved=null;try{saved=JSON.parse(localStorage.getItem('lw-saved-sign')||'null')}catch(e){}
  if(saved?.id===cloudRouteId&&saved.sign==='opened'&&lwAppActivated){markSaved();saved={id:cloudRouteId,sign:routeSign()};}
  const title=el('cloudRouteTitle').value.trim();
- return saved?.id!==cloudRouteId||saved.sign!==routeSign()||(!!title&&title!==(savedMeta().title||''));
+ return saved?.id!==cloudRouteId||withoutMarks(saved.sign)!==withoutMarks(routeSign())||(marksFailed&&newMarks().length>0)||(!!title&&title!==(savedMeta().title||''));
 }
 function openName(){return el('cloudRouteTitle').value.trim()||savedMeta().title||'This route'}
 let saving=false;
@@ -1888,6 +1897,7 @@ function authUI(){
  el('suggestionTools').style.display=user&&familyId?'block':'none';
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
  el('inviteNote').style.display=familyRole==='member'?'block':'none';
+ showSimpleView();
 }
 async function loadFamily(){
  familyId=null;familyChecked=false;
@@ -1895,9 +1905,9 @@ async function loadFamily(){
  const {data,error}=await db.from('family_members').select('family_id,role').eq('user_id',user.id).order('joined_at',{ascending:false}).limit(1);
  if(error){status('Could not load your family: '+error.message);authUI();return}
  familyChecked=true;
- if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;}
+ if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
- if(familyId){await refreshCloud();await loadFamilyMembers();}
+ if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
 }
 window.lwSignIn=async()=>{
  const button=el('loginGoogle');
@@ -1921,6 +1931,7 @@ window.lwSignIn=async()=>{
 };
 window.lwSignOut=async()=>{
  const {error}=await db.auth.signOut();
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks'].forEach(k=>localStorage.removeItem(k));kidPlan=null;}
  if(error)status('Sign-out error: '+error.message);
 };
 window.lwCreateFamily=async()=>{
@@ -2081,24 +2092,124 @@ window.lwCopyInvite=async()=>{
  try{await navigator.clipboard.writeText(value);el('familyToolsStatus').textContent='Link copied. Send it to the invited member.'}
  catch(e){el('inviteLink').focus();el('inviteLink').select();el('familyToolsStatus').textContent='Link selected. Copy it manually.'}
 };
+// ---- Simple view: where we are going, one wish, the answers ----
+// It opens by itself for members, usually children, and never touches the route kept on this device.
+let kidPlan=null,kidLoading=false,kidChoosing=false;
+function simpleView(){const own=localStorage.getItem('lw-simple-view');return own?own==='1':(familyRole||localStorage.getItem('lw-role'))==='member'}
+window.lwSetSimpleView=on=>{localStorage.setItem('lw-simple-view',on?'1':'0');lwToggleAccountMenu(false);kidChoosing=false;showSimpleView();window.scrollTo(0,0);if(on)void loadKid();else{void lwLoadSuggestions();setTimeout(()=>map.invalidateSize(),60);}};
+function showSimpleView(){
+ const on=!!user&&simpleView()&&(!!familyId||offline),was=document.body.classList.contains('simple'),button=el('simpleViewButton');
+ button.style.display=user&&familyId?'':'none';button.textContent=on?'Show everything':'Simple view for kids';button.onclick=()=>lwSetSimpleView(!on);
+ if(on===was)return;
+ document.body.classList.toggle('simple',on);
+ // The same form and answers are used in both views.
+ if(on){el('kidChoose').append(el('ideaWalks'));el('kidIdeas').append(el('suggestionTools'));showKid();}
+ else{el('suggestionTools').insertBefore(el('ideaWalks'),el('suggestionTools').querySelector('label'));el('screen-family').insertBefore(el('suggestionTools'),el('familyTools'));}
+}
+// Walks that are over do not need new ideas; when nothing else is left, all of them stay.
+function walksToChoose(){
+ if(!document.body.classList.contains('simple'))return familyRoutes;
+ const ahead=familyRoutes.filter(r=>!r.travel_date||String(r.travel_date).slice(0,10)>=dayKey()||r.id===kidPlan?.id&&kidPlan.days.some(d=>d.date>=dayKey()));
+ return ahead.length?ahead:familyRoutes;
+}
+async function loadKid(){
+ if(kidLoading||!familyId||!document.body.classList.contains('simple'))return;
+ kidLoading=true;
+ try{
+  const list=await db.from('routes').select('id,title,city,travel_date,updated_at,owner_id').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
+  if(list.error)throw list.error;
+  familyRoutes=list.data||[];chooseIdeaRoute();const id=ideaRoute;
+  if(!id){kidPlan=null;localStorage.removeItem('lw-kid');showKid();await lwLoadSuggestions();return}
+  const [places,days]=await Promise.all([db.from('route_stops').select('*').eq('route_id',id).order('position'),db.from('route_days').select('id,day_number,travel_date').eq('route_id',id).order('day_number')]);
+  if(places.error)throw places.error;
+  const rows=days.data?.length>1?days.data:[],links=rows.length?(await db.from('route_day_stops').select('day_id,stop_id,position').in('day_id',rows.map(d=>d.id))).data||[]:[];
+  const route=familyRoutes.find(r=>r.id===id);
+  const plan={id,title:walkName(route),date:String(route.travel_date||'').slice(0,10),days:rows.map((d,i)=>({n:i+1,date:String(d.travel_date||'').slice(0,10)})),
+   stops:(places.data||[]).map(s=>({name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,time:clock(s.arrival_time),fixed:!!s.time_fixed,minutes:s.visit_minutes,notes:s.notes||'',visited:!!s.visited,skip:s.skip_status||'',day:rows.length?Math.max(0,rows.findIndex(d=>d.id===links.find(l=>l.stop_id===s.id)?.day_id))+1:0}))};
+  if(id!==ideaRoute)return;
+  kidPlan=plan;localStorage.setItem('lw-kid',JSON.stringify(plan));showKid();await lwLoadSuggestions();
+ }catch(e){console.warn('The walk was not loaded:',e);showKid('No connection. This is the walk as you last saw it.');}
+ finally{kidLoading=false;if(kidPlan&&ideaRoute&&kidPlan.id!==ideaRoute)void loadKid();}
+}
+function kidDay(plan){
+ if(!plan.days.length)return null;
+ return plan.days.find(d=>d.date===dayKey())||plan.days.find(d=>plan.stops.some(s=>s.day===d.n&&!s.visited&&s.skip!=='skipped'))||plan.days[plan.days.length-1];
+}
+function showKid(trouble=''){
+ const root=el('kidWalk'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+ if(!kidPlan){try{kidPlan=JSON.parse(localStorage.getItem('lw-kid')||'null')}catch(e){}}
+ const plan=kidPlan;root.innerHTML='';el('kidIdeas').hidden=!plan||offline;el('kidChoose').hidden=!kidChoosing;
+ if(trouble||offline)root.append(make('div','note',plan?'No connection. This is the walk as you last saw it.':'No connection. Open the app again when you are online.'));
+ if(!plan){if(!trouble&&!offline)root.append(make('h2','kid-title',familyRoutes.length||!familyId?'Looking for your walk…':'No walk yet'),...(familyRoutes.length||!familyId?[]:[make('div','note','Ask a grown-up to plan one and save it.')]));return}
+ const day=kidDay(plan),list=plan.stops.filter(s=>!day||s.day===day.n),left=list.filter(s=>!s.visited&&s.skip!=='skipped'),next=left[0],date=day?.date||plan.date;
+ const head=make('div','kid-head'),name=make('div');name.append(make('h2','kid-title',plan.title),make('div','note',[day?'Day '+day.n:'',date===dayKey()?'Today':date?new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):''].filter(Boolean).join(' · ')));head.append(name);
+ if(walksToChoose().length>1){const other=make('button','link',kidChoosing?'Close':'Other walks');other.type='button';other.onclick=()=>{kidChoosing=!kidChoosing;showKid()};head.append(other);}
+ root.append(head);
+ if(next){
+  const card=make('div','kid-next');card.append(make('div','',list.some(s=>s.visited)?'Next we go to':'First we go to'),make('strong','',next.name));
+  const facts=[next.time?(next.fixed?'Be there by ':'At about ')+next.time:'',next.minutes?'Stay about '+(next.minutes>=60?Math.floor(next.minutes/60)+' h'+(next.minutes%60?' '+next.minutes%60+' min':''):next.minutes+' min'):''].filter(Boolean).join(' · ');
+  if(facts)card.append(make('div','',facts));
+  const note=next.notes.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();if(note)card.append(make('div','',note.length>160?note.slice(0,157).trim()+'…':note));
+  if(next.lat!=null&&next.lon!=null){const way=externalLink(make('a','button','Show the way'),directionsUrl([next]));card.append(way);}
+  root.append(card);
+ }else if(list.length)root.append(make('div','kid-next','All done. What a walk!'));
+ const rows=make('ol','kid-stops');let number=0;
+ list.forEach(s=>{number++;if(s===next||s.skip==='skipped'&&!s.visited)return;const row=make('li',s.visited?'done':''),mark=make('span','num',s.visited?'✓':String(number)),text=make('span','',s.name);mark.setAttribute('aria-hidden','true');row.append(mark,text);if(s.visited)row.append(make('span','sr','visited'));else if(s.time)row.append(make('span','note',s.time));rows.append(row);});
+ if(rows.firstChild)root.append(rows);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadKid()});
+setInterval(()=>{if(document.visibilityState==='visible')void loadKid()},60000);
+// ---- Marks reach the family without Save ----
+// Only "visited" and "skipped" of stops that are already saved. Everything else still waits for Save.
+let marksTimer=null,marksBusy=false,marksFailed=false;
+function markOf(s){return s.visited?'visited':s.skip||''}
+function knownMarks(){try{const known=JSON.parse(localStorage.getItem('lw-marks')||'null');return known?.id===cloudRouteId?known.marks:null}catch(e){return null}}
+function rememberMarks(marks=Object.fromEntries(stops.filter(s=>s.id).map(s=>[s.id,markOf(s)]))){localStorage.setItem('lw-marks',JSON.stringify({id:cloudRouteId,marks}))}
+function newMarks(known=knownMarks()){return known?stops.filter(s=>s.id&&s.id in known&&known[s.id]!==markOf(s)):[]}
+function sendMarksSoon(){clearTimeout(marksTimer);if(cloudRouteId&&familyId)marksTimer=setTimeout(()=>void sendMarks(),1200)}
+async function sendMarks(){
+ if(marksBusy||saving||!cloudRouteId||!familyId||offline)return;
+ marksBusy=true;const id=cloudRouteId;
+ try{
+  let known=knownMarks();
+  if(!known){
+   const {data,error}=await db.from('route_stops').select('id,visited,skip_status').eq('route_id',id);if(error)throw error;
+   known=Object.fromEntries((data||[]).map(r=>[r.id,r.visited?'visited':r.skip_status||'']));
+   // First time on this device: marks made by somebody else are not taken away.
+   stops.forEach(s=>{if(s.id in known&&!markOf(s))known[s.id]=''});
+  }
+  for(const s of newMarks(known)){
+   const mark=markOf(s),{error}=await db.from('route_stops').update({visited:mark==='visited',skip_status:mark==='visited'?null:mark||null}).eq('id',s.id).eq('route_id',id);
+   if(error)throw error;
+   if(cloudRouteId!==id)return;
+   known[s.id]=mark;
+  }
+  if(cloudRouteId===id)rememberMarks(known);
+  if(marksFailed){marksFailed=false;showSaveState();}
+ }catch(e){if(cloudRouteId===id){marksFailed=true;showSaveState();}}
+ finally{marksBusy=false;if(!marksFailed&&newMarks().length)sendMarksSoon();}
+}
+window.lwSendMarksSoon=sendMarksSoon;window.lwLoadKid=loadKid;
+window.addEventListener('online',sendMarksSoon);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sendMarksSoon()});
 // An idea always belongs to one walk, and the walk is named before and after sending.
 let familyRoutes=[],ideaRoute='',ideaStops={};
 function walkName(r){return r.title||'Untitled'}
 function chooseIdeaRoute(){
- if(familyRoutes.some(r=>r.id===ideaRoute))return;
- const today=dayKey(),next=familyRoutes.filter(r=>r.travel_date&&r.travel_date>=today).sort((a,b)=>a.travel_date<b.travel_date?-1:1)[0];
- ideaRoute=(familyRoutes.find(r=>r.id===cloudRouteId)||next||familyRoutes[0])?.id||'';
+ const walks=walksToChoose();if(walks.some(r=>r.id===ideaRoute))return;
+ const today=dayKey(),next=walks.filter(r=>r.travel_date&&r.travel_date>=today).sort((a,b)=>a.travel_date<b.travel_date?-1:1)[0];
+ ideaRoute=(walks.find(r=>r.id===cloudRouteId)||next||walks[0])?.id||'';
 }
 function showIdeaWalks(){
  const box=el('ideaWalks'),route=familyRoutes.find(r=>r.id===ideaRoute);box.innerHTML='';
  for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=!route;
  el('ideaSend').textContent=route?'Send for “'+walkName(route)+'”':'Send the idea';
  if(!route){const note=document.createElement('div');note.className='note';note.style.margin='4px 0';note.textContent='There is no saved walk yet. Ask a grown-up to save one in Library.';box.appendChild(note);return}
- const label=document.createElement('div');label.className='note';label.style.margin='0 0 2px';label.textContent=familyRoutes.length>1?'Which walk is it for?':'Your idea is for this walk:';box.appendChild(label);
- familyRoutes.forEach(r=>{
+ const label=document.createElement('div');label.className='note';label.style.margin='0 0 2px';label.textContent=walksToChoose().length>1?'Which walk is it for?':'Your idea is for this walk:';if(!document.body.classList.contains('simple'))box.appendChild(label);
+ walksToChoose().forEach(r=>{
   const b=document.createElement('button'),small=document.createElement('small');b.type='button';b.className='idea-walk';b.textContent=walkName(r);b.setAttribute('aria-pressed',String(r.id===ideaRoute));
   small.textContent=[r.travel_date?new Date(String(r.travel_date).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'',r.id===ideaRoute&&ideaStops[r.id]?ideaStops[r.id]:''].filter(Boolean).join(' · ');
-  if(small.textContent)b.appendChild(small);b.onclick=()=>{ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();void lwLoadSuggestions();};box.appendChild(b);
+  if(small.textContent)b.appendChild(small);b.onclick=()=>{ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();if(document.body.classList.contains('simple')){kidChoosing=false;void loadKid();}else void lwLoadSuggestions();};box.appendChild(b);
  });
 }
 window.lwSubmitSuggestion=async()=>{
@@ -2117,31 +2228,42 @@ window.lwLoadSuggestions=async()=>{
  const routeId=ideaRoute,box=el('suggestionList');
  if(!routeId){box.textContent='';return}
  if(ideaStops[routeId]==null)db.from('route_stops').select('name').eq('route_id',routeId).order('position').then(({data})=>{const list=(data||[]).map(x=>x.name);ideaStops[routeId]=list.length?list.slice(0,4).join(', ')+(list.length>4?' and '+(list.length-4)+' more':''):'';if(ideaRoute===routeId)showIdeaWalks()});
- const {data:items,error}=await db.from('route_suggestions').select('id,proposed_by,title,message,status,created_at').eq('route_id',routeId).order('created_at',{ascending:false});
+ const {data:items,error}=await db.from('route_suggestions').select('*').eq('route_id',routeId).order('created_at',{ascending:false});
  if(ideaRoute!==routeId)return; // another walk was chosen meanwhile
  if(error){box.textContent='Could not load the ideas: '+error.message;return}
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  if(!items?.length){box.innerHTML='';box.appendChild(make('div','note','No ideas for this walk yet.'));return}
- const ids=[...new Set(items.map(x=>x.proposed_by))];
+ const ids=[...new Set(items.flatMap(x=>[x.proposed_by,x.reviewed_by]).filter(Boolean))];
  const {data:profiles}=await db.from('profiles').select('user_id,email,display_name').in('user_id',ids);
- if(ideaRoute!==routeId)return;
+ if(ideaRoute!==routeId||answering)return; // an answer is being written
  const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
  box.innerHTML='';
  items.forEach(item=>{
   const card=make('div','idea'),top=make('div','idea-top'),who=byId[item.proposed_by];
   top.append(make('strong','',item.title||'Idea'),make('span','idea-badge '+item.status,{pending:'Thinking about it',accepted:'We are going!',rejected:'Not this time',withdrawn:'Taken back'}[item.status]||item.status));
   card.append(top);if(item.message)card.append(make('div','',item.message));
+  if(item.reply)card.append(make('div','idea-reply',(item.reviewed_by===user?.id?'You':byId[item.reviewed_by]?.display_name||'Answer')+': '+item.reply));
   card.append(make('div','addr',item.proposed_by===user?.id?'Your idea':'From '+(who?.display_name||who?.email||'your family')));
   if(['owner','admin'].includes(familyRole)&&item.status==='pending'){
    const actions=make('div','row'),yes=make('button','','Yes, let\'s go'),no=make('button','secondary','Not this time');actions.style.marginTop='10px';
-   yes.type=no.type='button';yes.onclick=()=>lwReviewSuggestion(item.id,'accepted');no.onclick=()=>lwReviewSuggestion(item.id,'rejected');actions.append(yes,no);card.append(actions);
+   yes.type=no.type='button';yes.onclick=()=>lwReviewSuggestion(item.id,'accepted');no.onclick=()=>'reply' in item?askReason(item,actions):lwReviewSuggestion(item.id,'rejected');actions.append(yes,no);card.append(actions);
   }
   box.append(card);
  });
 };
-window.lwReviewSuggestion=async(id,statusValue)=>{
- const {error}=await db.from('route_suggestions').update({status:statusValue,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
- if(error){el('ideaStatus').textContent='Could not save the answer: '+error.message;return}
+// A short reason is kinder than a plain no, but it is never required.
+let answering=false;
+function askReason(item,actions){
+ answering=true;
+ const box=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input'),row=document.createElement('div'),send=document.createElement('button'),back=document.createElement('button');
+ box.style.marginTop='10px';input.id='ideaReason';input.maxLength=200;input.placeholder='e.g. It closes before we get there';label.htmlFor='ideaReason';label.innerHTML='<b>Say why, if you like</b>';row.className='row';row.style.marginTop='7px';
+ send.type=back.type='button';send.textContent='Send the answer';back.textContent='Back';back.className='secondary';
+ send.onclick=()=>{send.disabled=true;answering=false;void lwReviewSuggestion(item.id,'rejected',input.value.trim())};back.onclick=()=>{answering=false;box.replaceWith(actions)};
+ row.append(send,back);box.append(label,input,row);actions.replaceWith(box);input.focus({preventScroll:true});
+}
+window.lwReviewSuggestion=async(id,statusValue,reply='')=>{
+ const {error}=await db.from('route_suggestions').update({...(reply?{reply}:{}),status:statusValue,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
+ if(error){el('ideaStatus').textContent='Could not save the answer: '+error.message;await lwLoadSuggestions();return}
  el('ideaStatus').textContent=statusValue==='accepted'?'Great. Now add the place to the route with “＋ Add” on the Route screen.':'';
  await lwLoadSuggestions();
 };
