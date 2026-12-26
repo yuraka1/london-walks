@@ -1025,7 +1025,7 @@ window.lwSaveCloud=async()=>{
   }
   stage('Step 4/5: saving stops ('+stops.length+')…');
   if(stops.some(x=>x.actualArrivalAt||x.actualDepartureAt))throw new Error('This trip already has actual visit records. To preserve visit history, do not overwrite the stop list.');
-  const rows=stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
+  const rows=stops.map((x,i)=>({id:x.id||null,route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited}));
   const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   stage('Saved: '+title+'. Stops: '+rows.length+'. Refreshing list…');
@@ -1042,7 +1042,7 @@ window.lwLoadCloud=async()=>{
   db.from('route_stops').select('*').eq('route_id',id).order('position')
  ]);
  if(re||se){status('Loading error: '+(re||se).message);return}
- const next=stops.map(s=>({name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
+ const next=stops.map(s=>({id:s.id,name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
  localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
@@ -1140,13 +1140,13 @@ window.lwRecordVisit=async(sessionId,index,action,p)=>{
  if(action==='arrive'){
   const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false}).eq('id',stop.id);
   if(error)throw error;
-  const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,session_id:sessionId,arrived_at:now,source:'manual',confidence:p?'high':'medium'});
+  const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,stop_name:stops[index]?.name||null,stop_address:stops[index]?.address||null,session_id:sessionId,arrived_at:now,source:'manual',confidence:p?'high':'medium'});
   if(ev)throw ev;
  }else{
   const {data:events,error}=await db.from('route_visit_events').select('id').eq('session_id',sessionId).eq('stop_id',stop.id).is('departed_at',null).order('created_at',{ascending:false}).limit(1);
   if(error)throw error;
   if(events?.length){const {error:ev}=await db.from('route_visit_events').update({departed_at:now}).eq('id',events[0].id);if(ev)throw ev;}
-  else{const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,session_id:sessionId,departed_at:now,source:'manual',confidence:'low'});if(ev)throw ev;}
+  else{const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,stop_name:stops[index]?.name||null,stop_address:stops[index]?.address||null,session_id:sessionId,departed_at:now,source:'manual',confidence:'low'});if(ev)throw ev;}
   const {error:stopUpdateError}=await db.from('route_stops').update({actual_departure_at:now,visited:true}).eq('id',stop.id);
   if(stopUpdateError)throw stopUpdateError;
  }
@@ -1160,18 +1160,14 @@ window.lwPersistDayPlan=async(days)=>{
  if(!user||!cloudRouteId)throw new Error('Save the trip to the family cloud first.');
  const {data:routeStops,error:loadError}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
  if(loadError)throw loadError;
- const {error:deleteError}=await db.from('route_days').delete().eq('route_id',cloudRouteId);
- if(deleteError)throw deleteError;
- for(const day of days){
-  const {data:dayRow,error:dayError}=await db.from('route_days').insert({
-   route_id:cloudRouteId,day_number:day.dayNumber,travel_date:day.date||null,title:day.title||('Day '+day.dayNumber),
-   start_time:day.startTime||'10:00',end_time:day.endTime||'18:00',time_budget_minutes:day.timeBudgetMinutes||480
-  }).select('id').single();
-  if(dayError)throw dayError;
-  const rows=day.stopIndexes.map((idx,position)=>({day_id:dayRow.id,stop_id:routeStops[idx]?.id,position,planned_arrival:day.arrivals?.[position]||null,status:'planned'})).filter(x=>x.stop_id);
-  if(rows.length){const {error}=await db.from('route_day_stops').insert(rows);if(error)throw error;}
- }
- return true;
+ const payload=days.map(day=>({
+  day_number:day.dayNumber,travel_date:day.date||null,title:day.title||('Day '+day.dayNumber),
+  start_time:day.startTime||'10:00',end_time:day.endTime||'18:00',time_budget_minutes:day.timeBudgetMinutes||480,
+  stops:day.stopIndexes.map((idx,position)=>({stop_id:routeStops[idx]?.id,position,planned_arrival:day.arrivals?.[position]||null,status:'planned'})).filter(x=>x.stop_id)
+ }));
+ const {data,error}=await db.rpc('replace_route_day_plan',{p_route_id:cloudRouteId,p_days:payload});
+ if(error)throw error;
+ return data===true;
 };
 const inviteToken=new URLSearchParams(window.location.search).get('invite');
 let authResult;
