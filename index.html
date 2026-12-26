@@ -251,7 +251,7 @@ function importRoute(){
  }catch(e){plannerMessage('Import failed: '+e.message)}
 }
 async function recommendBestStart(){
- const returnToStart=confirm('How would you like to finish the walk?\\n\\nOK - return to the starting point (loop route).\\nCancel - finish at the last stop.');
+ const returnToStart=confirm('How would you like to finish the walk?\n\nOK - return to the starting point (loop route).\nCancel - finish at the last stop.');
  const remaining=stops.filter(s=>!s.visited);
  const root=document.getElementById('smartStartResults');
  if(remaining.length<2){root.textContent='At least two unvisited stops are required.';return}
