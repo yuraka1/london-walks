@@ -488,10 +488,11 @@ function lwAttachWalkGps(){
   stops.forEach((st,i)=>{if(st.visited)return;const d=haversine(point.lat,point.lon,st.lat,st.lon);if(d<nearestD){nearestD=d;nearest=i;}});
   if(nearest!==null&&nearestD<=75&&lwWalkLastNearNotice!==String(nearest)){
    lwWalkLastNearNotice=String(nearest);const sel=document.getElementById('lwWalkStopSelect');if(sel)sel.value=String(nearest);
-   lwWalkMessage('You seem to be near “'+stops[nearest].name+'» ('+Math.round(nearestD)+' m). Confirm your arrival using the “I'm here” button.');
+   lwWalkMessage('You seem to be near “'+stops[nearest].name+'» ('+Math.round(nearestD)+' m). Confirm your arrival using the “I\'m here” button.');
   }
  },err=>{lwWalkSetGps('GPS unavailable');lwWalkMessage('Could not get GPS: '+err.message+'. You can continue manually; visit check-ins will still be saved.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-}\nfunction lwWalkTick(){
+}
+function lwWalkTick(){
  if(!lwWalkStartedAt)return;
  const sec=Math.max(0,Math.floor((Date.now()-lwWalkStartedAt)/1000));
  const e=document.getElementById('lwWalkElapsed');if(e)e.textContent=String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0');
@@ -518,7 +519,8 @@ async function lwRestoreActiveWalk(){
   if(pending){const idx=stops.findIndex((_,i)=>String(i)===String(pending.position));if(idx>=0)document.getElementById('lwWalkStopSelect').value=String(idx);}
   lwWalkMessage('An unfinished walk from '+new Date(lwWalkStartedAt).toLocaleString('en-GB')+'. Session restored. GPS track data may be missing for periods when the app was closed or suspended.');
  }catch(e){lwWalkMessage('Could not restore walk: '+(e.message||e));}
-}\nasync function lwStartWalk(){
+}
+async function lwStartWalk(){
  if(lwWalkSession)return;
  if(!navigator.geolocation){lwWalkMessage('Geolocation is not supported by this browser.');return;}
  const start=document.getElementById('lwWalkStart');start.disabled=true;
@@ -530,7 +532,7 @@ async function lwRestoreActiveWalk(){
   document.getElementById('lwWalkBadge').style.background='var(--soft)';
   document.getElementById('lwWalkFinish').disabled=false;
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();
-  lwWalkMessage('Walk started. Keep the app open while moving to record a complete GPS track. When you reach a place, use “I'm here” and “Continue”.');
+  lwWalkMessage('Walk started. Keep the app open while moving to record a complete GPS track. When you reach a place, use “I\'m here” and “Continue”.');
   lwAttachWalkGps();
  }catch(e){lwWalkSession=null;start.disabled=false;lwWalkMessage('Could not start walk: '+(e.message||e));}
 }
@@ -542,7 +544,7 @@ async function lwWalkArrive(){
   if(lwWalkLastPoint)pos=lwWalkLastPoint;
   await window.lwRecordVisit(lwWalkSession,i,'arrive',pos);
   st.actualArrivalAt=new Date().toISOString();st.visited=false;save();lwWalkRefreshStops();
-  lwWalkMessage('Arrival recorded: '+st.name+'. When you're ready to leave, tap “Continue”.');
+  lwWalkMessage('Arrival recorded: '+st.name+'. When you\'re ready to leave, tap “Continue”.');
  }catch(e){lwWalkMessage('Could not record arrival: '+(e.message||e));}
 }
 async function lwWalkLeave(){
@@ -572,7 +574,7 @@ async function lwFinishWalk(){
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'&&lwWalkSession){
-  lwWalkMessage('You're back in the app. GPS will resume automatically. If the screen was off between check-ins, that section may be missing from the track.');
+  lwWalkMessage('You\'re back in the app. GPS will resume automatically. If the screen was off between check-ins, that section may be missing from the track.');
   if(lwWalkLastPoint&&Date.now()-lwWalkLastWrite>10000){lwWalkLastWrite=Date.now();window.lwSaveTrackPoint(lwWalkSession,lwWalkLastPoint).catch(()=>{});}
  }
 });
