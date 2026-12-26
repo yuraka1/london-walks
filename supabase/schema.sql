@@ -1,3 +1,5 @@
+-- WARNING: This is a destructive bootstrap/reset script. It DROPS all London Walks tables listed below.
+-- Do not rerun this file against a database containing live user data. Use incremental migrations in supabase/migrations/ instead.
 -- Clean reset of London Walks objects only. Does not drop Supabase schemas, auth users, or extensions.
 drop table if exists public.route_versions cascade;
 drop table if exists public.itinerary_proposals cascade;
