@@ -126,7 +126,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .open-label{display:inline-block;background:#dcebe4;color:#174a3c;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:650}.open-route{display:grid;gap:8px;justify-items:start}.open-route input{margin:0;font-size:17px;font-weight:650}.open-route>button:not(.link){width:100%;min-height:46px}
 #cloudEditMode{font-size:14px;line-height:1.45;color:#46524b}#cloudActionFeedback{font-size:14px;line-height:1.45;color:#46524b;margin-top:8px}#cloudActionFeedback:empty{display:none}.saved-head{font-size:15px;margin:20px 0 8px}.route-card.open{border-color:var(--accent);background:#f3f8f5}
 .idea-walk{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);margin:7px 0;font-size:15px}.idea-walk[aria-pressed=true]{border-color:var(--accent);background:#e8f0ec}.idea-walk small{display:block;font-weight:400;font-size:12.5px;line-height:1.4;color:#56605a;margin-top:2px}
-.idea-quick{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0}.idea-quick button{min-height:44px;background:#fff;color:var(--ink);border:1px solid var(--line)}#ideaWalks{margin-bottom:14px}#ideaStatus:empty{display:none}
+#ideaWalks{margin-bottom:14px}#ideaStatus:empty{display:none}
 .idea{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;margin:8px 0}.idea-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.idea-badge{flex:none;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:650;background:#fdecd2;color:#6b3d06}.idea-badge.accepted{background:#dcebe4;color:#174a3c}.idea-badge.rejected{background:#e6e8f2;color:#343c66}
 .leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0 0 0 27px;padding:2px 0 2px 18px;border-left:2px dashed #b9c6bd;font-size:13px;color:#46524b}.leg[hidden]{display:none}.leg-answer{flex-basis:100%;padding:6px 0 4px;line-height:1.45;color:var(--ink)}.leg-answer .late-links{justify-content:flex-start;margin:0}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
@@ -234,11 +234,8 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="suggestionTools" style="display:none;margin-top:16px">
   <h3 style="margin:0 0 4px">Ideas for our walks</h3>
   <div id="ideaWalks"></div>
-  <label for="suggestionTitle"><b>What would you like?</b></label>
-  <div class="idea-quick" id="ideaQuick"></div>
-  <input id="suggestionTitle" maxlength="120" placeholder="Or write your own">
-  <label for="suggestionMessage"><b>Why?</b> <span class="note" style="margin:0">if you like</span></label>
-  <input id="suggestionMessage" maxlength="400" placeholder="e.g. I want a cat plush">
+  <label for="suggestionTitle"><b>What else would be fun?</b></label>
+  <input id="suggestionTitle" maxlength="120" placeholder="e.g. an anime shop">
   <button id="ideaSend" type="button" onclick="lwSubmitSuggestion()" style="width:100%;margin-top:4px">Send the idea</button>
   <div id="ideaStatus" role="status" class="note" style="margin:8px 0 0"></div>
   <div id="suggestionList" style="margin-top:12px"></div>
@@ -2051,7 +2048,6 @@ window.lwCopyInvite=async()=>{
 };
 // An idea always belongs to one walk, and the walk is named before and after sending.
 let familyRoutes=[],ideaRoute='',ideaStops={};
-const IDEAS=['Plush toys','Anime shop','Ice cream','Bubble tea','Playground','Animals','Souvenirs','A rest'];
 function walkName(r){return r.title||'Untitled'}
 function chooseIdeaRoute(){
  if(familyRoutes.some(r=>r.id===ideaRoute))return;
@@ -2060,7 +2056,8 @@ function chooseIdeaRoute(){
 }
 function showIdeaWalks(){
  const box=el('ideaWalks'),route=familyRoutes.find(r=>r.id===ideaRoute);box.innerHTML='';
- el('ideaSend').disabled=!route;el('ideaSend').textContent=route?'Send for “'+walkName(route)+'”':'Send the idea';
+ for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=!route;
+ el('ideaSend').textContent=route?'Send for “'+walkName(route)+'”':'Send the idea';
  if(!route){const note=document.createElement('div');note.className='note';note.style.margin='4px 0';note.textContent='There is no saved walk yet. Ask a grown-up to save one in Library.';box.appendChild(note);return}
  const label=document.createElement('div');label.className='note';label.style.margin='0 0 2px';label.textContent=familyRoutes.length>1?'Which walk is it for?':'Your idea is for this walk:';box.appendChild(label);
  familyRoutes.forEach(r=>{
@@ -2069,16 +2066,15 @@ function showIdeaWalks(){
   if(small.textContent)b.appendChild(small);b.onclick=()=>{ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();void lwLoadSuggestions();};box.appendChild(b);
  });
 }
-IDEAS.forEach(name=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{el('suggestionTitle').value=name;el('suggestionTitle').focus({preventScroll:true})};el('ideaQuick').appendChild(b)});
 window.lwSubmitSuggestion=async()=>{
- const route=familyRoutes.find(r=>r.id===ideaRoute),title=el('suggestionTitle').value.trim(),message=el('suggestionMessage').value.trim(),say=t=>{el('ideaStatus').textContent=t};
+ const route=familyRoutes.find(r=>r.id===ideaRoute),title=el('suggestionTitle').value.trim(),say=t=>{el('ideaStatus').textContent=t};
  if(!route){say('Choose a walk first.');return}
- if(!title&&!message){say('Tap an idea or write your own.');return}
+ if(!title){say('Write your idea first.');return}
  el('ideaSend').disabled=true;
- const {error}=await db.from('route_suggestions').insert({route_id:route.id,proposed_by:user.id,title:title||'Idea',message});
+ const {error}=await db.from('route_suggestions').insert({route_id:route.id,proposed_by:user.id,title});
  el('ideaSend').disabled=false;
  if(error){say('Could not send it: '+error.message);return}
- el('suggestionTitle').value='';el('suggestionMessage').value='';say('Sent for “'+walkName(route)+'”. The answer will show up here.');
+ el('suggestionTitle').value='';say('Sent for “'+walkName(route)+'”. The answer will show up here.');
  await lwLoadSuggestions();
 };
 window.lwLoadSuggestions=async()=>{
