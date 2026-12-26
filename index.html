@@ -10,12 +10,12 @@
 :root{--bg:#f5f5f2;--ink:#18201d;--muted:#737b76;--line:#e2e5df;--accent:#1d5c4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;min-height:calc(158px + env(safe-area-inset-top));padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:#111827;color:white}
-header .skyline{position:absolute;inset:0;width:100%;height:100%}header h1,header .sub{text-shadow:0 1px 6px #111827}
+header .skyline{position:absolute;inset:0;width:100%;height:100%}header h1{text-shadow:0 1px 6px #111827}
 /* On the way every line of the screen counts. */
 .walking header{min-height:0;align-items:center}.walking header .skyline{display:none}
 @media(min-width:760px){header{min-height:190px;background:linear-gradient(#1c3047,#1c3047) bottom/100% 24px no-repeat,linear-gradient(#111827,#23344f 42%,#7b6b83 72%,#e7a978 90%)}header .skyline{inset:auto;left:50%;top:0;width:760px;height:190px;margin-left:-380px}.walking header{background:#111827}}
 @media(max-height:560px){header{min-height:0}header .skyline{display:none}}
-h1{font-size:23px;margin:0 0 4px;letter-spacing:-.5px}.sub{color:#dbe1e8;font-size:13px}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:-.5px}
 main{max-width:900px;margin:auto;padding:14px}
 #map{height:42vh;min-height:270px;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #15231a14}
 .stats{display:flex;gap:8px;margin:12px 0}.pill{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:99px;font-size:12px;color:#47534c}
@@ -65,6 +65,11 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 
 .stop.off .name,.stop.off .addr{color:var(--muted)}
 .stop-state{font-size:12px;color:var(--muted);margin-top:4px}
+#routeFacts{font-size:14px;color:#47534c;gap:0 5px;margin:4px 2px}#distance:empty,#duration:empty{display:none}#distance:not(:empty)+#duration:not(:empty)::before{content:'· '}#recordingNow{display:none;color:#963b2b;margin:0;flex-basis:100%;text-align:left}.recording #recordingNow{display:block}
+.now-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px}.now-next{font-size:17px;font-weight:700;line-height:1.3;min-width:0;overflow-wrap:anywhere}.now-count{flex:none;font-size:13px;color:var(--muted)}
+.stop .name{cursor:pointer}.stop .addr:empty{display:none}#liveWalkPanel .rec{display:none}.recording #liveWalkPanel .rec{display:block}.recording #liveWalkPanel .stats.rec,.recording #liveWalkPanel .row.rec{display:flex}.recording #lwWalkStart{display:none}
+.order-card{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}.order-card .note{margin:0}.order-card ol{margin:0;padding-left:22px;line-height:1.5}#smartStartResults:empty,#routeExtraResults:empty{display:none}#smartStartResults{font-size:14px;line-height:1.45}
+@media(pointer:coarse){.leaflet-control-zoom{display:none}}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
 a.link{display:inline-flex;align-items:center;text-decoration:none}
@@ -152,7 +157,7 @@ button.route-card-delete:disabled{opacity:.5}
 <div id="appShell">
 <header>
  <svg class="skyline" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111827"/><stop offset=".42" stop-color="#23344f"/><stop offset=".72" stop-color="#7b6b83"/><stop offset=".9" stop-color="#e7a978"/></linearGradient></defs><path d="M0 0H1200V300H0z" fill="url(#dusk)"/><g fill="#fff" opacity=".55"><circle cx="972" cy="39" r="1.2"/><circle cx="217" cy="92" r="1.5"/><circle cx="885" cy="92" r="1.2"/><circle cx="1118" cy="58" r="1.5"/><circle cx="630" cy="96" r="0.9"/><circle cx="470" cy="51" r="0.9"/><circle cx="286" cy="59" r="1.2"/><circle cx="111" cy="24" r="0.9"/><circle cx="144" cy="88" r="1.5"/><circle cx="523" cy="63" r="0.9"/><circle cx="113" cy="18" r="1.5"/><circle cx="780" cy="72" r="1.5"/><circle cx="577" cy="84" r="0.9"/><circle cx="600" cy="13" r="1.2"/><circle cx="379" cy="28" r="1.2"/><circle cx="913" cy="8" r="1.2"/><circle cx="745" cy="50" r="1.5"/><circle cx="662" cy="39" r="0.9"/><circle cx="633" cy="35" r="1.2"/><circle cx="374" cy="8" r="1.2"/><circle cx="781" cy="18" r="1.2"/><circle cx="571" cy="72" r="1.5"/><circle cx="411" cy="39" r="1.5"/><circle cx="10" cy="19" r="1.2"/><circle cx="183" cy="26" r="1.2"/><circle cx="85" cy="58" r="0.9"/><circle cx="613" cy="46" r="1.5"/><circle cx="476" cy="18" r="1.5"/><circle cx="1083" cy="27" r="1.5"/><circle cx="797" cy="49" r="1.5"/><circle cx="1012" cy="27" r="1.2"/><circle cx="296" cy="13" r="1.5"/><circle cx="1050" cy="88" r="1.2"/><circle cx="1035" cy="25" r="1.5"/><circle cx="1032" cy="80" r="0.9"/><circle cx="1196" cy="95" r="1.5"/><circle cx="470" cy="18" r="0.9"/><circle cx="85" cy="25" r="1.5"/><circle cx="738" cy="21" r="1.2"/><circle cx="924" cy="79" r="0.9"/></g><path d="M0 262V225H34V193H74V230H96V211H118V202H140V232H168V207H190V230H230V229H258V231H298V220H320V198H342V231H382V232H410V216H438V225H478V198H500V199H534V228H562V211H590V199H612V198H634V195H656V203H684V214H724V197H764V211H804V219H838V190H866V229H894V201H928V213H968V216H1008V227H1030V224H1070V225H1104V208H1144V192H1166V199H1188V213H1222V262z" fill="#5b6f8a" opacity=".55"/><path d="M905 262L931 136L938 128L945 140L968 262z" fill="#2f435c"/><path d="M938 128V262M917 204H956M923 176H951M911 232H962" stroke="#6f86a3" stroke-width="1.4" opacity=".7"/><path d="M1010 262C1000 214 1008 176 1030 160C1052 176 1060 214 1050 262z" fill="#2f435c"/><path d="M1005 236L1052 200M1005 206L1046 176M1055 236L1008 200M1055 206L1014 176" stroke="#6f86a3" stroke-width="1.4" opacity=".7"/><path d="M1088 262V178L1130 160V262z" fill="#2f435c"/><path d="M1094 208h3.4v5h-3.4zM1103 219h3.4v5h-3.4zM1112 219h3.4v5h-3.4zM1094 230h3.4v5h-3.4zM1112 230h3.4v5h-3.4zM1121 230h3.4v5h-3.4zM1094 241h3.4v5h-3.4zM1112 241h3.4v5h-3.4zM1121 241h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><g fill="none" stroke="#2f435c"><circle cx="318" cy="200" r="56" stroke-width="4"/><circle cx="318" cy="200" r="49" stroke-width="1.4"/><path d="M318 200L374.0 200.0M318 200L372.1 214.5M318 200L366.5 228.0M318 200L357.6 239.6M318 200L346.0 248.5M318 200L332.5 254.1M318 200L318.0 256.0M318 200L303.5 254.1M318 200L290.0 248.5M318 200L278.4 239.6M318 200L269.5 228.0M318 200L263.9 214.5M318 200L262.0 200.0M318 200L263.9 185.5M318 200L269.5 172.0M318 200L278.4 160.4M318 200L290.0 151.5M318 200L303.5 145.9M318 200L318.0 144.0M318 200L332.5 145.9M318 200L346.0 151.5M318 200L357.6 160.4M318 200L366.5 172.0M318 200L372.1 185.5" stroke-width=".9"/><path d="M318 200L288 262M318 200L348 262" stroke-width="5"/></g><g fill="#ffd28a"><circle cx="378.0" cy="200.0" r="3.1"/><circle cx="376.0" cy="215.5" r="3.1"/><circle cx="370.0" cy="230.0" r="3.1"/><circle cx="360.4" cy="242.4" r="3.1"/><circle cx="348.0" cy="252.0" r="3.1"/><circle cx="333.5" cy="258.0" r="3.1"/><circle cx="318.0" cy="260.0" r="3.1"/><circle cx="302.5" cy="258.0" r="3.1"/><circle cx="288.0" cy="252.0" r="3.1"/><circle cx="275.6" cy="242.4" r="3.1"/><circle cx="266.0" cy="230.0" r="3.1"/><circle cx="260.0" cy="215.5" r="3.1"/><circle cx="258.0" cy="200.0" r="3.1"/><circle cx="260.0" cy="184.5" r="3.1"/><circle cx="266.0" cy="170.0" r="3.1"/><circle cx="275.6" cy="157.6" r="3.1"/><circle cx="288.0" cy="148.0" r="3.1"/><circle cx="302.5" cy="142.0" r="3.1"/><circle cx="318.0" cy="140.0" r="3.1"/><circle cx="333.5" cy="142.0" r="3.1"/><circle cx="348.0" cy="148.0" r="3.1"/><circle cx="360.4" cy="157.6" r="3.1"/><circle cx="370.0" cy="170.0" r="3.1"/><circle cx="376.0" cy="184.5" r="3.1"/></g><path d="M0 262V204H40V190H86V214H128V196H176V262z" fill="#16233a"/><path d="M6 212h3.4v5h-3.4zM24 212h3.4v5h-3.4zM6 223h3.4v5h-3.4zM24 234h3.4v5h-3.4zM6 245h3.4v5h-3.4zM15 245h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M55 198h3.4v5h-3.4zM64 198h3.4v5h-3.4zM73 198h3.4v5h-3.4zM46 209h3.4v5h-3.4zM73 209h3.4v5h-3.4zM46 220h3.4v5h-3.4zM55 220h3.4v5h-3.4zM64 220h3.4v5h-3.4zM55 242h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M152 204h3.4v5h-3.4zM161 204h3.4v5h-3.4zM134 215h3.4v5h-3.4zM152 215h3.4v5h-3.4zM161 215h3.4v5h-3.4zM134 226h3.4v5h-3.4zM143 226h3.4v5h-3.4zM152 226h3.4v5h-3.4zM161 226h3.4v5h-3.4zM134 237h3.4v5h-3.4zM143 237h3.4v5h-3.4zM152 237h3.4v5h-3.4zM161 237h3.4v5h-3.4zM134 248h3.4v5h-3.4zM161 248h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M176 262V222H214V210H246V262z" fill="#16233a"/><path d="M182 230h3.4v5h-3.4zM191 230h3.4v5h-3.4zM200 230h3.4v5h-3.4zM209 230h3.4v5h-3.4zM191 241h3.4v5h-3.4zM200 241h3.4v5h-3.4zM209 241h3.4v5h-3.4zM218 241h3.4v5h-3.4zM236 241h3.4v5h-3.4zM182 252h3.4v5h-3.4zM209 252h3.4v5h-3.4zM227 252h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><g fill="#16233a"><path d="M392 262V218H544V262z"/><path d="M384 262V196L392 180L400 196V262zM536 262V196L544 180L552 196V262z"/><path d="M434 218V190H502V218z"/><path d="M438 190C438 160 452 148 468 146C484 148 498 160 498 190z"/><path d="M463 147V136H473V147zM466.4 137V122H469.6V137zM462 127H474V130H462z"/><path d="M442 218L468 204L494 218z"/></g><path d="M440 196h3v16h-3zM448 196h3v16h-3zM456 196h3v16h-3zM464 196h3v16h-3zM472 196h3v16h-3zM480 196h3v16h-3zM488 196h3v16h-3zM496 196h3v16h-3zM406 230a3 3 0 0 1 6 0v18h-6zM419 230a3 3 0 0 1 6 0v18h-6zM432 230a3 3 0 0 1 6 0v18h-6zM445 230a3 3 0 0 1 6 0v18h-6zM458 230a3 3 0 0 1 6 0v18h-6zM471 230a3 3 0 0 1 6 0v18h-6zM484 230a3 3 0 0 1 6 0v18h-6zM497 230a3 3 0 0 1 6 0v18h-6zM510 230a3 3 0 0 1 6 0v18h-6zM523 230a3 3 0 0 1 6 0v18h-6z" fill="#ffd28a" opacity=".85"/><path d="M596 192H664V200H596zM596 205H664V210H596z" fill="#16233a"/><path d="M566 262V168H600V262z" fill="#16233a"/><path d="M563 170L569 150L575 170zM591 170L597 150L603 170zM573 170L583 138L593 170z" fill="#16233a"/><path d="M579 180a4 4 0 0 1 8 0v14h-8zM573 204h5v12h-5zM588 204h5v12h-5z" fill="#ffd28a" opacity=".9"/><path d="M575 262V240a8 8 0 0 1 16 0V262z" fill="#4a6282"/><path d="M660 262V168H694V262z" fill="#16233a"/><path d="M657 170L663 150L669 170zM685 170L691 150L697 170zM667 170L677 138L687 170z" fill="#16233a"/><path d="M673 180a4 4 0 0 1 8 0v14h-8zM667 204h5v12h-5zM682 204h5v12h-5z" fill="#ffd28a" opacity=".9"/><path d="M669 262V240a8 8 0 0 1 16 0V262z" fill="#4a6282"/><path d="M548 240H712V247H548z" fill="#16233a"/><g fill="none" stroke="#16233a" stroke-width="3.4"><path d="M568 186Q548 232 520 243M692 186Q716 232 744 243"/></g><path d="M604 241v-31M612 241v-31M620 241v-31M628 241v-31M636 241v-31M644 241v-31M652 241v-31" stroke="#16233a" stroke-width="1.2"/><path d="M771 262V104H801V262z" fill="#16233a"/><path d="M767 104V70H805V104z" fill="#16233a"/><path d="M767 70L777 48H795L805 70zM778 49V40H794V49zM778 41L786 14L794 41z" fill="#16233a"/><circle cx="786" cy="87" r="12.5" fill="#fff0c9"/><circle cx="786" cy="87" r="12.5" fill="none" stroke="#c99a4b" stroke-width="1.8"/><path d="M786 87V78.5M786 87L792 90" stroke="#16233a" stroke-width="2" stroke-linecap="round"/><path d="M777.0 118h3v13h-3zM777.0 142h3v13h-3zM777.0 166h3v13h-3zM777.0 190h3v13h-3zM777.0 214h3v13h-3zM777.0 238h3v13h-3zM784.5 118h3v13h-3zM784.5 142h3v13h-3zM784.5 166h3v13h-3zM784.5 190h3v13h-3zM784.5 214h3v13h-3zM784.5 238h3v13h-3zM792.0 118h3v13h-3zM792.0 142h3v13h-3zM792.0 166h3v13h-3zM792.0 190h3v13h-3zM792.0 214h3v13h-3zM792.0 238h3v13h-3z" fill="#ffd28a" opacity=".7"/><path d="M801 262V214H808L811 202L814 214H820L823 202L826 214H832L835 202L838 214H844L847 202L850 214H856L859 202L862 214H868L871 202L874 214H880L883 202L886 214H892L895 202L898 214H904L907 202L910 214H914V262z" fill="#16233a"/><path d="M904 262V178H932V262zM904 179L907 166L910 179zM926 179L929 166L932 179z" fill="#16233a"/><path d="M808 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM817 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM826 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM835 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM844 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM853 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM862 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM871 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM880 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM889 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM912 192a4 4 0 0 1 8 0v18h-8z" fill="#ffd28a" opacity=".85"/><path d="M932 262V226H972V212H1010V230H1052V206H1096V222H1140V200H1200V262z" fill="#16233a"/><path d="M938 243h3.4v5h-3.4zM947 243h3.4v5h-3.4zM956 243h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M978 231h3.4v5h-3.4zM987 231h3.4v5h-3.4zM996 253h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M1067 214h3.4v5h-3.4zM1076 214h3.4v5h-3.4zM1085 214h3.4v5h-3.4zM1058 225h3.4v5h-3.4zM1067 225h3.4v5h-3.4zM1058 236h3.4v5h-3.4zM1058 247h3.4v5h-3.4zM1067 247h3.4v5h-3.4zM1076 247h3.4v5h-3.4zM1085 247h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M1146 208h3.4v5h-3.4zM1155 219h3.4v5h-3.4zM1155 230h3.4v5h-3.4zM1173 230h3.4v5h-3.4zM1146 241h3.4v5h-3.4zM1155 241h3.4v5h-3.4zM1182 241h3.4v5h-3.4zM1191 241h3.4v5h-3.4zM1146 252h3.4v5h-3.4zM1173 252h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M0 262H1200V300H0z" fill="#1c3047"/><path d="M717 273h25M1122 273h8M29 268h24M285 286h14M432 268h16M435 279h24M492 292h18M531 292h21M268 268h19M938 292h24M861 292h12M1089 273h24M1045 268h22M375 292h8M306 273h12M969 292h11M1139 268h18M1061 292h25M988 268h25M116 273h14M567 268h11M1039 286h25M57 268h22M666 292h24M1048 273h30M567 286h24M1092 286h24M507 292h16M1145 273h22M280 286h11M803 286h18M148 273h21M149 273h29M620 268h12M749 273h16M281 286h15M192 286h23M333 273h13M883 292h20M694 286h14M730 279h10M749 268h18M1134 286h22M37 286h18M1059 292h17M1049 268h11M468 268h10M543 279h9M371 279h12M864 279h20M305 292h24M1168 286h30M669 268h16M117 273h21M148 279h8M181 279h10M455 268h16M249 286h8M694 292h21M548 292h12M88 292h30M488 268h13M536 268h13M413 279h28M624 292h14M593 286h24M364 279h19M37 279h9M31 268h24M1128 273h24" stroke="#ffd28a" stroke-width="1.5" stroke-linecap="round" opacity=".38"/></svg>
- <div style="position:relative"><h1>London Walks</h1><div class="sub">Your walk. Your stops. Your route.</div></div>
+ <div style="position:relative"><h1>London Walks</h1></div>
  <div style="position:relative;flex:none">
   <button class="secondary" id="menuToggle" type="button" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1">☰</button>
   <div id="accountMenu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(290px,85vw);padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003">
@@ -185,7 +190,7 @@ button.route-card-delete:disabled{opacity:.5}
 </nav>
 <div id="notice" role="status" hidden><button type="button" id="noticeMain"><span id="noticeText"></span><b id="noticeAction"></b></button><button type="button" id="noticeClose" aria-label="Hide">×</button></div>
 <div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
-<div class="layout"><div class="lw-now"><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
+<div class="layout"><div class="lw-now"><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="map"></div><div class="stats" id="routeFacts"><span id="distance">Calculating route…</span><span id="duration"></span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a><button type="button" class="link" id="recordingNow" onclick="walkRecorder.open=true;walkRecorder.scrollIntoView({behavior:'smooth',block:'center'})">● Recording your walk</button></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
@@ -256,35 +261,31 @@ button.route-card-delete:disabled{opacity:.5}
 <div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
 <div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div></div>
 <div id="stops"></div>
-<details class="more" id="routeOptions"><summary><span>Plan the route<span id="planHintWords"></span></span></summary><div class="more-body">
+<details class="more" id="routeOptions"><summary><span>Change the plan<span id="planHintWords"></span></span></summary><div class="more-body">
  <div id="planHints"></div>
- <div><div id="finishModeLabel" class="note" style="margin:0 2px 6px">Where does the walk finish?</div>
- <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel" >
-  <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">Finish at last stop</button>
-  <button type="button" id="finishLoop" aria-pressed="false" onclick="setFinishMode('loop')">↺ Return to start</button>
- </div></div>
- <button class="secondary" type="button" onclick="recommendBestStart()">Find the best starting point</button>
+ <button class="secondary" type="button" onclick="findBestOrder()">Find the best order</button>
  <div id="smartStartResults" aria-live="polite"></div>
- <button class="secondary" type="button" onclick="optimizeRoute()">Optimise stop order</button>
- <button class="secondary" type="button" onclick="routeFromHere()">Show the route from my location</button>
  <button class="secondary" type="button" onclick="checkRain()">Bad weather? Plan B</button>
+ <button class="secondary" type="button" id="nearbyOpen" onclick="findNearbyPlaces()">Find places along the way</button>
+ <div id="routeExtraResults"></div>
+ <div><div id="finishModeLabel" class="note" style="margin:4px 0 6px">Where does the walk finish?</div>
+ <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel">
+  <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">At the last stop</button>
+  <button type="button" id="finishLoop" aria-pressed="false" onclick="setFinishMode('loop')">Back at the start</button>
+ </div></div>
 </div></details>
 <details class="more" id="walkRecorder"><summary>Record this walk</summary><div class="more-body">
 <div class="planner" id="liveWalkPanel" style="margin-top:10px">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · actual walk</b><span id="lwWalkBadge" class="pill">Not started</span></div>
- <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS off</span></div>
- <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Start walk</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Finish</button></div>
- <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Stop</b></label>
- <select id="lwWalkStopSelect" onchange="lwWalkSelect(Number(this.value))" style="width:100%;margin:5px 0 8px"></select>
- <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
- <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. Save the route in Library first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
+ <span id="lwWalkBadge" hidden>Not started</span>
+ <div class="stats rec" style="margin:0 0 8px"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS off</span></div>
+ <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">Start recording</button><button type="button" class="secondary rec" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Finish recording</button></div>
+ <label class="rec" for="lwWalkStopSelect" style="margin-top:10px"><b>Stop</b></label>
+ <select class="rec" id="lwWalkStopSelect" onchange="lwWalkSelect(Number(this.value))" style="width:100%;margin:5px 0 8px"></select>
+ <div class="row rec"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
+ <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Keeps the path you really walked, for your family. Save the route in Library first and keep the app open while it records.</div>
 </div>
 </div></details>
-<details class="more" id="aroundRoute"><summary>Nearby places</summary><div class="more-body">
- <button class="secondary" type="button" onclick="findNearbyPlaces()">Find places along the route</button>
- <div id="routeExtraResults"></div>
-</div></details>
-<div class="note">Changes are saved on this device. Save the route in Library to share it with your family.</div>
+<div id="saveNote" class="note" hidden><span id="saveNoteText"></span> <button type="button" class="link" onclick="lwShowScreen('library')">Save</button></div>
 </div></div>
 </main>
 </div>
@@ -455,70 +456,75 @@ function importRoute(){
   save();plannerMessage('Route imported: '+(data.title||data.city||'My route')+'. You can restore the previous route using the button above.');
  }catch(e){plannerMessage('Import failed: '+e.message)}
 }
-async function recommendBestStart(){
- const remaining=activeStopsNow(),root=document.getElementById('smartStartResults'),loop=finishMode==='loop';
- if(remaining.length<2){root.textContent='At least two unvisited stops are required.';return}
- // Once the walk has started, a loop returns to where it began, not to the next stop.
- const begun=loop&&stops.some(s=>s.visited)?walkStart():null;
- root.textContent='Comparing possible starting points and calculating a convenient walking order…';
+// The best order for the stops still ahead, from two stops up. Set times come first, then walking and waiting.
+// During a walk it starts from where the person is; before it any stop may be first, unless keepFirst is asked for.
+async function findBestOrder(keepFirst=false){
+ const active=activeStopsNow(),root=document.getElementById('smartStartResults'),say=t=>{root.textContent=t};
+ if(manyDays()){say('Choose one day first.');return}
+ if(active.length<2){say(active.length?'Only one stop left, so there is nothing to reorder.':'Add at least two stops first.');return}
+ const end=loopEnd(),begun=walkBegun()||!!active[0].actualArrivalAt,from=begun?whereNow():null,mark=lastMark(),planned=clockMs(routeMeta().startTime);
+ const start=begun&&!from?.current?from?.point||mark?.stop||null:null;
+ // The stop the person is at, or the start of a round walk, stays first.
+ const first=from?.current||(!start&&(keepFirst||active.includes(end))?active[0]:null);
+ const timed=active.filter(hasSetTime).map(s=>clockMs(s.arrivalTime)),free=from?.free??(begun?Date.now():Number.isFinite(planned)?(onTheWalk()?Math.max(planned,Date.now()):planned):Math.min(clockMs('10:00'),...timed));
+ say('Comparing walking times…');
  try{
-  const locations=[...remaining,...(begun?[begun]:[])].map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
-  if(locations.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)))throw Error('One of the stops has no coordinates.');
-  const response=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:locations,targets:locations,costing:'pedestrian',units:'kilometers'})});
-  if(!response.ok)throw Error('The routing service is temporarily unavailable.');
-  const data=await response.json(),matrix=data.sources_to_targets;
-  if(!Array.isArray(matrix)||matrix.length!==locations.length)throw Error('Could not retrieve the distance matrix.');
-  if(loop!==(finishMode==='loop')){root.innerHTML='';return}
-  const cell=(a,b)=>{const c=matrix[a]?.[b];return c&&Number.isFinite(c.distance)?c:null};
-  const candidates=[];
-  for(let start=0;start<remaining.length;start++){
-   const order=[start],used=new Set(order);let total=0,seconds=0,current=start;
-   while(order.length<remaining.length){
-    let best=-1,bestCell=null;
-    for(let j=0;j<remaining.length;j++){if(used.has(j))continue;const c=cell(current,j);if(c&&(!bestCell||c.distance<bestCell.distance)){best=j;bestCell=c;}}
-    if(best<0)break;used.add(best);order.push(best);total+=bestCell.distance;seconds+=Number(bestCell.time)||0;current=best;
-   }
-   if(order.length<remaining.length)continue;
-   const back=loop?cell(current,begun?remaining.length:start):null;
-   if(loop&&!back)continue;
-   candidates.push({order,total:total+(back?back.distance:0),seconds:seconds+(back?Number(back.time)||0:0),back:back?back.distance:0});
-  }
-  if(!candidates.length)throw Error('Could not build a complete route between the stops.');
-  const best=candidates.sort((a,b)=>a.total-b.total)[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0],end=begun||first;
-  const minutes=Math.round(best.seconds/60),time=(minutes>=60?Math.floor(minutes/60)+' h ':'')+minutes%60+' min';
-  root.innerHTML='';
-  const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-  const heading=document.createElement('b');heading.textContent='Recommended starting point: '+first.name;
-  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Approximately '+best.total.toFixed(1)+' km · '+time+' walk. '+(loop?'Returns to “'+end.name+'” ('+best.back.toFixed(1)+' km of the total).':'Finishes at “'+recommended[recommended.length-1].name+'”.')+' Visited stops are excluded.'+(remaining.some(hasSetTime)?' Set times are not taken into account.':'');
-  const list=document.createElement('ol');list.style.paddingLeft='22px';recommended.forEach(s=>{const li=document.createElement('li');li.textContent=s.name;list.appendChild(li)});
-  const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Apply recommended order';
-  apply.onclick=()=>{
-   if(!sameActiveStops(remaining)){root.textContent='The stops have changed since this was calculated. Find the best starting point again.';return}
-   stops=[...stops.filter(s=>!isAhead(s)),...recommended];save();
-   root.textContent='';routeActionMessage('Recommended order applied. '+finishText()+' Save the route in Library so your family sees it.');
+  const nodes=[...active,...(start?[start]:[]),...(end&&!active.includes(end)?[end]:[])],places=nodes.map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
+  if(places.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)))throw Error('One of the stops has no place on the map.');
+  const r=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:places,targets:places,costing:'pedestrian',units:'kilometers'})});
+  if(!r.ok)throw Error('The walking times did not load. Try again in a minute.');
+  const matrix=(await r.json()).sources_to_targets;
+  const minutes=(a,b)=>{const ride=rideOf(nodes[a],nodes[b]);if(ride)return ride.minutes;const t=matrix?.[a]?.[b]?.time;return a===b?0:t!=null&&Number.isFinite(Number(t))?Number(t)/60:NaN};
+  const way=nodes.map((_,a)=>nodes.map((_,b)=>minutes(a,b)));
+  if(way.some(row=>row.some(Number.isNaN)))throw Error('Some of these stops cannot be reached on foot from each other.');
+  if(!sameActiveStops(active)||(end||null)!==(loopEnd()||null)){say('The stops have changed. Try again.');return}
+  const n=active.length,startAt=start?n:-1,endAt=end?nodes.indexOf(end):-1,pinned=first?active.indexOf(first):-1;
+  // One more stop at the end of a partial walk. A minute late counts as much as 1000 min of walking.
+  const step=(w,i)=>{
+   const s=active[i],leg=w.at<0?0:way[w.at][i],eta=w.time+leg,set=hasSetTime(s)&&s.lateOff!==dayKey()?(clockMs(s.arrivalTime)-free)/MIN:null,begin=set===null?eta:Math.max(eta,set);
+   const stay=from?.current===s?0:stayMinutes(s);
+   return {at:i,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s)))};
   };
-  card.append(heading,details,list,apply);root.appendChild(card);
-  routeActionMessage('Found a short stop order. Check it below and apply it if it suits you.');
- }catch(e){root.textContent='Could not find a starting point: '+(e.message||e)}
+  const close=w=>endAt<0?w:{...w,walk:w.walk+way[w.at][endAt]},cost=w=>w.walk*2+w.wait+w.late*1000,begin={at:startAt,time:0,walk:0,wait:0,late:0};
+  const score=order=>close(order.reduce(step,begin)),now=active.map((_,i)=>i),current=score(now);
+  let best={order:now,...current};
+  const offer=order=>{const w=score(order);if(cost(w)<cost(best)-.01)best={order,...w}};
+  const rest=now.filter(i=>i!==pinned),head=pinned<0?[]:[pinned];
+  if(rest.length<=8){
+   const go=(order,left,w)=>{if(cost(w)>=cost(best))return;if(!left.length){offer(order);return}left.forEach(i=>go([...order,i],left.filter(x=>x!==i),step(w,i)))};
+   go(head,rest,head.reduce(step,begin));
+  }else{
+   // Too many orders to try them all: improve several good ones by moving stops and turning stretches around.
+   const improve=order=>{for(let better=true;better;){better=false;
+    for(let a=head.length;a<n;a++)for(let b=head.length;b<n;b++){if(a===b)continue;
+     const moved=[...order];moved.splice(b,0,...moved.splice(a,1));const turned=a<b?[...order.slice(0,a),...order.slice(a,b+1).reverse(),...order.slice(b+1)]:moved;
+     for(const next of [moved,turned])if(cost(score(next))<cost(score(order))-.01){order=next;better=true;}
+    }}offer(order)};
+   improve(now);
+   rest.forEach(i=>{const order=[...head,i],left=new Set(rest.filter(x=>x!==i));while(left.size){const last=order[order.length-1],next=[...left].reduce((x,y)=>way[last][y]<way[last][x]?y:x);order.push(next);left.delete(next);}improve(order)});
+  }
+  const foot=m=>{const v=Math.max(1,Math.round(m));return 'about '+(v>=60?Math.floor(v/60)+' h '+(v%60?v%60+' min':''):v+' min').trim()},lateWords=best.late>0?' You would still be late for a set time.':'';
+  if(best.late>current.late-1&&cost(best)-best.late*1000>cost(current)-current.late*1000-2){say('Your order is already the best: '+foot(current.walk)+' on the way.'+lateWords);return}
+  const order=best.order.map(i=>active[i]);root.innerHTML='';
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},card=make('div','order-card');
+  const less=Math.round(current.walk-best.walk),title=best.late<current.late-1?'This order fits your set times':less>=1?'About '+less+' min less on the way':'Less waiting on the way';
+  card.append(make('b','',title),make('div','note','On the way '+foot(best.walk)+(less>=1?', now '+foot(current.walk):'')+'.'+(end?' You come back to “'+end.name+'”.':'')+lateWords));
+  const list=make('ol');order.forEach(s=>list.appendChild(make('li','',s.name+(hasSetTime(s)?' · be there by '+clock(s.arrivalTime):''))));card.appendChild(list);
+  // Times that came with the plan are not promises, but moving one deserves a word.
+  const plan=order.filter(s=>!hasSetTime(s)&&clock(s.arrivalTime)),out=plan.find((s,i)=>i<plan.length-1&&clockMs(s.arrivalTime)>clockMs(plan[i+1].arrivalTime));
+  if(out)card.appendChild(make('div','note','“'+out.name+'” was planned for '+clock(out.arrivalTime)+'. If you must be there then, tick “Be here at a set time” first.'));
+  const use=make('button','','Use this order');use.type='button';
+  use.onclick=()=>{
+   if(!sameActiveStops(active)){say('The stops have changed. Try again.');return}
+   root.innerHTML='';changeWithUndo(()=>{stops=[...stops.filter(s=>!isAhead(s)),...order]},'Stops are in the new order',finishText());
+  };
+  card.appendChild(use);
+  if(pinned<0&&!start&&order[0]!==active[0]){const keep=make('button','link','Keep “'+active[0].name+'” first');keep.type='button';keep.onclick=()=>void findBestOrder(true);card.appendChild(keep);}
+  root.appendChild(card);
+ }catch(e){say(e instanceof TypeError?'No connection. Try again when you are online.':e.message||String(e))}
 }
 // Guards slow calculations against edits made while they were running.
 function sameActiveStops(before){const now=activeStopsNow();return now.length===before.length&&now.every(s=>before.includes(s))}
-async function optimizeRoute(){
- const active=activeStopsNow(),end=loopEnd(),points=end?[...active,end]:active;
- if(points.length<4){routeActionMessage(end?'At least 3 stops are required to optimise a loop.':'At least 4 stops are required: the first and last stops stay in place.');return}
- if(!confirm('Reorder the stops to shorten the walk? '+(end?'The next stop stays first and the walk returns to “'+end.name+'”.':'The first and last stops stay in place.')+(active.some(hasSetTime)?' Set times are not taken into account, so check them afterwards.':'')))return;
- routeActionMessage('Finding a shorter walking order…');
- try{
-  const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:points.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
-  if(!res.ok)throw Error('The optimisation service is temporarily unavailable.');
-  const data=await res.json(),order=(data.trip?.locations||[]).map(loc=>loc.original_index);
-  if(order.length!==points.length||new Set(order).size!==points.length||order.some(i=>!points[i]))throw Error('Could not retrieve an optimised order.');
-  if(!sameActiveStops(active))throw Error('The stops changed during the calculation. Try again.');
-  const ordered=order.filter(i=>i<active.length).map(i=>active[i]);
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[...stops.filter(s=>!isAhead(s)),...ordered];save();
-  routeActionMessage('Stop order optimised. '+finishText()+' Check opening hours and tickets, then save the route in Library.');
- }catch(e){routeActionMessage(e.message||String(e))}
-}
 let routeMessageTimer=null;
 function routeActionMessage(message){
  const el=document.getElementById('routeActionStatus');
@@ -526,15 +532,6 @@ function routeActionMessage(message){
  plannerMessage(message);
 }
 async function recalculateRoute(){routeActionMessage('Recalculating walking route…');const ok=await route();if(ok===null)return;routeActionMessage(ok?'Route recalculated using the current stop order. '+finishText():'Could not calculate the walking route. Please try again.');}
-function routeFromHere(){
- if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
- routeActionMessage('Getting your location…');
- navigator.geolocation.getCurrentPosition(async pos=>{
-  const ok=await route({lat:pos.coords.latitude,lon:pos.coords.longitude});
-  if(ok===null)return;
-  routeActionMessage(!ok?'Could not calculate a walking route from your location. Please try again.':'Walking route recalculated from your current location. Your current position has not been added to the saved stops.');
- },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000});
-}
 function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
 async function findNearbyPlaces(){
  if(!stops.some(isAhead)){routeExtraMessage('Add a stop to the route first.');return}
@@ -629,6 +626,8 @@ function stopMenu(s,i){
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
+ add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
+ if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});
  add('↑ Up',()=>move(i,-1),{disabled:neighbour(i,-1)<0});add('↓ Down',()=>move(i,1),{disabled:neighbour(i,1)<0});add('Time & details',()=>editStop(i));
  if(isAhead(s))add('Skip',()=>skipStop(i));
  add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'))removeStop(i)},{cls:'danger'});
@@ -640,7 +639,7 @@ function render(){
  // On the way the next stop comes first and the map follows; before that the map does.
  const walking=walkBegun()&&activeStopsNow().length>0,changed=document.body.classList.contains('walking')!==walking;document.body.classList.toggle('walking',walking);if(changed)setTimeout(()=>map.invalidateSize(),60);
  const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
- if(progress){const pct=shown.length?Math.round(done/shown.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent=dayInfo()?dayName(dayInfo(),true):'Walk progress';const c=document.createElement('span');c.textContent=done+' of '+shown.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':shown.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const away=back?0:walkToNext(stops[nextIndex]);if(away>LONG_WALK)info.textContent+=' · about '+Math.round(away)+' min on foot';const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;if(following){const go=document.createElement('button');go.style.width='100%';go.textContent='Go to '+dayName(following);go.onclick=()=>showDay(following.n);progress.appendChild(go);}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
+ if(progress){progress.innerHTML='';const head=document.createElement('div');head.className='now-head';const info=document.createElement('div');info.className='now-next';const c=document.createElement('span');c.className='now-count';c.textContent=shown.length?done+' of '+shown.length+(skipped?' · '+skipped+' skipped':''):'';head.append(info,c);const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':shown.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(head,setTime);if(remaining||back){const away=back?0:walkToNext(stops[nextIndex]);if(away>LONG_WALK)info.textContent+=' · about '+Math.round(away)+' min on foot';const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;if(following){const go=document.createElement('button');go.style.width='100%';go.textContent='Go to '+dayName(following);go.onclick=()=>showDay(following.n);progress.appendChild(go);}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  let number=0,heading=null,before=null;legRows=[];
  stops.forEach((s,i)=>{
@@ -649,12 +648,12 @@ function render(){
   number++;
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,number-1));markers.push(m);
   const el=document.createElement('div');el.className='stop';
-  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':number}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="More actions" aria-expanded="${openStop===s}">⋯</button></div>`;
+  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':number}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Open" aria-expanded="${openStop===s}">⋯</button></div>`;
   if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
-  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime&&!hasSetTime(s)?' · '+(clock(s.arrivalTime)||s.arrivalTime):'');
+  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=[s.arrivalTime&&!hasSetTime(s)?clock(s.arrivalTime)||s.arrivalTime:'',openStop===s?s.address:''].filter(Boolean).join(' · ');
   if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);el.querySelector('.addr').after(time);}
-  const bs=el.querySelectorAll('.actions button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>{openStop=openStop===s?null:s;editForm=null;render();};
+  const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;el.querySelector('.name').onclick=open;
   if(openStop===s)el.append(...stopMenu(s,i));
   if(isAhead(s)){if(before&&before.day===s.day){const leg=document.createElement('div');leg.className='leg';leg.hidden=true;document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:s});}before=s;}
   document.getElementById('stops').appendChild(el);
@@ -678,7 +677,7 @@ function lwWalkRefreshStops(){
  sel.innerHTML='';
  stops.forEach((st,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(st.visited?'✓ ':st.skip==='unsure'?'? ':st.skip?'– ':'')+(i+1)+'. '+st.name;sel.appendChild(o);});
  if(stops.length)lwWalkSelect(chosen);
- const active=!!lwWalkSession;
+ const active=!!lwWalkSession;document.body.classList.toggle('recording',active);
  document.getElementById('lwWalkArrive').disabled=!active||!stops.length;
  document.getElementById('lwWalkLeave').disabled=!active||!stops.length;
 }
@@ -724,7 +723,7 @@ async function lwRestoreActiveWalk(){
   });
   lwWalkLastPoint=prev;
   const d=document.getElementById('lwWalkDistance');if(d)d.textContent=(lwWalkDistanceM/1000).toFixed(1)+' km';
-  document.getElementById('lwWalkBadge').textContent='Restored';document.getElementById('walkRecorder').open=true;
+  document.getElementById('lwWalkBadge').textContent='Restored';
   document.getElementById('lwWalkFinish').disabled=false;document.getElementById('lwWalkStart').disabled=true;
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();lwAttachWalkGps();
   const pending=await window.lwGetOpenVisit(active.id);
@@ -892,7 +891,7 @@ async function route(origin=null){
  if(!activeStops.length){distance.textContent=dayStops().length?'No stops left':'No stops yet';duration.textContent=dayStops().length?'Add another place to continue':'Add a place to start';return true}
  const points=[...(origin?[origin]:[]),...activeStops,...(end?[end]:[])];
  if(points.length===1){distance.textContent='1 stop remaining';duration.textContent='Route ends at '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return true}
- distance.textContent='Building route for remaining stops…';duration.textContent='Walking';
+ distance.textContent='Calculating route…';duration.textContent='';
  try{
   const r=await fetch('https://valhalla1.openstreetmap.de/route',{
    method:'POST',headers:{'Content-Type':'application/json'},
@@ -913,8 +912,7 @@ async function route(origin=null){
  }catch(e){
   if(buildToken!==routeBuildToken)return null;
   if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
-  distance.textContent='Map points';
-  duration.textContent='Walking route unavailable';document.getElementById('routeRetry').style.display='';
+  distance.textContent='';duration.textContent='No walking route yet';document.getElementById('routeRetry').style.display='';
   return false;
  }
 }
@@ -1005,8 +1003,8 @@ function progressActions(nextIndex,remaining){
  const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;margin-top:4px';
  const add=(text,click)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=text;b.onclick=click;row.appendChild(b)};
  add(remaining>1?'Done here, next':'Done here',()=>toggleVisited(nextIndex));
- add('Skip this stop',()=>skipStop(nextIndex));
- add(walkToNext(stops[nextIndex])>LONG_WALK?'Go by transport?':'By transport?',checkTransport);
+ if(walkBegun())add('Skip this stop',()=>skipStop(nextIndex));
+ if(walkToNext(stops[nextIndex])>LONG_WALK)add('Go by transport?',checkTransport);
  return row;
 }
 // The closest stop still ahead within the given distance.
@@ -1843,6 +1841,7 @@ let saving=false;
 function showSaveState(){
  const unsaved=hasUnsaved(),button=el('saveCloudButton');
  el('cloudEditMode').textContent=!stops.length?'This route is empty. Add stops on the Route screen.':!cloudRouteId?'Only on this device so far. Save it and your family can open it too.':unsaved?'You have changes your family does not see yet.':'Saved. Your family sees this version.';
+ el('saveNote').hidden=!(unsaved&&familyId&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
  button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':'Save for the family';
  el('copyRouteButton').style.display=cloudRouteId&&stops.length?'':'none';
 }
