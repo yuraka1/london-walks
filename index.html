@@ -58,6 +58,10 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .route-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0 14px}
 .route-card{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #15231a08}
 .route-card:active{transform:scale(.99)}
+.route-card-wrap{position:relative}
+.route-card-wrap .route-card{height:100%}
+button.route-card-delete{position:absolute;right:6px;bottom:4px;min-height:40px;padding:8px 10px;background:transparent;color:#963b2b;font-size:12px}
+button.route-card-delete:disabled{opacity:.5}
 .route-card-title{font-size:15px;font-weight:700;line-height:1.3}
 .route-card-meta{font-size:12px;color:var(--muted);margin-top:6px}
 .route-card-action{font-size:12px;color:var(--accent);font-weight:650;margin-top:10px}
@@ -137,7 +141,6 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <label for="cloudRouteTitle"><b>Route name</b></label>
   <input id="cloudRouteTitle" placeholder="e.g. Edinburgh family trip" style="margin:6px 0 10px">
   <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Create new route</button>
-  <button class="secondary" type="button" id="importLegacyRoutesButton" onclick="lwImportLegacyRoutes()" style="width:100%;margin-bottom:8px">Import existing routes into family library</button>
   <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Starting save…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Launch error: '+(e&&e.message||e);});})()" style="width:100%">Save route to cloud</button>
   <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Ready to save.</div>
   <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Loading family library…</div></div>
@@ -847,8 +850,12 @@ async function refreshCloud(){
  if(!familyId){status('Family space not found. Sign out and sign in again.');return}
  status('Refreshing family routes…');el('cloudActionFeedback').textContent='Refreshing list…';
  try{
-  const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
+  const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at,owner_id').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(error)throw error;
+  // The open route may have been deleted here or by another family member.
+  const openRouteGone=!!cloudRouteId&&!(data||[]).some(r=>r.id===cloudRouteId);
+  if(openRouteGone)window.lwDetachCloudRoute();
+  const goneNote=openRouteGone?' The route you had open is no longer in the library. Its stops are still on this device; saving will create a new route.':'';
   const select=el('cloudRouteSelect');select.innerHTML='';
   const top=el('familyRouteTopSelect');if(top)top.innerHTML='';
   const cards=el('familyRouteCards');cards.innerHTML='';
@@ -857,7 +864,7 @@ async function refreshCloud(){
    if(top)top.add(new Option('No saved routes yet',''));
    cards.innerHTML='<div class="note">Your family library is empty. Create a route and save it to the cloud.</div>';
    if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Your family library is empty.';
-   status('Family cloud is available, but there are no routes yet.');el('cloudActionFeedback').textContent='Cloud is available, but there are no saved routes yet.';return;
+   status('Family cloud is available, but there are no routes yet.');el('cloudActionFeedback').textContent='Cloud is available, but there are no saved routes yet.'+goneNote;return;
   }
   data.forEach(r=>{
    const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));if(top)top.add(new Option(label,r.id));
@@ -866,15 +873,37 @@ async function refreshCloud(){
    const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('en-GB'):null].filter(Boolean).join(' · ')||'Family route';
    const action=document.createElement('div');action.className='route-card-action';action.textContent='Open route →';
    card.append(title,meta,action);card.onclick=()=>{select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
-   cards.appendChild(card);
+   const wrap=document.createElement('div');wrap.className='route-card-wrap';wrap.appendChild(card);
+   if(r.owner_id===user?.id||['owner','admin'].includes(familyRole)){
+    const del=document.createElement('button');del.type='button';del.className='route-card-delete';del.textContent='Delete';
+    del.setAttribute('aria-label','Delete route '+(r.title||'Untitled'));del.onclick=()=>void window.lwDeleteCloudRoute(r.id,r.title||'Untitled',del);
+    wrap.appendChild(del);
+   }
+   cards.appendChild(wrap);
   });
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;if(top)top.value=cloudRouteId;}
   if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Saved routes: '+data.length+'.';
-  status('List refreshed. Family routes: '+data.length+'.');el('cloudActionFeedback').textContent='List refreshed. Routes: '+data.length+'.';
+  status('List refreshed. Family routes: '+data.length+'.');el('cloudActionFeedback').textContent='List refreshed. Routes: '+data.length+'.'+goneNote;
   await lwLoadSuggestions();
  }catch(e){status('Could not refresh list: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Error: '+(e?.message||e);el('cloudActionFeedback').textContent='Refresh error: '+(e?.message||e);}
 }
 window.lwRefreshCloud=refreshCloud;
+// Soft delete: the route is hidden for the whole family, but its rows stay in the database.
+window.lwDeleteCloudRoute=async(id,title,button)=>{
+ const feedback=el('cloudActionFeedback');
+ if(lwWalkSession&&id===cloudRouteId){feedback.textContent='Finish the current walk before deleting this route.';alert(feedback.textContent);return;}
+ if(!confirm('Delete “'+title+'” for the whole family? Its stops, day plan and visit history will disappear from the app.'))return;
+ if(button){button.disabled=true;button.textContent='Deleting…';}
+ try{
+  const {error,count}=await db.from('routes').update({deleted_at:new Date().toISOString()},{count:'exact'}).eq('id',id).is('deleted_at',null);
+  if(error)throw error;
+  await refreshCloud();
+  feedback.textContent=(count?'Deleted: '+title+'. ':'This route had already been deleted. ')+feedback.textContent;
+ }catch(e){
+  const message='Could not delete route: '+(e?.message||e);status(message);feedback.textContent=message;alert(message);
+  if(button){button.disabled=false;button.textContent='Delete';}
+ }
+};
 
 async function loadFamilyMembers(){
  if(!familyId)return;
@@ -955,55 +984,6 @@ window.lwReviewSuggestion=async(id,statusValue)=>{
  const {error}=await db.from('route_suggestions').update({status:statusValue,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
  if(error){el('suggestionList').textContent='Could not update suggestion: '+error.message;return}
  await lwLoadSuggestions();
-};
-
-window.lwImportLegacyRoutes=async()=>{
- const button=el('importLegacyRoutesButton'),feedback=el('cloudActionFeedback');
- if(!user||!familyId){feedback.textContent='Sign in and connect a family space first.';return}
- if(!confirm('Import existing routes from the old library into the family library? Routes already imported with their stops will be skipped.'))return;
- button.disabled=true;button.textContent='Checking access…';
- try{
-  feedback.textContent='Checking user membership in the family space…';
-  const membership=await db.rpc('is_family_member',{p_family_id:familyId});
-  if(membership.error)throw new Error('Could not verify family membership: '+membership.error.message+' (family_id='+familyId+', user_id='+user.id+')');
-  if(membership.data!==true)throw new Error('Supabase does not confirm that the current user belongs to the selected family. family_id='+familyId+', user_id='+user.id+'. Check family_members.');
-  feedback.textContent='Membership confirmed. Loading the old route list…';
-  button.textContent='Importing routes…';
-  const base='https://raw.githubusercontent.com/yuraka1/london-walks/main/';
-  const indexResponse=await fetch(base+'routes/index.json?migration='+Date.now(),{cache:'no-store'});
-  if(!indexResponse.ok)throw new Error('Could not read the old library ('+indexResponse.status+').');
-  const index=await indexResponse.json();
-  if(!Array.isArray(index.routes)||!index.routes.length)throw new Error('There are no routes in the old library.');
-  let imported=0,skipped=0;
-  for(const entry of index.routes){
-   feedback.textContent='Checking “'+entry.title+'”…';
-   const fileResponse=await fetch(base+entry.file+'?migration='+Date.now(),{cache:'no-store'});
-   if(!fileResponse.ok)throw new Error('Could not load '+entry.title+'.');
-   const route=await fileResponse.json();
-   if(!Array.isArray(route.stops)||!route.stops.length)throw new Error('Route “'+entry.title+'” has no stops.');
-   const {data:existing,error:findError}=await db.from('routes').select('id').eq('family_id',familyId).eq('title',route.title||entry.title).is('deleted_at',null).limit(1);
-   if(findError)throw findError;
-   if(existing&&existing.length){
-    const {count,error:countError}=await db.from('route_stops').select('id',{count:'exact',head:true}).eq('route_id',existing[0].id);
-    if(countError)throw countError;
-    if(count>0){skipped++;continue;}
-    const routeId=existing[0].id;
-    const rows=route.stops.map((x,i)=>({route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited}));
-    const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(stopError)throw stopError;
-    imported++;continue;
-   }
-   const payload={owner_id:user.id,family_id:familyId,title:route.title||entry.title,city:route.city||entry.city||null,travel_date:route.date||null,start_time:route.startTime||null,travel_mode:route.travelMode||'walking',visibility:'family'};
-   const {data:newRoute,error:insertError}=await db.rpc('create_family_route',{p_family_id:familyId,p_title:payload.title,p_city:payload.city,p_travel_date:payload.travel_date,p_start_time:payload.start_time,p_travel_mode:payload.travel_mode});
-   if(insertError)throw insertError;
-   const rows=route.stops.map((x,i)=>({route_id:newRoute,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null}));
-   const {error:stopError}=await db.rpc('replace_family_route_stops',{p_route_id:newRoute,p_stops:rows.map(({route_id,...stop})=>stop)});
-   if(stopError){await db.from('routes').delete().eq('id',newRoute);throw stopError;}
-   imported++;
-  }
-  await refreshCloud();
-  feedback.textContent='Done. Imported: '+imported+'. Already in the database: '+skipped+'. Routes are now available in the family library.';
- }catch(e){feedback.textContent='Import error: '+(e?.message||e);status('Import error: '+(e?.message||e));}
- finally{button.disabled=false;button.textContent='Import existing routes into family library';}
 };
 
 // Match local stops to the rows already saved for this route. Ids from another route or
