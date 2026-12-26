@@ -18,7 +18,8 @@ create table if not exists public.route_days (
   end_time time,
   time_budget_minutes integer,
   notes text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (route_id,day_number)
 );
 create table if not exists public.route_day_stops (
   id uuid primary key default gen_random_uuid(),
@@ -89,10 +90,7 @@ create index if not exists route_track_points_session_time_idx
 create index if not exists route_visit_events_session_stop_idx
   on public.route_visit_events(session_id,stop_id,created_at desc);
 create index if not exists route_days_route_idx on public.route_days(route_id,day_number);
-create unique index if not exists route_days_route_day_unique on public.route_days(route_id,day_number);
 create index if not exists route_day_stops_day_idx on public.route_day_stops(day_id,position);
-create unique index if not exists route_day_stops_day_position_unique on public.route_day_stops(day_id,position);
-create unique index if not exists route_day_stops_day_stop_unique on public.route_day_stops(day_id,stop_id);
 
 alter table public.route_track_sessions enable row level security;
 alter table public.route_track_points enable row level security;
@@ -245,21 +243,24 @@ begin
       id uuid, position integer, name text, address text,
       latitude double precision, longitude double precision,
       arrival_time time, visit_minutes integer, opening_hours text,
-      hours_source text, notes text, visited boolean
+      hours_source text, notes text, visited boolean,
+      actual_arrival_at timestamptz, actual_departure_at timestamptz
     ) order by position
   loop
     if s.position is null or s.position < 0 or coalesce(trim(s.name),'') = '' or coalesce(trim(s.address),'') = '' then
       raise exception 'Each stop requires a valid position, name and address';
     end if;
     if s.id is null then
-      insert into public.route_stops(route_id,position,name,address,latitude,longitude,arrival_time,visit_minutes,opening_hours,hours_source,notes,visited)
-      values (p_route_id,s.position,trim(s.name),trim(s.address),s.latitude,s.longitude,s.arrival_time,s.visit_minutes,s.opening_hours,s.hours_source,s.notes,coalesce(s.visited,false));
+      insert into public.route_stops(route_id,position,name,address,latitude,longitude,arrival_time,visit_minutes,opening_hours,hours_source,notes,visited,actual_arrival_at,actual_departure_at)
+      values (p_route_id,s.position,trim(s.name),trim(s.address),s.latitude,s.longitude,s.arrival_time,s.visit_minutes,s.opening_hours,s.hours_source,s.notes,coalesce(s.visited,false),s.actual_arrival_at,s.actual_departure_at);
     else
       update public.route_stops set
         position=s.position,name=trim(s.name),address=trim(s.address),
         latitude=s.latitude,longitude=s.longitude,arrival_time=s.arrival_time,
         visit_minutes=s.visit_minutes,opening_hours=s.opening_hours,
-        hours_source=s.hours_source,notes=s.notes,visited=coalesce(s.visited,visited)
+        hours_source=s.hours_source,notes=s.notes,visited=coalesce(s.visited,visited),
+        actual_arrival_at=coalesce(s.actual_arrival_at,actual_arrival_at),
+        actual_departure_at=coalesce(s.actual_departure_at,actual_departure_at)
       where id=s.id and route_id=p_route_id;
       if not found then raise exception 'Stop % does not belong to this route',s.id; end if;
     end if;
