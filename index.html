@@ -70,128 +70,128 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <body>
 <div id="appShell">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:14px">
- <div><h1>London Walks</h1><div class="sub">Твоя прогулка. Твои остановки. Твой маршрут.</div></div>
+ <div><h1>London Walks</h1><div class="sub">Your walk. Your stops. Your route.</div></div>
  <div style="position:relative;flex:none">
   <button class="secondary" id="menuToggle" type="button" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1">☰</button>
   <div id="accountMenu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(290px,85vw);padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003">
-   <div id="authStatus" class="note" style="margin:0 0 10px">Проверяю подключение…</div>
-   <button id="googleSignIn" onclick="lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Войти через Google</button>
-   <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Выйти</button>
+   <div id="authStatus" class="note" style="margin:0 0 10px">Checking connection…</div>
+   <button id="googleSignIn" onclick="lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
+   <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
   </div>
  </div>
 </header>
 <main>
 
 <div class="lw-screens" id="lwScreens">
- <section class="lw-screen active" id="screen-route" aria-label="Мой маршрут"></section>
- <section class="lw-screen" id="screen-library" aria-label="Библиотека"></section>
- <section class="lw-screen" id="screen-create" aria-label="Создать маршрут"></section>
- <section class="lw-screen" id="screen-family" aria-label="Семья"></section>
+ <section class="lw-screen active" id="screen-route" aria-label="My route"></section>
+ <section class="lw-screen" id="screen-library" aria-label="Library"></section>
+ <section class="lw-screen" id="screen-create" aria-label="Create route"></section>
+ <section class="lw-screen" id="screen-family" aria-label="Family"></section>
 </div>
-<nav class="lw-bottom-nav" aria-label="Основная навигация">
- <button class="lw-tab active" type="button" data-screen="route" onclick="lwShowScreen('route')"><span class="lw-tab-icon">⌖</span><span>Маршрут</span></button>
- <button class="lw-tab" type="button" data-screen="library" onclick="lwShowScreen('library')"><span class="lw-tab-icon">▤</span><span>Библиотека</span></button>
- <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Создать</span></button>
- <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Семья</span></button>
+<nav class="lw-bottom-nav" aria-label="Main navigation">
+ <button class="lw-tab active" type="button" data-screen="route" onclick="lwShowScreen('route')"><span class="lw-tab-icon">⌖</span><span>Route</span></button>
+ <button class="lw-tab" type="button" data-screen="library" onclick="lwShowScreen('library')"><span class="lw-tab-icon">▤</span><span>Library</span></button>
+ <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
+ <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Считаю маршрут…</span><span class="pill" id="duration">Пешком</span></div>
-<button onclick="openMaps()" style="width:100%">Открыть маршрут в Google Maps ↗</button>
+<div class="layout"><div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span></div>
+<button onclick="openMaps()" style="width:100%">Open route in Google Maps ↗</button>
 <div class="planner" id="routeTools" style="margin-top:10px">
- <div style="font-weight:700;margin-bottom:9px">Инструменты прогулки</div>
- <button class="secondary" type="button" style="width:100%;margin-bottom:8px" onclick="recommendBestStart()">✦ Подобрать лучший старт автоматически</button>
+ <div style="font-weight:700;margin-bottom:9px">Walk tools</div>
+ <button class="secondary" type="button" style="width:100%;margin-bottom:8px" onclick="recommendBestStart()">✦ Find the best starting point</button>
  <div id="smartStartResults" style="margin:8px 0" aria-live="polite"></div>
  <div class="row">
-  <button class="secondary" type="button" onclick="recalculateRoute()">↻ Пересчитать маршрут</button>
-  <button class="secondary" type="button" onclick="optimizeRoute()">⇄ Оптимизировать порядок</button>
+  <button class="secondary" type="button" onclick="recalculateRoute()">↻ Recalculate route</button>
+  <button class="secondary" type="button" onclick="optimizeRoute()">⇄ Optimise stop order</button>
  </div>
  <div class="row" style="margin-top:8px">
-  <button class="secondary" type="button" onclick="routeFromHere()">◎ Маршрут от меня</button>
-  <button class="secondary" type="button" onclick="navigateToNextStop()">➜ К следующей остановке</button>
+  <button class="secondary" type="button" onclick="routeFromHere()">◎ Route от mеня</button>
+  <button class="secondary" type="button" onclick="navigateToNextStop()">➜ Navigate to next stop</button>
  </div>
- <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Пересчитай маршрут после изменений или начни навигацию от своего местоположения.</div>
+ <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Recalculate after making changes, or start navigation from your current location.</div>
  <div class="planner" id="liveWalkPanel" style="margin-top:10px">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · фактическая прогулка</b><span id="lwWalkBadge" class="pill">Не начата</span></div>
- <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 км</span><span class="pill" id="lwWalkGps">GPS не активен</span></div>
- <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Начать прогулку</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Завершить</button></div>
- <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Остановка</b></label>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · actual walk</b><span id="lwWalkBadge" class="pill">Not started</span></div>
+ <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS inactive</span></div>
+ <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Start walk</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Finish</button></div>
+ <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Stop</b></label>
  <select id="lwWalkStopSelect" style="width:100%;margin:5px 0 8px"></select>
- <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>Я здесь</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Продолжить</button></div>
- <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Сохрани маршрут в семейное облако, затем начни прогулку. При выключенном экране GPS может прерваться - контрольные отметки прибытия и ухода сохранятся.</div>
+ <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
+ <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Save the route to the family cloud, then start your walk. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
 </div>
  <div class="row" style="margin-top:8px">
-  <button class="secondary" type="button" onclick="compareTransport()">🚇 Сравнить транспорт</button>
-  <button class="secondary" type="button" onclick="findNearbyPlaces()">✦ Что рядом?</button>
+  <button class="secondary" type="button" onclick="compareTransport()">🚇 Compare transport</button>
+  <button class="secondary" type="button" onclick="findNearbyPlaces()">✦ What's nearby?</button>
  </div>
  <div id="routeExtraResults" style="margin-top:10px"></div>
 </div>
 </div>
-<div class="right"><div class="section"><h2>Семейное облако</h2></div>
+<div class="right"><div class="section"><h2>Family cloud</h2></div>
 <div class="planner" id="cloudPanel">
  <div id="familySetup" style="display:none;margin-top:12px">
-  <label for="familyName"><b>Название семейного пространства</b></label>
-  <input id="familyName" value="Наша семья" placeholder="Например, Karpenko Family">
-  <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Создать семейное пространство</button>
+  <label for="familyName"><b>Family space name</b></label>
+  <input id="familyName" value="Our Family" placeholder="e.g. Karpenko Family">
+  <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Create семейное пространство</button>
  </div>
  <div id="cloudActions" style="display:none;margin-top:12px">
-  <div id="cloudEditMode" role="status" style="font-size:13px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--soft);color:var(--muted)">Режим: новый маршрут</div>
-  <label for="cloudRouteTitle"><b>Название маршрута</b></label>
-  <input id="cloudRouteTitle" placeholder="Например, Edinburgh family trip" style="margin:6px 0 10px">
-  <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Создать новый маршрут</button>
-  <button class="secondary" type="button" id="importLegacyRoutesButton" onclick="lwImportLegacyRoutes()" style="width:100%;margin-bottom:8px">Перенести готовые маршруты в семейную базу</button>
-  <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Запускаю сохранение…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Сохранить маршрут в облако</button>
-  <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Готово к сохранению.</div>
-  <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Загружаю семейную библиотеку…</div></div>
-  <select id="cloudRouteSelect" aria-label="Выбранный семейный маршрут" style="display:none"><option value="">Мои семейные маршруты</option></select>
-  <button class="secondary" id="refreshCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Нажатие получено. Обновляю список…';if(typeof window.lwRefreshCloud!=='function'){x.textContent='Ошибка: модуль облака не загрузился. Обнови страницу.';return;}Promise.resolve().then(function(){return window.lwRefreshCloud();}).catch(function(e){x.textContent='Ошибка обновления: '+(e&&e.message||e);});})()" style="width:100%;margin-top:7px">↻ Обновить список</button>
+  <div id="cloudEditMode" role="status" style="font-size:13px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--soft);color:var(--muted)">Mode: new route</div>
+  <label for="cloudRouteTitle"><b>Route name</b></label>
+  <input id="cloudRouteTitle" placeholder="e.g. Edinburgh family trip" style="margin:6px 0 10px">
+  <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Create новый mаршрут</button>
+  <button class="secondary" type="button" id="importLegacyRoutesButton" onclick="lwImportLegacyRoutes()" style="width:100%;margin-bottom:8px">Import existing routes into family library</button>
+  <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Starting save…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Save route to cloud</button>
+  <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Ready to save.</div>
+  <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Loading family library…</div></div>
+  <select id="cloudRouteSelect" aria-label="Selected family route" style="display:none"><option value="">My family routes</option></select>
+  <button class="secondary" id="refreshCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Refreshing list…';if(typeof window.lwRefreshCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwRefreshCloud();}).catch(function(e){x.textContent='Refresh error: '+(e&&e.message||e);});})()" style="width:100%;margin-top:7px">↻ Refresh list</button>
  </div>
  <div id="familyTools" style="display:none;margin-top:14px">
-  <h3>Семья и участники</h3>
-  <div id="familyMembers" class="note">Загружаю участников…</div>
+  <h3>Family и участники</h3>
+  <div id="familyMembers" class="note">Loading members…</div>
   <div id="inviteControls" style="margin-top:10px">
-   <label for="inviteEmail"><b>Пригласить по email</b></label>
+   <label for="inviteEmail"><b>Invite by email</b></label>
    <input id="inviteEmail" type="email" placeholder="name@gmail.com" autocomplete="email">
    <div class="row" style="margin-top:7px">
     <select id="inviteRole" style="flex:1;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:white">
-     <option value="member">Участник</option><option value="admin">Администратор</option>
+     <option value="member">Member</option><option value="admin">Admin</option>
     </select>
-    <button class="secondary" onclick="lwInviteMember()">Создать приглашение</button>
+    <button class="secondary" onclick="lwInviteMember()">Create приглашение</button>
    </div>
    <div id="inviteLinkWrap" style="display:none;margin-top:8px">
-    <input id="inviteLink" readonly aria-label="Ссылка приглашения">
-    <button class="secondary" onclick="lwCopyInvite()" style="width:100%;margin-top:6px">Скопировать ссылку приглашения</button>
+    <input id="inviteLink" readonly aria-label="Invitation link">
+    <button class="secondary" onclick="lwCopyInvite()" style="width:100%;margin-top:6px">Copy invitation link</button>
    </div>
   </div>
   <div id="familyToolsStatus" class="note" aria-live="polite"></div>
  </div>
  <div id="suggestionTools" style="display:none;margin-top:16px">
-  <h3>Предложения участников</h3>
-  <div class="note">Выбери семейный маршрут выше, чтобы предложить новые места или альтернативный вариант.</div>
-  <label for="suggestionTitle"><b>Что предлагаешь?</b></label>
-  <input id="suggestionTitle" placeholder="Например, добавить Natural History Museum">
-  <label for="suggestionMessage" style="display:block;margin-top:8px"><b>Почему стоит добавить?</b></label>
-  <textarea id="suggestionMessage" rows="3" placeholder="Коротко опиши идею, место или альтернативу…"></textarea>
-  <button onclick="lwSubmitSuggestion()" style="width:100%;margin-top:8px">Отправить предложение</button>
+  <h3>Family suggestions</h3>
+  <div class="note">Select a family route above to suggest new places or an alternative.</div>
+  <label for="suggestionTitle"><b>Your suggestion</b></label>
+  <input id="suggestionTitle" placeholder="e.g. Add the Natural History Museum">
+  <label for="suggestionMessage" style="display:block;margin-top:8px"><b>Why should it be added?</b></label>
+  <textarea id="suggestionMessage" rows="3" placeholder="Briefly describe your idea, place or alternative…"></textarea>
+  <button onclick="lwSubmitSuggestion()" style="width:100%;margin-top:8px">Submit suggestion</button>
   <div id="suggestionList" style="margin-top:12px"></div>
  </div>
  <div id="cloudStatus" class="note" aria-live="polite"></div>
 </div>
-<div class="section"><h2>Новый маршрут с ChatGPT</h2></div>
+<div class="section"><h2>Create a route with ChatGPT</h2></div>
 <div class="planner">
- <p class="note" style="margin:4px 0 8px">Опиши город, дату, время старта, интересы и ограничения. Я подготовлю запрос для ChatGPT: он проверит часы работы и предложит логичный порядок остановок.</p>
- <textarea id="tripRequest" rows="3" placeholder="Например: Рим на субботу, с 10:00 до 18:00, старт у отеля, история, красивые виды и хороший обед..."></textarea>
- <button onclick="copyTripPrompt()" style="width:100%">Скопировать запрос для ChatGPT</button>
- <p class="note" style="margin:8px 2px">Отправь скопированный запрос мне в ChatGPT. Попроси вернуть маршрут в JSON, затем вставь ответ ниже.</p>
- <textarea id="routeJson" rows="5" placeholder='Вставь сюда JSON маршрута, который я подготовлю'></textarea>
- <button onclick="importRoute()" style="width:100%">Импортировать маршрут</button>
- <button class="secondary" onclick="optimizeRoute()" style="width:100%;margin-top:7px">Оптимизировать порядок остановок</button>
- <button class="secondary" onclick="routeFromHere()" style="width:100%;margin-top:7px">Я здесь - перестроить от моего местоположения</button>
+ <p class="note" style="margin:4px 0 8px">Describe the city, date, start time, interests and constraints. I'll prepare a prompt for ChatGPT to check opening hours and suggest an efficient stop order.</p>
+ <textarea id="tripRequest" rows="3" placeholder="e.g. Rome on Saturday, 10:00–18:00, starting at the hotel, history, great views and a good lunch…"></textarea>
+ <button onclick="copyTripPrompt()" style="width:100%">Copy prompt for ChatGPT</button>
+ <p class="note" style="margin:8px 2px">Send the copied prompt to ChatGPT. Ask it to return the route as JSON, then paste the response below.</p>
+ <textarea id="routeJson" rows="5" placeholder='Paste the route JSON here'></textarea>
+ <button onclick="importRoute()" style="width:100%">Import route</button>
+ <button class="secondary" onclick="optimizeRoute()" style="width:100%;margin-top:7px">Optimise stop order</button>
+ <button class="secondary" onclick="routeFromHere()" style="width:100%;margin-top:7px">I'm here - перестроить от mоего mестоположения</button>
  <div id="plannerStatus" class="note" aria-live="polite"></div>
 </div>
 
-<div class="section"><h2>Остановки</h2><button class="secondary" onclick="toggleAdd()">＋ Добавить</button></div>
-<div id="addPanel"><b>Новая остановка</b><input id="placeName" placeholder="Название места"><input id="placeAddress" placeholder="Адрес или название для поиска"><div class="row"><button onclick="addStop()">Добавить</button><button class="secondary" onclick="toggleAdd()">Отмена</button></div></div>
+<div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
+<div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div></div>
 <div id="visitProgress" class="planner" style="margin:10px 0" aria-live="polite"></div><div id="stops"></div>
-<div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Для добавления места введи название и адрес. Маршрут строится по пешеходным улицам, когда доступен сервис маршрутизации.</div>
+<div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Для добавления mеста введи название и адрес. Route строится по пешеходным улицам, когда доступен сервис mаршрутизации.</div>
 </div></div>
 </main>
 </div>
@@ -199,10 +199,10 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
  <div class="login-card">
   <div class="login-mark">LW</div>
   <h1>London Walks</h1>
-  <p>Планируй прогулки, сохраняй маршруты и делись ими с семьёй.</p>
-  <div id="loginStatus">Проверяем авторизацию…</div>
-  <button id="loginGoogle" onclick="lwSignIn()" disabled>Продолжить с Google</button>
-  <small>Для использования приложения необходим вход через Google.</small>
+  <p>Plan walks, save routes and share them with your family.</p>
+  <div id="loginStatus">Checking sign-in…</div>
+  <button id="loginGoogle" onclick="lwSignIn()" disabled>Continue с Google</button>
+  <small>Sign in with Google to use the app.</small>
  </div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -217,19 +217,19 @@ function save(){localStorage.setItem("lw-stops",JSON.stringify(stops));render();
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
 function copyTripPrompt(){
  const brief=document.getElementById('tripRequest').value.trim();
- if(!brief){plannerMessage('Сначала опиши, какой маршрут хочешь.');return}
- const prompt=`Составь оптимальный пешеходный маршрут. Мои пожелания: ${brief}
-Обязательно используй актуальные источники: проверь часы работы и доступность каждого места на указанную дату и время, укажи источник/ссылку и время проверки. Не включай закрытые места; учитывай время посещения, обед/перерывы, реальные расстояния и время пешком между точками. Оптимизируй порядок остановок, но сохрани указанный старт и финиш. Если часы работы или билеты не подтверждаются, явно пометь это, не выдумывай.
+ if(!brief){plannerMessage('Сначала опиши, какой mаршрут хочешь.');return}
+ const prompt=`Составь оптимальный пешеходный mаршрут. Мои пожелания: ${brief}
+Обязательно используй актуальные источники: проверь часы работы и доступность каждого mеста на указанную дату и время, укажи источник/ссылку и время проверки. Не включай закрытые mеста; учитывай время посещения, обед/перерывы, реальные расстояния и время пешком mежду точками. Оптимизируй порядок остановок, но сохрани указанный старт и финиш. Если часы работы или билеты не подтверждаются, явно пометь это, не выдумывай.
 Верни сначала краткое объяснение и расписание, а затем ТОЛЬКО валидный JSON в таком формате:
-{"title":"Название маршрута","city":"Город","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"name":"Название","address":"Полный адрес, город, страна","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"openingHours":"Часы работы на эту дату","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"URL источника","notes":"Что посмотреть / билет / оговорки"}]}
+{"title":"Route name","city":"Город","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"name":"Название","address":"Полный адрес, город, страна","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"openingHours":"Часы работы на эту дату","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"URL источника","notes":"Что посмотреть / билет / оговорки"}]}
 Для каждой остановки укажи координаты lat/lon. В JSON не добавляй markdown fences. Не более 12 остановок.`;
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>plannerMessage('Запрос скопирован. Отправь его мне в ChatGPT, затем вставь полученный JSON сюда.')).catch(()=>plannerMessage('Не удалось скопировать автоматически. Разреши доступ к буферу обмена или скопируй запрос вручную.'))}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>plannerMessage('Запрос скопирован. Отправь его mне в ChatGPT, затем вставь полученный JSON сюда.')).catch(()=>plannerMessage('Не удалось скопировать автоматически. Разреши доступ к буферу обмена или скопируй запрос вручную.'))}
  else{plannerMessage('Буфер обмена недоступен в этом браузере.');}
 }
 function importRoute(){
  try{
   const data=JSON.parse(document.getElementById('routeJson').value);
-  if(!Array.isArray(data.stops)||!data.stops.length)throw Error('В JSON нет массива stops.');
+  if(!Array.isArray(data.stops)||!data.stops.length)throw Error('В JSON нет mассива stops.');
   const next=data.stops.map((p)=>{
    if(!p.name||!p.address)throw Error('У каждой остановки должны быть name и address.');
    const lat=Number(p.lat),lon=Number(p.lon);
@@ -240,23 +240,23 @@ function importRoute(){
   stops=next;
   cloudRouteId=null;
   localStorage.removeItem('lw-cloud-route-id');
-  localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'Мой маршрут',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
-  save();plannerMessage('Маршрут загружен: '+(data.title||data.city||'Мой маршрут')+'. Прежний маршрут можно вернуть кнопкой выше.');
+  localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'My route',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
+  save();plannerMessage('Route загружен: '+(data.title||data.city||'My route')+'. Прежний mаршрут mожно вернуть кнопкой выше.');
  }catch(e){plannerMessage('Не удалось импортировать: '+e.message)}
 }
 async function recommendBestStart(){
- const returnToStart=confirm('Как закончить прогулку?\\n\\nOK - вернуться в точку начала (кольцевой маршрут).\\nОтмена - закончить на последней остановке.');
+ const returnToStart=confirm('Как закончить прогулку?\\n\\nOK - вернуться в точку начала (кольцевой mаршрут).\\nCancel - закончить на последней остановке.');
  const remaining=stops.filter(s=>!s.visited);
  const root=document.getElementById('smartStartResults');
- if(remaining.length<2){root.textContent='Нужно минимум две непосещённые остановки.';return}
+ if(remaining.length<2){root.textContent='Нужно minимум две непосещённые остановки.';return}
  root.textContent='Сравниваю все возможные точки старта и рассчитываю самый удобный пеший порядок…';
  try{
   const locations=remaining.map(s=>({lat:Number(s.lat),lon:Number(s.lon)}));
   if(locations.some(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon)))throw Error('У одной из остановок нет координат.');
   const response=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:locations,targets:locations,costing:'pedestrian',units:'kilometers'})});
-  if(!response.ok)throw Error('Сервис расчёта маршрутов временно недоступен.');
+  if(!response.ok)throw Error('Сервис расчёта mаршрутов временно недоступен.');
   const data=await response.json(),matrix=data.sources_to_targets;
-  if(!Array.isArray(matrix)||matrix.length!==remaining.length)throw Error('Не удалось получить матрицу расстояний.');
+  if(!Array.isArray(matrix)||matrix.length!==remaining.length)throw Error('Не удалось получить mатрицу расстояний.');
   const candidates=[];
   for(let start=0;start<remaining.length;start++){
    const order=[start],used=new Set(order);let total=0,minutes=0,current=start;
@@ -272,7 +272,7 @@ async function recommendBestStart(){
     candidates.push({order,total:total+(returnToStart?loopDistance:0),minutes:minutes+(returnToStart?loopTime:0),start,loopDistance,loopTime});
    }
   }
-  if(!candidates.length)throw Error('Не удалось построить полный маршрут между остановками.');
+  if(!candidates.length)throw Error('Не удалось построить полный mаршрут mежду остановками.');
   candidates.sort((a,b)=>a.total-b.total);
   const best=candidates.sort((a,b)=>a.total-b.total)[0],recommended=best.order.map(i=>remaining[i]),first=recommended[0];
   window.lwSmartStartLoop=returnToStart;
@@ -280,18 +280,18 @@ async function recommendBestStart(){
   root.innerHTML='';
   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
   const heading=document.createElement('b');heading.textContent='Рекомендую начать с: '+first.name;
-  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Ориентировочно '+best.total.toFixed(1)+' км · '+Math.round(best.minutes/60)+' ч '+Math.round(best.minutes%60)+' мин пешком. '+(returnToStart?'Кольцевой маршрут: возвращение к старту ('+best.loopDistance.toFixed(1)+' км дополнительно).':'Финиш на последней остановке, без возврата к старту.')+' Посещённые остановки исключены.';
+  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Ориентировочно '+best.total.toFixed(1)+' km · '+Math.round(best.minutes/60)+' h '+Math.round(best.minutes%60)+' min walk. '+(returnToStart?'Кольцевой mаршрут: возвращение к старту ('+best.loopDistance.toFixed(1)+' km дополнительно).':'Финиш на последней остановке, без возврата к старту.')+' Посещённые остановки исключены.';
   const list=document.createElement('ol');list.style.paddingLeft='22px';recommended.forEach(s=>{const li=document.createElement('li');li.textContent=s.name;list.appendChild(li)});
   const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Применить рекомендованный порядок';
-  apply.onclick=()=>{const visited=stops.filter(s=>s.visited);stops=[...visited,...recommended];save();route();root.textContent='Готово. '+(returnToStart?'Кольцевой маршрут начинается и заканчивается у «'+first.name+'».':'Маршрут начинается у «'+first.name+'» и заканчивается на последней остановке.')+' Сохрани изменения в семейное облако для синхронизации.';routeActionMessage('Применён рекомендованный маршрут. '+(returnToStart?'Возврат к старту включён.':'Финиш на последней остановке.'))};
+  apply.onclick=()=>{const visited=stops.filter(s=>s.visited);stops=[...visited,...recommended];save();route();root.textContent='Готово. '+(returnToStart?'Кольцевой mаршрут начинается и заканчивается у «'+first.name+'».':'Route начинается у «'+first.name+'» и заканчивается на последней остановке.')+' Сохрани изменения в семейное облако для синхронизации.';routeActionMessage('Применён рекомендованный mаршрут. '+(returnToStart?'Возврат к старту включён.':'Финиш на последней остановке.'))};
   card.append(heading,details,list,apply);root.appendChild(card);
-  routeActionMessage('Нашёл наиболее короткий порядок обхода по пешему времени между всеми остановками.');
+  routeActionMessage('Нашёл наиболее короткий порядок обхода по пешему времени mежду всеми остановками.');
  }catch(e){root.textContent='Не удалось подобрать старт: '+(e.message||e)}
 }
 async function optimizeRoute(){
  const activeStops=stops.filter(s=>!s.visited);
- if(activeStops.length<3){routeActionMessage('Для оптимизации нужно минимум 3 остановки.');return}
- if(!confirm('Изменить порядок остановок, чтобы сократить пеший маршрут? Текущий порядок можно будет восстановить только вручную.'))return;
+ if(activeStops.length<3){routeActionMessage('Для оптимизации нужно minимум 3 остановки.');return}
+ if(!confirm('Изменить порядок остановок, чтобы сократить пеший mаршрут? Текущий порядок mожно будет восстановить только вручную.'))return;
  routeActionMessage('Подбираю более короткий порядок пешком…');
  try{
   const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:activeStops.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
@@ -308,26 +308,26 @@ async function optimizeRoute(){
  }catch(e){plannerMessage(e.message)}
 }
 function routeActionMessage(message){const el=document.getElementById('routeActionStatus');if(el)el.textContent=message;plannerMessage(message)}
-async function recalculateRoute(){routeActionMessage('Пересчитываю пеший маршрут…');await route();routeActionMessage('Маршрут пересчитан по текущему порядку остановок.');}
+async function recalculateRoute(){routeActionMessage('Пересчитываю пеший mаршрут…');await route();routeActionMessage('Route пересчитан по текущему порядку остановок.');}
 function routeFromHere(){
  if(!navigator.geolocation){routeActionMessage('Геолокация не поддерживается браузером.');return}
- routeActionMessage('Определяю местоположение…');
+ routeActionMessage('Определяю mестоположение…');
  navigator.geolocation.getCurrentPosition(async pos=>{
   await route({lat:pos.coords.latitude,lon:pos.coords.longitude});
-  routeActionMessage('Пеший маршрут пересчитан от твоего текущего местоположения. Текущая позиция не добавлена в сохранённые остановки.');
- },()=>routeActionMessage('Не удалось получить геопозицию. Разреши доступ к местоположению в настройках браузера.'),{enableHighAccuracy:true,timeout:12000});
+  routeActionMessage('Пеший mаршрут пересчитан от твоего текущего mестоположения. Текущая позиция не добавлена в сохранённые остановки.');
+ },()=>routeActionMessage('Не удалось получить геопозицию. Разреши доступ к mестоположению в настройках браузера.'),{enableHighAccuracy:true,timeout:12000});
 }
 function navigateToNextStop(){
- if(!stops.length){routeActionMessage('В маршруте пока нет остановок.');return}
+ if(!stops.length){routeActionMessage('В mаршруте пока нет остановок.');return}
  if(!navigator.geolocation){routeActionMessage('Геолокация не поддерживается браузером.');return}
- routeActionMessage('Определяю местоположение для навигации…');
+ routeActionMessage('Определяю mестоположение для навигации…');
  navigator.geolocation.getCurrentPosition(pos=>{
   const next=stops.find(s=>!s.visited);
   if(!next){routeActionMessage('Все остановки уже посещены.');return}
   const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(pos.coords.latitude+','+pos.coords.longitude)+'&destination='+encodeURIComponent(next.lat+','+next.lon)+'&travelmode=walking';
   window.open(url,'_blank');
   routeActionMessage('Открываю навигацию к первой остановке: '+next.name+'.');
- },()=>routeActionMessage('Не удалось определить местоположение. Проверь разрешение браузера.'),{enableHighAccuracy:true,timeout:12000});
+ },()=>routeActionMessage('Не удалось определить mестоположение. Проверь разрешение браузера.'),{enableHighAccuracy:true,timeout:12000});
 }
 
 
@@ -335,7 +335,7 @@ function routeExtraMessage(msg){const el=document.getElementById('routeExtraResu
 async function compareTransport(){
  if(!stops.length){routeExtraMessage('Сначала добавь остановку.');return}
  if(!navigator.geolocation){routeExtraMessage('Для сравнения транспорта нужен доступ к геопозиции.');return}
- routeExtraMessage('Определяю местоположение и проверяю варианты общественного транспорта…');
+ routeExtraMessage('Определяю mестоположение и проверяю варианты общественного транспорта…');
  navigator.geolocation.getCurrentPosition(async pos=>{
   const from=pos.coords.latitude+','+pos.coords.longitude,to=stops[0].lat+','+stops[0].lon;
   const mapsUrl='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode=transit';
@@ -350,7 +350,7 @@ async function compareTransport(){
    if(!journeys.length)throw Error('TfL не вернул варианты');
    journeys.slice(0,4).forEach(j=>{
     const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-    const title=document.createElement('b');title.textContent=(j.duration||'?')+' мин · '+(j.legs||[]).map(l=>l.mode&&l.mode.name==='walking'?'Пешком':(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||l.mode&&l.mode.name||'Транспорт').filter(Boolean).join(' → ');
+    const title=document.createElement('b');title.textContent=(j.duration||'?')+' min · '+(j.legs||[]).map(l=>l.mode&&l.mode.name==='walking'?'Walking':(l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||l.mode&&l.mode.name||'Транспорт').filter(Boolean).join(' → ');
     const detail=document.createElement('div');detail.className='note';detail.style.margin='6px 0 0';detail.textContent=(j.legs||[]).map(l=>(l.instruction&&l.instruction.summary)||((l.mode&&l.mode.name)||'')+' '+((l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].name)||'')).join(' · ');
     card.append(title,detail);root.appendChild(card);
    });
@@ -358,20 +358,20 @@ async function compareTransport(){
   }catch(e){
    root.innerHTML='';
    const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
-   const title=document.createElement('b');title.textContent='Маршрут общественным транспортом';
-   const detail=document.createElement('div');detail.className='note';detail.textContent='Планировщик TfL не ответил на запрос. Это может происходить, если начало маршрута находится за пределами зоны TfL. Google Maps подберёт метро, автобусы и поезда от вашего текущего местоположения.';
+   const title=document.createElement('b');title.textContent='Route общественным транспортом';
+   const detail=document.createElement('div');detail.className='note';detail.textContent='Планировщик TfL не ответил на запрос. Это mожет происходить, если начало mаршрута находится за пределами зоны TfL. Google Maps подберёт mетро, автобусы и поезда от вашего текущего mестоположения.';
    const link=document.createElement('a');link.href=mapsUrl;link.target='_blank';link.rel='noopener';link.textContent='Открыть варианты транспорта в Google Maps ↗';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='700';
    card.append(title,detail,link);root.appendChild(card);
    routeActionMessage('TfL недоступен для этой точки. Подготовил альтернативу в Google Maps.');
   }
- },()=>routeExtraMessage('Не удалось определить геопозицию. Разреши доступ к местоположению.'),{enableHighAccuracy:true,timeout:12000});
+ },()=>routeExtraMessage('Не удалось определить геопозицию. Разреши доступ к mестоположению.'),{enableHighAccuracy:true,timeout:12000});
 }
 async function findNearbyPlaces(){
- if(!stops.some(x=>!x.visited)){routeExtraMessage('Сначала добавь остановку в маршрут.');return}
+ if(!stops.some(x=>!x.visited)){routeExtraMessage('Сначала добавь остановку в mаршрут.');return}
  const root=document.getElementById('routeExtraResults');
  root.innerHTML='';
  const panel=document.createElement('div');panel.className='planner';
- panel.innerHTML='<b style="display:block;margin-bottom:8px">Найти интересное вдоль маршрута</b><label for="nearbyTheme">Тема</label><select id="nearbyTheme" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="food">Поесть</option><option value="coffee">Кофе и десерты</option><option value="sights">Достопримечательности и история</option><option value="culture">Музеи, галереи и театры</option><option value="shopping">Магазины</option><option value="parks">Парки и красивые места</option><option value="pubs">Пабы и бары</option><option value="all">Всё интересное</option></select><label for="nearbyCustomQuery">Что особенного поискать? (необязательно)</label><input id="nearbyCustomQuery" type="text" maxlength="160" placeholder="Например: винтажные магазины, LEGO, винил, вид на город" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><label for="nearbyWhen">Когда планируешь попасть?</label><select id="nearbyWhen" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="0">Сейчас</option><option value="60">Примерно через час</option><option value="120">Примерно через 2 часа</option><option value="180">Примерно через 3 часа</option></select><label for="nearbyDetour">Допустимое отклонение от маршрута</label><select id="nearbyDetour" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="300">До 5 минут пешком</option><option value="600" selected>До 10 минут пешком</option><option value="900">До 15 минут пешком</option><option value="1200">До 20 минут пешком</option></select><label for="nearbyMinRating">Минимальный рейтинг</label><select id="nearbyMinRating" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="0">Любой рейтинг</option><option value="3.5">От 3.5</option><option value="4" selected>От 4.0</option><option value="4.5">От 4.5</option></select><label for="nearbySort">Сортировать по</label><select id="nearbySort" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="distance">Близости к маршруту</option><option value="rating">Рейтингу</option><option value="reviews">Количеству отзывов</option></select><button id="nearbySearchButton" style="width:100%">Искать вдоль маршрута</button><div id="nearbySearchStatus" class="note" aria-live="polite" style="margin:8px 0 0"></div></div>';
+ panel.innerHTML='<b style="display:block;margin-bottom:8px">Найти интересное вдоль mаршрута</b><label for="nearbyTheme">Тема</label><select id="nearbyTheme" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="food">Поесть</option><option value="coffee">Кофе и десерты</option><option value="sights">Достопримечательности и история</option><option value="culture">Музеи, галереи и театры</option><option value="shopping">Магазины</option><option value="parks">Парки и красивые mеста</option><option value="pubs">Пабы и бары</option><option value="all">Всё интересное</option></select><label for="nearbyCustomQuery">Что особенного поискать? (необязательно)</label><input id="nearbyCustomQuery" type="text" maxlength="160" placeholder="Например: винтажные mагазины, LEGO, винил, вид на город" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><label for="nearbyWhen">Когда планируешь попасть?</label><select id="nearbyWhen" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="0">Сейчас</option><option value="60">Примерно через час</option><option value="120">Примерно через 2 часа</option><option value="180">Примерно через 3 часа</option></select><label for="nearbyDetour">Допустимое отклонение от mаршрута</label><select id="nearbyDetour" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="300">До 5 minут пешком</option><option value="600" selected>До 10 minут пешком</option><option value="900">До 15 minут пешком</option><option value="1200">До 20 minут пешком</option></select><label for="nearbyMinRating">Минимальный рейтинг</label><select id="nearbyMinRating" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="0">Любой рейтинг</option><option value="3.5">От 3.5</option><option value="4" selected>От 4.0</option><option value="4.5">От 4.5</option></select><label for="nearbySort">Сортировать по</label><select id="nearbySort" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin:5px 0 10px"><option value="distance">Близости к mаршруту</option><option value="rating">Рейтингу</option><option value="reviews">Количеству отзывов</option></select><button id="nearbySearchButton" style="width:100%">Искать вдоль mаршрута</button><div id="nearbySearchStatus" class="note" aria-live="polite" style="margin:8px 0 0"></div></div>';
  root.appendChild(panel);
  document.getElementById('nearbySearchButton').onclick=()=>searchAlongRoute();
 }
@@ -399,7 +399,7 @@ async function searchAlongRoute(){
  if(future.length){let lastAt=-Infinity;for(const p of future){if(p.at-lastAt>=1800||!samples.length){samples.push({latitude:p.lat,longitude:p.longitude});lastAt=p.at;}}if(samples.length<5)samples.push({latitude:future[future.length-1].lat,longitude:future[future.length-1].longitude});}
  if(!samples.length)samples=active.map(p=>({latitude:Number(p.lat),longitude:Number(p.lon)}));
  samples=samples.slice(0,5);
- button.disabled=true;button.textContent='Ищу…';status.textContent='Ищу места Google вдоль оставшейся части маршрута…';
+ button.disabled=true;button.textContent='Ищу…';status.textContent='Ищу mеста Google вдоль оставшейся части mаршрута…';
  try{
   if(!window.lwSearchPlaces)throw Error('Функция Google Places ещё не подключена к приложению.');
   const customQuery=(document.getElementById('nearbyCustomQuery')?.value||'').trim();
@@ -410,24 +410,24 @@ async function searchAlongRoute(){
   const unique=[...new Map(candidates.map(p=>[p.id||p.displayName.text,p])).values()].filter(p=>{if(p.rating==null)return minRating===0;if(p.rating<minRating)return false;const open=lwPlaceOpenAt(p,arrival);return open!==false;}).sort((a,b)=>sortBy==='rating'?((b.rating||0)-(a.rating||0)||b.distance-a.distance):sortBy==='reviews'?((b.userRatingCount||0)-(a.userRatingCount||0)||a.distance-b.distance):a.distance-b.distance).slice(0,20);
   const results=document.createElement('div');results.id='nearbyResults';results.style.marginTop='10px';
   const when=arrival.toLocaleTimeString('ru-GB',{hour:'2-digit',minute:'2-digit'});
-  const heading=document.createElement('div');heading.className='note';heading.textContent='Ориентир по времени: '+when+'. Время прибытия приблизительное, по оставшемуся пешему маршруту.';results.appendChild(heading);
-  if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Google не нашёл подходящих мест. Попробуй увеличить отклонение или выбрать другую тему.';results.appendChild(empty);}
-  const labels={restaurant:'Ресторан',fast_food_restaurant:'Быстро перекусить',meal_takeaway:'Еда навынос',food_court:'Фуд-корт',cafe:'Кафе',coffee_shop:'Кофейня',bakery:'Пекарня',ice_cream_shop:'Мороженое',tourist_attraction:'Достопримечательность',historical_landmark:'Историческое место',museum:'Музей',observation_deck:'Смотровая площадка',art_gallery:'Галерея',performing_arts_theater:'Театр',cultural_center:'Культурный центр',shopping_mall:'Торговый центр',clothing_store:'Магазин одежды',department_store:'Универмаг',store:'Магазин',park:'Парк',garden:'Сад',national_park:'Природная зона',bar:'Бар',pub:'Паб',wine_bar:'Винный бар'};
+  const heading=document.createElement('div');heading.className='note';heading.textContent='Ориентир по времени: '+when+'. Время прибытия приблизительное, по оставшемуся пешему mаршруту.';results.appendChild(heading);
+  if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Google не нашёл подходящих mест. Попробуй увеличить отклонение или выбрать другую тему.';results.appendChild(empty);}
+  const labels={restaurant:'Ресторан',fast_food_restaurant:'Быстро перекусить',meal_takeaway:'Еда навынос',food_court:'Фуд-корт',cafe:'Кафе',coffee_shop:'Кофейня',bakery:'Пекарня',ice_cream_shop:'Мороженое',tourist_attraction:'Достопримечательность',historical_landmark:'Историческое mесто',museum:'Музей',observation_deck:'Смотровая площадка',art_gallery:'Галерея',performing_arts_theater:'Театр',cultural_center:'Культурный центр',shopping_mall:'Торговый центр',clothing_store:'Магазин одежды',department_store:'Универмаг',store:'Магазин',park:'Парк',garden:'Сад',national_park:'Природная зона',bar:'Бар',pub:'Паб',wine_bar:'Винный бар'};
   unique.forEach(p=>{
    const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
    const title=document.createElement('b');title.textContent=p.displayName.text;
    const type=(p.types||[]).find(t=>labels[t])||p.primaryType||'place';
-   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(labels[type]||type.replaceAll('_',' '))+' · '+Math.round(p.distance)+' м от маршрута';
+   const meta=document.createElement('div');meta.className='note';meta.style.margin='5px 0';meta.textContent=(labels[type]||type.replaceAll('_',' '))+' · '+Math.round(p.distance)+' m от mаршрута';
    const rating=document.createElement('div');rating.className='note';rating.style.margin='4px 0';rating.textContent=p.rating?'★ '+p.rating.toFixed(1)+(p.userRatingCount?' · '+p.userRatingCount.toLocaleString('en-GB')+' отзывов':''):'Рейтинг Google не указан';
    const hours=document.createElement('div');hours.className='note';hours.style.margin='4px 0';const openingAt=lwPlaceOpenAt(p,arrival);hours.textContent=openingAt===true?'Открыто к '+when:openingAt===false?'Будет закрыто к '+when:(p.regularOpeningHours?.weekdayDescriptions?.length?'Часы работы есть в Google Maps, но точное время не подтверждено':'Часы работы не указаны');
-   const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=(labels[type]||'Интересное место')+' по пути. '+(p.priceLevel?'Уровень цен: '+p.priceLevel.replace('PRICE_LEVEL_','').toLowerCase()+'.':'');
-   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Добавить в маршрут';add.onclick=()=>{const activeStart=stops.findIndex(z=>!z.visited);const start=activeStart<0?stops.length:activeStart;const active=stops.slice(start);let bestPos=stops.length,bestExtra=Infinity;if(!active.length){bestPos=stops.length;}else if(active.length===1){bestPos=start+1;}else{for(let i=0;i<=active.length;i++){let extra;if(i===0)extra=haversine(p.lat,p.lon,Number(active[0].lat),Number(active[0].lon));else if(i===active.length)extra=haversine(Number(active[i-1].lat),Number(active[i-1].lon),p.lat,p.lon);else extra=haversine(Number(active[i-1].lat),Number(active[i-1].lon),p.lat,p.lon)+haversine(p.lat,p.lon,Number(active[i].lat),Number(active[i].lon))-haversine(Number(active[i-1].lat),Number(active[i-1].lon),Number(active[i].lat),Number(active[i].lon));if(extra<bestExtra){bestExtra=extra;bestPos=start+i;}}}stops.splice(bestPos,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visited:false});save();add.textContent='Добавлено · маршрут обновлён';add.disabled=true;routeActionMessage('Добавил «'+p.displayName.text+'» в подходящее место маршрута и пересчитываю пеший путь.');};
+   const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=(labels[type]||'Интересное mесто')+' по пути. '+(p.priceLevel?'Уровень цен: '+p.priceLevel.replace('PRICE_LEVEL_','').toLowerCase()+'.':'');
+   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Add в mаршрут';add.onclick=()=>{const activeStart=stops.findIndex(z=>!z.visited);const start=activeStart<0?stops.length:activeStart;const active=stops.slice(start);let bestPos=stops.length,bestExtra=Infinity;if(!active.length){bestPos=stops.length;}else if(active.length===1){bestPos=start+1;}else{for(let i=0;i<=active.length;i++){let extra;if(i===0)extra=haversine(p.lat,p.lon,Number(active[0].lat),Number(active[0].lon));else if(i===active.length)extra=haversine(Number(active[i-1].lat),Number(active[i-1].lon),p.lat,p.lon);else extra=haversine(Number(active[i-1].lat),Number(active[i-1].lon),p.lat,p.lon)+haversine(p.lat,p.lon,Number(active[i].lat),Number(active[i].lon))-haversine(Number(active[i-1].lat),Number(active[i-1].lon),Number(active[i].lat),Number(active[i].lon));if(extra<bestExtra){bestExtra=extra;bestPos=start+i;}}}stops.splice(bestPos,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visited:false});save();add.textContent='Добавлено · mаршрут обновлён';add.disabled=true;routeActionMessage('Добавил «'+p.displayName.text+'» в подходящее mесто mаршрута и пересчитываю пеший путь.');};
    const maps=document.createElement('a');maps.href=p.googleMapsUri||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.displayName.text));maps.target='_blank';maps.rel='noopener';maps.textContent='Открыть в Google Maps ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
    card.append(title,meta,rating,hours,why,add,maps);results.appendChild(card);
   });
-  root.appendChild(results);status.textContent='Найдено мест: '+unique.length+'. Источник: Google Places.';
+  root.appendChild(results);status.textContent='Найдено mест: '+unique.length+'. Источник: Google Places.';
  }catch(e){status.textContent='Не удалось выполнить поиск: '+(e.message||e)+'. Попробуй ещё раз.';}
- finally{button.disabled=false;button.textContent='Искать вдоль маршрута';}
+ finally{button.disabled=false;button.textContent='Искать вдоль mаршрута';}
 }
 function lwPlaceOpenAt(place,date){
  const periods=place.regularOpeningHours?.periods;if(!Array.isArray(periods)||!periods.length)return null;
@@ -467,22 +467,22 @@ function lwWalkRefreshStops(){
 }
 function lwWalkSetGps(t){const e=document.getElementById('lwWalkGps');if(e)e.textContent=t;}
 function lwAttachWalkGps(){
- if(!navigator.geolocation){lwWalkSetGps('GPS недоступен');lwWalkMessage('Геолокация недоступна. Отметки прибытия и ухода можно делать вручную.');return;}
+ if(!navigator.geolocation){lwWalkSetGps('GPS недоступен');lwWalkMessage('Геолокация недоступна. Отметки прибытия и ухода mожно делать вручную.');return;}
  if(lwWalkWatch!==null)navigator.geolocation.clearWatch(lwWalkWatch);
  lwWalkWatch=navigator.geolocation.watchPosition(async pos=>{
   const c=pos.coords,now=Date.now();
   if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||c.accuracy>80){lwWalkSetGps('Слабый GPS');return;}
-  lwWalkSetGps('GPS ±'+Math.round(c.accuracy)+' м');
+  lwWalkSetGps('GPS ±'+Math.round(c.accuracy)+' m');
   const point={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,recordedAt:new Date(pos.timestamp||now).toISOString()};
   if(lwWalkLastPoint){const d=haversine(lwWalkLastPoint.lat,lwWalkLastPoint.lon,point.lat,point.lon);if(d>3&&d<500)lwWalkDistanceM+=d;}
   lwWalkLastPoint=point;
-  const de=document.getElementById('lwWalkDistance');if(de)de.textContent=(lwWalkDistanceM/1000).toFixed(1)+' км';
+  const de=document.getElementById('lwWalkDistance');if(de)de.textContent=(lwWalkDistanceM/1000).toFixed(1)+' km';
   if(now-lwWalkLastWrite>=10000){lwWalkLastWrite=now;try{await window.lwSaveTrackPoint(lwWalkSession,point);}catch(e){lwWalkMessage('GPS получен, но не удалось синхронизировать точку: '+(e.message||e));}}
   let nearest=null,nearestD=Infinity;
   stops.forEach((st,i)=>{if(st.visited)return;const d=haversine(point.lat,point.lon,st.lat,st.lon);if(d<nearestD){nearestD=d;nearest=i;}});
   if(nearest!==null&&nearestD<=75&&lwWalkLastNearNotice!==String(nearest)){
    lwWalkLastNearNotice=String(nearest);const sel=document.getElementById('lwWalkStopSelect');if(sel)sel.value=String(nearest);
-   lwWalkMessage('Похоже, ты рядом с «'+stops[nearest].name+'» ('+Math.round(nearestD)+' м). Подтверди прибытие кнопкой «Я здесь».');
+   lwWalkMessage('Похоже, ты рядом с «'+stops[nearest].name+'» ('+Math.round(nearestD)+' m). Подтверди прибытие кнопкой «I'm here».');
   }
  },err=>{lwWalkSetGps('GPS недоступен');lwWalkMessage('Не удалось получить GPS: '+err.message+'. Можно продолжить вручную, отметки посещений сохранятся.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }\nfunction lwWalkTick(){
@@ -504,27 +504,27 @@ async function lwRestoreActiveWalk(){
    prev=point;
   });
   lwWalkLastPoint=prev;
-  const d=document.getElementById('lwWalkDistance');if(d)d.textContent=(lwWalkDistanceM/1000).toFixed(1)+' км';
+  const d=document.getElementById('lwWalkDistance');if(d)d.textContent=(lwWalkDistanceM/1000).toFixed(1)+' km';
   document.getElementById('lwWalkBadge').textContent='Восстановлена';
   document.getElementById('lwWalkFinish').disabled=false;document.getElementById('lwWalkStart').disabled=true;
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();lwAttachWalkGps();
   const pending=await window.lwGetOpenVisit(active.id);
   if(pending){const idx=stops.findIndex((_,i)=>String(i)===String(pending.position));if(idx>=0)document.getElementById('lwWalkStopSelect').value=String(idx);}
-  lwWalkMessage('Найдена незавершённая прогулка от '+new Date(lwWalkStartedAt).toLocaleString('ru-GB')+'. Сессия восстановлена. Участки, когда приложение было закрыто или приостановлено, могут отсутствовать в GPS-треке.');
+  lwWalkMessage('Найдена незавершённая прогулка от '+new Date(lwWalkStartedAt).toLocaleString('ru-GB')+'. Сессия восстановлена. Участки, когда приложение было закрыто или приостановлено, mогут отсутствовать в GPS-треке.');
  }catch(e){lwWalkMessage('Не удалось восстановить прогулку: '+(e.message||e));}
 }\nasync function lwStartWalk(){
  if(lwWalkSession)return;
  if(!navigator.geolocation){lwWalkMessage('Геолокация не поддерживается этим браузером.');return;}
  const start=document.getElementById('lwWalkStart');start.disabled=true;
  try{
-  if(typeof window.lwCreateTrackSession!=='function')throw Error('Облачный модуль ещё загружается.');
+  if(typeof window.lwCreateTrackSession!=='function')throw Error('Облачный mодуль ещё загружается.');
   lwWalkSession=await window.lwCreateTrackSession();
   lwWalkStartedAt=Date.now();lwWalkDistanceM=0;lwWalkLastPoint=null;lwWalkLastWrite=0;
   document.getElementById('lwWalkBadge').textContent='Идёт запись';
   document.getElementById('lwWalkBadge').style.background='var(--soft)';
   document.getElementById('lwWalkFinish').disabled=false;
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();
-  lwWalkMessage('Прогулка началась. Держи приложение открытым на переходах, если хочешь записать полный GPS-трек. При посещении места используй «Я здесь» и «Продолжить».');
+  lwWalkMessage('Прогулка началась. Держи приложение открытым на переходах, если хочешь записать полный GPS-трек. При посещении mеста используй «I'm here» и «Continue».');
   lwAttachWalkGps();
  }catch(e){lwWalkSession=null;start.disabled=false;lwWalkMessage('Не удалось начать прогулку: '+(e.message||e));}
 }
@@ -536,7 +536,7 @@ async function lwWalkArrive(){
   if(lwWalkLastPoint)pos=lwWalkLastPoint;
   await window.lwRecordVisit(lwWalkSession,i,'arrive',pos);
   st.actualArrivalAt=new Date().toISOString();st.visited=false;save();lwWalkRefreshStops();
-  lwWalkMessage('Прибытие отмечено: '+st.name+'. Когда закончишь, нажми «Продолжить».');
+  lwWalkMessage('Прибытие отмечено: '+st.name+'. Когда закончишь, нажми «Continue».');
  }catch(e){lwWalkMessage('Не удалось записать прибытие: '+(e.message||e));}
 }
 async function lwWalkLeave(){
@@ -566,7 +566,7 @@ async function lwFinishWalk(){
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible'&&lwWalkSession){
-  lwWalkMessage('Ты вернулся в приложение. GPS обновится автоматически. Если между отметками был выключен экран, этот участок может отсутствовать в треке.');
+  lwWalkMessage('Ты вернулся в приложение. GPS обновится автоматически. Если mежду отметками был выключен экран, этот участок mожет отсутствовать в треке.');
   if(lwWalkLastPoint&&Date.now()-lwWalkLastWrite>10000){lwWalkLastWrite=Date.now();window.lwSaveTrackPoint(lwWalkSession,lwWalkLastPoint).catch(()=>{});}
  }
 });
@@ -577,28 +577,28 @@ async function editStop(i){
  const name=prompt('Название остановки',s.name||'');if(name===null)return;
  const address=prompt('Адрес',s.address||'');if(address===null)return;
  const arrival=prompt('Время прибытия (например, 10:30)',s.arrivalTime||'');if(arrival===null)return;
- const visit=prompt('Время посещения в минутах',s.visitMinutes||'');if(visit===null)return;
+ const visit=prompt('Время посещения в minутах',s.visitMinutes||'');if(visit===null)return;
  const notes=prompt('Заметки',s.notes||'');if(notes===null)return;
- if(!name.trim()||!address.trim()){alert('Название и адрес не могут быть пустыми.');return}
+ if(!name.trim()||!address.trim()){alert('Название и адрес не mогут быть пустыми.');return}
  let coords=null;
  if(address.trim()!==s.address){
   try{const response=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(address.trim()+', London, UK'));if(response.ok){const data=await response.json(),feature=data.features&&data.features[0];if(feature&&feature.geometry&&feature.geometry.coordinates){const [lon,lat]=feature.geometry.coordinates;coords={lat,lon};}}}catch(e){}
-  if(!coords){alert('Не удалось найти новый адрес. Координаты оставлены прежними, маршрут не изменён.');return}
+  if(!coords){alert('Не удалось найти новый адрес. Координаты оставлены прежними, mаршрут не изменён.');return}
  }
  s.name=name.trim();s.address=address.trim();if(coords){s.lat=coords.lat;s.lon=coords.lon}
  s.arrivalTime=arrival.trim();s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
 }
-function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];window.lwSmartStartLoop=false;save();routeActionMessage('Порядок остановок изменён. Маршрут перестроен; финиш теперь на последней остановке списка.')}
+function move(i,d){let j=i+d;if(j<0||j>=stops.length)return;[stops[i],stops[j]]=[stops[j],stops[i]];window.lwSmartStartLoop=false;save();routeActionMessage('Порядок остановок изменён. Route перестроен; финиш теперь на последней остановке списка.')}
 function removeStop(i){stops.splice(i,1);save()}
 function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(){
  const name=document.getElementById('placeName').value.trim();
  const address=document.getElementById('placeAddress').value.trim();
  const panel=document.getElementById('addPanel');
- if(!name||!address){alert('Укажи название и адрес места');return}
+ if(!name||!address){alert('Укажи название и адрес mеста');return}
  const button=panel.querySelector('button');
  const originalLabel=button.textContent;
- button.disabled=true;button.textContent='Ищу место…';
+ button.disabled=true;button.textContent='Ищу mесто…';
  try{
   const query=address+', London, UK';
   let coords=null,lastError=null;
@@ -622,7 +622,7 @@ async function addStop(){
     if(data.length)coords={lat:Number(data[0].lat),lon:Number(data[0].lon)};
    }catch(e){lastError=e}
   }
-  if(!coords)throw Error(lastError?'Сервисы поиска адреса сейчас недоступны. Проверь соединение и попробуй ещё раз.':'Адрес не найден. Укажи более точный адрес или название места.');
+  if(!coords)throw Error(lastError?'Сервисы поиска адреса сейчас недоступны. Проверь соединение и попробуй ещё раз.':'Адрес не найден. Укажи более точный адрес или название mеста.');
   const newStop={name,address,lat:coords.lat,lon:coords.lon};
   // Insert the new stop where it adds the least extra walking distance,
   // preserving the relative order of all existing unvisited stops.
@@ -656,8 +656,8 @@ async function addStop(){
   document.getElementById('placeName').value='';
   document.getElementById('placeAddress').value='';
   toggleAdd();save();
-  routeActionMessage('Остановка добавлена в наиболее удобное место порядка маршрута. Проверь последовательность и при необходимости измени её стрелками.');
- }catch(e){alert(e.message||'Не удалось найти место.')}
+  routeActionMessage('Stop добавлена в наиболее удобное mесто порядка mаршрута. Проверь последовательность и при необходимости измени её стрелками.');
+ }catch(e){alert(e.message||'Не удалось найти mесто.')}
  finally{button.disabled=false;button.textContent=originalLabel}
 }
 function decodePolyline6(str){
@@ -679,10 +679,10 @@ async function route(origin=null){
  map.eachLayer(layer=>{if(layer instanceof L.Polyline && !(layer instanceof L.Polygon))map.removeLayer(layer);});
  line=null;
  const activeStops=stops.filter(s=>!s.visited);
- if(!activeStops.length){document.getElementById('distance').textContent='Все остановки посещены';document.getElementById('duration').textContent='Добавь новое место, чтобы продолжить';return}
- if(activeStops.length===1&&!origin){document.getElementById('distance').textContent='1 остановка впереди';document.getElementById('duration').textContent='Маршрут завершится в '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return}
+ if(!activeStops.length){document.getElementById('distance').textContent='Все остановки посещены';document.getElementById('duration').textContent='Добавь новое mесто, чтобы продолжить';return}
+ if(activeStops.length===1&&!origin){document.getElementById('distance').textContent='1 остановка впереди';document.getElementById('duration').textContent='Route завершится в '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return}
  if(activeStops.length===1&&origin){document.getElementById('distance').textContent='До следующей остановки';document.getElementById('duration').textContent=activeStops[0].name}
- else {document.getElementById('distance').textContent='Строю маршрут по оставшимся остановкам…';}
+ else {document.getElementById('distance').textContent='Строю mаршрут по оставшимся остановкам…';}
  try{
   const r=await fetch('https://valhalla1.openstreetmap.de/route',{
    method:'POST',headers:{'Content-Type':'application/json'},
@@ -695,13 +695,13 @@ async function route(origin=null){
   if(!latlng.length)throw Error('Empty route');
   line=L.polyline(latlng,{color:'#1d5c4b',weight:5,opacity:.85}).addTo(map);
   map.fitBounds(L.featureGroup([...markers,line]).getBounds().pad(.12));
-  document.getElementById('distance').textContent=data.trip.summary.length.toFixed(1)+' км';
-  document.getElementById('duration').textContent=Math.round(data.trip.summary.time/60)+' мин пешком';
+  document.getElementById('distance').textContent=data.trip.summary.length.toFixed(1)+' km';
+  document.getElementById('duration').textContent=Math.round(data.trip.summary.time/60)+' min walk';
  }catch(e){
   if(buildToken!==routeBuildToken)return;
   if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
   document.getElementById('distance').textContent='Точки на карте';
-  document.getElementById('duration').textContent='Пеший маршрут временно недоступен';
+  document.getElementById('duration').textContent='Пеший mаршрут временно недоступен';
  }
 }
 function openMaps(){
@@ -749,7 +749,7 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('#accountMenu')&&!event.target.closest('#menuToggle'))window.lwToggleAccountMenu(false);
 });
 function authUI(){
- el('authStatus').textContent=user?'Выполнен вход: '+(user.email||'Google account')+(familyId?' · семейное пространство подключено':''):'Войди через Google, чтобы синхронизировать маршруты между устройствами.';
+ el('authStatus').textContent=user?'Выполнен вход: '+(user.email||'Google account')+(familyId?' · семейное пространство подключено':''):'Войди через Google, чтобы синхронизировать mаршруты mежду устройствами.';
  el('googleSignIn').style.display=user?'none':'block';
  el('googleSignOut').style.display=user?'block':'none';
  el('familySetup').style.display=user&&!familyId?'block':'none';
@@ -758,9 +758,9 @@ function authUI(){
   const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
   if(cloudRouteId){
    if(!el('cloudRouteTitle').value)el('cloudRouteTitle').value=meta.title||'';
-   el('cloudEditMode').textContent='Режим: редактирование «'+(meta.title||'выбранного маршрута')+'»';
+   el('cloudEditMode').textContent='Режим: редактирование «'+(meta.title||'выбранного mаршрута')+'»';
   }else{
-   el('cloudEditMode').textContent='Режим: новый маршрут';
+   el('cloudEditMode').textContent='Mode: new route';
   }
  }
  el('familyTools').style.display=user&&familyId?'block':'none';
@@ -792,12 +792,12 @@ window.lwCreateFamily=async()=>{
  const {data,error}=await db.rpc('create_family',{p_name:name});
  el('createFamily').disabled=false;
  if(error){status('Не удалось создать семью: '+error.message);return}
- familyId=data;authUI();status('Семейное пространство создано. Теперь можно сохранять маршруты в облако.');
+ familyId=data;authUI();status('Семейное пространство создано. Теперь mожно сохранять mаршруты в облако.');
  await refreshCloud();
 };
 async function refreshCloud(){
  if(!familyId){status('Семейное пространство не найдено. Выйди и войди снова.');return}
- status('Обновляю список семейных маршрутов…');el('cloudActionFeedback').textContent='Обновляю список…';
+ status('Обновляю список семейных mаршрутов…');el('cloudActionFeedback').textContent='Обновляю список…';
  try{
   const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(error)throw error;
@@ -805,32 +805,32 @@ async function refreshCloud(){
   const top=el('familyRouteTopSelect');if(top)top.innerHTML='';
   const cards=el('familyRouteCards');cards.innerHTML='';
   if(!data||!data.length){
-   select.add(new Option('Пока нет облачных маршрутов',''));
-   if(top)top.add(new Option('Пока нет сохранённых маршрутов',''));
-   cards.innerHTML='<div class="note">Семейная библиотека пока пуста. Создай маршрут и сохрани его в облако.</div>';
+   select.add(new Option('Пока нет облачных mаршрутов',''));
+   if(top)top.add(new Option('Пока нет сохранённых mаршрутов',''));
+   cards.innerHTML='<div class="note">Семейная библиотека пока пуста. Создай mаршрут и сохрани его в облако.</div>';
    if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Семейная библиотека пока пуста.';
-   status('Семейное облако доступно, но маршрутов пока нет.');el('cloudActionFeedback').textContent='Облако доступно, сохранённых маршрутов пока нет.';return;
+   status('Family cloud доступно, но mаршрутов пока нет.');el('cloudActionFeedback').textContent='Облако доступно, сохранённых mаршрутов пока нет.';return;
   }
   data.forEach(r=>{
    const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));if(top)top.add(new Option(label,r.id));
    const card=document.createElement('button');card.type='button';card.className='route-card';
    const title=document.createElement('div');title.className='route-card-title';title.textContent=r.title||'Без названия';
-   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('ru-GB'):null].filter(Boolean).join(' · ')||'Семейный маршрут';
-   const action=document.createElement('div');action.className='route-card-action';action.textContent='Открыть маршрут →';
+   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('ru-GB'):null].filter(Boolean).join(' · ')||'Семейный mаршрут';
+   const action=document.createElement('div');action.className='route-card-action';action.textContent='Открыть mаршрут →';
    card.append(title,meta,action);card.onclick=()=>{select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
    cards.appendChild(card);
   });
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;if(top)top.value=cloudRouteId;}
-  if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Сохранено маршрутов: '+data.length+'.';
-  status('Список обновлён. Семейных маршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. Маршрутов: '+data.length+'.';
+  if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Сохранено mаршрутов: '+data.length+'.';
+  status('Список обновлён. Семейных mаршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. Routeов: '+data.length+'.';
   await lwLoadSuggestions();
- }catch(e){status('Не удалось обновить список: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);el('cloudActionFeedback').textContent='Ошибка обновления: '+(e?.message||e);}
+ }catch(e){status('Не удалось обновить список: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Ошибка: '+(e?.message||e);el('cloudActionFeedback').textContent='Refresh error: '+(e?.message||e);}
 }
 window.lwRefreshCloud=refreshCloud;
 
 async function loadFamilyMembers(){
  if(!familyId)return;
- const box=el('familyMembers');box.textContent='Загружаю участников…';
+ const box=el('familyMembers');box.textContent='Loading members…';
  const {data:members,error}=await db.from('family_members').select('user_id,role,joined_at').eq('family_id',familyId).order('joined_at');
  if(error){box.textContent='Не удалось загрузить участников: '+error.message;return}
  if(!members?.length){box.textContent='Пока нет участников.';return}
@@ -843,7 +843,7 @@ async function loadFamilyMembers(){
   const line=document.createElement('div');
   line.style.cssText='padding:7px 0;border-bottom:1px solid var(--line)';
   const name=p.display_name||p.email||m.user_id.slice(0,8);
-  line.textContent=name+' · '+({owner:'Владелец',admin:'Администратор',member:'Участник'}[m.role]||m.role)+(m.user_id===user?.id?' · вы':'');
+  line.textContent=name+' · '+({owner:'Владелец',admin:'Admin',member:'Member'}[m.role]||m.role)+(m.user_id===user?.id?' · вы':'');
   box.appendChild(line);
  });
 }
@@ -869,7 +869,7 @@ window.lwSubmitSuggestion=async()=>{
  const routeId=el('cloudRouteSelect').value;
  const title=el('suggestionTitle').value.trim();
  const message=el('suggestionMessage').value.trim();
- if(!routeId){el('suggestionList').textContent='Сначала выбери семейный маршрут из списка.';return}
+ if(!routeId){el('suggestionList').textContent='Сначала выбери семейный mаршрут из списка.';return}
  if(!title&&!message){el('suggestionList').textContent='Добавь название идеи или комментарий.';return}
  const {error}=await db.from('route_suggestions').insert({route_id:routeId,proposed_by:user.id,title:title||'Предложение',message});
  if(error){el('suggestionList').textContent='Не удалось отправить предложение: '+error.message;return}
@@ -879,7 +879,7 @@ window.lwSubmitSuggestion=async()=>{
 window.lwLoadSuggestions=async()=>{
  const routeId=el('cloudRouteSelect').value;
  const box=el('suggestionList');
- if(!routeId){box.textContent='Выбери маршрут из списка.';return}
+ if(!routeId){box.textContent='Выбери mаршрут из списка.';return}
  const {data:items,error}=await db.from('route_suggestions').select('id,proposed_by,title,message,status,created_at').eq('route_id',routeId).order('created_at',{ascending:false});
  if(error){box.textContent='Не удалось загрузить предложения: '+error.message;return}
  if(!items?.length){box.textContent='Пока нет предложений. Будь первым!';return}
@@ -891,7 +891,7 @@ window.lwLoadSuggestions=async()=>{
   const card=document.createElement('div');
   card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0';
   const heading=document.createElement('strong');heading.textContent=item.title||'Предложение';
-  const author=document.createElement('div');author.className='note';author.textContent=(byId[item.proposed_by]?.display_name||byId[item.proposed_by]?.email||'Участник')+' · '+({pending:'На рассмотрении',accepted:'Принято',rejected:'Отклонено',withdrawn:'Отозвано'}[item.status]||item.status);
+  const author=document.createElement('div');author.className='note';author.textContent=(byId[item.proposed_by]?.display_name||byId[item.proposed_by]?.email||'Member')+' · '+({pending:'На рассмотрении',accepted:'Принято',rejected:'Отклонено',withdrawn:'Отозвано'}[item.status]||item.status);
   const body=document.createElement('p');body.textContent=item.message||'';body.style.margin='8px 0';
   card.append(heading,author,body);
   if(['owner','admin'].includes(familyRole)&&item.status==='pending'){
@@ -912,27 +912,27 @@ window.lwReviewSuggestion=async(id,statusValue)=>{
 window.lwImportLegacyRoutes=async()=>{
  const button=el('importLegacyRoutesButton'),feedback=el('cloudActionFeedback');
  if(!user||!familyId){feedback.textContent='Сначала войди и подключи семейное пространство.';return}
- if(!confirm('Перенести готовые маршруты из старой библиотеки в семейную базу? Уже перенесённые маршруты с остановками будут пропущены.'))return;
+ if(!confirm('Перенести готовые mаршруты из старой библиотеки в семейную базу? Уже перенесённые mаршруты с остановками будут пропущены.'))return;
  button.disabled=true;button.textContent='Проверяю доступ…';
  try{
   feedback.textContent='Проверяю членство пользователя в семейном пространстве…';
   const membership=await db.rpc('is_family_member',{p_family_id:familyId});
   if(membership.error)throw new Error('Не удалось проверить членство в семье: '+membership.error.message+' (family_id='+familyId+', user_id='+user.id+')');
   if(membership.data!==true)throw new Error('Supabase не подтверждает членство текущего пользователя в выбранной семье. family_id='+familyId+', user_id='+user.id+'. Проверь family_members.');
-  feedback.textContent='Членство подтверждено. Загружаю список старых маршрутов…';
-  button.textContent='Переношу маршруты…';
+  feedback.textContent='Членство подтверждено. Загружаю список старых mаршрутов…';
+  button.textContent='Переношу mаршруты…';
   const base='https://raw.githubusercontent.com/yuraka1/london-walks/main/';
   const indexResponse=await fetch(base+'routes/index.json?migration='+Date.now(),{cache:'no-store'});
   if(!indexResponse.ok)throw new Error('Не удалось прочитать старую библиотеку ('+indexResponse.status+').');
   const index=await indexResponse.json();
-  if(!Array.isArray(index.routes)||!index.routes.length)throw new Error('В старой библиотеке нет маршрутов.');
+  if(!Array.isArray(index.routes)||!index.routes.length)throw new Error('В старой библиотеке нет mаршрутов.');
   let imported=0,skipped=0;
   for(const entry of index.routes){
    feedback.textContent='Проверяю «'+entry.title+'»…';
    const fileResponse=await fetch(base+entry.file+'?migration='+Date.now(),{cache:'no-store'});
    if(!fileResponse.ok)throw new Error('Не удалось загрузить '+entry.title+'.');
    const route=await fileResponse.json();
-   if(!Array.isArray(route.stops)||!route.stops.length)throw new Error('В маршруте «'+entry.title+'» нет остановок.');
+   if(!Array.isArray(route.stops)||!route.stops.length)throw new Error('В mаршруте «'+entry.title+'» нет остановок.');
    const {data:existing,error:findError}=await db.from('routes').select('id').eq('family_id',familyId).eq('title',route.title||entry.title).is('deleted_at',null).limit(1);
    if(findError)throw findError;
    if(existing&&existing.length){
@@ -953,9 +953,9 @@ window.lwImportLegacyRoutes=async()=>{
    imported++;
   }
   await refreshCloud();
-  feedback.textContent='Готово. Перенесено: '+imported+'. Уже были в базе: '+skipped+'. Маршруты теперь доступны в семейной библиотеке.';
+  feedback.textContent='Готово. Перенесено: '+imported+'. Уже были в базе: '+skipped+'. Routeы теперь доступны в семейной библиотеке.';
  }catch(e){feedback.textContent='Ошибка переноса: '+(e?.message||e);status('Ошибка переноса: '+(e?.message||e));}
- finally{button.disabled=false;button.textContent='Перенести готовые маршруты в семейную базу';}
+ finally{button.disabled=false;button.textContent='Import existing routes into family library';}
 };
 
 window.lwSaveCloud=async()=>{
@@ -965,22 +965,22 @@ window.lwSaveCloud=async()=>{
   stage('Шаг 1/5: проверяю вход и семейное пространство…');
   if(!user||!familyId)throw new Error('Сначала войди и подключи семейное пространство.');
   const stops=JSON.parse(localStorage.getItem('lw-stops')||'[]');
-  if(!stops.length)throw new Error('В текущем маршруте нет остановок.');
+  if(!stops.length)throw new Error('В текущем mаршруте нет остановок.');
   const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
-  const title=(el('cloudRouteTitle').value||meta.title||meta.city||'Мой маршрут').trim();
-  if(!title)throw new Error('Введи название маршрута.');
+  const title=(el('cloudRouteTitle').value||meta.title||meta.city||'My route').trim();
+  if(!title)throw new Error('Введи название mаршрута.');
   el('cloudRouteTitle').value=title;button.disabled=true;button.textContent='Сохраняю…';
   const payload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
   let routeId=cloudRouteId;
   if(routeId){
-   if(!confirm('Обновить существующий маршрут «'+title+'»? Его текущий список остановок в облаке будет заменён содержимым редактора.')){stage('Сохранение отменено. Облачный маршрут не изменён.');return;}
-   stage('Шаг 2/5: обновляю маршрут «'+title+'» в Supabase…');
+   if(!confirm('Обновить существующий mаршрут «'+title+'»? Его текущий список остановок в облаке будет заменён содержимым редактора.')){stage('Сохранение отменено. Облачный mаршрут не изменён.');return;}
+   stage('Шаг 2/5: обновляю mаршрут «'+title+'» в Supabase…');
    const {owner_id,family_id,...editable}=payload;
    const upd=await db.from('routes').update(editable).eq('id',routeId);if(upd.error)throw upd.error;
    stage('Шаг 3/5: очищаю старые остановки…');
    /* Existing stops are replaced atomically by the authorised RPC below. */
   }else{
-   stage('Шаг 2/5: создаю маршрут в Supabase…');
+   stage('Шаг 2/5: создаю mаршрут в Supabase…');
    const ins=await db.rpc('create_family_route',{p_family_id:familyId,p_title:payload.title,p_city:payload.city,p_travel_date:payload.travel_date,p_start_time:payload.start_time,p_travel_mode:payload.travel_mode});if(ins.error)throw ins.error;routeId=ins.data;
   }
   stage('Шаг 4/5: сохраняю остановки ('+stops.length+')…');
@@ -991,12 +991,12 @@ window.lwSaveCloud=async()=>{
   stage('Сохранено: '+title+'. Остановок: '+rows.length+'. Обновляю список…');
   await refreshCloud();
  }catch(err){const message='Ошибка сохранения: '+(err?.message||String(err));status(message);feedback.textContent=message;}
- finally{button.disabled=false;button.textContent='Сохранить маршрут в облако';}
+ finally{button.disabled=false;button.textContent='Save route to cloud';}
 };
 window.lwLoadCloud=async()=>{
  const id=el('cloudRouteSelect').value;
- if(!id){status('Выбери маршрут из списка.');return}
- status('Загружаю маршрут…');
+ if(!id){status('Выбери mаршрут из списка.');return}
+ status('Загружаю mаршрут…');
  const [{data:route,error:re},{data:stops,error:se}]=await Promise.all([
   db.from('routes').select('id,title,city,travel_date,start_time,travel_mode').eq('id',id).single(),
   db.from('route_stops').select('*').eq('route_id',id).order('position')
@@ -1015,9 +1015,9 @@ window.lwStartNewCloudRoute=()=>{
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
  const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');delete meta.title;localStorage.setItem('lw-route-meta',JSON.stringify(meta));
  el('cloudRouteTitle').value='';
- el('cloudEditMode').textContent='Режим: новый маршрут. Сохранение создаст отдельную запись.';
- el('cloudActionFeedback').textContent='Новый маршрут готов. Добавь или загрузи остановки и сохрани.';
- status('Создание нового семейного маршрута.');
+ el('cloudEditMode').textContent='Mode: new route. Сохранение создаст отдельную запись.';
+ el('cloudActionFeedback').textContent='Новый mаршрут готов. Добавь или загрузи остановки и сохрани.';
+ status('Создание нового семейного mаршрута.');
 };
 let applyingSession=false;
 async function applySession(session){
@@ -1065,7 +1065,7 @@ window.lwGetOpenVisit=async(sessionId)=>{
  if(se)throw se;return {position:stop.position,arrived_at:data[0].arrived_at};
 };
 window.lwCreateTrackSession=async()=>{
- if(!user||!cloudRouteId)throw new Error('Сначала войди и сохрани текущий маршрут в семейное облако.');
+ if(!user||!cloudRouteId)throw new Error('Сначала войди и сохрани текущий mаршрут в семейное облако.');
  const {data,error}=await db.from('route_track_sessions').insert({route_id:cloudRouteId,user_id:user.id,source:'gps'}).select('id').single();
  if(error)throw error;
  return data.id;
@@ -1075,10 +1075,10 @@ window.lwSaveTrackPoint=async(sessionId,p)=>{
  if(error)throw error;
 };
 window.lwRecordVisit=async(sessionId,index,action,p)=>{
- if(!cloudRouteId)throw new Error('Не выбран облачный маршрут.');
+ if(!cloudRouteId)throw new Error('Не выбран облачный mаршрут.');
  const {data:rs,error:re}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
  if(re)throw re;
- const stop=rs?.[index];if(!stop)throw new Error('Не найдена остановка в облачном маршруте. Сначала сохрани изменения маршрута.');
+ const stop=rs?.[index];if(!stop)throw new Error('Не найдена остановка в облачном mаршруте. Сначала сохрани изменения mаршрута.');
  const now=new Date().toISOString();
  if(action==='arrive'){
   const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false}).eq('id',stop.id);
@@ -1121,10 +1121,10 @@ let authResult;
 try{
  authResult=await Promise.race([
   db.auth.getSession(),
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error('Проверка Google-сессии заняла слишком много времени. Проверь интернет и нажми «Обновить».')),12000))
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in check timed out. Check your connection and refresh the page.')),12000))
  ]);
 }catch(authError){
- loginStatus('Не удалось проверить авторизацию: '+authError.message);
+ loginStatus('Could not check sign-in: '+authError.message);
  const signIn=el('googleSignIn');if(signIn)signIn.style.display='block';
  const button=el('loginGoogle');if(button)button.disabled=false;
  throw authError;
@@ -1146,19 +1146,19 @@ await applySession(session);
   if(left)screens.route.appendChild(left);
   if(right){
    const children=Array.from(right.children);
-   const cloudHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Семейное облако'));
+   const cloudHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Family cloud'));
    const cloud=right.querySelector('#cloudPanel');
    if(cloudHeading)screens.library.appendChild(cloudHeading);
    if(cloud)screens.library.appendChild(cloud);
-   const createHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Новый маршрут с ChatGPT'));
+   const createHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Create a route with ChatGPT'));
    const createPlanner=createHeading&&createHeading.nextElementSibling;
    if(createHeading)screens.create.appendChild(createHeading);
    if(createPlanner)screens.create.appendChild(createPlanner);
-   const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Сохранённые маршруты семьи'));
+   const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Сохранённые mаршруты семьи'));
    const savedPlanner=savedHeading&&savedHeading.nextElementSibling;
    if(savedHeading)screens.library.appendChild(savedHeading);
    if(savedPlanner)screens.library.appendChild(savedPlanner);
-   const stopsHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Остановки'));
+   const stopsHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Stops'));
    if(stopsHeading){
     let node=stopsHeading;
     while(node){const next=node.nextElementSibling;screens.route.appendChild(node);node=next;}
@@ -1194,7 +1194,7 @@ await applySession(session);
  const host=document.querySelector('#screen-create .planner');
  if(!host||document.getElementById('lwTripPlanner'))return;
  const box=document.createElement('div');box.id='lwTripPlanner';box.className='planner';
- box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Многодневная поездка</div><p class="note" style="margin:4px 0 8px">Собери все места в одном маршруте, укажи число дней - приложение распределит остановки по районам и оценит нагрузку каждого дня. План можно сохранить в семейное облако.</p><div class="row"><div><label for="lwTripDayCount">Дней</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Часов в день</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Начало дня</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">Дата первого дня</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Распределить места по дням</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Сохранить план в семейное облако</button>';
+ box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Многодневная поездка</div><p class="note" style="margin:4px 0 8px">Собери все mеста в одном mаршруте, укажи число дней - приложение распределит остановки по районам и оценит нагрузку каждого дня. План mожно сохранить в семейное облако.</p><div class="row"><div><label for="lwTripDayCount">Дней</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Часов в день</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Начало дня</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">Дата первого дня</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Распределить mеста по дням</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Сохранить план в семейное облако</button>';
  host.insertAdjacentElement('afterend',box);
  let plan=[];
  const $=id=>document.getElementById(id);
@@ -1221,7 +1221,7 @@ await applySession(session);
   plan.forEach(day=>{
    const card=document.createElement('div');card.className='planner';
    const h=document.createElement('b');h.textContent=day.title+(day.date?' · '+day.date:'');
-   const meta=document.createElement('div');meta.className='lw-trip-meta';meta.textContent=day.places.length+' мест · '+day.walkKm.toFixed(1)+' км между остановками · '+Math.round(day.visits)+' мин на местах · около '+(day.total/60).toFixed(1)+' ч всего';
+   const meta=document.createElement('div');meta.className='lw-trip-meta';meta.textContent=day.places.length+' mест · '+day.walkKm.toFixed(1)+' km mежду остановками · '+Math.round(day.visits)+' min на mестах · около '+(day.total/60).toFixed(1)+' h всего';
    const list=document.createElement('ol');day.places.forEach(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(p.priority==='must'?'обязательно':p.priority==='optional'?'если останется время':'желательно');list.appendChild(li);});
    const warn=document.createElement('div');warn.className='lw-trip-meta';warn.textContent=day.total>day.timeBudgetMinutes?'Внимание: день превышает заданный лимит. Сократи список или увеличь время.':'Оценка укладывается в заданный лимит. Часы работы ещё нужно проверить на выбранную дату.';
    card.append(h,meta,list,warn);root.append(card);
@@ -1229,7 +1229,7 @@ await applySession(session);
   $('lwSaveDays').style.display='block';$('lwTripFeedback').textContent='Черновой план готов. Распределение основано на географии и примерном времени посещения, не на AI-проверке часов работы.';
  }
  $('lwMakeDays').addEventListener('click',makePlan);
- $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Сохраняю…';try{if(!window.lwPersistDayPlan)throw Error('Облачный модуль ещё не готов.');await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='План по дням сохранён в семейном облаке.';}catch(e){$('lwTripFeedback').textContent='Не удалось сохранить: '+(e.message||e);}finally{b.disabled=false;b.textContent='Сохранить план в семейное облако';}});
+ $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Сохраняю…';try{if(!window.lwPersistDayPlan)throw Error('Облачный mодуль ещё не готов.');await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='План по дням сохранён в семейном облаке.';}catch(e){$('lwTripFeedback').textContent='Не удалось сохранить: '+(e.message||e);}finally{b.disabled=false;b.textContent='Сохранить план в семейное облако';}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
