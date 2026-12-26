@@ -75,6 +75,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .kid-next{background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px;font-size:16px;line-height:1.4}.kid-next strong{font-size:25px;line-height:1.2;overflow-wrap:anywhere}.kid-next .button{background:#fff;color:var(--accent);margin-top:6px}
 .kid-stops{list-style:none;margin:14px 0 0;padding:0}.kid-stops li{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}.kid-stops li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.kid-stops .note{margin:0;font-size:14px;font-weight:400}.kid-stops .done{color:var(--muted);font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .simple #suggestionTools>h3{display:none}.simple #suggestionTools label{font-size:18px}.simple #suggestionTitle{font-size:17px;min-height:50px}.simple #ideaSend{min-height:50px;font-size:16px}#kidChoose{margin:0 0 14px}.idea-reply{margin-top:6px;font-size:15px;line-height:1.4}
+.idea-line{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:4px}.idea-line .addr{flex:1 1 140px;margin:0}.idea-line .link{min-height:44px}.idea-tick{display:flex;align-items:center;gap:10px;min-height:32px;min-width:0}.idea-tick input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}#ideaBoxes:not([hidden]){margin:0 0 14px}#ideaPick{font-size:15px;line-height:1.4}
+#walkOptions .walk-option{display:grid;gap:8px;margin:10px 0}.walk-option .note{margin:0}.walk-option .note:empty{display:none}.walk-option strong{font-size:17px}.walk-option ol{margin:0;padding-left:22px;line-height:1.5}
+.member #saveCloudButton,.member #copyRouteButton,.member #saveNote,.member #walkRecorder,.member #lwSaveDays{display:none!important}
 #newWalk{display:grid;gap:10px}#newWalk textarea,#newWalk .note{margin:0}#newWalk .button,#newWalk>button{width:100%;min-height:50px;font-size:16px;box-sizing:border-box}#pasteBox:not([hidden]){display:grid;gap:8px}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
@@ -176,6 +179,7 @@ button.route-card-delete:disabled{opacity:.5}
  </div>
 </div>
    <button class="secondary" id="refreshAppButton" type="button" onclick="refreshApp(this)" style="width:100%;margin-bottom:8px">Refresh the app</button>
+   <button class="secondary" id="familyButton" type="button" onclick="lwToggleAccountMenu(false);lwShowScreen('family')" style="display:none;width:100%;margin-bottom:8px">My family</button>
    <button class="secondary" id="simpleViewButton" type="button" style="display:none;width:100%;margin-bottom:8px">Simple view for kids</button>
    <button id="googleSignIn" onclick="window.lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
    <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
@@ -189,13 +193,14 @@ button.route-card-delete:disabled{opacity:.5}
  <section class="lw-screen active" id="screen-route" aria-label="My route"></section>
  <section class="lw-screen" id="screen-library" aria-label="Library"></section>
  <section class="lw-screen" id="screen-create" aria-label="Create route"></section>
- <section class="lw-screen" id="screen-family" aria-label="Family"></section>
+ <section class="lw-screen" id="screen-ideas" aria-label="Ideas"></section>
+ <section class="lw-screen" id="screen-family" aria-label="My family"></section>
 </div>
 <nav class="lw-bottom-nav" aria-label="Main navigation">
  <button class="lw-tab active" type="button" data-screen="route" onclick="lwShowScreen('route')"><span class="lw-tab-icon">⌖</span><span>Route</span></button>
  <button class="lw-tab" type="button" data-screen="library" onclick="lwShowScreen('library')"><span class="lw-tab-icon">▤</span><span>Library</span></button>
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
- <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
+ <button class="lw-tab" type="button" data-screen="ideas" onclick="lwShowScreen('ideas')"><span class="lw-tab-icon">♡</span><span>Ideas</span></button>
 </nav>
 <div id="notice" role="status" hidden><button type="button" id="noticeMain"><span id="noticeText"></span><b id="noticeAction"></b></button><button type="button" id="noticeClose" aria-label="Hide">×</button></div>
 <div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
@@ -246,9 +251,10 @@ button.route-card-delete:disabled{opacity:.5}
   <div id="familyToolsStatus" class="note" aria-live="polite"></div>
  </div>
  <div id="suggestionTools" style="display:none;margin-top:16px">
-  <h3 style="margin:0 0 4px">Ideas for our walks</h3>
+  <h3 style="margin:0 0 8px">Ideas</h3>
+  <div id="ideaBoxes" class="row finish-mode" role="group" aria-label="What the idea is for" hidden><button type="button" id="boxWalk" onclick="lwIdeaBox('walk')">For a walk</button><button type="button" id="boxNew" onclick="lwIdeaBox('new')">Somewhere new</button></div>
   <div id="ideaWalks"></div>
-  <label for="suggestionTitle"><b>What else would be fun?</b></label>
+  <label for="suggestionTitle"><b id="ideaLabel">What else would be fun?</b></label>
   <input id="suggestionTitle" maxlength="120" placeholder="e.g. an anime shop">
   <button id="ideaSend" type="button" onclick="lwSubmitSuggestion()" style="width:100%;margin-top:4px">Send the idea</button>
   <div id="ideaStatus" role="status" class="note" style="margin:8px 0 0"></div>
@@ -258,6 +264,7 @@ button.route-card-delete:disabled{opacity:.5}
 </div>
 <div class="section"><h2>Plan a new walk</h2></div>
 <div class="planner" id="newWalk">
+ <div id="ideaPick" hidden><span id="ideaPickText"></span> <button type="button" class="link" onclick="clearIdeaPick()">Clear</button></div>
  <label for="tripRequest"><b>Where, when and what do you like?</b></label>
  <textarea id="tripRequest" rows="3" placeholder="e.g. Rome on Saturday, 10:00 to 18:00, history, great views and a good lunch"></textarea>
  <a class="button" id="askButton" onclick="askChatGPT(event)">1. Copy and open ChatGPT</a>
@@ -268,6 +275,7 @@ button.route-card-delete:disabled{opacity:.5}
   <button type="button" onclick="importRoute()" style="width:100%">Create the walk</button>
  </div>
 </div>
+<div id="walkOptions"></div>
 
 <div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
 <div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div></div>
@@ -432,6 +440,8 @@ function cheapestInsertIndex(newStop,active,legs){
 }
 function save(){sortIntoDays();localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
+const PLAN_RULES=`How to plan: check opening hours for that date and leave out closed places. If you could not check hours or tickets, say so in notes; never invent details. Use real distances and walking times, put stops in the shortest sensible order, and keep the start and finish I gave. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If a forecast is available, put outdoor stops in the driest hours. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal, next to stops already on the route. When a walk between two stops takes over 20 minutes, say in notes which bus or train to take.
+Fields: fixedTime is true only when I must be there at arrivalTime. indoors is false for places mostly in the open air. meal is true for stops to eat. Every stop has lat and lon. At most 12 stops a day.`;
 // The whole answer is one block of JSON: ChatGPT shows a Copy button on it, and nothing else has to be read.
 function tripPrompt(brief){return `Plan a walking route for me: ${brief}
 Today is ${dayKey()}. If something is missing, choose sensibly and do not ask me questions.
@@ -440,8 +450,19 @@ Reply with ONE JSON code block and nothing else: no introduction, no explanation
 
 {"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","stops":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","notes":"What to see, ticket, what to book. One or two short sentences"}]}
 
-How to plan: check opening hours for that date and leave out closed places. If you could not check hours or tickets, say so in notes; never invent details. Use real distances and walking times, put stops in the shortest sensible order, and keep the start and finish I gave. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If a forecast is available, put outdoor stops in the driest hours. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal, next to stops already on the route. When a walk between two stops takes over 20 minutes, say in notes which bus or train to take.
-Fields: fixedTime is true only when I must be there at arrivalTime. indoors is false for places mostly in the open air. meal is true for stops to eat. Every stop has lat and lon. For several days number them from 1 in day and plan each on its own; date and startTime are for the first day. At most 12 stops a day.`}
+${PLAN_RULES} For several days number them from 1 in day and plan each on its own; date and startTime are for the first day.`}
+function ideasPrompt(brief,ideas){return `Make one, two or three separate walks from our family's ideas. About us: ${brief}
+Today is ${dayKey()}. If something is missing, choose sensibly and do not ask me questions.
+
+Ideas:
+${ideas.map((idea,i)=>(i+1)+'. '+idea.title).join('\n')}
+
+Reply with ONE JSON code block and nothing else: no introduction, no explanation, no pictures, no maps, no tables, no links, no citations. Put anything I should know in the notes of the stop.
+
+{"walks":[{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","ideas":[1,2],"stops":[{"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","notes":"What to see, ticket, what to book. One or two short sentences"}]}]}
+
+How to group: one walk is one day. Put ideas that are close to each other in the same walk and ideas in different areas in different walks. Turn every idea you use into one real place. Leave out ideas that do not fit instead of forcing them in, and list the numbers of the ideas used in ideas. Use a different date for each walk; leave date empty when I gave none.
+${PLAN_RULES}`}
 // Copies at once, so the text is ready before ChatGPT opens.
 function copyNow(text){
  const box=document.createElement('textarea');box.value=text;box.readOnly=true;box.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(box);
@@ -450,7 +471,7 @@ function copyNow(text){
 function askChatGPT(event){
  const field=document.getElementById('tripRequest'),brief=field.value.trim();
  if(!brief){event?.preventDefault();plannerMessage('First write where, when and what you like.');field.focus();return}
- const text=tripPrompt(brief);localStorage.setItem('lw-trip-request',brief);
+ const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief);localStorage.setItem('lw-trip-request',brief);
  if(copyNow(text)){plannerMessage('The question is copied. Paste it in ChatGPT and send it.');return}
  if(!navigator.clipboard?.writeText){event?.preventDefault();plannerMessage('This browser does not let the app copy.');return}
  navigator.clipboard.writeText(text).then(()=>plannerMessage('The question is copied. Paste it in ChatGPT and send it.')).catch(()=>plannerMessage('Could not copy the question. Tap the button again.'));
@@ -473,7 +494,10 @@ function readPlan(text){
  const tidy=text.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"').replace(/\u00a0/g,' ').replace(/,\s*([}\]])/g,'$1');
  for(const source of [text,text.replace(/,\s*([}\]])/g,'$1'),tidy])for(const piece of pieces(source)){
   let data=null;try{data=JSON.parse(piece)}catch(e){continue}
+  if(Array.isArray(data)&&Array.isArray(data[0]?.stops))data={walks:data};
   if(Array.isArray(data)&&data[0]?.name)data={stops:data};
+  if(data?.walks?.[0]?.title==='Route name')data=data.walks[0];
+  if(Array.isArray(data?.walks)&&data.walks.some(w=>w?.stops?.length))return data;
   if(data?.title==='Route name'&&data.stops?.[0]?.name==='Name')throw Error('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
   if(Array.isArray(data?.stops)&&data.stops.length)return data;
  }
@@ -486,17 +510,68 @@ async function findOnMap(query){
  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(query));if(r.ok){const c=(await r.json())[0];if(c)return near(c.lat,c.lon);}}catch(e){}
  return null;
 }
-async function importRoute(){
- try{
-  const data=readPlan(document.getElementById('routeJson').value),lost=[],ready=[];
-  for(const p of data.stops){
+async function placesFrom(list,city){
+  const ready=[],lost=[];
+  for(const p of list){
    const name=plain(p?.name),address=plain(p?.address)||name;if(!name)continue;
    const given=v=>v!==''&&v!=null&&Number.isFinite(Number(v)),ok=given(p.lat)&&given(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&!(Number(p.lat)===0&&Number(p.lon)===0);
    let place=ok?{lat:Number(p.lat),lon:Number(p.lon)}:null;
-   if(!place){plannerMessage('Looking for “'+name+'” on the map…');place=await findOnMap(address)||await findOnMap(name+', '+(plain(data.city)||address));}
+   if(!place){plannerMessage('Looking for “'+name+'” on the map…');place=await findOnMap(address)||await findOnMap(name+', '+(city||address));}
    if(!place){lost.push(name);continue}
-   ready.push({p,stop:{name,address,...place,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:plain(p.openingHours),hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:plain(p.notes),fixed:p.fixedTime===true&&!!clock(p.arrivalTime),slack:10}});
+   ready.push({p,stop:{name,address,...place,arrivalTime:clock(p.arrivalTime)||'',visitMinutes:p.visitMinutes||'',openingHours:plain(p.openingHours),hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:plain(p.notes),fixed:p.fixedTime===true&&!!clock(p.arrivalTime),slack:10}});
   }
+  return {ready,lost};
+}
+// ---- Several walks from the family's ideas ----
+function ideaPick(){try{return JSON.parse(localStorage.getItem('lw-idea-pick')||'[]')||[]}catch(e){return []}}
+function walkOptions(){try{return JSON.parse(localStorage.getItem('lw-walk-options')||'[]')||[]}catch(e){return []}}
+function showIdeaPick(){
+ const picked=ideaPick(),box=document.getElementById('ideaPick');box.hidden=!picked.length;
+ document.getElementById('ideaPickText').textContent=picked.length?'From your ideas: '+picked.map(i=>i.title).join(', '):'';
+ document.querySelector('label[for=tripRequest]').innerHTML=picked.length?'<b>From where, when and for how long?</b>':'<b>Where, when and what do you like?</b>';
+ document.getElementById('tripRequest').placeholder=picked.length?'e.g. From Harpenden by train, one of the next Saturdays, 10:00 to 17:00':'e.g. Rome on Saturday, 10:00 to 18:00, history, great views and a good lunch';
+}
+function clearIdeaPick(){localStorage.removeItem('lw-idea-pick');showIdeaPick()}
+async function offerWalks(walks){
+ const picked=ideaPick(),options=[];
+ for(const w of walks.slice(0,6)){
+  const {ready,lost}=await placesFrom(w.stops||[],plain(w.city));if(!ready.length)continue;
+  const numbers=(Array.isArray(w.ideas)?w.ideas:[]).map(Number),day=Date.parse((w.date||'')+'T12:00:00Z');
+  ready.forEach(({p,stop})=>{if(typeof p.indoors==='boolean')rememberPlace(stop,p.indoors);if(typeof p.meal==='boolean')rememberMeal(stop,p.meal)});
+  options.push({title:(plain(w.title)||plain(w.city)||'New walk').slice(0,160),city:plain(w.city),date:Number.isFinite(day)?w.date:'',startTime:clock(w.startTime)||'',stops:ready.map(x=>x.stop),lost,ideas:picked.filter((_,i)=>numbers.includes(i+1)).map(i=>i.id),words:picked.filter((_,i)=>numbers.includes(i+1)).map(i=>i.title)});
+ }
+ if(!options.length)throw Error('None of the places could be found on the map.');
+ localStorage.setItem('lw-walk-options',JSON.stringify(options));
+ document.getElementById('routeJson').value='';document.getElementById('pasteBox').hidden=true;plannerMessage('');showWalkOptions();
+ document.getElementById('walkOptions').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showWalkOptions(){
+ const root=document.getElementById('walkOptions'),options=walkOptions(),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};root.innerHTML='';
+ if(!options.length)return;
+ root.append(make('h3','saved-head',options.length===1?'One walk came out':options.length+' walks came out'));
+ options.forEach((w,index)=>{
+  const card=make('div','planner walk-option');
+  card.append(make('strong','',w.title),make('div','note',[w.city,w.date?new Date(w.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'',w.stops.length+(w.stops.length===1?' stop':' stops')].filter(Boolean).join(' · ')));
+  const list=make('ol');w.stops.forEach(s=>list.append(make('li','',s.name)));card.append(list);
+  if(w.words.length)card.append(make('div','','Your ideas: '+w.words.join(', ')));
+  if(w.lost.length)card.append(make('div','note','Not found on the map: '+w.lost.join(', ')));
+  if(w.saved){const line=make('div','idea-line'),open=make('button','link','Open');open.type='button';open.onclick=()=>window.lwOpenWalk?.(w.saved);line.append(make('span','idea-badge accepted','Saved in Library'),open);card.append(line);}
+  else{const save=make('button','','Save this walk'),said=make('div','note');save.type='button';said.setAttribute('role','status');
+   save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';
+    try{const id=await window.lwSaveWalk(w),all=walkOptions();if(all[index]){all[index].saved=id;localStorage.setItem('lw-walk-options',JSON.stringify(all));}showWalkOptions();}
+    catch(e){save.disabled=false;save.textContent='Save this walk';said.textContent='Could not save it: '+(e?.message||e);}};
+   card.append(save,said);}
+  root.append(card);
+ });
+ const used=new Set(options.flatMap(w=>w.ideas)),left=ideaPick().filter(i=>!used.has(i.id));
+ if(left.length)root.append(make('div','note','Did not fit: '+left.map(i=>i.title).join(', ')+'. '+(left.length===1?'It stays':'They stay')+' in your ideas.'));
+ const done=make('button','link','Done');done.type='button';done.onclick=()=>{if(walkOptions().some(w=>!w.saved)&&!confirm('Close the walks you have not saved?'))return;localStorage.removeItem('lw-walk-options');clearIdeaPick();document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');showWalkOptions();};root.append(done);
+}
+async function importRoute(){
+ try{
+  const data=readPlan(document.getElementById('routeJson').value);
+  if(data.walks||ideaPick().length){await offerWalks(data.walks||[data]);return}
+  const {ready,lost}=await placesFrom(data.stops,plain(data.city));
   if(!ready.length)throw Error('None of the places could be found on the map.');
   // The route that is open now is replaced only with a yes when it has something to lose.
   if(typeof window.lwMayReplace==='function'&&!window.lwMayReplace('Open the new route')){plannerMessage('Nothing changed. Your route is still open.');return}
@@ -980,7 +1055,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=62;
+const APP_VERSION=63;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -1862,7 +1937,7 @@ window.lwActivateApp=()=>{
  const watch=new MutationObserver(updateNotice);Object.values(SHEET_CARDS).forEach(id=>watch.observe(document.getElementById(id),{childList:true}));
  chooseDay();sortIntoDays();
  showFinishMode();showMapsApp();render();route();void startPassedWatch();
- externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';
+ externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';showIdeaPick();showWalkOptions();
  setTimeout(()=>map.invalidateSize(),150);
 };
 </script><script>
@@ -1931,8 +2006,10 @@ function hasUnsaved(){
 function openName(){return el('cloudRouteTitle').value.trim()||savedMeta().title||'This route'}
 let saving=false;
 function showSaveState(){
+ document.body.classList.toggle('member',(familyRole||localStorage.getItem('lw-role'))==='member');
  const unsaved=hasUnsaved(),button=el('saveCloudButton');
  el('cloudEditMode').textContent=!stops.length?'This route is empty. Add stops on the Route screen.':!cloudRouteId?'Only on this device so far. Save it and your family can open it too.':unsaved?'You have changes your family does not see yet.':'Saved. Your family sees this version.';
+ if(familyRole==='member')el('cloudEditMode').textContent='You can look at family walks. The family owner and admins save changes.';
  el('saveNote').hidden=!(unsaved&&familyId&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
  button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':'Save for the family';
  el('copyRouteButton').style.display=cloudRouteId&&stops.length?'':'none';
@@ -1961,6 +2038,7 @@ async function loadFamily(){
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
+ if(!familyId&&!el('screen-family').classList.contains('active'))window.lwShowScreen?.('family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
 }
 window.lwSignIn=async()=>{
@@ -1985,7 +2063,7 @@ window.lwSignIn=async()=>{
 };
 window.lwSignOut=async()=>{
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks'].forEach(k=>localStorage.removeItem(k));kidPlan=null;}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-walk-options'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();}
  if(error)status('Sign-out error: '+error.message);
 };
 window.lwCreateFamily=async()=>{
@@ -2031,7 +2109,7 @@ async function refreshCloud(note=''){
     if(hasUnsaved()&&!confirm('“'+openName()+'” has changes that are not saved. Open “'+(r.title||'Untitled')+'” and lose them?'))return;
     select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
    const wrap=document.createElement('div');wrap.className='route-card-wrap';wrap.appendChild(card);
-   if(r.owner_id===user?.id||['owner','admin'].includes(familyRole)){
+   if(mayEdit()){
     const del=document.createElement('button');del.type='button';del.className='route-card-delete';del.textContent='Delete';
     del.setAttribute('aria-label','Delete route '+(r.title||'Untitled'));del.onclick=()=>void window.lwDeleteCloudRoute(r.id,r.title||'Untitled',del);
     wrap.appendChild(del);
@@ -2146,6 +2224,73 @@ window.lwCopyInvite=async()=>{
  try{await navigator.clipboard.writeText(value);el('familyToolsStatus').textContent='Link copied. Send it to the invited member.'}
  catch(e){el('inviteLink').focus();el('inviteLink').select();el('familyToolsStatus').textContent='Link selected. Copy it manually.'}
 };
+// ---- Ideas without a walk ----
+// Everyone in the family sees them. A grown-up ticks some and makes one or several walks from them.
+let ideaBox='',familyIdeas=null,ideaVotes=[],ideaPeople={},pickedIdeas=new Set();
+function mayEdit(){return ['owner','admin'].includes(familyRole)}
+function chooseBox(){
+ if(!familyIdeas){return 'walk'}
+ if(!ideaBox)ideaBox=familyRoutes.some(r=>!r.travel_date||String(r.travel_date).slice(0,10)>=dayKey())?'walk':'new';
+ return ideaBox;
+}
+window.lwIdeaBox=name=>{ideaBox=name;el('ideaStatus').textContent='';answering=false;showIdeaWalks();void lwLoadSuggestions()};
+async function readFamilyIdeas(){
+ if(!familyId)return;
+ const list=await db.from('family_ideas').select('id,title,proposed_by,route_id,created_at').eq('family_id',familyId).order('created_at',{ascending:false});
+ if(list.error){if(list.error.code)familyIdeas=null;return} // the table may not be there yet
+ const votes=list.data.length?await db.from('family_idea_votes').select('idea_id,user_id').in('idea_id',list.data.map(i=>i.id)):{data:[]};
+ const ids=[...new Set([...list.data.map(i=>i.proposed_by),...(votes.data||[]).map(v=>v.user_id)])];
+ const {data:people}=ids.length?await db.from('profiles').select('user_id,email,display_name').in('user_id',ids):{data:[]};
+ familyIdeas=list.data;ideaVotes=votes.data||[];ideaPeople=Object.fromEntries((people||[]).map(p=>[p.user_id,p.display_name||p.email||'Someone']));
+ const open=new Set(familyIdeas.filter(i=>!ideaWalk(i)).map(i=>i.id));pickedIdeas.forEach(id=>{if(!open.has(id))pickedIdeas.delete(id)});
+}
+function ideaWalk(idea){return idea.route_id?familyRoutes.find(r=>r.id===idea.route_id)||null:null}
+function showFamilyIdeas(){
+ const box=el('suggestionList'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};box.innerHTML='';
+ const wants=i=>ideaVotes.filter(v=>v.idea_id===i.id),list=[...(familyIdeas||[])].sort((a,b)=>(ideaWalk(a)?1:0)-(ideaWalk(b)?1:0)||wants(b).length-wants(a).length);
+ if(!list.length){box.append(make('div','note','No ideas yet. Any place or wish will do, even “a castle”.'));return}
+ list.forEach(idea=>{
+  const card=make('div','idea'),top=make('div','idea-top'),walk=ideaWalk(idea),mine=idea.proposed_by===user?.id,also=wants(idea),me=also.some(v=>v.user_id===user?.id);
+  if(mayEdit()&&!walk){
+   const label=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.checked=pickedIdeas.has(idea.id);tick.onchange=()=>{tick.checked?pickedIdeas.add(idea.id):pickedIdeas.delete(idea.id);showMakeWalks()};label.append(tick,make('strong','',idea.title));top.append(label);
+  }else top.append(make('strong','',idea.title));
+  if(walk)top.append(make('span','idea-badge accepted','In “'+walkName(walk)+'”'));
+  const names=also.filter(v=>v.user_id!==user?.id).map(v=>ideaPeople[v.user_id]||'Someone'),others=names.length>2?names.length+' others':names.join(' and '),line=make('div','idea-line');
+  line.append(make('span','addr',(mine?'Your idea':'From '+(ideaPeople[idea.proposed_by]||'your family'))+(others?' · '+others+(names.length===1?' wants it too':' want it too'):'')));
+  const link=(text,run)=>{const b=make('button','link',text);b.type='button';b.onclick=()=>{b.disabled=true;void run()};line.append(b);return b};
+  if(!walk){
+   if(!mine)link(me?'Me too ✓':'Me too',()=>voteIdea(idea.id,!me)).setAttribute('aria-pressed',String(me));
+   if(mine||mayEdit())link(mine?'Take it back':'Remove',()=>dropIdea(idea));
+  }
+  card.append(top,line);box.append(card);
+ });
+ if(mayEdit()&&list.some(i=>!ideaWalk(i))){const go=make('button');go.type='button';go.id='makeWalks';go.style.width='100%';go.onclick=makeWalks;box.append(go);showMakeWalks();}
+}
+function showMakeWalks(){const b=el('makeWalks');if(!b)return;b.disabled=!pickedIdeas.size;b.textContent=pickedIdeas.size?'Make walks from '+(pickedIdeas.size===1?'this idea':'these '+pickedIdeas.size+' ideas'):'Tick ideas to make walks'}
+async function voteIdea(id,on){
+ const {error}=on?await db.from('family_idea_votes').insert({idea_id:id,user_id:user.id}):await db.from('family_idea_votes').delete().eq('idea_id',id).eq('user_id',user.id);
+ if(error&&error.code!=='23505')el('ideaStatus').textContent='Could not save it: '+error.message;await lwLoadSuggestions();
+}
+async function dropIdea(idea){
+ if(confirm('Remove “'+idea.title+'” from the ideas?')){const {error}=await db.from('family_ideas').delete().eq('id',idea.id);el('ideaStatus').textContent=error?'Could not remove it: '+error.message:'';}
+ await lwLoadSuggestions();
+}
+function makeWalks(){
+ const picked=(familyIdeas||[]).filter(i=>pickedIdeas.has(i.id)).map(i=>({id:i.id,title:i.title}));if(!picked.length)return;
+ localStorage.setItem('lw-idea-pick',JSON.stringify(picked));window.lwShowScreen('create');showIdeaPick();el('tripRequest').focus({preventScroll:true});
+}
+// Puts one of the suggested walks into the library. The route that is open now is not touched.
+window.lwSaveWalk=async walk=>{
+ if(!user||!familyId)throw Error('Sign in first.');
+ const made=await db.rpc('create_family_route',{p_family_id:familyId,p_title:walk.title,p_city:walk.city||null,p_travel_date:walk.date||null,p_start_time:walk.startTime||null,p_travel_mode:'walking'});
+ if(made.error)throw made.error;
+ const put=await db.rpc('replace_family_route_stops',{p_route_id:made.data,p_stops:walk.stops.map((x,i)=>stopRow(x,i,null))});
+ if(put.error){await db.from('routes').update({deleted_at:new Date().toISOString()}).eq('id',made.data);throw put.error;}
+ // The walk is saved even when its ideas cannot be marked.
+ if(walk.ideas?.length)await db.from('family_ideas').update({route_id:made.data}).in('id',walk.ideas);
+ await refreshCloud();return made.data;
+};
+window.lwOpenWalk=id=>{if(!window.lwMayReplace('Open the new walk'))return;el('cloudRouteSelect').value=id;void window.lwLoadCloud()};
 // ---- Simple view: where we are going, one wish, the answers ----
 // It opens by itself for members, usually children, and never touches the route kept on this device.
 let kidPlan=null,kidLoading=false,kidChoosing=false;
@@ -2153,12 +2298,12 @@ function simpleView(){const own=localStorage.getItem('lw-simple-view');return ow
 window.lwSetSimpleView=on=>{localStorage.setItem('lw-simple-view',on?'1':'0');lwToggleAccountMenu(false);kidChoosing=false;showSimpleView();window.scrollTo(0,0);if(on)void loadKid();else{void lwLoadSuggestions();setTimeout(()=>map.invalidateSize(),60);}};
 function showSimpleView(){
  const on=!!user&&simpleView()&&(!!familyId||offline),was=document.body.classList.contains('simple'),button=el('simpleViewButton');
- button.style.display=user&&familyId?'':'none';button.textContent=on?'Show everything':'Simple view for kids';button.onclick=()=>lwSetSimpleView(!on);
+ button.style.display=user&&familyId?'':'none';el('familyButton').style.display=user&&!on?'':'none';button.textContent=on?'Show everything':'Simple view for kids';button.onclick=()=>lwSetSimpleView(!on);
  if(on===was)return;
  document.body.classList.toggle('simple',on);
  // The same form and answers are used in both views.
  if(on){el('kidChoose').append(el('ideaWalks'));el('kidIdeas').append(el('suggestionTools'));showKid();}
- else{el('suggestionTools').insertBefore(el('ideaWalks'),el('suggestionTools').querySelector('label'));el('screen-family').insertBefore(el('suggestionTools'),el('familyTools'));}
+ else{el('suggestionTools').insertBefore(el('ideaWalks'),el('suggestionTools').querySelector('label'));el('screen-ideas').append(el('suggestionTools'));}
 }
 // Walks that are over do not need new ideas; when nothing else is left, all of them stay.
 function walksToChoose(){
@@ -2192,9 +2337,9 @@ function kidDay(plan){
 function showKid(trouble=''){
  const root=el('kidWalk'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  if(!kidPlan){try{kidPlan=JSON.parse(localStorage.getItem('lw-kid')||'null')}catch(e){}}
- const plan=kidPlan;root.innerHTML='';el('kidIdeas').hidden=!plan||offline;el('kidChoose').hidden=!kidChoosing;
+ const plan=kidPlan;root.innerHTML='';el('kidIdeas').hidden=offline||(!plan&&!familyIdeas);el('kidChoose').hidden=!kidChoosing;
  if(trouble||offline)root.append(make('div','note',plan?'No connection. This is the walk as you last saw it.':'No connection. Open the app again when you are online.'));
- if(!plan){if(!trouble&&!offline)root.append(make('h2','kid-title',familyRoutes.length||!familyId?'Looking for your walk…':'No walk yet'),...(familyRoutes.length||!familyId?[]:[make('div','note','Ask a grown-up to plan one and save it.')]));return}
+ if(!plan){if(!trouble&&!offline)root.append(make('h2','kid-title',familyRoutes.length||!familyId?'Looking for your walk…':'No walk yet'),...(familyRoutes.length||!familyId?[]:[make('div','note',familyIdeas?'Say where you would like to go, and a walk can be made from your ideas.':'Ask a grown-up to plan one and save it.')]));return}
  const day=kidDay(plan),list=plan.stops.filter(s=>!day||s.day===day.n),left=list.filter(s=>!s.visited&&s.skip!=='skipped'),next=left[0],date=day?.date||plan.date;
  const head=make('div','kid-head'),name=make('div');name.append(make('h2','kid-title',plan.title),make('div','note',[day?'Day '+day.n:'',date===dayKey()?'Today':date?new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):''].filter(Boolean).join(' · ')));head.append(name);
  if(walksToChoose().length>1){const other=make('button','link',kidChoosing?'Close':'Other walks');other.type='button';other.onclick=()=>{kidChoosing=!kidChoosing;showKid()};head.append(other);}
@@ -2222,7 +2367,7 @@ function rememberMarks(marks=Object.fromEntries(stops.filter(s=>s.id).map(s=>[s.
 function newMarks(known=knownMarks()){return known?stops.filter(s=>s.id&&s.id in known&&known[s.id]!==markOf(s)):[]}
 function sendMarksSoon(){clearTimeout(marksTimer);if(cloudRouteId&&familyId)marksTimer=setTimeout(()=>void sendMarks(),1200)}
 async function sendMarks(){
- if(marksBusy||saving||!cloudRouteId||!familyId||offline)return;
+ if(marksBusy||saving||!cloudRouteId||!familyId||offline||!mayEdit())return;
  marksBusy=true;const id=cloudRouteId;
  try{
   let known=knownMarks();
@@ -2254,19 +2399,31 @@ function chooseIdeaRoute(){
  const today=dayKey(),next=walks.filter(r=>r.travel_date&&r.travel_date>=today).sort((a,b)=>a.travel_date<b.travel_date?-1:1)[0];
  ideaRoute=(walks.find(r=>r.id===cloudRouteId)||next||walks[0])?.id||'';
 }
+let walksOpen=false;
 function showIdeaWalks(){
+ const fresh=chooseBox()==='new',waiting=(familyIdeas||[]).filter(i=>!ideaWalk(i)).length;
+ el('ideaBoxes').hidden=!familyIdeas;el('boxWalk').setAttribute('aria-pressed',String(!fresh));el('boxNew').setAttribute('aria-pressed',String(fresh));el('boxNew').textContent='Somewhere new'+(waiting?' · '+waiting:'');
+ el('ideaLabel').textContent=fresh?'Where would you like to go?':'What else would be fun?';el('suggestionTitle').placeholder=fresh?'e.g. a castle':'e.g. an anime shop';el('ideaWalks').hidden=fresh;
+ if(fresh){for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=false;el('ideaSend').textContent='Add the idea';return}
  const box=el('ideaWalks'),route=familyRoutes.find(r=>r.id===ideaRoute);box.innerHTML='';
  for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=!route;
  el('ideaSend').textContent=route?'Send for “'+walkName(route)+'”':'Send the idea';
  if(!route){const note=document.createElement('div');note.className='note';note.style.margin='4px 0';note.textContent='There is no saved walk yet. Ask a grown-up to save one in Library.';box.appendChild(note);return}
- const label=document.createElement('div');label.className='note';label.style.margin='0 0 2px';label.textContent=walksToChoose().length>1?'Which walk is it for?':'Your idea is for this walk:';if(!document.body.classList.contains('simple'))box.appendChild(label);
- walksToChoose().forEach(r=>{
+ const label=document.createElement('div');label.className='note';label.style.margin='0 0 2px';const kid=document.body.classList.contains('simple'),all=walksToChoose(),open=kid||walksOpen||all.length<2;label.textContent=open&&all.length>1?'Which walk is it for?':'Your idea is for this walk:';if(!kid)box.appendChild(label);
+ (open?all:all.filter(r=>r.id===ideaRoute)).forEach(r=>{
   const b=document.createElement('button'),small=document.createElement('small');b.type='button';b.className='idea-walk';b.textContent=walkName(r);b.setAttribute('aria-pressed',String(r.id===ideaRoute));
   small.textContent=[r.travel_date?new Date(String(r.travel_date).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'',r.id===ideaRoute&&ideaStops[r.id]?ideaStops[r.id]:''].filter(Boolean).join(' · ');
-  if(small.textContent)b.appendChild(small);b.onclick=()=>{ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();if(document.body.classList.contains('simple')){kidChoosing=false;void loadKid();}else void lwLoadSuggestions();};box.appendChild(b);
+  if(small.textContent)b.appendChild(small);b.onclick=()=>{walksOpen=!kid&&!open;if(!open){showIdeaWalks();return}ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();if(document.body.classList.contains('simple')){kidChoosing=false;void loadKid();}else void lwLoadSuggestions();};box.appendChild(b);
  });
+ if(!open){const more=document.createElement('button');more.type='button';more.className='link';more.textContent='Choose another walk';more.onclick=()=>{walksOpen=true;showIdeaWalks()};box.appendChild(more);}
 }
 window.lwSubmitSuggestion=async()=>{
+ if(chooseBox()==='new'){
+  const title=el('suggestionTitle').value.trim();if(!title){el('ideaStatus').textContent='Write your idea first.';return}
+  el('ideaSend').disabled=true;const {error}=await db.from('family_ideas').insert({family_id:familyId,proposed_by:user.id,title});el('ideaSend').disabled=false;
+  if(error){el('ideaStatus').textContent='Could not add it: '+error.message;return}
+  el('suggestionTitle').value='';el('ideaStatus').textContent='Added. Your family can see it.';await lwLoadSuggestions();return;
+ }
  const route=familyRoutes.find(r=>r.id===ideaRoute),title=el('suggestionTitle').value.trim(),say=t=>{el('ideaStatus').textContent=t};
  if(!route){say('Choose a walk first.');return}
  if(!title){say('Write your idea first.');return}
@@ -2278,7 +2435,8 @@ window.lwSubmitSuggestion=async()=>{
  await lwLoadSuggestions();
 };
 window.lwLoadSuggestions=async()=>{
- chooseIdeaRoute();showIdeaWalks();
+ await readFamilyIdeas();chooseIdeaRoute();showIdeaWalks();
+ if(chooseBox()==='new'){if(document.body.classList.contains('simple'))showKid();showFamilyIdeas();return}
  const routeId=ideaRoute,box=el('suggestionList');
  if(!routeId){box.textContent='';return}
  if(ideaStops[routeId]==null)db.from('route_stops').select('name').eq('route_id',routeId).order('position').then(({data})=>{const list=(data||[]).map(x=>x.name);ideaStops[routeId]=list.length?list.slice(0,4).join(', ')+(list.length>4?' and '+(list.length-4)+' more':''):'';if(ideaRoute===routeId)showIdeaWalks()});
@@ -2289,7 +2447,7 @@ window.lwLoadSuggestions=async()=>{
  if(!items?.length){box.innerHTML='';box.appendChild(make('div','note','No ideas for this walk yet.'));return}
  const ids=[...new Set(items.flatMap(x=>[x.proposed_by,x.reviewed_by]).filter(Boolean))];
  const {data:profiles}=await db.from('profiles').select('user_id,email,display_name').in('user_id',ids);
- if(ideaRoute!==routeId||answering)return; // an answer is being written
+ if(ideaRoute!==routeId||answering||chooseBox()==='new')return; // an answer is being written
  const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
  box.innerHTML='';
  items.forEach(item=>{
@@ -2339,6 +2497,7 @@ function storeStopIds(saved,ids){
  saved.forEach((x,i)=>{const current=stops[i];if(current&&ids[i]&&current.name===x.name&&current.address===x.address)current.id=ids[i];});
  localStorage.setItem('lw-stops',JSON.stringify(stops));
 }
+function stopRow(x,i,id){return {id,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',time_fixed:!!x.fixed,late_ok_minutes:Number.isFinite(Number(x.slack??10))?Number(x.slack??10):10,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}}
 window.lwSaveCloud=async()=>{
  const button=el('saveCloudButton'), feedback=el('cloudActionFeedback');
  const stage=t=>{feedback.textContent=t;status(t);};
@@ -2364,8 +2523,8 @@ window.lwSaveCloud=async()=>{
   const sign=routeSign();
   // Stop IDs and actual visit timestamps are preserved by the incremental upsert RPC.
   const stopIds=await resolveStopIds(routeId,stops);
-  const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',time_fixed:!!x.fixed,late_ok_minutes:Number.isFinite(Number(x.slack??10))?Number(x.slack??10):10,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
-  const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
+  const rows=stops.map((x,i)=>stopRow(x,i,stopIds[i]));
+  const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
   let daysNote='';
@@ -2607,7 +2766,7 @@ setTimeout(()=>{
 <script>
 (function(){
  function moveScreens(){
-  const screens={route:document.getElementById('screen-route'),library:document.getElementById('screen-library'),create:document.getElementById('screen-create'),family:document.getElementById('screen-family')};
+  const screens={route:document.getElementById('screen-route'),library:document.getElementById('screen-library'),create:document.getElementById('screen-create'),ideas:document.getElementById('screen-ideas'),family:document.getElementById('screen-family')};
   if(!screens.route||screens.route.dataset.ready)return;
   screens.route.dataset.ready='1';
   const main=document.querySelector('#appShell main');
@@ -2625,6 +2784,7 @@ setTimeout(()=>{
    const createPlanner=createHeading&&createHeading.nextElementSibling;
    if(createHeading)screens.create.appendChild(createHeading);
    if(createPlanner)screens.create.appendChild(createPlanner);
+   const offered=right.querySelector('#walkOptions');if(offered)screens.create.appendChild(offered);
    const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Family saved routes'));
    const savedPlanner=savedHeading&&savedHeading.nextElementSibling;
    if(savedHeading)screens.library.appendChild(savedHeading);
@@ -2639,7 +2799,7 @@ setTimeout(()=>{
    const suggestionTools=cloud&&cloud.querySelector('#suggestionTools');
    const cloudStatus=cloud&&cloud.querySelector('#cloudStatus');
    if(familySetup)screens.family.appendChild(familySetup);
-   if(suggestionTools)screens.family.appendChild(suggestionTools);
+   if(suggestionTools)screens.ideas.appendChild(suggestionTools);
    if(familyTools)screens.family.appendChild(familyTools);
    if(cloudStatus)screens.family.appendChild(cloudStatus);
   }
@@ -2650,9 +2810,12 @@ setTimeout(()=>{
  }
  window.lwShowScreen=function(name){
   moveScreens();
+  // Ideas belong to a family, so without one the way to create it is shown.
+  if(name==='ideas'&&document.getElementById('suggestionTools').style.display==='none')name='family';
   document.querySelectorAll('.lw-screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));
   document.querySelectorAll('.lw-tab').forEach(b=>{const active=b.dataset.screen===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});
   if(name==='route')setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
+  if(name==='ideas')void window.lwLoadSuggestions?.();
   window.scrollTo({top:0,behavior:'smooth'});
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScreens,{once:true});else moveScreens();
