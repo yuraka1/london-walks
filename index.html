@@ -104,6 +104,19 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .day-bar button{flex:none;min-height:48px;padding:7px 14px;background:#fff;color:var(--ink);border:1px solid var(--line);text-align:left}.day-bar button small{display:block;font-weight:400;font-size:11.5px;color:#5c655f;margin-top:1px}
 .day-bar button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.day-bar button[aria-pressed=true] small{color:#d3e4dc}
 .day-head{font-size:15px;margin:18px 2px 6px}.stop-edit select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;margin:3px 0 0;color:var(--ink)}
+#notice[hidden],#sheet[hidden],#sheet [hidden]{display:none!important}
+#notice{position:fixed;z-index:1550;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;background:#fff6ec;border:1px solid #ecc697;border-radius:14px;box-shadow:0 8px 28px #0003}
+#notice[data-kind=rain]{background:#eef4f9;border-color:#bfd3e2}#notice[data-kind=meal]{background:#f3f6ee;border-color:#cdd9bd}#notice[data-kind=done]{background:#e8f0ec;border-color:#c9dcd3}
+#notice button{background:none;color:var(--ink);min-height:52px}#noticeMain{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:14px;line-height:1.3;padding:8px 4px 8px 14px}#noticeAction{color:var(--accent);flex:none}#noticeClose{flex:none;width:44px;padding:0;font-size:20px;font-weight:400;color:#56605a}
+.has-notice #routeActionStatus{bottom:calc(150px + env(safe-area-inset-bottom))}.has-notice .lw-screens{padding-bottom:150px}
+.sheet-back{position:fixed;inset:0;z-index:1700;background:#0b120f73}
+#sheetBox{position:fixed;z-index:1701;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0003;outline:none}
+#sheetBox .planner{background:none!important;border:0!important;padding:0!important;margin:0!important}#sheetBox .planner>b:first-child{display:block;padding-right:44px;font-size:18px;line-height:1.3}
+.sheet-x{position:absolute;right:8px;top:8px;width:44px;height:44px;padding:0;background:none;color:#56605a;font-size:24px;font-weight:400}
+.sheet-open{overflow:hidden}.sheet-open #routeActionStatus{z-index:1800}
+.plan-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}.plan-hint .link{flex:none}.plan-hint+.plan-hint{border-top:1px solid var(--line)}#planHints:empty{display:none}
+#planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
+.lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* Family route cards and stop editing */
@@ -157,7 +170,9 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="planCard" aria-live="polite"></div><div id="mealCard" aria-live="polite"></div><div id="rainCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
+<div id="notice" role="status" hidden><button type="button" id="noticeMain"><span id="noticeText"></span><b id="noticeAction"></b></button><button type="button" id="noticeClose" aria-label="Hide">×</button></div>
+<div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
+<div class="layout"><div class="lw-now"><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
@@ -224,7 +239,8 @@ button.route-card-delete:disabled{opacity:.5}
 <div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
 <div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div></div>
 <div id="stops"></div>
-<details class="more" id="routeOptions"><summary>Plan the route</summary><div class="more-body">
+<details class="more" id="routeOptions"><summary><span>Plan the route<span id="planHintWords"></span></span></summary><div class="more-body">
+ <div id="planHints"></div>
  <div><div id="finishModeLabel" class="note" style="margin:0 2px 6px">Where does the walk finish?</div>
  <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel" >
   <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">Finish at last stop</button>
@@ -234,7 +250,7 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="smartStartResults" aria-live="polite"></div>
  <button class="secondary" type="button" onclick="optimizeRoute()">Optimise stop order</button>
  <button class="secondary" type="button" onclick="routeFromHere()">Show the route from my location</button>
- <button class="secondary" type="button" onclick="checkRain()">Check the rain forecast</button>
+ <button class="secondary" type="button" onclick="checkRain()">Bad weather? Plan B</button>
 </div></details>
 <details class="more" id="walkRecorder"><summary>Record this walk</summary><div class="more-body">
 <div class="planner" id="liveWalkPanel" style="margin-top:10px">
@@ -249,7 +265,6 @@ button.route-card-delete:disabled{opacity:.5}
 </div></details>
 <details class="more" id="aroundRoute"><summary>Nearby places</summary><div class="more-body">
  <button class="secondary" type="button" onclick="findNearbyPlaces()">Find places along the route</button>
- <button class="secondary" type="button" onclick="openPlanB()">Plan B for bad weather</button>
  <div id="routeExtraResults"></div>
 </div></details>
 <div class="note">Changes are saved on this device. Save the route in Library to share it with your family.</div>
@@ -605,6 +620,8 @@ function stopMenu(s,i){
 function render(){
  document.getElementById('stops').innerHTML='';
  const shown=dayStops();renderDays();
+ // On the way the next stop comes first and the map follows; before that the map does.
+ const walking=walkBegun()&&activeStopsNow().length>0,changed=document.body.classList.contains('walking')!==walking;document.body.classList.toggle('walking',walking);if(changed)setTimeout(()=>map.invalidateSize(),60);
  const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
  if(progress){const pct=shown.length?Math.round(done/shown.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent=dayInfo()?dayName(dayInfo(),true):'Walk progress';const c=document.createElement('span');c.textContent=done+' of '+shown.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':shown.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;if(following){const go=document.createElement('button');go.style.width='100%';go.textContent='Go to '+dayName(following);go.onclick=()=>showDay(following.n);progress.appendChild(go);}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
@@ -960,7 +977,7 @@ function showPassed({scroll=false}={}){
  links.append(button('Ask me later','link',()=>{const was=passed?.waiting;confirm();if(was)save();closePassed();routeActionMessage('The route continues from here. The app will ask again at the end of the walk.');}));
  card.appendChild(links);
  root.appendChild(card);
- if(scroll)card.scrollIntoView({behavior:'smooth',block:'nearest'});
+ if(scroll)openSheet();
 }
 function putBack(i){const s=stops[i];if(!s)return;s.skip='';s.keep=true;save();routeActionMessage('Back in the route: '+s.name+'.');}
 function skipStop(i){const s=stops[i];if(!s)return;s.skip='skipped';save();const next=stops.find(isAhead);routeActionMessage('Skipped: '+s.name+'. '+(next?'Next: '+next.name+'.':'No stops left to visit.')+' You can put it back from the list.');}
@@ -1120,7 +1137,7 @@ function lateText(minutes){const n=Math.round(minutes/5)*5;return n<=0?'on time'
 // Every change made from the card can be taken back until the route is edited again.
 function changeWithUndo(change,title,note){
  const before=stops.map(s=>({s,copy:{...s}}));
- change();late=null;save();
+ change();late=null;sheetOpen=false;save();
  lateDone={before,title,note,after:JSON.stringify(stops)};refreshTimes();
 }
 function undoLate(){
@@ -1186,7 +1203,7 @@ function showLate(){
   }
   const links=make('div','late-links');
   links.appendChild(button('It\'s sorted','link',()=>{late.step='ask';again()}));
-  if(options.length===1)links.appendChild(button('Close','link',()=>{picked.apply();late=null;save()}));
+  if(options.length===1)links.appendChild(button('OK','link',()=>{picked.apply();late=null;save()}));
   if(walking&&!from.gps&&nearSince?.stop!==from.current)links.appendChild(button('Use my location','link',locateForTimes));
   card.appendChild(links);
  }
@@ -1217,7 +1234,8 @@ function refreshTimes(){
  if(line&&line.textContent!==text){line.textContent=text;line.style.display=text?'':'none';}
  showLate();
  // Before the walk food is planned first; on the way rain comes first.
- if(walkBegun()){showRain();showMeal();}else{showMeal();showRain();}
+ if(walkBegun()&&!mealAsked){showRain();showMeal();}else{showMeal();showRain();}
+ updateNotice();
  void loadForecast();
 }
 setInterval(()=>{if(document.visibilityState==='visible')refreshTimes()},30000);
@@ -1342,7 +1360,7 @@ async function loadForecast(){
   forecast={key,at:Date.now(),hours};localStorage.setItem('lw-forecast',JSON.stringify(forecast));
  }catch(e){forecastRetry=Date.now()+10*MIN;if(forecast?.key!==key)forecast=null;}
  finally{forecastBusy=false;}
- showRain();showMeal();
+ showRain();showMeal();updateNotice();
 }
 function wetHours(){return (forecast?.hours||[]).filter(h=>h.mm>=.2)}
 function forecastWet(a,b,offset=0){return wetHours().reduce((n,h)=>n+Math.max(0,Math.min(b+offset,h.t+60*MIN)-Math.max(a+offset,h.t)),0)/MIN}
@@ -1413,7 +1431,7 @@ function rainTitle(from,rows,offset){
 function showRain(){if(rainAsked)document.getElementById('mealCard').innerHTML='';
  const root=document.getElementById('rainCard'),clear=()=>{if(root.firstChild)root.innerHTML='';rainShown=''};
  // One card at a time; missing a set time matters more than the rain.
- if(document.getElementById('passedCard').firstChild||document.getElementById('lateCard').firstChild||document.getElementById('planCard').firstChild||(!walkBegun()&&!rainAsked&&document.getElementById('mealCard').firstChild)||!rainWanted()||!forecast){clear();return}
+ if(document.getElementById('passedCard').firstChild||document.getElementById('lateCard').firstChild||document.getElementById('planCard').firstChild||((mealAsked||!walkBegun())&&!rainAsked&&document.getElementById('mealCard').firstChild)||!rainWanted()||!forecast){clear();return}
  const offset=walkOffset(),list=activeStopsNow(),start=clockMs(routeMeta().startTime),from=whereNow()||{point:null,free:Number.isFinite(start)?start:Date.now(),current:null,list};
  if(!forecast.hours.some(h=>h.t+60*MIN>from.free+offset)){clear();return}
  const now=rainExposure(from,offset),rows=timeline(from),title=rainTitle(from,rows,offset);
@@ -1435,7 +1453,7 @@ function showRain(){if(rainAsked)document.getElementById('mealCard').innerHTML='
  const go=button({move:'Change the route',planb:'Choose a plan B',ride:'Compare with transport',keep:'Keep the route'}[picked.id],'',()=>{
   if(picked.id==='move')changeWithUndo(picked.apply,'Route changed','About '+round(picked.minutes)+' min in the rain instead of '+round(now.total)+'.');
   else if(picked.id==='planb')openPlanB(picked.stop);
-  else if(picked.id==='ride'){checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'});}
+  else if(picked.id==='ride'){closeSheet();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'});}
   else{localStorage.setItem('lw-rain-ok',JSON.stringify({day:dayKey(),minutes:now.total}));rainAsked=false;clear();}
  });go.style.cssText='width:100%;margin-top:10px';card.appendChild(go);
  if(onTheWalk()&&!(herePoint&&Date.now()-herePoint.at<5*MIN)){const row=make('div','late-links');row.appendChild(button('Use my location','link',locateForTimes));card.appendChild(row);}
@@ -1443,14 +1461,18 @@ function showRain(){if(rainAsked)document.getElementById('mealCard').innerHTML='
  root.appendChild(card);
 }
 async function checkRain(){
- if(manyDays()){routeActionMessage('Choose a day above first.');return}
+ if(manyDays()){routeActionMessage('Choose a day above the map first.');return}
  if(!stops.some(isAhead)){routeActionMessage('Add a stop first.');return}
- if(walkOffset()>2*86400000){routeActionMessage('The hourly forecast covers the next two days. Check again closer to the walk.');return}
- if(walkOffset()<0){const meta=savedMeta(),day=dayInfo();if(day){day.date='';localStorage.setItem('lw-days',JSON.stringify(dayPlan));}else{delete meta.date;localStorage.setItem('lw-route-meta',JSON.stringify(meta));}}
- rainAsked=true;document.getElementById('mealCard').innerHTML='';forecastRetry=0;localStorage.removeItem('lw-rain-ok');rainShown='';routeActionMessage('Checking the forecast…');
- await loadForecast();
- if(!forecast){rainAsked=false;routeActionMessage('The forecast is not available right now. Please try again later.');return}
- showRain();if(document.getElementById('rainCard').firstChild)document.getElementById('rainCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+ const offset=walkOffset();
+ if(offset>=0&&offset<=2*86400000){
+  rainAsked=true;mealAsked=false;forecastRetry=0;localStorage.removeItem('lw-rain-ok');rainShown='';
+  await loadForecast();if(forecast)showRain();
+  // Stays on while the sheet is open, so that a route without a date keeps its answer.
+  if(document.getElementById('rainCard').firstChild){openSheet();return}
+  rainAsked=false;
+  if(!forecast)routeActionMessage('The forecast is not available right now.');
+ }
+ openPlanB();
 }
 // ---- Plan B: somewhere dry nearby ----
 const PLAN_B=[
@@ -1467,7 +1489,7 @@ function openPlanB(stop=null){
  if(!place){routeActionMessage('Add a stop first.');return}
  planB={stop,next,point:{lat:Number(place.lat),lon:Number(place.lon)},near:stop?stop.name:here?'you':next.name,found:new Map()};
  planChoices();document.getElementById('rainCard').innerHTML='';document.getElementById('mealCard').innerHTML='';mealShown='';rainShown='';
- document.getElementById('planCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+ openSheet();
 }
 function planBack(plan){planB=plan;plan.meal?mealChoices():planChoices()}
 function closePlanB(){if(planB?.root)planB.root.innerHTML='';mealShown='';planB=null;document.getElementById('planCard').innerHTML='';refreshTimes();}
@@ -1483,7 +1505,7 @@ function planChoices(){
  const card=planBox('Plan B: what do you feel like?',(planB.stop?'Instead of '+planB.stop.name+', ':'')+(planB.stop?'close to it':'Close to '+planB.near)+' and under a roof.');
  const grid=document.createElement('div');grid.className='plan-grid';
  PLAN_B.forEach(([name,types])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.onclick=()=>void planSearch(name,types);grid.appendChild(b)});
- card.appendChild(grid);planLinks(card,['Close',closePlanB]);
+ card.appendChild(grid);
 }
 async function planSearch(name,types){
  const plan=planB;let places=plan.found.get(name);
@@ -1501,7 +1523,7 @@ async function planSearch(name,types){
    plan.found.set(name,places);
   }catch(e){
    if(planB!==plan)return;
-   planLinks(planBox(name,'Search failed: '+(e.message||e)+'.'),['Something else',()=>planBack(plan)],['Close',closePlanB]);return;
+   planLinks(planBox(name,'Search failed: '+(e.message||e)+'.'),['Something else',()=>planBack(plan)]);return;
   }
  }
  if(planB===plan)planResults(name,places,plan.meal?3:4);
@@ -1519,7 +1541,7 @@ function planResults(name,places,count){
   go.type='button';go.className='secondary';go.textContent=plan.meal?'Add':plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.meal?'Add '+x.name+' to the route':plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=()=>{planB=plan;plan.meal?takeMeal(x):takePlanB(x)};
   info.append(title,meta);row.append(info,go);card.appendChild(row);
  });
- const links=[['Something else',()=>planBack(plan)],['Close',closePlanB]];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
+ const links=[['Something else',()=>planBack(plan)],...(plan.added?[['Close',closePlanB]]:[])];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
  planLinks(card,...links);
 }
 function planPlace(x,minutes){return {name:x.name,address:x.p.formattedAddress||x.name,lat:x.lat,lon:x.lon,googlePlaceId:x.p.id,openingHours:x.p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visitMinutes:minutes,visited:false}}
@@ -1529,7 +1551,6 @@ function takePlanB(x){
  const before=stops.includes(stop)?stop:stops.includes(next)?next:null;
  planB=null;document.getElementById('planCard').innerHTML='';
  changeWithUndo(()=>{stops.splice(before?stops.indexOf(before):stops.length,0,place);if(stop)stop.skip='skipped';},stop?'Plan B: '+x.name:'Next: '+x.name,stop?stop.name+' is skipped. You can put it back from the list.':'Then on to '+(before?.name||'the rest of the walk')+'.');
- document.getElementById('lateCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 // ---- Food on the way ----
@@ -1578,7 +1599,7 @@ function mealsDeclined(){try{return JSON.parse(localStorage.getItem('lw-meals-no
 let mealShown='';
 function showMeal(){
  const root=document.getElementById('mealCard'),clear=()=>{if(root.firstChild)root.innerHTML='';mealShown=''};
- if(['passedCard','lateCard','planCard'].some(id=>document.getElementById(id).firstChild)||(walkBegun()&&document.getElementById('rainCard').firstChild)){clear();return}
+ if(['passedCard','lateCard','planCard'].some(id=>document.getElementById(id).firstChild)||(!mealAsked&&walkBegun()&&document.getElementById('rainCard').firstChild)){clear();return}
  const need=mealsToday().find(n=>!mealsDeclined().includes(mealKey(n)));if(!need){clear();return}
  const sign=[need.kind,about(need.at),need.after.name].join('|');if(sign===mealShown)return;mealShown=sign;
  planB={meal:need,point:{lat:Number(need.after.lat),lon:Number(need.after.lon)},near:need.after.name,found:new Map(),root};
@@ -1619,13 +1640,76 @@ function bookMeal(plan,place,x,undo){
  [0,1,2].forEach(n=>{const time=timeText(first+n*15*MIN),b=document.createElement('button');b.type='button';b.textContent=time;b.onclick=()=>{place.fixed=true;place.arrivalTime=time;place.slack=10;close();save();routeActionMessage('Table at '+time+': '+place.name+'. Another time can be set in “Time & details”.')};times.appendChild(b)});
  card.appendChild(times);
  planLinks(card,['No booking',close],...(undo?[['Undo',()=>{close();lateDone=undo;undoLate()}]]:[]));
- card.scrollIntoView({behavior:'smooth',block:'nearest'});
+ if(!plan.added)openSheet();
 }
+
+// ---- One line at the bottom, options on demand ----
+// Nothing stands above the map. What matters right now shows as one line over the tabs; its options
+// open in a sheet. Everything that can wait is listed under "Plan the route".
+const SHEET_CARDS={plan:'planCard',passed:'passedCard',late:'lateCard',rain:'rainCard',meal:'mealCard'};
+let sheetOpen=false,sheetKind='',sheetReturn=null;
+function sheetNow(){
+ const has=id=>!!document.getElementById(id).firstChild;
+ return has('planCard')?'plan':has('passedCard')?'passed':has('lateCard')?(lateDone?'done':'late'):has('mealCard')&&(!walkBegun()||!has('rainCard'))?'meal':has('rainCard')?'rain':'';
+}
+function openSheet(){sheetReturn=sheetOpen?sheetReturn:document.activeElement;sheetKind=sheetNow();if(!sheetKind)return;sheetOpen=true;updateNotice();document.getElementById('sheetBox').focus({preventScroll:true});document.getElementById('sheetBox').scrollTop=0;}
+function closeSheet(){
+ if(!sheetOpen)return;sheetOpen=false;mealAsked=false;rainAsked=false;
+ if(planB&&document.getElementById('planCard').firstChild)closePlanB();
+ updateNotice();sheetReturn?.focus?.({preventScroll:true});sheetReturn=null;
+}
+function dismissed(){try{const off=JSON.parse(localStorage.getItem('lw-notice-off')||'{}');return off.day===dayKey()?off.keys:[]}catch(e){return []}}
+function noticeNow(){
+ const kind=sheetNow();if(!kind||kind==='plan')return null;
+ const card=document.getElementById(SHEET_CARDS[kind==='done'?'late':kind]),title=card.querySelector('b')?.textContent||'';
+ if(kind==='done')return {kind,title,action:'Undo',key:''};
+ if(kind==='passed')return {kind,title,action:'Answer',key:'passed|'+title};
+ if(kind==='late')return {kind,title,action:'Options',key:title};
+ // Rain and food are worth a line only when they are close; before that they wait in the plan.
+ if(kind==='rain')return onTheWalk()&&forecastWet(Date.now(),Date.now()+2*HOUR)>0?{kind,title,action:'Options',key:'rain|'+(routeMeta().title||'')}:null;
+ const need=planB?.meal;
+ return need&&onTheWalk()&&(!walkBegun()||need.at-Date.now()<1.5*HOUR)?{kind,title:need.kind==='Snack'?'Time for a break at about '+about(need.at):need.kind+' at about '+about(need.at),action:'Find a place',key:'meal|'+mealKey(need)}:null;
+}
+function updateNotice(){
+ const kind=sheetNow(),sheet=document.getElementById('sheet'),bar=document.getElementById('notice');
+ // The sheet follows its own question to the next step, but never jumps to another subject.
+ if(sheetOpen&&kind!==sheetKind){if(kind==='plan')sheetKind=kind;else{sheetOpen=false;mealAsked=false;rainAsked=false;}}
+ sheet.hidden=!sheetOpen;document.body.classList.toggle('sheet-open',sheetOpen);
+ Object.entries(SHEET_CARDS).forEach(([name,id])=>{document.getElementById(id).hidden=name!==(kind==='done'?'late':kind)});
+ const found=sheetOpen?null:noticeNow(),show=!!found&&!dismissed().includes(found.key);
+ bar.hidden=!show;document.body.classList.toggle('has-notice',show);
+ if(show){
+  bar.dataset.kind=found.kind;
+  const text=document.getElementById('noticeText');if(text.textContent!==found.title)text.textContent=found.title;
+  document.getElementById('noticeAction').textContent=found.action;
+  document.getElementById('noticeMain').onclick=found.kind==='done'?undoLate:openSheet;
+  document.getElementById('noticeClose').onclick=()=>{if(found.kind==='done'){lateDone=null;refreshTimes();}else localStorage.setItem('lw-notice-off',JSON.stringify({day:dayKey(),keys:[...dismissed(),found.key]}));updateNotice()};
+ }
+ showPlanHints();
+}
+// What the plan could still use: food and rain, each opening the same sheet.
+let hintsShown='',mealAsked=false;
+function showPlanHints(){
+ const rows=mealsToday().map(need=>({text:(need.kind==='Snack'?'A break':need.kind)+' at about '+about(need.at)+', near '+need.after.name,action:'Find a place',short:need.kind==='Snack'?'a break':need.kind.toLowerCase(),click:()=>{
+  localStorage.setItem('lw-meals-no',JSON.stringify(mealsDeclined().filter(k=>k!==mealKey(need))));mealAsked=true;mealShown='';document.getElementById('rainCard').innerHTML='';rainShown='';refreshTimes();openSheet();}}));
+ if(forecast&&rainWanted()&&!manyDays()){
+  const from=whereNow()||{point:null,free:clockMs(routeMeta().startTime)||Date.now(),current:null,list:activeStopsNow()},offset=walkOffset(),exposure=rainExposure(from,offset).total,title=exposure>=20?rainTitle(from,timeline(from),offset):'';
+  if(title)rows.push({text:title,action:'Options',short:'rain',click:()=>void checkRain()});
+ }
+ const sign=JSON.stringify(rows.map(r=>r.text));if(sign===hintsShown)return;hintsShown=sign;
+ const root=document.getElementById('planHints');root.innerHTML='';
+ rows.forEach(r=>{const line=document.createElement('div'),text=document.createElement('span'),b=document.createElement('button');line.className='plan-hint';text.textContent=r.text;b.type='button';b.className='link';b.textContent=r.action;b.onclick=r.click;line.append(text,b);root.appendChild(line)});
+ const words=rows.map(r=>r.short).join(', ');document.getElementById('planHintWords').textContent=words?'To plan: '+words:'';
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSheet()});
 
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
  if(lwAppActivated)return;
- lwAppActivated=true;chooseDay();sortIntoDays();
+ lwAppActivated=true;
+ // Any card that appears or goes away updates the line at the bottom.
+ const watch=new MutationObserver(updateNotice);Object.values(SHEET_CARDS).forEach(id=>watch.observe(document.getElementById(id),{childList:true}));
+ chooseDay();sortIntoDays();
  showFinishMode();showMapsApp();render();route();void startPassedWatch();
  setTimeout(()=>map.invalidateSize(),150);
 };
