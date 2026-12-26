@@ -60,7 +60,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 
 .stop.off .name,.stop.off .addr{color:var(--muted)}
 .stop-state{font-size:12px;color:var(--muted);margin-top:4px}
-button.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px}
+button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
+a.link{display:inline-flex;align-items:center;text-decoration:none}
+a.button{display:block;border-radius:12px;padding:13px 14px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;text-align:center;text-decoration:none}
 #passedCard:empty{display:none}
 #passedCard .planner{border-color:var(--accent);margin:0 0 12px}
 .passed-row{padding:10px 0;border-top:1px solid var(--line)}
@@ -147,7 +149,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><button type="button" class="link" id="openMapsButton" onclick="openMaps()">Google Maps ↗</button></div>
+<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
@@ -297,9 +299,18 @@ function showMapsApp(){
  document.getElementById('mapsAppChoice').style.display=appleDevice?'block':'none';
  document.getElementById('mapsAppGoogle').setAttribute('aria-pressed',String(mapsApp==='google'));
  document.getElementById('mapsAppApple').setAttribute('aria-pressed',String(mapsApp==='apple'));
- document.getElementById('openMapsButton').textContent=mapsAppName()+' ↗';
+ showMapsLink();
 }
-function setMapsApp(app){mapsApp=app==='apple'?'apple':'google';localStorage.setItem('lw-maps-app',mapsApp);showMapsApp();}
+// On a phone a plain link hands over to the maps app and leaves this page as it is; a link to a
+// new window leaves an empty one behind. On a computer the map opens beside the app.
+const touchDevice=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function externalLink(link,url){link.href=url;if(!touchDevice){link.target='_blank';link.rel='noopener';}return link}
+function showMapsLink(){
+ const link=document.getElementById('openMapsButton'),active=activeStopsNow(),end=loopEnd();
+ link.textContent=mapsAppName()+' ↗';link.style.display=active.length?'':'none';
+ if(active.length)externalLink(link,directionsUrl(end?[...active,end]:active));
+}
+function setMapsApp(app){mapsApp=app==='apple'?'apple':'google';localStorage.setItem('lw-maps-app',mapsApp);showMapsApp();render();}
 // With one point, both apps start from the current location.
 function directionsUrl(points,mode='walking'){
  const last=points[points.length-1],first=points.length>1?points[0]:null,middle=points.slice(1,-1);
@@ -441,16 +452,6 @@ function routeFromHere(){
   routeActionMessage(!ok?'Could not calculate a walking route from your location. Please try again.':'Walking route recalculated from your current location. Your current position has not been added to the saved stops.');
  },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000});
 }
-function navigateToNextStop(){
- if(!stops.length){routeActionMessage('There are no stops in this route yet.');return}
- const next=stops.find(isAhead)||(finishMode==='loop'&&stops.length>1?walkStart():null);
- if(!next){routeActionMessage('There are no stops left to visit.');return}
- // Opened straight from the tap: Safari blocks windows opened after waiting for GPS.
- window.open(directionsUrl([next]),'_blank');
- routeActionMessage('Opening navigation in '+mapsAppName()+': '+next.name+'.');
-}
-
-
 function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
 async function compareTransport(){
  const target=stops.find(isAhead);
@@ -481,7 +482,7 @@ async function compareTransport(){
    const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
    const title=document.createElement('b');title.textContent='Public transport route';
    const detail=document.createElement('div');detail.className='note';detail.textContent='The TfL journey planner did not respond. This can happen if the route starts outside the TfL area. '+mapsAppName()+' can find Underground, bus and train options from your current location.';
-   const link=document.createElement('a');link.href=mapsUrl;link.target='_blank';link.rel='noopener';link.textContent='View public transport options in '+mapsAppName()+' ↗';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='700';
+   const link=externalLink(document.createElement('a'),mapsUrl);link.textContent='View public transport options in '+mapsAppName()+' ↗';link.style.display='inline-block';link.style.marginTop='8px';link.style.fontWeight='700';
    card.append(title,detail,link);root.appendChild(card);
    routeActionMessage('TfL is unavailable for this location. An alternative is ready in '+mapsAppName()+'.');
   }
@@ -543,7 +544,7 @@ async function searchAlongRoute(){
    const hours=document.createElement('div');hours.className='note';hours.style.margin='4px 0';const openingAt=lwPlaceOpenAt(p,arrival);hours.textContent=openingAt===true?'Open at '+when:openingAt===false?'Closed at '+when:(p.regularOpeningHours?.weekdayDescriptions?.length?'Opening hours are listed in Google Maps, but the exact time is unconfirmed':'Opening hours not listed');
    const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=(labels[type]||'Place of interest')+' along your route. '+(p.priceLevel?'Price level: '+p.priceLevel.replace('PRICE_LEVEL_','').toLowerCase()+'.':'');
    const add=document.createElement('button');add.className='secondary';add.textContent='＋ Add to route';add.onclick=()=>{const bestPos=cheapestInsertIndex(p,activeStopsNow(),(x,y)=>haversine(Number(x.lat),Number(x.lon),Number(y.lat),Number(y.lon)));stops.splice(bestPos,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visited:false});save();add.textContent='Added · route updated';add.disabled=true;routeActionMessage('Added “'+p.displayName.text+'” at a suitable point in your route and recalculating the walk.');};
-   const maps=document.createElement('a');maps.href=p.googleMapsUri||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.displayName.text));maps.target='_blank';maps.rel='noopener';maps.textContent='Open in Google Maps ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
+   const maps=externalLink(document.createElement('a'),p.googleMapsUri||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.displayName.text)));maps.textContent='Open in Google Maps ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
    card.append(title,meta,rating,hours,why,add,maps);results.appendChild(card);
   });
   root.appendChild(results);status.textContent='Places found: '+unique.length+'. Source: Google Places.';
@@ -588,7 +589,7 @@ function stopMenu(s,i){
 function render(){
  document.getElementById('stops').innerHTML='';
  const done=stops.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=stops.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
- if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
+ if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
@@ -602,7 +603,7 @@ function render(){
   if(openStop===s)el.append(...stopMenu(s,i));
   document.getElementById('stops').appendChild(el);
  });
- lwWalkRefreshStops();
+ showMapsLink();lwWalkRefreshStops();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
  refreshTimes();
@@ -860,11 +861,6 @@ async function route(origin=null){
   duration.textContent='Walking route unavailable';document.getElementById('routeRetry').style.display='';
   return false;
  }
-}
-function openMaps(){
- const activeStops=activeStopsNow(),end=loopEnd();
- if(!activeStops.length){routeActionMessage(stops.length?'There are no stops left to visit.':'There are no stops in this route yet.');return}
- window.open(directionsUrl(end?[...activeStops,end]:activeStops),'_blank');
 }
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline support is unavailable:',e)));
 window.addEventListener('online',()=>{if(lwAppActivated&&!line)route();});
