@@ -65,6 +65,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 
 .stop.off .name,.stop.off .addr{color:var(--muted)}
 .stop-state{font-size:12px;color:var(--muted);margin-top:4px}
+.person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
 a.link{display:inline-flex;align-items:center;text-decoration:none}
 a.button{display:block;border-radius:12px;padding:13px 14px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;text-align:center;text-decoration:none}
@@ -212,6 +213,8 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="familyTools" style="display:none;margin-top:14px">
   <h3>Who is in the family</h3>
   <div id="familyMembers" class="note">Loading members…</div>
+  <div id="familyWaiting"></div>
+  <div id="inviteNote" class="note" style="display:none">Only the family owner and admins can invite people.</div>
   <div id="inviteControls" style="margin-top:10px">
    <label for="inviteEmail"><b>Invite by email</b></label>
    <input id="inviteEmail" type="email" placeholder="name@gmail.com" autocomplete="email">
@@ -1859,6 +1862,7 @@ function authUI(){
  el('familyTools').style.display=user&&familyId?'block':'none';
  el('suggestionTools').style.display=user&&familyId?'block':'none';
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
+ el('inviteNote').style.display=familyRole==='member'?'block':'none';
 }
 async function loadFamily(){
  familyId=null;familyChecked=false;
@@ -1981,12 +1985,49 @@ async function loadFamilyMembers(){
  box.innerHTML='';
  members.forEach(m=>{
   const p=byId[m.user_id]||{};
-  const line=document.createElement('div');
-  line.style.cssText='padding:7px 0;border-bottom:1px solid var(--line)';
   const name=p.display_name||p.email||m.user_id.slice(0,8);
-  line.textContent=name+' · '+({owner:'Owner',admin:'Admin',member:'Member'}[m.role]||m.role)+(m.user_id===user?.id?' · you':'');
-  box.appendChild(line);
+  const canRemove=m.user_id!==user?.id&&(familyRole==='owner'?m.role!=='owner':familyRole==='admin'&&m.role==='member');
+  box.appendChild(personLine(name+' · '+({owner:'Owner',admin:'Admin',member:'Member'}[m.role]||m.role)+(m.user_id===user?.id?' · you':''),canRemove?'Remove':'',b=>removePerson(m.user_id,name,b)));
  });
+ await loadWaiting();
+}
+function personLine(text,action,run){
+ const line=document.createElement('div');line.className='person-line';
+ const name=document.createElement('span');name.textContent=text;line.append(name);
+ if(action){
+  const b=document.createElement('button');b.type='button';b.className='link';b.textContent=action;
+  b.setAttribute('aria-label',action+': '+text);b.onclick=()=>run(b);line.append(b);
+ }
+ return line;
+}
+// People who were invited but have not opened the link yet.
+async function loadWaiting(){
+ const box=el('familyWaiting');box.innerHTML='';
+ if(!['owner','admin'].includes(familyRole))return;
+ const {data}=await db.from('family_invites').select('id,email,expires_at').eq('family_id',familyId).is('accepted_at',null).order('created_at');
+ const waiting=(data||[]).filter(i=>new Date(i.expires_at)>new Date());
+ if(!waiting.length)return;
+ const head=document.createElement('b');head.textContent='Invited, not joined yet';box.append(head);
+ waiting.forEach(i=>box.append(personLine(i.email+' · until '+new Date(i.expires_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),'Cancel',b=>cancelInvite(i.id,i.email,b))));
+}
+async function cancelInvite(id,email,button){
+ const out=el('familyToolsStatus');
+ if(!confirm('Cancel the invitation for '+email+'? The link will stop working.'))return;
+ button.disabled=true;
+ const {data,error}=await db.rpc('cancel_family_invite',{p_invite_id:id});
+ if(error){out.textContent='Could not cancel the invitation: '+error.message;button.disabled=false;return}
+ el('inviteLinkWrap').style.display='none';el('inviteLink').value='';
+ await loadFamilyMembers();
+ out.textContent=data?'Invitation for '+email+' cancelled.':'This invitation is no longer waiting.';
+}
+async function removePerson(id,name,button){
+ const out=el('familyToolsStatus');
+ if(!confirm('Remove '+name+' from the family? They will no longer see the family routes. Routes they made stay with the family.'))return;
+ button.disabled=true;
+ const {data,error}=await db.rpc('remove_family_member',{p_family_id:familyId,p_user_id:id});
+ if(error){out.textContent='Could not remove '+name+': '+error.message;button.disabled=false;return}
+ await refreshCloud();await loadFamilyMembers();
+ out.textContent=data?name+' is no longer in the family.':name+' had already left the family.';
 }
 window.lwInviteMember=async()=>{
  const email=el('inviteEmail').value.trim().toLowerCase();
@@ -1999,6 +2040,8 @@ window.lwInviteMember=async()=>{
  link.searchParams.set('invite',token);
  el('inviteLink').value=link.toString();
  el('inviteLinkWrap').style.display='block';
+ el('inviteEmail').value='';
+ await loadWaiting();
  out.textContent='Invitation for '+email+' created. The link is valid for 7 days and can only be used by this email address.';
 };
 window.lwCopyInvite=async()=>{
