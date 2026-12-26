@@ -117,6 +117,8 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .plan-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}.plan-hint .link{flex:none}.plan-hint+.plan-hint{border-top:1px solid var(--line)}#planHints:empty{display:none}
 #planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
 .lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}
+.open-label{display:inline-block;background:#dcebe4;color:#174a3c;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:650}.open-route{display:grid;gap:8px;justify-items:start}.open-route input{margin:0;font-size:17px;font-weight:650}.open-route>button:not(.link){width:100%;min-height:46px}
+#cloudEditMode{font-size:14px;line-height:1.45;color:#46524b}#cloudActionFeedback{font-size:14px;line-height:1.45;color:#46524b;margin-top:8px}#cloudActionFeedback:empty{display:none}.saved-head{font-size:15px;margin:20px 0 8px}.route-card.open{border-color:var(--accent);background:#f3f8f5}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* Family route cards and stop editing */
@@ -176,23 +178,26 @@ button.route-card-delete:disabled{opacity:.5}
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
-<div class="right"><div class="section"><h2>Family cloud</h2></div>
+<div class="right"><div class="section"><h2>My routes</h2><button type="button" class="secondary" id="newRouteButton" onclick="lwNewRoute()" style="display:none">＋ New route</button></div>
 <div class="planner" id="cloudPanel">
  <div id="familySetup" style="display:none;margin-top:12px">
-  <label for="familyName"><b>Family space name</b></label>
+  <label for="familyName"><b>Name your family</b></label>
   <input id="familyName" value="Our Family" placeholder="e.g. Karpenko Family">
-  <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Create family space</button>
+  <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Create family</button>
  </div>
  <div id="cloudActions" style="display:none;margin-top:12px">
-  <div id="cloudEditMode" role="status" style="font-size:13px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--soft);color:var(--muted)">Mode: new route</div>
-  <label for="cloudRouteTitle"><b>Route name</b></label>
-  <input id="cloudRouteTitle" placeholder="e.g. Edinburgh family trip" style="margin:6px 0 10px">
-  <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Create new route</button>
-  <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Starting save…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Launch error: '+(e&&e.message||e);});})()" style="width:100%">Save route to cloud</button>
-  <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Ready to save.</div>
-  <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Loading family library…</div></div>
+  <div class="open-route">
+   <div class="open-label">Open now</div>
+   <input id="cloudRouteTitle" aria-label="Route name" placeholder="Name this route" oninput="window.lwShowSaveState?.()">
+   <div id="cloudEditMode" role="status"></div>
+   <button id="saveCloudButton" type="button" onclick="window.lwSaveCloud?.()">Save</button>
+   <button id="copyRouteButton" type="button" class="link" onclick="window.lwCopyRoute?.()">Save as a separate copy</button>
+  </div>
+  <div id="cloudActionFeedback" role="status" aria-live="polite"></div>
+  <h3 class="saved-head">Saved for the family</h3>
+  <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Loading…</div></div>
   <select id="cloudRouteSelect" aria-label="Selected family route" style="display:none"><option value="">My family routes</option></select>
-  <button class="secondary" id="refreshCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Refreshing list…';if(typeof window.lwRefreshCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwRefreshCloud();}).catch(function(e){x.textContent='Refresh error: '+(e&&e.message||e);});})()" style="width:100%;margin-top:7px">↻ Refresh list</button>
+  <button class="link" id="refreshCloudButton" type="button" onclick="window.lwRefreshCloud?.()">Refresh the list</button>
  </div>
  <div id="familyTools" style="display:none;margin-top:14px">
   <h3>Family & members</h3>
@@ -215,7 +220,7 @@ button.route-card-delete:disabled{opacity:.5}
  </div>
  <div id="suggestionTools" style="display:none;margin-top:16px">
   <h3>Family suggestions</h3>
-  <div class="note">Select a family route above to suggest new places or an alternative.</div>
+  <div class="note">An idea for the route that is open now.</div>
   <label for="suggestionTitle"><b>Your suggestion</b></label>
   <input id="suggestionTitle" placeholder="e.g. Add the Natural History Museum">
   <label for="suggestionMessage" style="display:block;margin-top:8px"><b>Why should it be added?</b></label>
@@ -260,7 +265,7 @@ button.route-card-delete:disabled{opacity:.5}
  <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Stop</b></label>
  <select id="lwWalkStopSelect" onchange="lwWalkSelect(Number(this.value))" style="width:100%;margin:5px 0 8px"></select>
  <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
- <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. The route must be saved to the family cloud first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
+ <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. Save the route in Library first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
 </div>
 </div></details>
 <details class="more" id="aroundRoute"><summary>Nearby places</summary><div class="more-body">
@@ -478,7 +483,7 @@ async function recommendBestStart(){
   apply.onclick=()=>{
    if(!sameActiveStops(remaining)){root.textContent='The stops have changed since this was calculated. Find the best starting point again.';return}
    stops=[...stops.filter(s=>!isAhead(s)),...recommended];save();
-   root.textContent='';routeActionMessage('Recommended order applied. '+finishText()+' Save changes to the family cloud to sync them.');
+   root.textContent='';routeActionMessage('Recommended order applied. '+finishText()+' Save the route in Library so your family sees it.');
   };
   card.append(heading,details,list,apply);root.appendChild(card);
   routeActionMessage('Found a short stop order. Check it below and apply it if it suits you.');
@@ -499,7 +504,7 @@ async function optimizeRoute(){
   if(!sameActiveStops(active))throw Error('The stops changed during the calculation. Try again.');
   const ordered=order.filter(i=>i<active.length).map(i=>active[i]);
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));stops=[...stops.filter(s=>!isAhead(s)),...ordered];save();
-  routeActionMessage('Stop order optimised. '+finishText()+' Check opening hours and tickets, then save changes to the family cloud.');
+  routeActionMessage('Stop order optimised. '+finishText()+' Check opening hours and tickets, then save the route in Library.');
  }catch(e){routeActionMessage(e.message||String(e))}
 }
 let routeMessageTimer=null;
@@ -641,7 +646,7 @@ function render(){
   if(openStop===s)el.append(...stopMenu(s,i));
   document.getElementById('stops').appendChild(el);
  });
- showMapsLink();lwWalkRefreshStops();
+ showMapsLink();lwWalkRefreshStops();window.lwShowSaveState?.();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
  refreshTimes();
@@ -762,7 +767,7 @@ async function lwFinishWalk(){
   lwWalkSession=null;lwWalkWatch=null;lwWalkStartedAt=null;lwWalkTimer=null;
   document.getElementById('lwWalkBadge').textContent='Finished';
   document.getElementById('lwWalkStart').disabled=false;
-  lwWalkSetGps('Recording stopped');lwWalkMessage('Walk finished. GPS track and visit check-ins saved to the family cloud.');
+  lwWalkSetGps('Recording stopped');lwWalkMessage('Walk finished. GPS track and visit check-ins saved for your family.');
   if(unsureStops().length)showPassed({scroll:true});
   lwWalkRefreshStops();
  }catch(e){b.disabled=false;lwWalkMessage('Could not finish session: '+(e.message||e));}
@@ -942,7 +947,7 @@ function applyAnswers(answers){
  passedChoices=new Map();
  if(!unsureStops().length)passed=null;
  save();showPassed();refreshTimes();
- if(changed.length)routeActionMessage('Answers saved. '+finishText()+(lwWalkSession?'':' Save changes to the family cloud to sync them.'));
+ if(changed.length)routeActionMessage('Answers saved. '+finishText()+(lwWalkSession?'':' Save the route in Library so your family sees it.'));
  // During a recorded walk marks go to the cloud at once, like other check-ins.
  if(lwWalkSession&&changed.length&&window.lwSaveStopProgress)window.lwSaveStopProgress(changed).catch(e=>lwWalkMessage('Answers are saved on this device but not in the cloud yet: '+(e.message||e)));
 }
@@ -1761,21 +1766,37 @@ window.lwToggleAccountMenu=(force)=>{
 document.addEventListener('click',event=>{
  if(!event.target.closest('#accountMenu')&&!event.target.closest('#menuToggle'))window.lwToggleAccountMenu(false);
 });
+// What the family sees is compared with what is on this device, so the screen can say it plainly.
+function routeSign(){
+ const text=v=>v==null?'':String(v),meta=savedMeta();
+ return JSON.stringify([meta.date||'',clock(meta.startTime),dayPlan.map(d=>[d.n,d.date||'',clock(d.startTime)]),stops.map(x=>[x.name,x.address,Number(x.lat),Number(x.lon),clock(x.arrivalTime),text(x.visitMinutes),text(x.openingHours),text(x.hoursSource),text(x.notes),!!x.visited,x.visited?'':text(x.skip),!!x.fixed,x.fixed?slackOf(x):'',x.day||''])]);
+}
+function markSaved(sign=routeSign()){localStorage.setItem('lw-saved-sign',JSON.stringify({id:cloudRouteId,sign}))}
+function hasUnsaved(){
+ if(!stops.length)return false;if(!cloudRouteId)return true;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('lw-saved-sign')||'null')}catch(e){}
+ if(saved?.id===cloudRouteId&&saved.sign==='opened'&&lwAppActivated){markSaved();saved={id:cloudRouteId,sign:routeSign()};}
+ const title=el('cloudRouteTitle').value.trim();
+ return saved?.id!==cloudRouteId||saved.sign!==routeSign()||(!!title&&title!==(savedMeta().title||''));
+}
+function openName(){return el('cloudRouteTitle').value.trim()||savedMeta().title||'This route'}
+let saving=false;
+function showSaveState(){
+ const unsaved=hasUnsaved(),button=el('saveCloudButton');
+ el('cloudEditMode').textContent=!stops.length?'This route is empty. Add stops on the Route screen.':!cloudRouteId?'Only on this device so far. Save it and your family can open it too.':unsaved?'You have changes your family does not see yet.':'Saved. Your family sees this version.';
+ button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':'Save for the family';
+ el('copyRouteButton').style.display=cloudRouteId&&stops.length?'':'none';
+}
+window.lwShowSaveState=showSaveState;
 function authUI(){
- el('authStatus').textContent=offline?'No connection. Showing the route saved on this device.':user?'Signed in: '+(user.email||'Google account')+(familyId?' · family space connected':''):'Sign in with Google to sync routes across devices.';
+ el('authStatus').textContent=offline?'No connection. Showing the route saved on this device.':user?'Signed in: '+(user.email||'Google account')+(familyId?'':''):'Sign in with Google to sync routes across devices.';
  el('googleSignIn').style.display=user?'none':'block';
  el('googleSignOut').style.display=user?'block':'none';
  el('familySetup').style.display=user&&!familyId&&familyChecked?'block':'none';
  el('cloudActions').style.display=user&&familyId?'block':'none';
- if(el('cloudEditMode')){
-  const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
-  if(cloudRouteId){
-   if(!el('cloudRouteTitle').value)el('cloudRouteTitle').value=meta.title||'';
-   el('cloudEditMode').textContent='Mode: editing “'+(meta.title||'selected route')+'»';
-  }else{
-   el('cloudEditMode').textContent='Mode: new route';
-  }
- }
+ el('newRouteButton').style.display=user&&familyId?'':'none';
+ if(cloudRouteId&&!el('cloudRouteTitle').value)el('cloudRouteTitle').value=savedMeta().title||'';
+ showSaveState();
  el('familyTools').style.display=user&&familyId?'block':'none';
  el('suggestionTools').style.display=user&&familyId?'block':'none';
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
@@ -1784,7 +1805,7 @@ async function loadFamily(){
  familyId=null;familyChecked=false;
  if(!user){authUI();return}
  const {data,error}=await db.from('family_members').select('family_id,role').eq('user_id',user.id).order('joined_at',{ascending:false}).limit(1);
- if(error){status('Could not check family space: '+error.message);authUI();return}
+ if(error){status('Could not load your family: '+error.message);authUI();return}
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;}
  authUI();
@@ -1816,17 +1837,18 @@ window.lwSignOut=async()=>{
 };
 window.lwCreateFamily=async()=>{
  const name=el('familyName').value.trim();
- if(!name){status('Enter a name for the family space.');return}
- el('createFamily').disabled=true;status('Creating family space…');
+ if(!name){status('Enter a name for your family.');return}
+ el('createFamily').disabled=true;status('Creating your family…');
  const {data,error}=await db.rpc('create_family',{p_name:name});
  el('createFamily').disabled=false;
- if(error){status('Could not create family space: '+error.message);return}
- familyId=data;authUI();status('Family space created. You can now save routes to the cloud.');
+ if(error){status('Could not create your family: '+error.message);return}
+ familyId=data;authUI();status('Done. You can now save routes and invite others.');
  await refreshCloud();
 };
-async function refreshCloud(){
- if(!familyId){status('Family space not found. Sign out and sign in again.');return}
- status('Refreshing family routes…');el('cloudActionFeedback').textContent='Refreshing list…';
+async function refreshCloud(note=''){
+ if(!familyId){status('Your family was not found. Sign out and sign in again.');return}
+ if(typeof note!=='string')note='';
+ const refresh=el('refreshCloudButton');refresh.disabled=true;refresh.textContent='Refreshing…';
  try{
   const {data,error}=await db.from('routes').select('id,title,city,travel_date,updated_at,owner_id').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(error)throw error;
@@ -1840,17 +1862,20 @@ async function refreshCloud(){
   if(!data||!data.length){
    select.add(new Option('No cloud routes yet',''));
    if(top)top.add(new Option('No saved routes yet',''));
-   cards.innerHTML='<div class="note">Your family library is empty. Create a route and save it to the cloud.</div>';
+   cards.innerHTML='<div class="note">Nothing saved yet. Save the open route above, or start a new one.</div>';
    if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Your family library is empty.';
-   status('Family cloud is available, but there are no routes yet.');el('cloudActionFeedback').textContent='Cloud is available, but there are no saved routes yet.'+goneNote;return;
+   status('');el('cloudActionFeedback').textContent=(note+goneNote).trim();showSaveState();return;
   }
   data.forEach(r=>{
    const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));if(top)top.add(new Option(label,r.id));
    const card=document.createElement('button');card.type='button';card.className='route-card';
    const title=document.createElement('div');title.className='route-card-title';title.textContent=r.title||'Untitled';
-   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('en-GB'):null].filter(Boolean).join(' · ')||'Family route';
-   const action=document.createElement('div');action.className='route-card-action';action.textContent='Open route →';
-   card.append(title,meta,action);card.onclick=()=>{select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
+   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('en-GB'):null].filter(Boolean).join(' · ');
+   const action=document.createElement('div');action.className='route-card-action';action.textContent=r.id===cloudRouteId?'Open now':'Open →';if(r.id===cloudRouteId)card.classList.add('open');
+   card.append(title,meta,action);card.onclick=()=>{
+    if(r.id===cloudRouteId){window.lwShowScreen('route');return}
+    if(hasUnsaved()&&!confirm('“'+openName()+'” has changes that are not saved. Open “'+(r.title||'Untitled')+'” and lose them?'))return;
+    select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
    const wrap=document.createElement('div');wrap.className='route-card-wrap';wrap.appendChild(card);
    if(r.owner_id===user?.id||['owner','admin'].includes(familyRole)){
     const del=document.createElement('button');del.type='button';del.className='route-card-delete';del.textContent='Delete';
@@ -1861,11 +1886,12 @@ async function refreshCloud(){
   });
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;if(top)top.value=cloudRouteId;}
   if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Saved routes: '+data.length+'.';
-  status('List refreshed. Family routes: '+data.length+'.');el('cloudActionFeedback').textContent='List refreshed. Routes: '+data.length+'.'+goneNote;
+  status('');el('cloudActionFeedback').textContent=(note+goneNote).trim();showSaveState();
   await lwLoadSuggestions();
- }catch(e){status('Could not refresh list: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Error: '+(e?.message||e);el('cloudActionFeedback').textContent='Refresh error: '+(e?.message||e);}
+ }catch(e){status('Could not refresh list: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Error: '+(e?.message||e);el('cloudActionFeedback').textContent='Could not load your routes: '+(e?.message||e);}
+ finally{refresh.disabled=false;refresh.textContent='Refresh the list';}
 }
-window.lwRefreshCloud=refreshCloud;
+window.lwRefreshCloud=()=>refreshCloud();
 // Soft delete: the route is hidden for the whole family, but its rows stay in the database.
 window.lwDeleteCloudRoute=async(id,title,button)=>{
  const feedback=el('cloudActionFeedback');
@@ -1985,28 +2011,25 @@ window.lwSaveCloud=async()=>{
  const button=el('saveCloudButton'), feedback=el('cloudActionFeedback');
  const stage=t=>{feedback.textContent=t;status(t);};
  try{
-  stage('Step 1/5: checking sign-in and family space…');
-  if(!user||!familyId)throw new Error('Sign in and connect a family space first.');
+  stage('');
+  if(!user||!familyId)throw new Error('sign in first');
   const stops=JSON.parse(localStorage.getItem('lw-stops')||'[]');
-  if(!stops.length)throw new Error('The current route has no stops.');
+  if(!stops.length)throw new Error('this route has no stops yet');
   const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
   const title=(el('cloudRouteTitle').value||meta.title||meta.city||'My route').trim();
   if(!title)throw new Error('Enter a route name.');
-  el('cloudRouteTitle').value=title;button.disabled=true;button.textContent='Saving…';
+  el('cloudRouteTitle').value=title;saving=true;button.disabled=true;button.textContent='Saving…';
   const payload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
   let routeId=cloudRouteId;
   if(routeId){
-   if(!confirm('Update existing route “'+title+'”? Its current cloud stop list will be replaced with the contents of the editor.')){stage('Save cancelled. The cloud route has not been changed.');return;}
-   stage('Step 2/5: updating route “'+title+'” in Supabase…');
+   if(!confirm('Save your changes to “'+title+'”? Everyone in your family will see them.')){stage('Not saved.');return;}
    const {owner_id,family_id,...editable}=payload;
    const upd=await db.from('routes').update(editable).eq('id',routeId);if(upd.error)throw upd.error;
-   stage('Step 3/5: clearing old stops…');
    /* Existing stops are replaced atomically by the authorised RPC below. */
   }else{
-   stage('Step 2/5: creating route in Supabase…');
    const ins=await db.rpc('create_family_route',{p_family_id:familyId,p_title:payload.title,p_city:payload.city,p_travel_date:payload.travel_date,p_start_time:payload.start_time,p_travel_mode:payload.travel_mode});if(ins.error)throw ins.error;routeId=ins.data;
   }
-  stage('Step 4/5: saving stops ('+stops.length+')…');
+  const sign=routeSign();
   // Stop IDs and actual visit timestamps are preserved by the incremental upsert RPC.
   const stopIds=await resolveStopIds(routeId,stops);
   const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',time_fixed:!!x.fixed,late_ok_minutes:Number.isFinite(Number(x.slack??10))?Number(x.slack??10):10,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
@@ -2014,11 +2037,11 @@ window.lwSaveCloud=async()=>{
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
   let daysNote='';
-  if(hasDays()||localStorage.getItem('lw-days-cleared')===routeId){try{await window.lwPersistDayPlan(daysForCloud());localStorage.removeItem('lw-days-cleared');if(hasDays())daysNote=' Days: '+dayPlan.length+'.';}catch(e){daysNote=' The split into days was not saved: '+(e?.message||e)+'.';}}
-  stage('Saved: '+title+'. Stops: '+rows.length+'.'+daysNote+' Refreshing list…');
-  await refreshCloud();
- }catch(err){const message='Save error: '+(err?.message||String(err));status(message);feedback.textContent=message;}
- finally{button.disabled=false;button.textContent='Save route to cloud';}
+  if(hasDays()||localStorage.getItem('lw-days-cleared')===routeId){try{await window.lwPersistDayPlan(daysForCloud());localStorage.removeItem('lw-days-cleared');}catch(e){daysNote=' The split into days was not saved: '+(e?.message||e)+'.';}}
+  localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),title}));markSaved(sign);
+  await refreshCloud('Saved: '+title+'.'+daysNote);
+ }catch(err){const message='Could not save: '+(err?.message||String(err))+'.';status(message);feedback.textContent=message;}
+ finally{saving=false;button.disabled=false;showSaveState();}
 };
 window.lwLoadCloud=async()=>{
  const id=el('cloudRouteSelect').value;
@@ -2048,19 +2071,28 @@ window.lwLoadCloud=async()=>{
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);
  el('cloudRouteTitle').value=route.title||'';
- el('cloudEditMode').textContent='Mode: editing “'+route.title+'»';
+ markSaved('opened');
  location.reload();
 };
 window.lwDetachCloudRoute=()=>{
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
  el('cloudRouteTitle').value='';
- el('cloudEditMode').textContent='Mode: new route. Saving will create a separate entry.';
+ showSaveState();
 };
-window.lwStartNewCloudRoute=()=>{
- window.lwDetachCloudRoute();
- const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');delete meta.title;localStorage.setItem('lw-route-meta',JSON.stringify(meta));
- el('cloudActionFeedback').textContent='New route is ready. Add or import stops, then save.';
- status('Creating a new family route.');
+// An empty route. The previous one stays in the list, and a last copy stays on this device.
+window.lwNewRoute=()=>{
+ if(lwWalkSession){alert('Finish the current walk first.');return}
+ if(hasUnsaved()&&!confirm('“'+openName()+'” has changes that are not saved. Start a new route and lose them?'))return;
+ localStorage.setItem('lw-previous-stops',JSON.stringify(stops));localStorage.setItem('lw-route-meta','{}');
+ stops=[];setDays([]);window.lwDetachCloudRoute();save();el('cloudActionFeedback').textContent='';
+ window.lwShowScreen('route');routeActionMessage('New route. Tap “＋ Add” for the first stop, or plan it on the Create screen.');
+};
+window.lwCopyRoute=async()=>{
+ const id=cloudRouteId,title=openName();if(!id||lwWalkSession)return;
+ cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');el('cloudRouteTitle').value=title+' (copy)';
+ await window.lwSaveCloud();
+ // Not saved: the original stays open.
+ if(!cloudRouteId){cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);el('cloudRouteTitle').value=title;showSaveState();}
 };
 let applyingSession=false;
 // Opens the app with the locally saved route when the session cannot be checked.
@@ -2069,7 +2101,7 @@ function openOffline(){
  document.body.classList.add('authenticated');
  el('loginGoogle').disabled=true;
  window.lwActivateApp();authUI();
- status('No connection. Your family cloud will load when you are back online.');
+ status('No connection. Your saved routes will load when you are back online.');
 }
 async function applySession(session){
  if(applyingSession)return;
@@ -2144,7 +2176,7 @@ window.lwGetOpenVisit=async(sessionId)=>{
  if(se)throw se;return {id:data[0].stop_id,position:stop.position,arrived_at:data[0].arrived_at};
 };
 window.lwCreateTrackSession=async()=>{
- if(!user||!cloudRouteId)throw new Error('Sign in and save the current route to the family cloud first.');
+ if(!user||!cloudRouteId)throw new Error('Sign in and save the route in Library first.');
  const {data,error}=await db.from('route_track_sessions').insert({route_id:cloudRouteId,user_id:user.id,source:'gps'}).select('id').single();
  if(error)throw error;
  return data.id;
@@ -2189,7 +2221,7 @@ window.lwFinishTrackSession=async(sessionId)=>{
 };
 
 window.lwPersistDayPlan=async(days)=>{
- if(!user||!cloudRouteId)throw new Error('Save the trip to the family cloud first.');
+ if(!user||!cloudRouteId)throw new Error('Save the route in Library first.');
  const stopIds=await resolveStopIds(cloudRouteId,stops);
  if(days.some(day=>day.stopIndexes.some(idx=>!stopIds[idx])))throw new Error('Save your route changes first, then save the plan.');
  const payload=days.map(day=>({
@@ -2249,7 +2281,7 @@ setTimeout(()=>{
   if(left)screens.route.appendChild(left);
   if(right){
    const children=Array.from(right.children);
-   const cloudHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Family cloud'));
+   const cloudHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('My routes'));
    const cloud=right.querySelector('#cloudPanel');
    if(cloudHeading)screens.library.appendChild(cloudHeading);
    if(cloud)screens.library.appendChild(cloud);
@@ -2297,7 +2329,7 @@ setTimeout(()=>{
  const host=document.querySelector('#screen-create .planner');
  if(!host||document.getElementById('lwTripPlanner'))return;
  const box=document.createElement('div');box.id='lwTripPlanner';box.className='planner';
- box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Multi-day trip</div><p class="note" style="margin:4px 0 8px">Add all places to one route and choose the number of days. The app will group stops by area and estimate each day&#39;s workload. You can save the plan to the family cloud.</p><div class="row"><div><label for="lwTripDayCount">Days</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Hours per day</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Day starts</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">First day date</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Distribute places across days</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwUseDays" type="button" style="display:none;width:100%;margin-top:8px">Use this plan</button><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Save plan to family cloud</button>';
+ box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Multi-day trip</div><p class="note" style="margin:4px 0 8px">Add all places to one route and choose the number of days. The app will group stops by area and estimate each day&#39;s workload. Tap “Use this plan” to see the days on the Route screen.</p><div class="row"><div><label for="lwTripDayCount">Days</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Hours per day</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Day starts</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">First day date</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Distribute places across days</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwUseDays" type="button" style="display:none;width:100%;margin-top:8px">Use this plan</button><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Save the days for the family</button>';
  host.insertAdjacentElement('afterend',box);
  let plan=[];
  const $=id=>document.getElementById(id);
@@ -2360,7 +2392,7 @@ setTimeout(()=>{
   sync();$('lwSaveDays').style.display=$('lwUseDays').style.display='block';$('lwTripFeedback').textContent='Draft plan ready. Stops are grouped by geography and estimated visit duration; opening hours have not been checked by AI.';
  }
  $('lwMakeDays').addEventListener('click',makePlan);$('lwUseDays').addEventListener('click',usePlan);
- $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Saving…';try{if(!window.lwPersistDayPlan)throw Error('Cloud module is not ready yet.');sync();await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='Day-by-day plan saved to the family cloud.';}catch(e){$('lwTripFeedback').textContent='Could not save: '+(e.message||e);}finally{b.disabled=false;b.textContent='Save plan to family cloud';}});
+ $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Saving…';try{if(!window.lwPersistDayPlan)throw Error('Cloud module is not ready yet.');sync();await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='Days saved. Your family can see them.';}catch(e){$('lwTripFeedback').textContent='Could not save: '+(e.message||e);}finally{b.disabled=false;b.textContent='Save the days for the family';}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
