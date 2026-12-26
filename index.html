@@ -1082,7 +1082,7 @@ async function applySession(session){
  }
  applyingSession=false;
 }
-db.auth.onAuthStateChange((_event,session)=>{void applySession(session)});
+db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{void applySession(session).catch(error=>{console.error('Session handling failed:',error);loginStatus('Could not finish signing in: '+(error?.message||String(error)));});},0);});
 
 
 window.lwFindActiveTrackSession=async()=>{
