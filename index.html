@@ -1116,7 +1116,19 @@ window.lwPersistDayPlan=async(days)=>{
  return true;
 };
 const inviteToken=new URLSearchParams(window.location.search).get('invite');
-const {data:{session},error:sessionError}=await db.auth.getSession();
+let authResult;
+try{
+ authResult=await Promise.race([
+  db.auth.getSession(),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error('Проверка Google-сессии заняла слишком много времени. Проверь интернет и нажми «Обновить».')),12000))
+ ]);
+}catch(authError){
+ loginStatus('Не удалось проверить авторизацию: '+authError.message);
+ const signIn=el('googleSignIn');if(signIn)signIn.style.display='block';
+ const button=el('loginGoogle');if(button)button.disabled=false;
+ throw authError;
+}
+const {data:{session},error:sessionError}=authResult;
 if(sessionError)loginStatus('Не удалось проверить сессию: '+sessionError.message);
 await applySession(session);
 </script>
