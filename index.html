@@ -244,8 +244,9 @@ function importRoute(){
   });
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
   stops=next;
-  cloudRouteId=null;
-  localStorage.removeItem('lw-cloud-route-id');
+  // The cloud module keeps its own copy of the route id, so it must be told to detach.
+  if(typeof window.lwDetachCloudRoute==='function')window.lwDetachCloudRoute();
+  else localStorage.removeItem('lw-cloud-route-id');
   localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'My route',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
   save();plannerMessage('Route imported: '+(data.title||data.city||'My route')+'. You can restore the previous route using the button above.');
  }catch(e){plannerMessage('Import failed: '+e.message)}
@@ -436,10 +437,17 @@ async function searchAlongRoute(){
  finally{button.disabled=false;button.textContent='Search along route';}
 }
 function lwPlaceOpenAt(place,date){
- const periods=place.regularOpeningHours?.periods;if(!Array.isArray(periods)||!periods.length)return null;
- const day=date.getDay(),hhmm=String(date.getHours()).padStart(2,'0')+String(date.getMinutes()).padStart(2,'0');
- for(const period of periods){const open=period.open,close=period.close;if(!open||open.day==null||!open.time)continue;const openDay=Number(open.day),openTime=String(open.time).padStart(4,'0');if(openDay===day&&hhmm>=openTime){if(!close||close.day==null||!close.time)return true;const closeDay=Number(close.day),closeTime=String(close.time).padStart(4,'0');if(closeDay===day&&hhmm<closeTime)return true;if(closeDay!==day)return true;}if(close&&Number(close.day)===day&&close.time&&hhmm<String(close.time).padStart(4,'0')){const previous=(day+6)%7;if(openDay===previous)return true;}}
- return false;
+ // Places API (New) periods use {day,hour,minute}. currentOpeningHours includes holiday hours.
+ const periods=(place.currentOpeningHours||place.regularOpeningHours)?.periods;
+ if(!Array.isArray(periods))return null;
+ const week=7*1440,at=p=>(Number(p.day)||0)*1440+(Number(p.hour)||0)*60+(Number(p.minute)||0);
+ const now=date.getDay()*1440+date.getHours()*60+date.getMinutes();
+ return periods.some(({open,close})=>{
+  if(!open)return false;
+  if(!close)return true; // open 24 hours
+  const from=at(open);let to=at(close);if(to<=from)to+=week;
+  return (now>=from&&now<to)||(now+week>=from&&now+week<to);
+ });
 }
 function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dn/2)**2))}
 
@@ -795,7 +803,7 @@ function authUI(){
 async function loadFamily(){
  familyId=null;
  if(!user){authUI();return}
- const {data,error}=await db.from('family_members').select('family_id,role').eq('user_id',user.id).limit(1);
+ const {data,error}=await db.from('family_members').select('family_id,role').eq('user_id',user.id).order('joined_at',{ascending:false}).limit(1);
  if(error){status('Could not check family space: '+error.message);authUI();return}
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;}
  authUI();
@@ -998,6 +1006,23 @@ window.lwImportLegacyRoutes=async()=>{
  finally{button.disabled=false;button.textContent='Import existing routes into family library';}
 };
 
+// Match local stops to the rows already saved for this route. Ids from another route or
+// deleted rows are dropped; stops saved without a reload are matched by name and address.
+async function resolveStopIds(routeId,list){
+ const {data,error}=await db.from('route_stops').select('id,name,address').eq('route_id',routeId).order('position');
+ if(error)throw error;
+ const free=new Map((data||[]).map(row=>[row.id,row])),clean=v=>String(v||'').trim();
+ const ids=list.map(x=>x.id&&free.delete(x.id)?x.id:null);
+ list.forEach((x,i)=>{
+  if(ids[i])return;
+  for(const [id,row] of free){if(clean(row.name)===clean(x.name)&&clean(row.address)===clean(x.address)){ids[i]=id;free.delete(id);break;}}
+ });
+ return ids;
+}
+function storeStopIds(saved,ids){
+ saved.forEach((x,i)=>{const current=stops[i];if(current&&ids[i]&&current.name===x.name&&current.address===x.address)current.id=ids[i];});
+ localStorage.setItem('lw-stops',JSON.stringify(stops));
+}
 window.lwSaveCloud=async()=>{
  const button=el('saveCloudButton'), feedback=el('cloudActionFeedback');
  const stage=t=>{feedback.textContent=t;status(t);};
@@ -1025,9 +1050,11 @@ window.lwSaveCloud=async()=>{
   }
   stage('Step 4/5: saving stops ('+stops.length+')…');
   // Stop IDs and actual visit timestamps are preserved by the incremental upsert RPC.
-  const rows=stops.map((x,i)=>({id:x.id||null,route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
+  const stopIds=await resolveStopIds(routeId,stops);
+  const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
   const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
+  try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
   stage('Saved: '+title+'. Stops: '+rows.length+'. Refreshing list…');
   await refreshCloud();
  }catch(err){const message='Save error: '+(err?.message||String(err));status(message);feedback.textContent=message;}
@@ -1051,11 +1078,14 @@ window.lwLoadCloud=async()=>{
  el('cloudEditMode').textContent='Mode: editing “'+route.title+'»';
  location.reload();
 };
-window.lwStartNewCloudRoute=()=>{
+window.lwDetachCloudRoute=()=>{
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
- const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');delete meta.title;localStorage.setItem('lw-route-meta',JSON.stringify(meta));
  el('cloudRouteTitle').value='';
  el('cloudEditMode').textContent='Mode: new route. Saving will create a separate entry.';
+};
+window.lwStartNewCloudRoute=()=>{
+ window.lwDetachCloudRoute();
+ const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');delete meta.title;localStorage.setItem('lw-route-meta',JSON.stringify(meta));
  el('cloudActionFeedback').textContent='New route is ready. Add or import stops, then save.';
  status('Creating a new family route.');
 };
@@ -1063,13 +1093,16 @@ let applyingSession=false;
 async function applySession(session){
  if(applyingSession)return;
  applyingSession=true;
+ let inviteError='';
  try{
   user=session?.user||null;
   if(user&&inviteToken&&!window.lwInviteConsumed){
    window.lwInviteConsumed=true;
    const {data:joined,error:joinError}=await db.rpc('accept_family_invite',{p_token:inviteToken});
-   if(joinError){loginStatus('Could not accept invitation: '+joinError.message);}
-   else{familyId=joined;history.replaceState({},'',window.location.origin+window.location.pathname);}
+   if(joinError)inviteError='Could not accept invitation: '+joinError.message;
+   else familyId=joined;
+   // Keep the token only when the server was not reached, so it can be retried.
+   if(!joinError||joinError.code){localStorage.removeItem('lw-pending-invite');history.replaceState({},'',window.location.origin+window.location.pathname);}
   }
   document.body.classList.toggle('authenticated',!!user);
   el('loginGoogle').disabled=!!user;
@@ -1079,10 +1112,11 @@ async function applySession(session){
    await loadFamily();
    if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
    loginStatus('Signed in.');
+   if(inviteError)alert(inviteError);
   }else{
    familyId=null;
    authUI();
-   loginStatus('Sign in with Google to use London Walks.');
+   loginStatus(inviteToken&&!window.lwInviteConsumed?'You have a family invitation. Sign in with the Google account it was sent to.':'Sign in with Google to use London Walks.');
   }
  }catch(error){
   console.error('London Walks session setup failed:',error);
@@ -1169,7 +1203,10 @@ window.lwPersistDayPlan=async(days)=>{
  if(error)throw error;
  return data===true;
 };
-const inviteToken=new URLSearchParams(window.location.search).get('invite');
+// Google returns to a fixed URL without ?invite, so keep the token until it is used.
+const urlInvite=new URLSearchParams(window.location.search).get('invite');
+if(urlInvite)localStorage.setItem('lw-pending-invite',urlInvite);
+const inviteToken=urlInvite||localStorage.getItem('lw-pending-invite');
 let authResult;
 try{
  authResult=await Promise.race([
