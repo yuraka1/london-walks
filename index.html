@@ -915,6 +915,24 @@ async function applySession(session){
  applyingSession=false;
 }
 db.auth.onAuthStateChange((_event,session)=>{void applySession(session)});
+
+window.lwPersistDayPlan=async(days)=>{
+ if(!user||!cloudRouteId)throw new Error('Сначала сохрани поездку в семейное облако.');
+ const {data:routeStops,error:loadError}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
+ if(loadError)throw loadError;
+ const {error:deleteError}=await db.from('route_days').delete().eq('route_id',cloudRouteId);
+ if(deleteError)throw deleteError;
+ for(const day of days){
+  const {data:dayRow,error:dayError}=await db.from('route_days').insert({
+   route_id:cloudRouteId,day_number:day.dayNumber,travel_date:day.date||null,title:day.title||('День '+day.dayNumber),
+   start_time:day.startTime||'10:00',end_time:day.endTime||'18:00',time_budget_minutes:day.timeBudgetMinutes||480
+  }).select('id').single();
+  if(dayError)throw dayError;
+  const rows=day.stopIndexes.map((idx,position)=>({day_id:dayRow.id,stop_id:routeStops[idx]?.id,position,planned_arrival:day.arrivals?.[position]||null,status:'planned'})).filter(x=>x.stop_id);
+  if(rows.length){const {error}=await db.from('route_day_stops').insert(rows);if(error)throw error;}
+ }
+ return true;
+};
 const inviteToken=new URLSearchParams(window.location.search).get('invite');
 const {data:{session},error:sessionError}=await db.auth.getSession();
 if(sessionError)loginStatus('Не удалось проверить сессию: '+sessionError.message);
@@ -973,4 +991,49 @@ await applySession(session);
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScreens,{once:true});else moveScreens();
 })();
+
+<script>
+(function(){
+ const css=document.createElement('style');css.textContent='#lwTripPlanner{margin-top:14px}#lwTripDays .planner{margin:10px 0}#lwTripDays ol{padding-left:22px}#lwTripDays li{margin:6px 0}.lw-trip-meta{font-size:12px;color:var(--muted);margin-top:5px}';document.head.appendChild(css);
+ const host=document.querySelector('#screen-create .planner');
+ if(!host||document.getElementById('lwTripPlanner'))return;
+ const box=document.createElement('div');box.id='lwTripPlanner';box.className='planner';
+ box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Многодневная поездка</div><p class="note" style="margin:4px 0 8px">Собери все места в одном маршруте, укажи число дней - приложение распределит остановки по районам и оценит нагрузку каждого дня. План можно сохранить в семейное облако.</p><div class="row"><div><label for="lwTripDayCount">Дней</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Часов в день</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Начало дня</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">Дата первого дня</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Распределить места по дням</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Сохранить план в семейное облако</button>';
+ host.insertAdjacentElement('afterend',box);
+ let plan=[];
+ const $=id=>document.getElementById(id);
+ const distance=(a,b)=>{const R=6371,p=Math.PI/180,d1=(b.lat-a.lat)*p,d2=(b.lon-a.lon)*p;return 2*R*Math.asin(Math.sqrt(Math.sin(d1/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(d2/2)**2));};
+ function makePlan(){
+  const places=stops.map((s,i)=>({...s,_i:i})).filter(s=>!s.visited);
+  if(!places.length){$('lwTripFeedback').textContent='Добавь остановки в общий список сначала.';return}
+  const count=Math.max(1,Math.min(14,Number($('lwTripDayCount').value)||1)),hours=Math.max(2,Math.min(12,Number($('lwTripHours').value)||7));
+  const start=$('lwTripStart').value||'10:00',date=$('lwTripDate').value||'';
+  const groups=Array.from({length:Math.min(count,places.length)},()=>[]);
+  // Seed geographically separated groups, then assign each remaining place to the nearest group with spare capacity.
+  const seeds=[places[0]];
+  while(seeds.length<groups.length){let best=null,bestD=-1;for(const p of places){if(seeds.includes(p))continue;const d=Math.min(...seeds.map(x=>distance(p,x)));if(d>bestD){best=p;bestD=d;}}seeds.push(best);}
+  seeds.forEach((p,i)=>groups[i].push(p));
+  const capacity=Math.ceil(places.length/groups.length);
+  for(const p of places){if(seeds.includes(p))continue;let best=0,score=Infinity;groups.forEach((g,i)=>{if(g.length>=capacity)return;const d=Math.min(...g.map(x=>distance(p,x)));const adjusted=d+g.length*.35;if(adjusted<score){score=adjusted;best=i;}});groups[best].push(p);}
+  plan=groups.map((g,i)=>{
+   const ordered=[g.shift()];while(g.length){let bi=0,bd=Infinity;g.forEach((p,j)=>{const d=distance(ordered[ordered.length-1],p);if(d<bd){bd=d;bi=j;}});ordered.push(g.splice(bi,1)[0]);}
+   const stopIndexes=ordered.map(p=>p._i),walkKm=ordered.slice(1).reduce((n,p,j)=>n+distance(ordered[j],p),0);
+   const visits=ordered.reduce((n,p)=>n+(Number(p.visitMinutes)||45),0),walkMin=walkKm/4.5*60,total=visits+walkMin;
+   return {dayNumber:i+1,date:date?new Date(new Date(date+'T12:00:00').getTime()+i*86400000).toISOString().slice(0,10):'',title:'День '+(i+1),startTime:start,endTime:'',timeBudgetMinutes:hours*60,stopIndexes,places:ordered,walkKm,visits,walkMin,total};
+  });
+  const root=$('lwTripDays');root.innerHTML='';
+  plan.forEach(day=>{
+   const card=document.createElement('div');card.className='planner';
+   const h=document.createElement('b');h.textContent=day.title+(day.date?' · '+day.date:'');
+   const meta=document.createElement('div');meta.className='lw-trip-meta';meta.textContent=day.places.length+' мест · '+day.walkKm.toFixed(1)+' км между остановками · '+Math.round(day.visits)+' мин на местах · около '+(day.total/60).toFixed(1)+' ч всего';
+   const list=document.createElement('ol');day.places.forEach(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(p.priority==='must'?'обязательно':p.priority==='optional'?'если останется время':'желательно');list.appendChild(li);});
+   const warn=document.createElement('div');warn.className='lw-trip-meta';warn.textContent=day.total>day.timeBudgetMinutes?'Внимание: день превышает заданный лимит. Сократи список или увеличь время.':'Оценка укладывается в заданный лимит. Часы работы ещё нужно проверить на выбранную дату.';
+   card.append(h,meta,list,warn);root.append(card);
+  });
+  $('lwSaveDays').style.display='block';$('lwTripFeedback').textContent='Черновой план готов. Распределение основано на географии и примерном времени посещения, не на AI-проверке часов работы.';
+ }
+ $('lwMakeDays').addEventListener('click',makePlan);
+ $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Сохраняю…';try{if(!window.lwPersistDayPlan)throw Error('Облачный модуль ещё не готов.');await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='План по дням сохранён в семейном облаке.';}catch(e){$('lwTripFeedback').textContent='Не удалось сохранить: '+(e.message||e);}finally{b.disabled=false;b.textContent='Сохранить план в семейное облако';}});
+})();
+</script>
 </script></body></html>
