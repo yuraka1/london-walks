@@ -804,7 +804,7 @@ window.lwSignIn=async()=>{
  try{
   loginStatus('Connecting to Google…');
   if(button)button.disabled=true;
-  const redirectTo=window.location.origin+window.location.pathname;
+  const redirectTo='https://yuraka1.github.io/london-walks/';
   const {data,error}=await db.auth.signInWithOAuth({
    provider:'google',
    options:{redirectTo,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}
