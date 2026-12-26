@@ -1134,6 +1134,18 @@ if(sessionError)loginStatus('Could not check session: '+sessionError.message);
 await applySession(session);
 </script>
 <script>
+setTimeout(()=>{
+ const status=document.getElementById('loginStatus');
+ const button=document.getElementById('loginGoogle');
+ if(status&&status.textContent==='Checking sign-in…'){
+  status.textContent='The app could not finish connecting to the sign-in service. Check your connection, then refresh the page. If this keeps happening, the sign-in service may be blocked by your browser or network.';
+  const signIn=document.getElementById('googleSignIn');
+  if(signIn)signIn.style.display='block';
+  if(button&&typeof window.lwSignIn==='function')button.disabled=false;
+ }
+},15000);
+</script>
+<script>
 (function(){
  function moveScreens(){
   const screens={route:document.getElementById('screen-route'),library:document.getElementById('screen-library'),create:document.getElementById('screen-create'),family:document.getElementById('screen-family')};
