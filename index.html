@@ -17,6 +17,7 @@ main{max-width:900px;margin:auto;padding:14px}
 .section{display:flex;align-items:center;justify-content:space-between;margin:19px 2px 10px}.section h2{font-size:17px;margin:0}
 button{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:white;font-weight:600;font-size:13px}
 button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4}
 button.danger{background:#f8e9e6;color:#963b2b}
 .stop{display:flex;gap:11px;align-items:center;background:white;border:1px solid var(--line);border-radius:15px;padding:12px;margin:8px 0}
 .num{width:28px;height:28px;border-radius:50%;background:#e8f0ec;color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
@@ -130,12 +131,12 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Recalculate after making changes, or start navigation from your current location.</div>
  <div class="planner" id="liveWalkPanel" style="margin-top:10px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · actual walk</b><span id="lwWalkBadge" class="pill">Not started</span></div>
- <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS inactive</span></div>
+ <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 km</span><span class="pill" id="lwWalkGps">GPS off</span></div>
  <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Start walk</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Finish</button></div>
  <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Stop</b></label>
- <select id="lwWalkStopSelect" style="width:100%;margin:5px 0 8px"></select>
+ <select id="lwWalkStopSelect" onchange="lwWalkSelect(Number(this.value))" style="width:100%;margin:5px 0 8px"></select>
  <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>I'm here</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Continue</button></div>
- <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Save the route to the family cloud, then start your walk. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
+ <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Tap “Start walk” to turn GPS on. The route must be saved to the family cloud first. GPS tracking may pause when the screen is off, but arrival and departure check-ins will still be saved.</div>
 </div>
  <div class="row" style="margin-top:8px">
   <button class="secondary" type="button" onclick="compareTransport()">🚇 Compare transport</button>
@@ -547,21 +548,27 @@ function render(){
   const bs=el.querySelectorAll('button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>editStop(i);bs[2].onclick=()=>move(i,-1);bs[3].onclick=()=>move(i,1);bs[4].onclick=()=>removeStop(i);
   document.getElementById('stops').appendChild(el);
  });
+ lwWalkRefreshStops();
 }
 
 
+let lwWalkSelectedStop=null;
 let lwWalkSession=null,lwWalkWatch=null,lwWalkStartedAt=null,lwWalkDistanceM=0,lwWalkLastPoint=null,lwWalkLastWrite=0,lwWalkLastNearNotice='',lwWalkTimer=null;
 function lwWalkMessage(t){const e=document.getElementById('lwWalkStatus');if(e)e.textContent=t;}
 function lwWalkSelectedIndex(){return Number(document.getElementById('lwWalkStopSelect')?.value||0);}
 function lwWalkRefreshStops(){
  const sel=document.getElementById('lwWalkStopSelect');if(!sel)return;
- const previous=sel.value;sel.innerHTML='';
+ // Keep the chosen stop when the order changes; otherwise suggest the next unvisited one.
+ let chosen=stops.indexOf(lwWalkSelectedStop);
+ if(chosen<0)chosen=Math.max(0,stops.findIndex(s=>!s.visited));
+ sel.innerHTML='';
  stops.forEach((st,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(st.visited?'✓ ':'')+(i+1)+'. '+st.name;sel.appendChild(o);});
- if(previous&&Number(previous)<stops.length)sel.value=previous;
+ if(stops.length)lwWalkSelect(chosen);
  const active=!!lwWalkSession;
  document.getElementById('lwWalkArrive').disabled=!active||!stops.length;
  document.getElementById('lwWalkLeave').disabled=!active||!stops.length;
 }
+function lwWalkSelect(i){const sel=document.getElementById('lwWalkStopSelect');if(sel)sel.value=String(i);lwWalkSelectedStop=stops[i]||null;}
 function lwWalkSetGps(t){const e=document.getElementById('lwWalkGps');if(e)e.textContent=t;}
 function lwAttachWalkGps(){
  if(!navigator.geolocation){lwWalkSetGps('GPS unavailable');lwWalkMessage('Geolocation is unavailable. Arrival and departure check-ins can be made manually.');return;}
@@ -578,7 +585,7 @@ function lwAttachWalkGps(){
   let nearest=null,nearestD=Infinity;
   stops.forEach((st,i)=>{if(st.visited)return;const d=haversine(point.lat,point.lon,st.lat,st.lon);if(d<nearestD){nearestD=d;nearest=i;}});
   if(nearest!==null&&nearestD<=75&&lwWalkLastNearNotice!==String(nearest)){
-   lwWalkLastNearNotice=String(nearest);const sel=document.getElementById('lwWalkStopSelect');if(sel)sel.value=String(nearest);
+   lwWalkLastNearNotice=String(nearest);lwWalkSelect(nearest);
    lwWalkMessage('You seem to be near “'+stops[nearest].name+'» ('+Math.round(nearestD)+' m). Confirm your arrival using the “I\'m here” button.');
   }
  },err=>{lwWalkSetGps('GPS unavailable');lwWalkMessage('Could not get GPS: '+err.message+'. You can continue manually; visit check-ins will still be saved.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
@@ -607,7 +614,7 @@ async function lwRestoreActiveWalk(){
   document.getElementById('lwWalkFinish').disabled=false;document.getElementById('lwWalkStart').disabled=true;
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();lwAttachWalkGps();
   const pending=await window.lwGetOpenVisit(active.id);
-  if(pending){const idx=stops.findIndex((_,i)=>String(i)===String(pending.position));if(idx>=0)document.getElementById('lwWalkStopSelect').value=String(idx);}
+  if(pending){const byId=stops.findIndex(s=>s.id===pending.id),idx=byId>=0?byId:Number(pending.position);if(stops[idx])lwWalkSelect(idx);}
   lwWalkMessage('An unfinished walk from '+new Date(lwWalkStartedAt).toLocaleString('en-GB')+'. Session restored. GPS track data may be missing for periods when the app was closed or suspended.');
  }catch(e){lwWalkMessage('Could not restore walk: '+(e.message||e));}
 }
@@ -645,7 +652,7 @@ async function lwWalkLeave(){
   await window.lwRecordVisit(lwWalkSession,i,'depart',lwWalkLastPoint);
   st.visited=true;st.actualDepartureAt=new Date().toISOString();save();lwWalkRefreshStops();
   const next=stops.findIndex(x=>!x.visited);
-  if(next>=0)document.getElementById('lwWalkStopSelect').value=String(next);
+  if(next>=0)lwWalkSelect(next);
   lwWalkMessage('Visit saved: '+st.name+'. '+(next>=0?'Next stop: '+stops[next].name:'All stops visited!'));
  }catch(e){lwWalkMessage('Could not record departure: '+(e.message||e));}
 }
@@ -1227,7 +1234,7 @@ window.lwGetOpenVisit=async(sessionId)=>{
  if(error)throw error;
  if(!data?.length)return null;
  const {data:stop,error:se}=await db.from('route_stops').select('position').eq('id',data[0].stop_id).single();
- if(se)throw se;return {position:stop.position,arrived_at:data[0].arrived_at};
+ if(se)throw se;return {id:data[0].stop_id,position:stop.position,arrived_at:data[0].arrived_at};
 };
 window.lwCreateTrackSession=async()=>{
  if(!user||!cloudRouteId)throw new Error('Sign in and save the current route to the family cloud first.');
@@ -1241,9 +1248,10 @@ window.lwSaveTrackPoint=async(sessionId,p)=>{
 };
 window.lwRecordVisit=async(sessionId,index,action,p)=>{
  if(!cloudRouteId)throw new Error('No cloud route selected.');
- const {data:rs,error:re}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
+ const {data:rs,error:re}=await db.from('route_stops').select('id,name,address').eq('route_id',cloudRouteId).order('position');
  if(re)throw re;
- const stop=rs?.[index];if(!stop)throw new Error('Stop not found in the cloud route. Save your route changes first.');
+ // Matched by identity, not by position: the order here may differ from the saved one.
+ const local=stops[index],stop=(rs||[]).find(x=>x.id===local?.id)||(rs||[]).find(x=>x.name===local?.name&&x.address===local?.address);if(!stop)throw new Error('Stop not found in the cloud route. Save your route changes first.');
  const now=new Date().toISOString();
  if(action==='arrive'){
   const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false}).eq('id',stop.id);
