@@ -1061,28 +1061,45 @@ let applyingSession=false;
 async function applySession(session){
  if(applyingSession)return;
  applyingSession=true;
- user=session?.user||null;
- if(user&&inviteToken&&!window.lwInviteConsumed){
-  window.lwInviteConsumed=true;
-  const {data:joined,error:joinError}=await db.rpc('accept_family_invite',{p_token:inviteToken});
-  if(joinError){loginStatus('Could not accept invitation: '+joinError.message);}
-  else{familyId=joined;history.replaceState({},'',window.location.origin+window.location.pathname);}
+ try{
+  user=session?.user||null;
+  if(user&&inviteToken&&!window.lwInviteConsumed){
+   window.lwInviteConsumed=true;
+   const {data:joined,error:joinError}=await db.rpc('accept_family_invite',{p_token:inviteToken});
+   if(joinError){loginStatus('Could not accept invitation: '+joinError.message);}
+   else{familyId=joined;history.replaceState({},'',window.location.origin+window.location.pathname);}
+  }
+  document.body.classList.toggle('authenticated',!!user);
+  el('loginGoogle').disabled=!!user;
+  if(user){
+   loginStatus('Signed in. Loading the app…');
+   window.lwActivateApp();
+   await loadFamily();
+   if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
+   loginStatus('Signed in.');
+  }else{
+   familyId=null;
+   authUI();
+   loginStatus('Sign in with Google to use London Walks.');
+  }
+ }catch(error){
+  console.error('London Walks session setup failed:',error);
+  if(user){
+   document.body.classList.add('authenticated');
+   window.lwActivateApp();
+   loginStatus('Signed in, but data could not be loaded: '+(error?.message||String(error)));
+  }else{
+   loginStatus('Could not finish signing in: '+(error?.message||String(error)));
+  }
+ }finally{
+  applyingSession=false;
  }
- document.body.classList.toggle('authenticated',!!user);
- el('loginGoogle').disabled=!!user;
- if(user){
-  loginStatus('Signed in. Loading the app…');
-  window.lwActivateApp();
-  await loadFamily();
-  if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
- }else{
-  familyId=null;
-  authUI();
-  loginStatus('Sign in with Google to use London Walks.');
- }
- applyingSession=false;
 }
-db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{void applySession(session).catch(error=>{console.error('Session handling failed:',error);loginStatus('Could not finish signing in: '+(error?.message||String(error)));});},0);});
+db.auth.onAuthStateChange((_event,session)=>{
+ setTimeout(()=>{
+  void applySession(session);
+ },0);
+});
 
 
 window.lwFindActiveTrackSession=async()=>{
