@@ -1035,7 +1035,8 @@ async function applySession(session){
  if(user){
   loginStatus('Вход выполнен. Загружаем приложение…');
   window.lwActivateApp();
-  await loadFamily();\n  if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
+  await loadFamily();
+  if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
  }else{
   familyId=null;
   authUI();
