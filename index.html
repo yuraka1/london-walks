@@ -1025,7 +1025,7 @@ window.lwSaveCloud=async()=>{
   }
   stage('Step 4/5: saving stops ('+stops.length+')…');
   // Stop IDs and actual visit timestamps are preserved by the incremental upsert RPC.
-  const rows=stops.map((x,i)=>({id:x.id||null,route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited}));
+  const rows=stops.map((x,i)=>({id:x.id||null,route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
   const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   stage('Saved: '+title+'. Stops: '+rows.length+'. Refreshing list…');
