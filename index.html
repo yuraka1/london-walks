@@ -351,10 +351,10 @@ function copyTripPrompt(){
  const brief=document.getElementById('tripRequest').value.trim();
  if(!brief){plannerMessage('First describe the route you want.');return}
  const prompt=`Plan an optimised walking route. My preferences: ${brief}
-Use current sources to verify opening hours and availability for each place on the specified date and time. Include source links and the time checked. Exclude closed places; account for visit duration, lunch and breaks, real distances and walking times. Optimise the stop order while preserving the specified start and finish. Clearly flag unverified opening hours or tickets; never invent details.
+Use current sources to verify opening hours and availability for each place on the specified date and time. Include source links and the time checked. Exclude closed places; account for visit duration, lunch and breaks, real distances and walking times. Optimise the stop order while preserving the specified start and finish. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If the date is close enough for a forecast, check the weather and put outdoor stops in the driest hours; otherwise avoid long outdoor stretches with nothing indoors nearby. Suggest public transport in the explanation when a walk between stops takes over 25 minutes. Clearly flag unverified opening hours or tickets; never invent details.
 Return a brief explanation and itinerary first, followed by ONLY valid JSON in this format:
-{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"openingHours":"Opening hours for this date","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"Source URL","notes":"What to see / ticket / notes"}]}
-Include latitude and longitude for every stop. Do not wrap the JSON in Markdown fences. Maximum 12 stops.`;
+{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"openingHours":"Opening hours for this date","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"Source URL","notes":"What to see / ticket / notes"}]}
+Set fixedTime to true only when I must be there at arrivalTime (a booking, a train, a meeting). Set indoors to false for places that are mostly in the open air. Include latitude and longitude for every stop. Do not wrap the JSON in Markdown fences. Maximum 12 stops.`;
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>plannerMessage('Prompt copied. Send it to ChatGPT, then paste the returned JSON here.')).catch(()=>plannerMessage('Could not copy automatically. Allow clipboard access or copy the prompt manually.'))}
  else{plannerMessage('Clipboard is unavailable in this browser.');}
 }
@@ -366,8 +366,9 @@ function importRoute(){
    if(!p.name||!p.address)throw Error('Every stop must have a name and address.');
    const lat=Number(p.lat),lon=Number(p.lon);
    if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Missing valid coordinates for '+p.name+': valid lat/lon coordinates were not provided.');
-   return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||''};
+   return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||'',fixed:p.fixedTime===true&&!!clock(p.arrivalTime),slack:10};
   });
+  data.stops.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors)});
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
   stops=next;
   // The cloud module keeps its own copy of the route id, so it must be told to detach.
@@ -1302,8 +1303,10 @@ const INDOORS=/museum|galler|theatre|theater|cinema|cathedral|church|abbey|chape
 const OUTDOORS=/\bparks?\b|garden|square|bridge|heath|common\b|\bhill\b|river|canal|lake|\bpond|pier\b|view|terrace|roof|street|\blane\b|\bwalk\b|embankment|\bzoo\b|market|cemetery|beach|trail|mews|\byard\b|wood\b|woods|forest|meadow|monument|statue|circus|\bwharf|dock/i;
 const MUDDY=/heath|common\b|\bhill\b|trail|wood\b|woods|forest|meadow/i;
 function placeKey(s){return (s.name||'')+'|'+(s.address||'')}
-function knownIndoors(){try{return JSON.parse(localStorage.getItem('lw-indoors')||'[]')}catch(e){return []}}
-function isOutdoors(s){return !INDOORS.test(s.name||'')&&OUTDOORS.test(s.name||'')&&!knownIndoors().includes(placeKey(s))}
+function knownPlaces(){try{return JSON.parse(localStorage.getItem('lw-places')||'{}')||{}}catch(e){return {}}}
+function rememberPlace(s,indoors){localStorage.setItem('lw-places',JSON.stringify({...knownPlaces(),[placeKey(s)]:indoors?'in':'out'}))}
+// What the person or the imported plan says comes first, then a guess from the name.
+function isOutdoors(s){const known=knownPlaces()[placeKey(s)];return known?known==='out':!INDOORS.test(s.name||'')&&OUTDOORS.test(s.name||'')}
 // Minutes outside in the rain: outdoor stops and the walks between stops.
 function rainExposure(from,offset,{list=from.list,indoors=null}={}){
  let total=0;const wetStops=[],wetWalks=[];
@@ -1377,7 +1380,7 @@ function showRain(){
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},button=(text,cls,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b},again=()=>{rainShown='';showRain()};
  const card=make('div','planner');card.append(make('b','late-title',title),make('div','note','With this route you spend about '+round(now.total)+' min outside in it.'));
  const facts=make('div','rain-facts');
- now.wetStops.slice(0,2).forEach(w=>{const line=make('div','',w.stop.name+' at about '+about(w.at)+(MUDDY.test(w.stop.name)?': outdoors, paths may be muddy ':': outdoors '));line.appendChild(button('It\'s indoors','link',()=>{localStorage.setItem('lw-indoors',JSON.stringify([...knownIndoors(),placeKey(w.stop)]));again()}));facts.appendChild(line)});
+ now.wetStops.slice(0,2).forEach(w=>{const line=make('div','',w.stop.name+' at about '+about(w.at)+(MUDDY.test(w.stop.name)?': outdoors, paths may be muddy ':': outdoors '));line.appendChild(button('It\'s indoors','link',()=>{rememberPlace(w.stop,true);again()}));facts.appendChild(line)});
  now.wetWalks.slice(0,2).forEach(w=>facts.appendChild(make('div','',Math.round(w.minutes)+' min walk to '+w.stop.name+' at about '+about(w.at))));
  card.appendChild(facts);
  options.forEach(o=>{const b=button('','late-option',()=>{rainPicked=o.id;again()});b.setAttribute('aria-pressed',String(o===picked));const text=make('span','late-name',o.name);text.appendChild(make('small','',o.note));const time=make('span','late-time',o.minutes==null?'':'~'+round(o.minutes)+' min');if(o.minutes!=null)time.appendChild(make('small',o.id==='keep'?'bad':'','in the rain'));b.append(text,time);card.appendChild(b)});
@@ -1472,7 +1475,7 @@ function planResults(name,places,count){
 }
 function takePlanB(x){
  const {stop,next}=planB,place={name:x.name,address:x.p.formattedAddress||x.name,lat:x.lat,lon:x.lon,googlePlaceId:x.p.id,openingHours:x.p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visitMinutes:stop?.visitMinutes||45,visited:false};
- localStorage.setItem('lw-indoors',JSON.stringify([...knownIndoors(),placeKey(place)]));
+ rememberPlace(place,true);
  const before=stops.includes(stop)?stop:stops.includes(next)?next:null;
  planB=null;document.getElementById('planCard').innerHTML='';
  changeWithUndo(()=>{stops.splice(before?stops.indexOf(before):stops.length,0,place);if(stop)stop.skip='skipped';},stop?'Plan B: '+x.name:'Next: '+x.name,stop?stop.name+' is skipped. You can put it back from the list.':'Then on to '+(before?.name||'the rest of the walk')+'.');
