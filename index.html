@@ -98,8 +98,12 @@ button.late-option[aria-pressed=true]{border-color:var(--accent);background:#e8f
 .late-links{display:flex;flex-wrap:wrap;gap:0 22px;justify-content:center;margin-top:4px}
 .transport{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.transport .note{margin:5px 0 10px}
 a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
-#rainCard:empty,#planCard:empty{display:none}.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plan-grid button{min-height:48px}.plan-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #cfdde8}.plan-row button{min-height:44px}#rainCard .planner,#planCard .planner{background:#eef4f9;border-color:#bfd3e2;margin:0 0 12px}#rainCard .note,#planCard .note{margin:4px 0 8px;color:#445663}
+#rainCard:empty,#planCard:empty,#mealCard:empty{display:none}.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plan-grid button{min-height:48px}.plan-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #cfdde8}.plan-row button{min-height:44px}#mealCard .planner,#planCard.food .planner,.day-meal .planner{background:#f3f6ee;border-color:#cdd9bd;margin:0 0 12px}#rainCard .planner,#planCard .planner{background:#eef4f9;border-color:#bfd3e2;margin:0 0 12px}#mealCard .note,.day-meal .note{margin:4px 0 8px}#rainCard .note,#planCard .note{margin:4px 0 8px;color:#445663}
 .rain-facts{font-size:13px;line-height:1.5;color:#2f3f4a}.rain-facts .link{padding:4px 6px;min-height:32px}.rain-credit{font-size:11.5px!important;margin-bottom:0!important}
+.day-bar{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px;scrollbar-width:none}.day-bar:empty{display:none}.day-bar::-webkit-scrollbar{display:none}
+.day-bar button{flex:none;min-height:48px;padding:7px 14px;background:#fff;color:var(--ink);border:1px solid var(--line);text-align:left}.day-bar button small{display:block;font-weight:400;font-size:11.5px;color:#5c655f;margin-top:1px}
+.day-bar button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.day-bar button[aria-pressed=true] small{color:#d3e4dc}
+.day-head{font-size:15px;margin:18px 2px 6px}.stop-edit select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;margin:3px 0 0;color:var(--ink)}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* Family route cards and stop editing */
@@ -153,7 +157,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="planCard" aria-live="polite"></div><div id="rainCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
+<div class="layout"><div><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="planCard" aria-live="polite"></div><div id="mealCard" aria-live="polite"></div><div id="rainCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
@@ -278,11 +282,48 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,att
 let markers=[],line;
 // Finish mode is an explicit setting: 'last' ends at the last stop, 'loop' returns to the start.
 let finishMode=localStorage.getItem('lw-finish-mode')==='loop'?'loop':'last';
+// ---- Days of a longer trip ----
+// Every stop belongs to a day; the Route screen shows one day at a time, or all of them.
+let dayPlan=[];try{dayPlan=JSON.parse(localStorage.getItem('lw-days')||'[]')||[]}catch(e){}
+let dayView=Number(localStorage.getItem('lw-day-view'))||0;
+function hasDays(){return dayPlan.length>1}
+function inDay(s){return !hasDays()||!dayView||s.day===dayView}
+function dayStops(){return stops.filter(inDay)}
+function dayInfo(){return hasDays()&&dayView?dayPlan.find(d=>d.n===dayView)||null:null}
+function dayName(d,long=false){return 'Day '+d.n+(d.date?' · '+new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric'}):'')}
+// Today when the trip has dates, otherwise the day that was open, otherwise the first unfinished one.
+function chooseDay(){
+ if(!hasDays()){dayView=0;return}
+ const now=new Date(),key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),today=dayPlan.find(d=>d.date===key),open=dayPlan.find(d=>stops.some(s=>s.day===d.n&&!s.visited&&!s.skip));
+ if(today)dayView=today.n;else if(!dayPlan.some(d=>d.n===dayView))dayView=(open||dayPlan[0]).n;
+}
+function setDays(days){
+ dayPlan=days.length>1?days:[];
+ if(dayPlan.length)localStorage.setItem('lw-days',JSON.stringify(dayPlan));else{localStorage.removeItem('lw-days');stops.forEach(s=>{delete s.day});}
+ dayView=0;chooseDay();localStorage.setItem('lw-day-view',String(dayView));
+}
+function showDay(n){dayView=n;localStorage.setItem('lw-day-view',String(n));openStop=null;editForm=null;if(planB)closePlanB();render();route();}
+// New stops join the open day. Within a day the order stays as it is.
+function sortIntoDays(){
+ if(!hasDays())return;
+ stops.forEach((s,i)=>{if(!dayPlan.some(d=>d.n===s.day))s.day=dayView||stops[i-1]?.day||1});
+ stops=[...stops].sort((a,b)=>a.day-b.day);
+}
+function neighbour(i,d){let j=i+d;while(stops[j]&&!(inDay(stops[j])&&stops[j].day===stops[i].day))j+=d;return stops[j]?j:-1}
+function renderDays(){
+ const bar=document.getElementById('dayBar');bar.innerHTML='';if(!hasDays())return;
+ let pressed=null;
+ [...dayPlan,null].forEach(d=>{const b=document.createElement('button'),list=d?stops.filter(s=>s.day===d.n):stops,left=list.filter(s=>!s.visited&&!s.skip).length;b.type='button';b.textContent=d?dayName(d):'All days';
+  const small=document.createElement('small');small.textContent=list.length&&!left?'done ✓':left===1?'1 stop left':left+' stops left';b.appendChild(small);
+  const on=dayView===(d?d.n:0);b.setAttribute('aria-pressed',String(on));if(on)pressed=b;b.onclick=()=>showDay(d?d.n:0);bar.appendChild(b)});
+ if(pressed)bar.scrollLeft=pressed.offsetLeft-bar.offsetLeft-40;
+}
+function daysForCloud(){return dayPlan.map(d=>({dayNumber:d.n,date:d.date||'',title:'Day '+d.n,startTime:d.startTime||'10:00',timeBudgetMinutes:d.budget||480,stopIndexes:stops.map((s,i)=>s.day===d.n?i:-1).filter(i=>i>=0)}))}
 // A stop is still ahead unless it was visited, skipped, or passed without an answer yet ('unsure').
-function isAhead(s){return !s.visited&&!s.skip}
+function isAhead(s){return !s.visited&&!s.skip&&inDay(s)}
 function activeStopsNow(){return stops.filter(isAhead)}
 // The walk starts at the first visited stop, or at the first stop ahead when nothing is visited yet.
-function walkStart(){return stops.find(s=>s.visited)||stops.find(isAhead)||null}
+function walkStart(){return stops.find(s=>s.visited&&inDay(s))||stops.find(isAhead)||null}
 // The stop to return to after the remaining stops, or null when the walk ends at the last one.
 function loopEnd(){const start=walkStart(),active=activeStopsNow();return finishMode==='loop'&&start&&active.some(s=>s!==start)?start:null}
 function showFinishMode(){
@@ -345,16 +386,16 @@ function cheapestInsertIndex(newStop,active,legs){
  if(best<n){const index=stops.indexOf(active[best]);if(index>=0)return index;}
  const last=stops.indexOf(active[n-1]);return last<0?stops.length:last+1;
 }
-function save(){localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
+function save(){sortIntoDays();localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
 function copyTripPrompt(){
  const brief=document.getElementById('tripRequest').value.trim();
  if(!brief){plannerMessage('First describe the route you want.');return}
  const prompt=`Plan an optimised walking route. My preferences: ${brief}
-Use current sources to verify opening hours and availability for each place on the specified date and time. Include source links and the time checked. Exclude closed places; account for visit duration, lunch and breaks, real distances and walking times. Optimise the stop order while preserving the specified start and finish. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If the date is close enough for a forecast, check the weather and put outdoor stops in the driest hours; otherwise avoid long outdoor stretches with nothing indoors nearby. Suggest public transport in the explanation when a walk between stops takes over 25 minutes. Clearly flag unverified opening hours or tickets; never invent details.
+Use current sources to verify opening hours and availability for each place on the specified date and time. Include source links and the time checked. Exclude closed places; account for visit duration, real distances and walking times. Optimise the stop order while preserving the specified start and finish. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If the date is close enough for a forecast, check the weather and put outdoor stops in the driest hours; otherwise avoid long outdoor stretches with nothing indoors nearby. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal. Choose places next to stops already on the route and say in notes whether to book. Suggest public transport in the explanation when a walk between stops takes over 25 minutes. Clearly flag unverified opening hours or tickets; never invent details.
 Return a brief explanation and itinerary first, followed by ONLY valid JSON in this format:
-{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"openingHours":"Opening hours for this date","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"Source URL","notes":"What to see / ticket / notes"}]}
-Set fixedTime to true only when I must be there at arrivalTime (a booking, a train, a meeting). Set indoors to false for places that are mostly in the open air. Include latitude and longitude for every stop. Do not wrap the JSON in Markdown fences. Maximum 12 stops.`;
+{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"Source URL","notes":"What to see / ticket / notes"}]}
+Set fixedTime to true only when I must be there at arrivalTime (a booking, a train, a meeting). Set indoors to false for places that are mostly in the open air. Set meal to true for stops to eat. Include latitude and longitude for every stop. Do not wrap the JSON in Markdown fences. For a trip of several days number the days from 1 in day and plan each day on its own; date and startTime are for the first day. Maximum 12 stops a day.`;
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>plannerMessage('Prompt copied. Send it to ChatGPT, then paste the returned JSON here.')).catch(()=>plannerMessage('Could not copy automatically. Allow clipboard access or copy the prompt manually.'))}
  else{plannerMessage('Clipboard is unavailable in this browser.');}
 }
@@ -368,9 +409,13 @@ function importRoute(){
    if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Missing valid coordinates for '+p.name+': valid lat/lon coordinates were not provided.');
    return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||'',fixed:p.fixedTime===true&&!!clock(p.arrivalTime),slack:10};
   });
-  data.stops.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors)});
+  data.stops.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal)});
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
   stops=next;
+  const numbers=[...new Set(data.stops.map(p=>Number(p.day)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
+  data.stops.forEach((p,i)=>{const at=numbers.indexOf(Number(p.day));if(numbers.length>1)next[i].day=(at<0?0:at)+1});
+  const firstDay=Date.parse((data.date||'')+'T12:00:00Z');
+  setDays(numbers.length>1?numbers.map((n,i)=>({n:i+1,date:Number.isFinite(firstDay)?new Date(firstDay+(n-numbers[0])*86400000).toISOString().slice(0,10):'',startTime:clock(data.startTime)||'10:00'})):[]);
   // The cloud module keeps its own copy of the route id, so it must be told to detach.
   if(typeof window.lwDetachCloudRoute==='function')window.lwDetachCloudRoute();
   else localStorage.removeItem('lw-cloud-route-id');
@@ -552,20 +597,25 @@ function stopMenu(s,i){
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
- add('↑ Up',()=>move(i,-1),{disabled:i===0});add('↓ Down',()=>move(i,1),{disabled:i===stops.length-1});add('Time & details',()=>editStop(i));
+ add('↑ Up',()=>move(i,-1),{disabled:neighbour(i,-1)<0});add('↓ Down',()=>move(i,1),{disabled:neighbour(i,1)<0});add('Time & details',()=>editStop(i));
  if(isAhead(s))add('Skip',()=>skipStop(i));
  add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'))removeStop(i)},{cls:'danger'});
  parts.push(menu);return parts;
 }
 function render(){
  document.getElementById('stops').innerHTML='';
- const done=stops.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=stops.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
- if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
+ const shown=dayStops();renderDays();
+ const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
+ if(progress){const pct=shown.length?Math.round(done/shown.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent=dayInfo()?dayName(dayInfo(),true):'Walk progress';const c=document.createElement('span');c.textContent=done+' of '+shown.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':shown.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;if(following){const go=document.createElement('button');go.style.width='100%';go.textContent='Go to '+dayName(following);go.onclick=()=>showDay(following.n);progress.appendChild(go);}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
+ let number=0,heading=null;
  stops.forEach((s,i)=>{
-  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
+  if(!inDay(s))return;
+  if(hasDays()&&!dayView&&s.day!==heading){heading=s.day;number=0;const title=document.createElement('h3');title.className='day-head';title.textContent=dayName(dayPlan.find(d=>d.n===s.day)||{n:s.day},true);document.getElementById('stops').appendChild(title);}
+  number++;
+  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,number-1));markers.push(m);
   const el=document.createElement('div');el.className='stop';
-  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="More actions" aria-expanded="${openStop===s}">⋯</button></div>`;
+  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':number}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="More actions" aria-expanded="${openStop===s}">⋯</button></div>`;
   if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime&&!hasSetTime(s)?' · '+(clock(s.arrivalTime)||s.arrivalTime):'');
@@ -718,7 +768,7 @@ function toggleVisited(i){
  routeActionMessage(s.visited?(next?'Marked as visited: '+s.name+'. Next: '+next.name+'.':'No stops left to visit.'):'Visit mark removed: '+s.name+'.');
  void startPassedWatch();
 }
-function move(i,d){let j=i+d;if(!stops[i]||!stops[j])return;[stops[i],stops[j]]=[stops[j],stops[i]];save();routeActionMessage('Stop order changed. '+finishText())}
+function move(i,d){const j=stops[i]?neighbour(i,d):-1;if(j<0)return;[stops[i],stops[j]]=[stops[j],stops[i]];save();routeActionMessage('Stop order changed. '+finishText())}
 function removeStop(i){stops.splice(i,1);save()}
 function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(){
@@ -804,7 +854,7 @@ async function route(origin=null){
  line=null;document.getElementById('routeRetry').style.display='none';
  const distance=document.getElementById('distance'),duration=document.getElementById('duration');
  const activeStops=activeStopsNow(),end=loopEnd();
- if(!activeStops.length){distance.textContent=stops.length?'No stops left':'No stops yet';duration.textContent=stops.length?'Add another place to continue':'Add a place to start';return true}
+ if(!activeStops.length){distance.textContent=dayStops().length?'No stops left':'No stops yet';duration.textContent=dayStops().length?'Add another place to continue':'Add a place to start';return true}
  const points=[...(origin?[origin]:[]),...activeStops,...(end?[end]:[])];
  if(points.length===1){distance.textContent='1 stop remaining';duration.textContent='Route ends at '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return true}
  distance.textContent='Building route for remaining stops…';duration.textContent='Walking';
@@ -839,7 +889,7 @@ window.addEventListener('online',()=>{if(lwAppActivated&&!line)route();});
 // Being further along suggests a visit but does not prove it, so the app asks once.
 let passed=null; // {at, waiting}: the stop the person is at; waiting = only suspected from GPS
 let passedNear=null,passedWatch=null,passedChoices=new Map();
-function unsureStops(){return stops.filter(s=>!s.visited&&s.skip==='unsure')}
+function unsureStops(){return stops.filter(s=>!s.visited&&s.skip==='unsure'&&inDay(s))}
 // Stops still ahead that come before this one. 'keep' marks those the person plans to return to.
 function skippedOver(at){const index=stops.indexOf(at);return index<0?[]:stops.slice(0,index).filter(s=>isAhead(s)&&!s.keep)}
 function passedBefore(at){
@@ -851,7 +901,7 @@ function passedBefore(at){
 }
 function lastMark(except=null){
  let best=null;
- stops.forEach(s=>{if(!s.visited||s===except)return;const time=Date.parse(s.actualDepartureAt||s.markedAt||s.actualArrivalAt||'');if(Number.isFinite(time)&&(!best||time>best.time))best={stop:s,time};});
+ stops.forEach(s=>{if(!s.visited||s===except||!inDay(s))return;const time=Date.parse(s.actualDepartureAt||s.markedAt||s.actualArrivalAt||'');if(Number.isFinite(time)&&(!best||time>best.time))best={stop:s,time};});
  return best;
 }
 // Preselects an answer when the time since the last mark makes one of them likely.
@@ -917,7 +967,7 @@ function skipStop(i){const s=stops[i];if(!s)return;s.skip='skipped';save();const
 function progressActions(nextIndex,remaining){
  const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;margin-top:4px';
  const add=(text,click)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=text;b.onclick=click;row.appendChild(b)};
- if(remaining>1)add('I\'m further along',findMeOnRoute);
+ add(remaining>1?'Done here, next':'Done here',()=>toggleVisited(nextIndex));
  add('Skip this stop',()=>skipStop(nextIndex));
  add('By transport?',checkTransport);
  return row;
@@ -927,16 +977,6 @@ function stopNear(point,metres){
  let best=null,bestD=Infinity;
  stops.forEach(s=>{const d=haversine(point.lat,point.lon,Number(s.lat),Number(s.lon));if(d<bestD){bestD=d;best=s;}});
  return best&&bestD<=metres&&isAhead(best)?best:null;
-}
-function findMeOnRoute(){
- if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
- routeActionMessage('Getting your location…');
- navigator.geolocation.getCurrentPosition(pos=>{
-  notePosition({lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy});
-  const at=stopNear({lat:pos.coords.latitude,lon:pos.coords.longitude},150);
-  if(!at){routeActionMessage('No remaining stop within 150 m of you. Mark the last stop you visited in the list instead.');return}
-  if(!passedBefore(at))routeActionMessage(at===stops.find(isAhead)?'You are at your next stop: '+at.name+'.':'You are at '+at.name+'.');
- },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000,maximumAge:15000});
 }
 // Suggests that stops were passed: at once when the app is opened next to a later stop,
 // otherwise after two minutes nearby, so that walking past does not raise the question.
@@ -980,7 +1020,10 @@ function clockMs(value){const time=clock(value);if(!time)return NaN;const d=new 
 function timeText(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function about(ms){return timeText(Math.round(ms/(5*MIN))*5*MIN)}
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function routeMeta(){try{return JSON.parse(localStorage.getItem('lw-route-meta')||'{}')||{}}catch(e){return {}}}
+function savedMeta(){try{return JSON.parse(localStorage.getItem('lw-route-meta')||'{}')||{}}catch(e){return {}}}
+function routeMeta(){const meta=savedMeta(),day=dayInfo();return day?{...meta,date:day.date||'',startTime:day.startTime||meta.startTime||'',day:day.n}:meta}
+// All days at once cannot be timed as one walk.
+function manyDays(){return hasDays()&&!dayView}
 function hasSetTime(s){return !!s.fixed&&!!clock(s.arrivalTime)}
 function stayMinutes(s){const n=Number(s.visitMinutes);return s.visitMinutes!==''&&s.visitMinutes!=null&&Number.isFinite(n)&&n>=0?n:DEFAULT_STAY}
 function slackOf(s){const n=Number(s.slack);return s.slack!==''&&s.slack!=null&&Number.isFinite(n)?n:10}
@@ -1000,7 +1043,7 @@ function notePosition(point){
 // {point, free, current, since, list}: list holds the stops that can be timed after that; null means nothing is known.
 function whereNow(){
  const list=activeStopsNow(),first=list[0],now=Date.now(),start=clockMs(routeMeta().startTime);
- if(!first)return null;
+ if(!first||manyDays())return null;
  if(!onTheWalk()){
   if(Number.isFinite(start))return {point:null,free:start,current:null,list};
   const index=list.findIndex(hasSetTime);
@@ -1172,7 +1215,10 @@ function refreshTimes(){
  if(!lwAppActivated)return;
  const line=document.getElementById('setTimeLine'),text=setTimeLine();
  if(line&&line.textContent!==text){line.textContent=text;line.style.display=text?'':'none';}
- showLate();showRain();void loadForecast();
+ showLate();
+ // Before the walk food is planned first; on the way rain comes first.
+ if(walkBegun()){showRain();showMeal();}else{showMeal();showRain();}
+ void loadForecast();
 }
 setInterval(()=>{if(document.visibilityState==='visible')refreshTimes()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshTimes()});
@@ -1197,7 +1243,8 @@ function stopForm(s){
  const buttons=document.createElement('div'),ok=document.createElement('button'),cancel=document.createElement('button');buttons.className='row';ok.type='submit';ok.textContent='Save';cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel';cancel.onclick=()=>{editForm=null;render()};buttons.append(ok,cancel);
  const show=()=>{caption.textContent=fixed.checked?'Arrive by':'Planned arrival';slackBox.style.display=fixed.checked?'':'none';};
  fixed.onchange=show;show();form.oninput=()=>{error.textContent=''};
- form.append(name,address,toggle,row,slackBox,notes,error,buttons);
+ const dayField=document.createElement('label'),daySelect=document.createElement('select');dayField.textContent='Day';dayPlan.forEach(d=>daySelect.add(new Option(dayName(d,true),d.n,false,d.n===s.day)));dayField.appendChild(daySelect);
+ form.append(name,address,...(hasDays()?[dayField]:[]),toggle,row,slackBox,notes,error,buttons);
  form.onsubmit=async event=>{
   event.preventDefault();error.textContent='';
   const newName=name.input.value.trim(),newAddress=address.input.value.trim(),newTime=time.input.value;
@@ -1216,7 +1263,7 @@ function stopForm(s){
   // Text that is not a clock time (older imports) is kept unless a time replaces it.
   if(newTime||oldTime)s.arrivalTime=newTime;
   s.visitMinutes=stay.input.value.trim()&&Number(stay.input.value)>=0?Math.round(Number(stay.input.value)):'';
-  s.fixed=fixed.checked;s.slack=slack;s.notes=area.value.trim();s.lateOff='';s.lateAccepted=null;
+  s.fixed=fixed.checked;s.slack=slack;if(hasDays()&&Number(daySelect.value)!==s.day){s.day=Number(daySelect.value);s.skip='';}s.notes=area.value.trim();s.lateOff='';s.lateAccepted=null;
   editForm=null;openStop=null;lateDone=null;save();
   routeActionMessage('Saved: '+s.name+'.'+(s.fixed?' Be here by '+clock(s.arrivalTime)+'.':''));
  };
@@ -1281,7 +1328,7 @@ function checkTransport(){
 // Hourly forecast from the Norwegian Meteorological Institute, for the area of the route.
 let forecast=null,forecastBusy=false,forecastRetry=0,rainPicked='',rainShown='',rainAsked=false;
 function walkOffset(){const date=routeMeta().date;if(onTheWalk()||!date)return 0;return Math.round((Date.parse(date+'T12:00:00Z')-Date.parse(dayKey()+'T12:00:00Z'))/86400000)*86400000}
-function rainWanted(){const offset=walkOffset();return !!stops.find(isAhead)&&(rainAsked||onTheWalk()||(!!routeMeta().date&&offset>=0))&&offset>=0&&offset<=2*86400000}
+function rainWanted(){if(manyDays())return false;const offset=walkOffset();return !!stops.find(isAhead)&&(rainAsked||onTheWalk()||(!!routeMeta().date&&offset>=0))&&offset>=0&&offset<=2*86400000}
 function forecastPlace(){const s=stops.find(isAhead);return {lat:Number(s.lat).toFixed(2),lon:Number(s.lon).toFixed(2)}}
 async function loadForecast(){
  if(forecastBusy||Date.now()<forecastRetry||!rainWanted())return;
@@ -1295,7 +1342,7 @@ async function loadForecast(){
   forecast={key,at:Date.now(),hours};localStorage.setItem('lw-forecast',JSON.stringify(forecast));
  }catch(e){forecastRetry=Date.now()+10*MIN;if(forecast?.key!==key)forecast=null;}
  finally{forecastBusy=false;}
- showRain();
+ showRain();showMeal();
 }
 function wetHours(){return (forecast?.hours||[]).filter(h=>h.mm>=.2)}
 function forecastWet(a,b,offset=0){return wetHours().reduce((n,h)=>n+Math.max(0,Math.min(b+offset,h.t+60*MIN)-Math.max(a+offset,h.t)),0)/MIN}
@@ -1363,10 +1410,10 @@ function rainTitle(from,rows,offset){
  const top=Math.max(...wet.map(h=>h.mm)),kind=wet.some(h=>/snow/.test(h.sky))?'Snow':wet.some(h=>/sleet/.test(h.sky))?'Sleet':top>=4?'Heavy rain':top<.7?'Light rain':'Rain',until=timeText(last.t+60*MIN);
  return kind+(wet[0].t<=begin+offset?' until about '+until:' from about '+timeText(wet[0].t)+' to '+until);
 }
-function showRain(){
+function showRain(){if(rainAsked)document.getElementById('mealCard').innerHTML='';
  const root=document.getElementById('rainCard'),clear=()=>{if(root.firstChild)root.innerHTML='';rainShown=''};
  // One card at a time; missing a set time matters more than the rain.
- if(document.getElementById('passedCard').firstChild||document.getElementById('lateCard').firstChild||document.getElementById('planCard').firstChild||!rainWanted()||!forecast){clear();return}
+ if(document.getElementById('passedCard').firstChild||document.getElementById('lateCard').firstChild||document.getElementById('planCard').firstChild||(!walkBegun()&&!rainAsked&&document.getElementById('mealCard').firstChild)||!rainWanted()||!forecast){clear();return}
  const offset=walkOffset(),list=activeStopsNow(),start=clockMs(routeMeta().startTime),from=whereNow()||{point:null,free:Number.isFinite(start)?start:Date.now(),current:null,list};
  if(!forecast.hours.some(h=>h.t+60*MIN>from.free+offset)){clear();return}
  const now=rainExposure(from,offset),rows=timeline(from),title=rainTitle(from,rows,offset);
@@ -1396,10 +1443,11 @@ function showRain(){
  root.appendChild(card);
 }
 async function checkRain(){
+ if(manyDays()){routeActionMessage('Choose a day above first.');return}
  if(!stops.some(isAhead)){routeActionMessage('Add a stop first.');return}
  if(walkOffset()>2*86400000){routeActionMessage('The hourly forecast covers the next two days. Check again closer to the walk.');return}
- if(walkOffset()<0){const meta=routeMeta();delete meta.date;localStorage.setItem('lw-route-meta',JSON.stringify(meta));}
- rainAsked=true;forecastRetry=0;localStorage.removeItem('lw-rain-ok');rainShown='';routeActionMessage('Checking the forecast…');
+ if(walkOffset()<0){const meta=savedMeta(),day=dayInfo();if(day){day.date='';localStorage.setItem('lw-days',JSON.stringify(dayPlan));}else{delete meta.date;localStorage.setItem('lw-route-meta',JSON.stringify(meta));}}
+ rainAsked=true;document.getElementById('mealCard').innerHTML='';forecastRetry=0;localStorage.removeItem('lw-rain-ok');rainShown='';routeActionMessage('Checking the forecast…');
  await loadForecast();
  if(!forecast){rainAsked=false;routeActionMessage('The forecast is not available right now. Please try again later.');return}
  showRain();if(document.getElementById('rainCard').firstChild)document.getElementById('rainCard').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1418,12 +1466,13 @@ function openPlanB(stop=null){
  const next=stops.find(isAhead),here=herePoint&&Date.now()-herePoint.at<5*MIN?herePoint:null,place=stop||here||next;
  if(!place){routeActionMessage('Add a stop first.');return}
  planB={stop,next,point:{lat:Number(place.lat),lon:Number(place.lon)},near:stop?stop.name:here?'you':next.name,found:new Map()};
- planChoices();document.getElementById('rainCard').innerHTML='';rainShown='';
+ planChoices();document.getElementById('rainCard').innerHTML='';document.getElementById('mealCard').innerHTML='';mealShown='';rainShown='';
  document.getElementById('planCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function closePlanB(){planB=null;document.getElementById('planCard').innerHTML='';refreshTimes();}
+function planBack(plan){planB=plan;plan.meal?mealChoices():planChoices()}
+function closePlanB(){if(planB?.root)planB.root.innerHTML='';mealShown='';planB=null;document.getElementById('planCard').innerHTML='';refreshTimes();}
 function planBox(title,note){
- const root=document.getElementById('planCard'),card=document.createElement('div'),b=document.createElement('b'),n=document.createElement('div');
+ const root=planB?.root||document.getElementById('planCard'),card=document.createElement('div'),b=document.createElement('b'),n=document.createElement('div');
  root.innerHTML='';card.className='planner';b.className='late-title';b.textContent=title;n.className='note';n.textContent=note;card.append(b,n);root.appendChild(card);return card;
 }
 function planLinks(card,...links){
@@ -1452,13 +1501,13 @@ async function planSearch(name,types){
    plan.found.set(name,places);
   }catch(e){
    if(planB!==plan)return;
-   planLinks(planBox(name,'Search failed: '+(e.message||e)+'.'),['Something else',planChoices],['Close',closePlanB]);return;
+   planLinks(planBox(name,'Search failed: '+(e.message||e)+'.'),['Something else',()=>planBack(plan)],['Close',closePlanB]);return;
   }
  }
- if(planB===plan)planResults(name,places,4);
+ if(planB===plan)planResults(name,places,plan.meal?3:4);
 }
 function planScore(p){return p.rating?(p.rating-3.5)*4+Math.min(3,Math.log10((p.userRatingCount||0)+1)):0}
-function planArrival(plan){const from=plan.stop&&whereNow(),row=from&&timeline(from).find(r=>r.stop===plan.stop);return (row?row.eta:Date.now())+walkOffset()}
+function planArrival(plan){if(plan.meal)return plan.arrive??plan.meal.at+walkOffset();const from=plan.stop&&whereNow(),row=from&&timeline(from).find(r=>r.stop===plan.stop);return (row?row.eta:Date.now())+walkOffset()}
 function planResults(name,places,count){
  const plan=planB,when=timeText(planArrival(plan));
  if(plan.stop&&!stops.includes(plan.stop)){closePlanB();return}
@@ -1467,14 +1516,15 @@ function planResults(name,places,count){
   const row=document.createElement('div'),info=document.createElement('div'),title=document.createElement('div'),meta=document.createElement('div'),go=document.createElement('button');
   row.className='plan-row';info.className='info';title.className='name';title.textContent=x.name;meta.className='addr';
   meta.textContent=['about '+Math.max(1,Math.round(x.walk))+' min on foot',x.p.rating?'★ '+x.p.rating.toFixed(1):'',x.open?'open at '+when:'check opening hours'].filter(Boolean).join(' · ');
-  go.type='button';go.className='secondary';go.textContent=plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=()=>takePlanB(x);
+  go.type='button';go.className='secondary';go.textContent=plan.meal?'Add':plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.meal?'Add '+x.name+' to the route':plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=()=>{planB=plan;plan.meal?takeMeal(x):takePlanB(x)};
   info.append(title,meta);row.append(info,go);card.appendChild(row);
  });
- const links=[['Something else',planChoices],['Close',closePlanB]];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
+ const links=[['Something else',()=>planBack(plan)],['Close',closePlanB]];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
  planLinks(card,...links);
 }
+function planPlace(x,minutes){return {name:x.name,address:x.p.formattedAddress||x.name,lat:x.lat,lon:x.lon,googlePlaceId:x.p.id,openingHours:x.p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visitMinutes:minutes,visited:false}}
 function takePlanB(x){
- const {stop,next}=planB,place={name:x.name,address:x.p.formattedAddress||x.name,lat:x.lat,lon:x.lon,googlePlaceId:x.p.id,openingHours:x.p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visitMinutes:stop?.visitMinutes||45,visited:false};
+ const {stop,next}=planB,place=planPlace(x,stop?.visitMinutes||45);
  rememberPlace(place,true);
  const before=stops.includes(stop)?stop:stops.includes(next)?next:null;
  planB=null;document.getElementById('planCard').innerHTML='';
@@ -1482,10 +1532,100 @@ function takePlanB(x){
  document.getElementById('lateCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
+// ---- Food on the way ----
+// A walk that lasts over 4 hours, or runs through lunch or dinner time, needs a stop to eat.
+const MEAL_TIMES=[['Lunch',12,14.5,13],['Dinner',18,20.5,19]],HOUR=3600000;
+const MEAL_KINDS=[['Restaurant',['restaurant'],60],['Pub',['pub'],60],['Quick bite',['fast_food_restaurant','meal_takeaway','sandwich_shop','food_court'],30],['Café or bakery',['cafe','coffee_shop','bakery'],30]];
+const FOOD=/restaurant|café|\bcafe|coffee|\bpub\b|\bbar\b|kitchen|bakery|tea ?room|bistro|brasserie|pizz|burger|\bgrill\b|\bdeli\b|\binn\b|tavern|food (hall|market|court)|borough market|\blunch\b|\bdinner\b|\bbrunch\b|picnic/i;
+function knownMeals(){try{return JSON.parse(localStorage.getItem('lw-meals')||'{}')||{}}catch(e){return {}}}
+function rememberMeal(s,yes){localStorage.setItem('lw-meals',JSON.stringify({...knownMeals(),[placeKey(s)]:yes}))}
+function isMeal(s){return knownMeals()[placeKey(s)]??FOOD.test((s.name||'')+' '+(s.notes||''))}
+function atHour(ms,hour){const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()+hour*HOUR}
+// Which meals one day still needs, and after which stop each fits best.
+// rows: {stop, eta, begin, leave} in order; eaten: times of meals already had; blocked(row): a set time would be missed.
+function mealNeeds(rows,{start,now=0,eaten=[],blocked=()=>false}){
+ const night=atHour(start,22),day=rows.filter(r=>r.begin<night);if(!day.length)return [];
+ const end=Math.min(day[day.length-1].leave,night),needs=[];
+ const place=(kind,target)=>{
+  const open=day.filter(r=>r.leave>=now&&r.leave<night),free=open.filter(r=>!blocked(r)),from=free.length?free:open;if(!from.length)return;
+  const row=from.reduce((a,b)=>Math.abs(b.leave-target)<Math.abs(a.leave-target)?b:a);
+  needs.push({kind,at:row.leave,after:row.stop,before:day[day.indexOf(row)+1]?.stop||null});
+ };
+ MEAL_TIMES.forEach(([kind,a,b,best])=>{
+  const from=atHour(start,a),to=atHour(start,b),overlap=Math.min(end,to)-Math.max(start,now,from);
+  const covered=day.some(r=>isMeal(r.stop)&&r.begin<to+HOUR&&r.leave>from-HOUR)||eaten.some(t=>t>from-HOUR&&t<to+HOUR);
+  if(overlap>=45*MIN&&!covered)place(kind,Math.max(atHour(start,best),start+HOUR));
+ });
+ if(!needs.length&&end-start>4*HOUR&&!eaten.length&&!day.some(r=>isMeal(r.stop))&&(start+end)/2>now)place('Snack',(start+end)/2);
+ return needs;
+}
+function mealsToday(){
+ const list=activeStopsNow();if(!list.length||manyDays())return [];
+ const now=Date.now(),begun=walkBegun(),hour=new Date().getHours(),planned=clockMs(routeMeta().startTime);
+ // Before the walk: the planned start, or now, or 10:00 when it is being planned in the evening or at night.
+ const from=begun&&whereNow()||{point:null,free:Number.isFinite(planned)?planned:!routeMeta().date&&hour>=7&&hour<17?now:clockMs('10:00'),current:null,list};
+ const rows=timeline(from);if(from.current)rows.unshift({stop:from.current,eta:from.since,begin:from.since,leave:from.free});
+ if(!rows.length)return [];
+ const marks=stops.filter(s=>s.visited&&inDay(s)).map(s=>({s,time:Date.parse(s.actualDepartureAt||s.markedAt||s.actualArrivalAt||'')})).filter(x=>now-x.time<18*HOUR&&dayKey(new Date(x.time))===dayKey());
+ const usual=timeline(from),blocked=row=>{
+  const at=from.list.indexOf(row.stop)+1,break_={name:'',lat:row.stop.lat,lon:row.stop.lon,visitMinutes:45},next=timeline(from,{list:[...from.list.slice(0,at),break_,...from.list.slice(at)]});
+  return from.list.some(s=>hasSetTime(s)&&isLate(s,lateBy(next,s))&&!isLate(s,lateBy(usual,s)));
+ };
+ return mealNeeds(rows,{start:Math.min(from.free,...marks.map(m=>m.time),rows[0].begin),now:begun?now:0,eaten:marks.filter(m=>isMeal(m.s)).map(m=>m.time),blocked});
+}
+function mealKey(need){const meta=routeMeta();return [need.kind,meta.title||stops[0]?.name||'',meta.date||(walkBegun()?dayKey():''),meta.day||''].join('|')}
+function mealsDeclined(){try{return JSON.parse(localStorage.getItem('lw-meals-no')||'[]')}catch(e){return []}}
+let mealShown='';
+function showMeal(){
+ const root=document.getElementById('mealCard'),clear=()=>{if(root.firstChild)root.innerHTML='';mealShown=''};
+ if(['passedCard','lateCard','planCard'].some(id=>document.getElementById(id).firstChild)||(walkBegun()&&document.getElementById('rainCard').firstChild)){clear();return}
+ const need=mealsToday().find(n=>!mealsDeclined().includes(mealKey(n)));if(!need){clear();return}
+ const sign=[need.kind,about(need.at),need.after.name].join('|');if(sign===mealShown)return;mealShown=sign;
+ planB={meal:need,point:{lat:Number(need.after.lat),lon:Number(need.after.lon)},near:need.after.name,found:new Map(),root};
+ mealChoices();
+}
+// Used by the Route screen and by each day of a multi-day plan. added(place) runs once a place is chosen.
+function openMeal(need,root,added,arrive){
+ planB={meal:need,point:{lat:Number(need.after.lat),lon:Number(need.after.lon)},near:need.after.name,found:new Map(),root,added,arrive};mealChoices();
+}
+function mealChoices(){
+ const plan=planB,need=plan.meal,snack=need.kind==='Snack';
+ const card=planBox(snack?'A break on this walk?':need.kind+' falls into this walk',(snack?'It is over 4 hours long. ':'')+'At about '+about(need.at)+' you will be near '+plan.near+'. Look for somewhere to eat close by?');
+ const grid=document.createElement('div');grid.className='plan-grid';
+ (snack?[...MEAL_KINDS].reverse():MEAL_KINDS).forEach(([name,types,minutes])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.onclick=()=>{planB=plan;plan.minutes=minutes;plan.canBook=minutes===60;void planSearch(name,types)};grid.appendChild(b)});
+ card.appendChild(grid);
+ planLinks(card,['No, thanks',()=>{if(plan.added){planB=null;plan.root.innerHTML='';return}localStorage.setItem('lw-meals-no',JSON.stringify([...mealsDeclined(),mealKey(need)].slice(-40)));planB=null;refreshTimes()}]);
+}
+function takeMeal(x){
+ const plan=planB,need=plan.meal,place=planPlace(x,plan.minutes);rememberPlace(place,true);rememberMeal(place,true);
+ const insert=()=>{const at=stops.indexOf(need.after);stops.splice(at<0?stops.length:at+1,0,place)};
+ if(plan.added){insert();plan.root.innerHTML='';plan.added(place);bookMeal(plan,place,x,null);return}
+ planB=null;changeWithUndo(insert,need.kind+': '+x.name,'At about '+about(need.at)+', after '+need.after.name+'.');
+ if(!plan.canBook)return;
+ const undo=lateDone;lateDone=null;showLate();plan.root=document.getElementById('planCard');bookMeal(plan,place,x,undo);
+}
+// The table is booked with the restaurant; the app keeps the time and watches it like any set time.
+function bookMeal(plan,place,x,undo){
+ if(!plan.canBook){planB=null;return}
+ planB=plan;const close=()=>{planB=null;plan.root.innerHTML='';refreshTimes()};
+ const card=planBox('Book a table?',place.name+' is in the route at about '+about(plan.meal.at)+', after '+plan.meal.after.name+'.'),row=document.createElement('div');row.className='row';
+ const link=(text,url,same)=>{const a=document.createElement('a');a.className='button';a.textContent=text;a.href=url;if(!same){a.target='_blank';a.rel='noopener';}row.appendChild(a)};
+ const web=/^https?:\/\//i.test(x.p.websiteUri||'')?x.p.websiteUri:'',phone=String(x.p.internationalPhoneNumber||'').replace(/[^+\d]/g,'');
+ if(web)link('Website ↗',web);if(phone)link('Call','tel:'+phone,true);
+ if(!web&&!phone)link('Open in Google Maps ↗',/^https:\/\//.test(x.p.googleMapsUri||'')?x.p.googleMapsUri:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place.name+' '+place.address));
+ card.appendChild(row);
+ const note=document.createElement('div');note.className='note';note.style.marginTop='12px';note.textContent='Booked? Tap the time and the app will help you be there.';card.appendChild(note);
+ const times=document.createElement('div');times.className='row finish-mode';const first=Math.round(plan.meal.at/(15*MIN))*15*MIN;
+ [0,1,2].forEach(n=>{const time=timeText(first+n*15*MIN),b=document.createElement('button');b.type='button';b.textContent=time;b.onclick=()=>{place.fixed=true;place.arrivalTime=time;place.slack=10;close();save();routeActionMessage('Table at '+time+': '+place.name+'. Another time can be set in “Time & details”.')};times.appendChild(b)});
+ card.appendChild(times);
+ planLinks(card,['No booking',close],...(undo?[['Undo',()=>{close();lateDone=undo;undoLate()}]]:[]));
+ card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
  if(lwAppActivated)return;
- lwAppActivated=true;
+ lwAppActivated=true;chooseDay();sortIntoDays();
  showFinishMode();showMapsApp();render();route();void startPassedWatch();
  setTimeout(()=>map.invalidateSize(),150);
 };
@@ -1789,7 +1929,9 @@ window.lwSaveCloud=async()=>{
   const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
-  stage('Saved: '+title+'. Stops: '+rows.length+'. Refreshing list…');
+  let daysNote='';
+  if(hasDays()||localStorage.getItem('lw-days-cleared')===routeId){try{await window.lwPersistDayPlan(daysForCloud());localStorage.removeItem('lw-days-cleared');if(hasDays())daysNote=' Days: '+dayPlan.length+'.';}catch(e){daysNote=' The split into days was not saved: '+(e?.message||e)+'.';}}
+  stage('Saved: '+title+'. Stops: '+rows.length+'.'+daysNote+' Refreshing list…');
   await refreshCloud();
  }catch(err){const message='Save error: '+(err?.message||String(err));status(message);feedback.textContent=message;}
  finally{button.disabled=false;button.textContent='Save route to cloud';}
@@ -1804,6 +1946,19 @@ window.lwLoadCloud=async()=>{
  ]);
  if(re||se){status('Loading error: '+(re||se).message);return}
  const next=stops.map(s=>({id:s.id,name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,skip:s.visited?'':s.skip_status||'',fixed:!!s.time_fixed,slack:s.late_ok_minutes??10,actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
+ // The split into days is optional: the route still opens when it cannot be read.
+ let days=[];
+ try{
+  const {data:rows,error}=await db.from('route_days').select('id,day_number,travel_date,start_time,time_budget_minutes').eq('route_id',id).order('day_number');if(error)throw error;
+  if(rows?.length>1){
+   const {data:links,error:le}=await db.from('route_day_stops').select('day_id,stop_id,position').in('day_id',rows.map(d=>d.id)).order('position');if(le)throw le;
+   days=rows.map((d,i)=>({n:i+1,id:d.id,date:String(d.travel_date||'').slice(0,10),startTime:String(d.start_time||'10:00').slice(0,5),budget:d.time_budget_minutes||480}));
+   next.forEach(s=>{const link=(links||[]).find(l=>l.stop_id===s.id);s.day=link?days.find(d=>d.id===link.day_id).n:1;});
+   next.sort((a,b)=>a.day-b.day);days.forEach(d=>delete d.id);
+  }
+ }catch(e){console.warn('Days were not loaded:',e);days=[];next.forEach(s=>{delete s.day});}
+ if(days.length)localStorage.setItem('lw-days',JSON.stringify(days));else localStorage.removeItem('lw-days');
+ localStorage.removeItem('lw-day-view');localStorage.removeItem('lw-days-cleared');
  localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
@@ -2058,13 +2213,13 @@ setTimeout(()=>{
  const host=document.querySelector('#screen-create .planner');
  if(!host||document.getElementById('lwTripPlanner'))return;
  const box=document.createElement('div');box.id='lwTripPlanner';box.className='planner';
- box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Multi-day trip</div><p class="note" style="margin:4px 0 8px">Add all places to one route and choose the number of days. The app will group stops by area and estimate each day&#39;s workload. You can save the plan to the family cloud.</p><div class="row"><div><label for="lwTripDayCount">Days</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Hours per day</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Day starts</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">First day date</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Distribute places across days</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Save plan to family cloud</button>';
+ box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Multi-day trip</div><p class="note" style="margin:4px 0 8px">Add all places to one route and choose the number of days. The app will group stops by area and estimate each day&#39;s workload. You can save the plan to the family cloud.</p><div class="row"><div><label for="lwTripDayCount">Days</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Hours per day</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Day starts</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">First day date</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Distribute places across days</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwUseDays" type="button" style="display:none;width:100%;margin-top:8px">Use this plan</button><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Save plan to family cloud</button>';
  host.insertAdjacentElement('afterend',box);
  let plan=[];
  const $=id=>document.getElementById(id);
  const distance=(a,b)=>{const R=6371,p=Math.PI/180,d1=(b.lat-a.lat)*p,d2=(b.lon-a.lon)*p;return 2*R*Math.asin(Math.sqrt(Math.sin(d1/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(d2/2)**2));};
  function makePlan(){
-  const places=stops.map((s,i)=>({...s,_i:i})).filter(s=>!s.visited);
+  const places=stops.map((s,i)=>({...s,_i:i,_s:s})).filter(s=>!s.visited);
   if(!places.length){$('lwTripFeedback').textContent='Add stops to the main list first.';return}
   const count=Math.max(1,Math.min(14,Number($('lwTripDayCount').value)||1)),hours=Math.max(2,Math.min(12,Number($('lwTripHours').value)||7));
   const start=$('lwTripStart').value||'10:00',date=$('lwTripDate').value||'';
@@ -2081,19 +2236,47 @@ setTimeout(()=>{
    const visits=ordered.reduce((n,p)=>n+(Number(p.visitMinutes)||45),0),walkMin=walkKm/4.5*60,total=visits+walkMin;
    return {dayNumber:i+1,date:date?new Date(new Date(date+'T12:00:00').getTime()+i*86400000).toISOString().slice(0,10):'',title:'Day '+(i+1),startTime:start,endTime:'',timeBudgetMinutes:hours*60,stopIndexes,places:ordered,walkKm,visits,walkMin,total};
   });
+  showDays();
+ }
+ // Times of one day, with the food it needs. Straight-line walking time, as in the estimate above.
+ function dayRows(day){let time=clockMs(day.startTime),previous=null;const start=time;const rows=day.places.map(p=>{const eta=time+(previous?walkMinutes(previous,p)*MIN:0);time=eta+(Number(p.visitMinutes)||45)*MIN;previous=p;return {stop:p,eta,begin:eta,leave:time}});return mealNeeds(rows,{start})}
+ function addToDay(day,after,place){
+  if(hasDays()&&dayPlan.some(d=>d.n===day.dayNumber))place.day=day.dayNumber;
+  day.places.splice(day.places.indexOf(after)+1,0,{...place,_i:0,_s:place});
+  plan.forEach(d=>{d.walkKm=d.places.slice(1).reduce((n,p,j)=>n+distance(d.places[j],p),0);d.visits=d.places.reduce((n,p)=>n+(Number(p.visitMinutes)||45),0);d.walkMin=d.walkKm/4.5*60;});
+  save();sync();
+ }
+ // The route may have been edited since the plan was made.
+ function sync(){plan.forEach(d=>{d.places=d.places.filter(p=>stops.includes(p._s));d.places.forEach(p=>{p._i=stops.indexOf(p._s)});d.stopIndexes=d.places.map(p=>p._i)})}
+ function usePlan(){
+  sync();plan=plan.filter(d=>d.places.length);localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
+  const planned=plan.flatMap(d=>d.places.map(p=>p._s)),others=stops.filter(s=>!planned.includes(s));
+  plan.forEach((d,i)=>d.places.forEach(p=>{p._s.day=i+1}));
+  others.forEach(s=>{if(!(s.day<=plan.length))s.day=1});stops=[...others,...planned];
+  const id=localStorage.getItem('lw-cloud-route-id');if(plan.length<2&&id)localStorage.setItem('lw-days-cleared',id);
+  setDays(plan.map((d,i)=>({n:i+1,date:d.date||'',startTime:d.startTime||'10:00',budget:d.timeBudgetMinutes})));
+  save();window.lwShowScreen('route');
+  routeActionMessage(plan.length>1?'The route is split into '+plan.length+' days. Switch days above the map. Save the route in Library to share it.':'The route is one day again.');
+ }
+ function showDays(){
   const root=$('lwTripDays');root.innerHTML='';
   plan.forEach(day=>{
    const card=document.createElement('div');card.className='planner';
+   const needs=dayRows(day);day.total=day.visits+day.walkMin+needs.reduce((n,x)=>n+(x.kind==='Snack'?30:60),0);
+   const meals=document.createElement('div');meals.className='day-meal';
    const h=document.createElement('b');h.textContent=day.title+(day.date?' · '+day.date:'');
-   const meta=document.createElement('div');meta.className='lw-trip-meta';meta.textContent=day.places.length+' places · '+day.walkKm.toFixed(1)+' km between stops · '+Math.round(day.visits)+' min at places · approx. '+(day.total/60).toFixed(1)+' h total';
-   const list=document.createElement('ol');day.places.forEach(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(p.priority==='must'?'Must-see':p.priority==='optional'?'If time allows':'Would like to visit');list.appendChild(li);});
+   const meta=document.createElement('div');meta.className='lw-trip-meta';meta.textContent=day.places.length+' places · '+day.walkKm.toFixed(1)+' km between stops · '+Math.round(day.visits)+' min at places · approx. '+(day.total/60).toFixed(1)+' h total'+(needs.length?' with food':'');
+   const list=document.createElement('ol');day.places.forEach(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(isMeal(p)?'Food':p.priority==='must'?'Must-see':p.priority==='optional'?'If time allows':'Would like to visit');list.appendChild(li);
+    needs.filter(x=>x.after===p).forEach(x=>{const item=document.createElement('li'),find=document.createElement('button');item.className='meal-item';item.textContent=x.kind+' at about '+about(x.at)+' ';find.type='button';find.className='link';find.textContent='Find a place';
+     find.onclick=()=>{const arrive=day.date?Date.parse(day.date+'T'+timeText(x.at)+':00'):x.at;meals.innerHTML='';openMeal({...x,after:stops[p._i]},meals,place=>{addToDay(day,p,place);const keep=meals;showDays();const card=root.children[plan.indexOf(day)];card.insertBefore(keep,card.querySelector('.day-meal'));},arrive);};
+     item.appendChild(find);list.appendChild(item);});});
    const warn=document.createElement('div');warn.className='lw-trip-meta';warn.textContent=day.total>day.timeBudgetMinutes?'Warning: this day exceeds the time limit. Reduce the list or increase the available time.':'The estimate fits the time limit. Opening hours still need to be checked for the selected date.';
-   card.append(h,meta,list,warn);root.append(card);
+   card.append(h,meta,list,meals,warn);root.append(card);
   });
-  $('lwSaveDays').style.display='block';$('lwTripFeedback').textContent='Draft plan ready. Stops are grouped by geography and estimated visit duration; opening hours have not been checked by AI.';
+  sync();$('lwSaveDays').style.display=$('lwUseDays').style.display='block';$('lwTripFeedback').textContent='Draft plan ready. Stops are grouped by geography and estimated visit duration; opening hours have not been checked by AI.';
  }
- $('lwMakeDays').addEventListener('click',makePlan);
- $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Saving…';try{if(!window.lwPersistDayPlan)throw Error('Cloud module is not ready yet.');await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='Day-by-day plan saved to the family cloud.';}catch(e){$('lwTripFeedback').textContent='Could not save: '+(e.message||e);}finally{b.disabled=false;b.textContent='Save plan to family cloud';}});
+ $('lwMakeDays').addEventListener('click',makePlan);$('lwUseDays').addEventListener('click',usePlan);
+ $('lwSaveDays').addEventListener('click',async()=>{const b=$('lwSaveDays');b.disabled=true;b.textContent='Saving…';try{if(!window.lwPersistDayPlan)throw Error('Cloud module is not ready yet.');sync();await window.lwPersistDayPlan(plan);$('lwTripFeedback').textContent='Day-by-day plan saved to the family cloud.';}catch(e){$('lwTripFeedback').textContent='Could not save: '+(e.message||e);}finally{b.disabled=false;b.textContent='Save plan to family cloud';}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

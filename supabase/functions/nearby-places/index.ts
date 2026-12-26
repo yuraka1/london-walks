@@ -106,6 +106,8 @@ Deno.serve(async (req: Request) => {
             "places.currentOpeningHours",
             "places.regularOpeningHours",
             "places.googleMapsUri",
+            "places.websiteUri",
+            "places.internationalPhoneNumber",
             "places.businessStatus"
           ].join(","),
         },
