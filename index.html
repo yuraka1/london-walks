@@ -1998,8 +1998,15 @@ window.lwDeleteCloudRoute=async(id,title,button)=>{
  }
 };
 
+// Remove and Cancel need functions that may not be in the database yet. The question itself changes nothing.
+let peopleReady=false;
+async function askPeopleReady(){
+ if(peopleReady||!['owner','admin'].includes(familyRole))return;
+ const {error}=await db.rpc('cancel_family_invite',{p_invite_id:null});peopleReady=!error;
+}
 async function loadFamilyMembers(){
  if(!familyId)return;
+ await askPeopleReady();
  const box=el('familyMembers');box.textContent='Loading members…';
  const {data:members,error}=await db.from('family_members').select('user_id,role,joined_at').eq('family_id',familyId).order('joined_at');
  if(error){box.textContent='Could not load members: '+error.message;return}
@@ -2011,7 +2018,7 @@ async function loadFamilyMembers(){
  members.forEach(m=>{
   const p=byId[m.user_id]||{};
   const name=p.display_name||p.email||m.user_id.slice(0,8);
-  const canRemove=m.user_id!==user?.id&&(familyRole==='owner'?m.role!=='owner':familyRole==='admin'&&m.role==='member');
+  const canRemove=peopleReady&&m.user_id!==user?.id&&(familyRole==='owner'?m.role!=='owner':familyRole==='admin'&&m.role==='member');
   box.appendChild(personLine(name+' · '+({owner:'Owner',admin:'Admin',member:'Member'}[m.role]||m.role)+(m.user_id===user?.id?' · you':''),canRemove?'Remove':'',b=>removePerson(m.user_id,name,b)));
  });
  await loadWaiting();
@@ -2033,7 +2040,7 @@ async function loadWaiting(){
  const waiting=(data||[]).filter(i=>new Date(i.expires_at)>new Date());
  if(!waiting.length)return;
  const head=document.createElement('b');head.textContent='Invited, not joined yet';box.append(head);
- waiting.forEach(i=>box.append(personLine(i.email+' · until '+new Date(i.expires_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),'Cancel',b=>cancelInvite(i.id,i.email,b))));
+ waiting.forEach(i=>box.append(personLine(i.email+' · until '+new Date(i.expires_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),peopleReady?'Cancel':'',b=>cancelInvite(i.id,i.email,b))));
 }
 async function cancelInvite(id,email,button){
  const out=el('familyToolsStatus');
