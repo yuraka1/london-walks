@@ -409,7 +409,7 @@ async function searchAlongRoute(){
   const arrival=new Date(Date.now()+offset*60000);
   const unique=[...new Map(candidates.map(p=>[p.id||p.displayName.text,p])).values()].filter(p=>{if(p.rating==null)return minRating===0;if(p.rating<minRating)return false;const open=lwPlaceOpenAt(p,arrival);return open!==false;}).sort((a,b)=>sortBy==='rating'?((b.rating||0)-(a.rating||0)||b.distance-a.distance):sortBy==='reviews'?((b.userRatingCount||0)-(a.userRatingCount||0)||a.distance-b.distance):a.distance-b.distance).slice(0,20);
   const results=document.createElement('div');results.id='nearbyResults';results.style.marginTop='10px';
-  const when=arrival.toLocaleTimeString('ru-GB',{hour:'2-digit',minute:'2-digit'});
+  const when=arrival.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const heading=document.createElement('div');heading.className='note';heading.textContent='Estimated arrival: '+when+'. Arrival time is an estimate based on the remaining walking route.';results.appendChild(heading);
   if(!unique.length){const empty=document.createElement('div');empty.className='planner';empty.textContent='Google found no suitable places. Try increasing the detour or choosing another category.';results.appendChild(empty);}
   const labels={restaurant:'Restaurant',fast_food_restaurant:'Fast food',meal_takeaway:'Takeaway',food_court:'Food court',cafe:'Café',coffee_shop:'Coffee shop',bakery:'Bakery',ice_cream_shop:'Ice cream',tourist_attraction:'Tourist attraction',historical_landmark:'Historic site',museum:'Museum',observation_deck:'Observation deck',art_gallery:'Gallery',performing_arts_theater:'Theatre',cultural_center:'Cultural centre',shopping_mall:'Shopping centre',clothing_store:'Clothing store',department_store:'Department store',store:'Shop',park:'Park',garden:'Garden',national_park:'Nature area',bar:'Bar',pub:'Pub',wine_bar:'Wine bar'};
@@ -510,7 +510,7 @@ async function lwRestoreActiveWalk(){
   lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();lwAttachWalkGps();
   const pending=await window.lwGetOpenVisit(active.id);
   if(pending){const idx=stops.findIndex((_,i)=>String(i)===String(pending.position));if(idx>=0)document.getElementById('lwWalkStopSelect').value=String(idx);}
-  lwWalkMessage('An unfinished walk from '+new Date(lwWalkStartedAt).toLocaleString('ru-GB')+'. Session restored. GPS track data may be missing for periods when the app was closed or suspended.');
+  lwWalkMessage('An unfinished walk from '+new Date(lwWalkStartedAt).toLocaleString('en-GB')+'. Session restored. GPS track data may be missing for periods when the app was closed or suspended.');
  }catch(e){lwWalkMessage('Could not restore walk: '+(e.message||e));}
 }\nasync function lwStartWalk(){
  if(lwWalkSession)return;
@@ -815,7 +815,7 @@ async function refreshCloud(){
    const label=r.title+(r.city?' · '+r.city:'');select.add(new Option(label,r.id));if(top)top.add(new Option(label,r.id));
    const card=document.createElement('button');card.type='button';card.className='route-card';
    const title=document.createElement('div');title.className='route-card-title';title.textContent=r.title||'Untitled';
-   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('ru-GB'):null].filter(Boolean).join(' · ')||'Family route';
+   const meta=document.createElement('div');meta.className='route-card-meta';meta.textContent=[r.city,r.travel_date?new Date(r.travel_date+'T00:00:00').toLocaleDateString('en-GB'):null].filter(Boolean).join(' · ')||'Family route';
    const action=document.createElement('div');action.className='route-card-action';action.textContent='Open route →';
    card.append(title,meta,action);card.onclick=()=>{select.value=r.id;if(top)top.value=r.id;void window.lwLoadCloud();};
    cards.appendChild(card);
