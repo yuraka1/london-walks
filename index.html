@@ -721,9 +721,23 @@ window.lwActivateApp=()=>{
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
  setTimeout(()=>map.invalidateSize(),150);
 };
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</script><script>
+window.lwAuthBootstrapStarted=false;
+window.onerror=function(message,source,line,column,error){
+ const box=document.getElementById('loginStatus');
+ if(box)box.textContent='JavaScript error: '+message+' (line '+line+')';
+ const btn=document.getElementById('loginGoogle');if(btn)btn.disabled=false;
+};
+window.addEventListener('unhandledrejection',event=>{
+ const box=document.getElementById('loginStatus');
+ if(box)box.textContent='Startup error: '+(event.reason?.message||String(event.reason));
+ const btn=document.getElementById('loginGoogle');if(btn)btn.disabled=false;
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="document.getElementById('loginStatus').textContent='Could not download the sign-in library from jsDelivr.';document.getElementById('loginGoogle').disabled=false"></script>
 <script>
 (async()=>{
+window.lwAuthBootstrapStarted=true;
 const createClient=window.supabase?.createClient;
 if(!createClient)throw new Error('Supabase client library failed to load from jsDelivr.');
 const SUPABASE_URL='https://mvszvfehmexshvolvwnk.supabase.co';
