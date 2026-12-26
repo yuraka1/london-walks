@@ -526,13 +526,21 @@ function lwPlaceOpenAt(place,date){
 }
 function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dn/2)**2))}
 
+// Stop details can come from other people, so they are only ever shown as text.
+function stopPopup(s,i){
+ const box=document.createElement('div'),title=document.createElement('b');
+ title.textContent=(i+1)+'. '+(s.name||'');box.appendChild(title);
+ [s.address,s.arrivalTime&&'Arrival: '+s.arrivalTime,s.openingHours&&'Hours: '+s.openingHours,s.notes].filter(Boolean)
+  .forEach(text=>{const row=document.createElement('div');row.textContent=text;box.appendChild(row);});
+ return box;
+}
 function render(){
  document.getElementById('stops').innerHTML='';
  const done=stops.filter(s=>s.visited).length,remaining=stops.length-done,nextIndex=stops.findIndex(s=>!s.visited),progress=document.getElementById('visitProgress');
  if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length;head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'All stops visited. Head back to '+back.name+'.':stops.length?'All stops visited. Great walk!':'Add your first stop to plan a walk.';progress.appendChild(info);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
-  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(`<b>${i+1}. ${s.name}</b><br>${s.address}${s.arrivalTime?'<br>Arrival: '+s.arrivalTime:''}${s.openingHours?'<br>Hours: '+s.openingHours:''}${s.notes?'<br>'+s.notes:''}`);markers.push(m);
+  const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
   const el=document.createElement('div');el.className='stop';
   el.innerHTML=`<div class="num">${s.visited?'✓':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="Edit" title="Edit">✎</button><button class="secondary" aria-label="Move up">↑</button><button class="secondary" aria-label="Move down">↓</button><button class="danger" aria-label="Delete">×</button></div>`;
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'')+(s.openingHours?' · '+s.openingHours:'');
@@ -797,12 +805,13 @@ function openMaps(){
  if(!activeStops.length){routeActionMessage(stops.length?'All stops have been visited.':'There are no stops in this route yet.');return}
  window.open(directionsUrl(end?[...activeStops,end]:activeStops),'_blank');
 }
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline support is unavailable:',e)));
+window.addEventListener('online',()=>{if(lwAppActivated&&!line)route();});
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
  if(lwAppActivated)return;
  lwAppActivated=true;
  showFinishMode();showMapsApp();render();route();
- if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
  setTimeout(()=>map.invalidateSize(),150);
 };
 </script><script>
@@ -836,6 +845,10 @@ window.lwSearchPlaces=async(body)=>{
  if(!response.ok)throw new Error(result.error||'Google Places request failed ('+response.status+')');
  return result;
 };
+// The signed-in user remembered on this device. Supabase removes it on sign-out or when the session is rejected.
+const AUTH_STORAGE_KEY='sb-'+new URL(SUPABASE_URL).hostname.split('.')[0]+'-auth-token';
+function rememberedUser(){try{return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)||'null')?.user||null}catch(e){return null}}
+let familyChecked=false,offline=false;
 let user=null, familyId=null, familyRole=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
 const el=id=>document.getElementById(id);
 function status(t){el('cloudStatus').textContent=t}
@@ -850,10 +863,10 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('#accountMenu')&&!event.target.closest('#menuToggle'))window.lwToggleAccountMenu(false);
 });
 function authUI(){
- el('authStatus').textContent=user?'Signed in: '+(user.email||'Google account')+(familyId?' · family space connected':''):'Sign in with Google to sync routes across devices.';
+ el('authStatus').textContent=offline?'No connection. Showing the route saved on this device.':user?'Signed in: '+(user.email||'Google account')+(familyId?' · family space connected':''):'Sign in with Google to sync routes across devices.';
  el('googleSignIn').style.display=user?'none':'block';
  el('googleSignOut').style.display=user?'block':'none';
- el('familySetup').style.display=user&&!familyId?'block':'none';
+ el('familySetup').style.display=user&&!familyId&&familyChecked?'block':'none';
  el('cloudActions').style.display=user&&familyId?'block':'none';
  if(el('cloudEditMode')){
   const meta=JSON.parse(localStorage.getItem('lw-route-meta')||'{}');
@@ -869,10 +882,11 @@ function authUI(){
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
 }
 async function loadFamily(){
- familyId=null;
+ familyId=null;familyChecked=false;
  if(!user){authUI();return}
  const {data,error}=await db.from('family_members').select('family_id,role').eq('user_id',user.id).order('joined_at',{ascending:false}).limit(1);
  if(error){status('Could not check family space: '+error.message);authUI();return}
+ familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;}
  authUI();
  if(familyId){await refreshCloud();await loadFamilyMembers();}
@@ -1135,8 +1149,19 @@ window.lwStartNewCloudRoute=()=>{
  status('Creating a new family route.');
 };
 let applyingSession=false;
+// Opens the app with the locally saved route when the session cannot be checked.
+function openOffline(){
+ offline=true;user=rememberedUser();
+ document.body.classList.add('authenticated');
+ el('loginGoogle').disabled=true;
+ window.lwActivateApp();authUI();
+ status('No connection. Your family cloud will load when you are back online.');
+}
 async function applySession(session){
  if(applyingSession)return;
+ // No session, but the user is still remembered: the check failed, the user did not sign out.
+ if(!session&&rememberedUser()){openOffline();return}
+ offline=false;
  applyingSession=true;
  let inviteError='';
  try{
@@ -1176,6 +1201,10 @@ async function applySession(session){
   applyingSession=false;
  }
 }
+window.addEventListener('online',async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session)await applySession(data.session);
+});
 db.auth.onAuthStateChange((_event,session)=>{
  setTimeout(()=>{
   void applySession(session);
@@ -1252,6 +1281,7 @@ window.lwPersistDayPlan=async(days)=>{
 const urlInvite=new URLSearchParams(window.location.search).get('invite');
 if(urlInvite)localStorage.setItem('lw-pending-invite',urlInvite);
 const inviteToken=urlInvite||localStorage.getItem('lw-pending-invite');
+if(!navigator.onLine&&rememberedUser())openOffline();
 let authResult;
 try{
  authResult=await Promise.race([
@@ -1259,6 +1289,7 @@ try{
   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in check timed out. Check your connection and refresh the page.')),12000))
  ]);
 }catch(authError){
+ if(rememberedUser()){openOffline();return;}
  loginStatus('Could not check sign-in: '+authError.message);
  const signIn=el('googleSignIn');if(signIn)signIn.style.display='block';
  const button=el('loginGoogle');if(button)button.disabled=false;
