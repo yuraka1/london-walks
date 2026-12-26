@@ -721,11 +721,14 @@ window.lwActivateApp=()=>{
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
  setTimeout(()=>map.invalidateSize(),150);
 };
-</script><script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(async()=>{
+const createClient=window.supabase?.createClient;
+if(!createClient)throw new Error('Supabase client library failed to load from jsDelivr.');
 const SUPABASE_URL='https://mvszvfehmexshvolvwnk.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_jim_eAU1qQZBZO7Kt-TYWA_pX8b4j1r';
-const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.lwSearchPlaces=async(body)=>{
  const {data,error}=await db.auth.getSession();
  if(error)throw error;
@@ -1132,6 +1135,7 @@ try{
 const {data:{session},error:sessionError}=authResult;
 if(sessionError)loginStatus('Could not check session: '+sessionError.message);
 await applySession(session);
+})().catch(error=>{console.error("London Walks startup failed:",error);const s=document.getElementById("loginStatus");if(s)s.textContent="Could not start sign-in: "+(error?.message||error);const b=document.getElementById("loginGoogle");if(b)b.disabled=false;});
 </script>
 <script>
 setTimeout(()=>{
