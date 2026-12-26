@@ -80,6 +80,20 @@ details.more[open]>summary::after{transform:rotate(90deg)}
 .stop{flex-wrap:wrap}.stop .actions button{min-width:44px;min-height:44px}
 .stop-menu{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .stop-menu button{flex:1 1 30%;padding:10px 8px}
+.stop-time{font-size:13px;font-weight:650;color:var(--accent);margin-top:4px}
+.stop-edit{flex-basis:100%;margin:0}.stop-edit input,.stop-edit textarea{font-size:16px}
+.stop-edit .row label{min-width:0}.stop-edit input[type=time]{-webkit-appearance:none;appearance:none;min-height:47px;min-width:0}
+.stop-edit .set-time{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;color:var(--ink);font-weight:650}
+.stop-edit .set-time input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--accent)}
+.form-error{font-size:13px;color:#963b2b}.form-error:empty{display:none}
+#lateCard:empty{display:none}#lateCard .planner{background:#fff6ec;border-color:#ecc697;margin:0 0 12px}#lateCard .note{margin:4px 0 10px;color:#5b4631}
+#lateCard .late-done{background:#e8f0ec;border-color:#c9dcd3}#lateCard .late-done .note{color:#46524b;margin-bottom:0}
+.late-title{font-size:17px;line-height:1.3}
+button.late-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:7px 0;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);font-size:15px}
+button.late-option[aria-pressed=true]{border-color:var(--accent);background:#e8f0ec}
+.late-option small{display:block;font-size:12.5px;font-weight:400;color:#56605a;margin-top:2px}.late-time{text-align:right;flex:none}.late-option .late-time small{color:var(--accent);font-weight:600}.late-option .late-time small.bad{color:#963b2b}
+.late-route{font-size:13px;line-height:1.7;padding:4px 2px 0;color:#46524b}.late-route div{display:flex;gap:12px}.late-route span:first-child{width:48px;flex:none}
+.late-links{display:flex;flex-wrap:wrap;gap:0 22px;justify-content:center;margin-top:4px}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* Family route cards and stop editing */
@@ -133,7 +147,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="family" onclick="lwShowScreen('family')"><span class="lw-tab-icon">♧</span><span>Family</span></button>
 </nav>
-<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><button type="button" class="link" id="openMapsButton" onclick="openMaps()">Google Maps ↗</button></div>
+<div class="layout"><div><div id="passedCard" aria-live="polite"></div><div id="lateCard" aria-live="polite"></div><div id="map"></div><div class="stats"><span class="pill" id="distance">Calculating route…</span><span class="pill" id="duration">Walking</span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><button type="button" class="link" id="openMapsButton" onclick="openMaps()">Google Maps ↗</button></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
@@ -381,7 +395,7 @@ async function recommendBestStart(){
   root.innerHTML='';
   const card=document.createElement('div');card.className='planner';card.style.margin='8px 0';
   const heading=document.createElement('b');heading.textContent='Recommended starting point: '+first.name;
-  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Approximately '+best.total.toFixed(1)+' km · '+time+' walk. '+(loop?'Returns to “'+end.name+'” ('+best.back.toFixed(1)+' km of the total).':'Finishes at “'+recommended[recommended.length-1].name+'”.')+' Visited stops are excluded.';
+  const details=document.createElement('div');details.className='note';details.style.margin='6px 0';details.textContent='Approximately '+best.total.toFixed(1)+' km · '+time+' walk. '+(loop?'Returns to “'+end.name+'” ('+best.back.toFixed(1)+' km of the total).':'Finishes at “'+recommended[recommended.length-1].name+'”.')+' Visited stops are excluded.'+(remaining.some(hasSetTime)?' Set times are not taken into account.':'');
   const list=document.createElement('ol');list.style.paddingLeft='22px';recommended.forEach(s=>{const li=document.createElement('li');li.textContent=s.name;list.appendChild(li)});
   const apply=document.createElement('button');apply.style.width='100%';apply.textContent='Apply recommended order';
   apply.onclick=()=>{
@@ -398,7 +412,7 @@ function sameActiveStops(before){const now=activeStopsNow();return now.length===
 async function optimizeRoute(){
  const active=activeStopsNow(),end=loopEnd(),points=end?[...active,end]:active;
  if(points.length<4){routeActionMessage(end?'At least 3 stops are required to optimise a loop.':'At least 4 stops are required: the first and last stops stay in place.');return}
- if(!confirm('Reorder the stops to shorten the walk? '+(end?'The next stop stays first and the walk returns to “'+end.name+'”.':'The first and last stops stay in place.')))return;
+ if(!confirm('Reorder the stops to shorten the walk? '+(end?'The next stop stays first and the walk returns to “'+end.name+'”.':'The first and last stops stay in place.')+(active.some(hasSetTime)?' Set times are not taken into account, so check them afterwards.':'')))return;
  routeActionMessage('Finding a shorter walking order…');
  try{
   const res=await fetch('https://valhalla1.openstreetmap.de/optimized_route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:points.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers'})});
@@ -555,17 +569,18 @@ function haversine(a,b,c,d){const R=6371000,p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p;
 function stopPopup(s,i){
  const box=document.createElement('div'),title=document.createElement('b');
  title.textContent=(i+1)+'. '+(s.name||'');box.appendChild(title);
- [s.address,s.arrivalTime&&'Arrival: '+s.arrivalTime,s.openingHours&&'Hours: '+s.openingHours,s.notes].filter(Boolean)
+ [s.address,s.arrivalTime&&(hasSetTime(s)?'Be here by ':'Arrival: ')+(clock(s.arrivalTime)||s.arrivalTime),s.openingHours&&'Hours: '+s.openingHours,s.notes].filter(Boolean)
   .forEach(text=>{const row=document.createElement('div');row.textContent=text;box.appendChild(row);});
  return box;
 }
 let openStop=null; // the stop whose menu is open
 function stopMenu(s,i){
+ if(editForm?.stop===s)return [stopForm(s)];
  const parts=[];
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
- add('↑ Up',()=>move(i,-1),{disabled:i===0});add('↓ Down',()=>move(i,1),{disabled:i===stops.length-1});add('Edit',()=>editStop(i));
+ add('↑ Up',()=>move(i,-1),{disabled:i===0});add('↓ Down',()=>move(i,1),{disabled:i===stops.length-1});add('Time & details',()=>editStop(i));
  if(isAhead(s))add('Skip',()=>skipStop(i));
  add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'))removeStop(i)},{cls:'danger'});
  parts.push(menu);return parts;
@@ -573,7 +588,7 @@ function stopMenu(s,i){
 function render(){
  document.getElementById('stops').innerHTML='';
  const done=stops.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=stops.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
- if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.appendChild(info);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
+ if(progress){const pct=stops.length?Math.round(done/stops.length*100):0;progress.innerHTML='';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;font-weight:700';const l=document.createElement('span');l.textContent='Walk progress';const c=document.createElement('span');c.textContent=done+' of '+stops.length+(skipped?' · '+skipped+' skipped':'');head.append(l,c);progress.appendChild(head);const track=document.createElement('div');track.style.cssText='height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:9px 0';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+pct+'%;background:var(--accent)';track.appendChild(fill);progress.appendChild(track);const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&stops.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':stops.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(info,setTime);if(remaining||back){const next=document.createElement('button');next.style.width='100%';next.textContent=back?'Navigate back to start':'Navigate to next stop';next.onclick=navigateToNextStop;progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  stops.forEach((s,i)=>{
   const m=L.marker([s.lat,s.lon]).addTo(map).bindPopup(stopPopup(s,i));markers.push(m);
@@ -581,14 +596,16 @@ function render(){
   el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':i+1}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Visited" title="Mark as visited">${s.visited?'↶':'✓'}</button><button class="secondary" aria-label="More actions" aria-expanded="${openStop===s}">⋯</button></div>`;
   if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
-  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime?' · '+s.arrivalTime:'');
-  const bs=el.querySelectorAll('.actions button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>{openStop=openStop===s?null:s;render();};
+  el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';el.querySelector('.addr').textContent=s.address+(s.arrivalTime&&!hasSetTime(s)?' · '+(clock(s.arrivalTime)||s.arrivalTime):'');
+  if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);el.querySelector('.addr').after(time);}
+  const bs=el.querySelectorAll('.actions button');bs[0].onclick=()=>toggleVisited(i);bs[1].onclick=()=>{openStop=openStop===s?null:s;editForm=null;render();};
   if(openStop===s)el.append(...stopMenu(s,i));
   document.getElementById('stops').appendChild(el);
  });
  lwWalkRefreshStops();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
+ refreshTimes();
 }
 
 
@@ -619,7 +636,7 @@ function lwAttachWalkGps(){
   lwWalkSetGps('GPS ±'+Math.round(c.accuracy)+' m');
   const point={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,recordedAt:new Date(pos.timestamp||now).toISOString()};
   if(lwWalkLastPoint){const d=haversine(lwWalkLastPoint.lat,lwWalkLastPoint.lon,point.lat,point.lon);if(d>3&&d<500)lwWalkDistanceM+=d;}
-  lwWalkLastPoint=point;watchForPassed(point);
+  lwWalkLastPoint=point;notePosition(point);watchForPassed(point);
   const de=document.getElementById('lwWalkDistance');if(de)de.textContent=(lwWalkDistanceM/1000).toFixed(1)+' km';
   if(now-lwWalkLastWrite>=10000){lwWalkLastWrite=now;try{await window.lwSaveTrackPoint(lwWalkSession,point);}catch(e){lwWalkMessage('GPS received, but could not sync the point: '+(e.message||e));}}
   let nearest=null,nearestD=Infinity;
@@ -729,22 +746,6 @@ function toggleVisited(i){
  routeActionMessage(s.visited?(next?'Marked as visited: '+s.name+'. Next: '+next.name+'.':'No stops left to visit.'):'Visit mark removed: '+s.name+'.');
  void startPassedWatch();
 }
-async function editStop(i){
- const s=stops[i];if(!s)return;
- const name=prompt('Stop name',s.name||'');if(name===null)return;
- const address=prompt('Address',s.address||'');if(address===null)return;
- const arrival=prompt('Arrival time (e.g. 10:30)',s.arrivalTime||'');if(arrival===null)return;
- const visit=prompt('Visit duration in minutes',s.visitMinutes||'');if(visit===null)return;
- const notes=prompt('Notes',s.notes||'');if(notes===null)return;
- if(!name.trim()||!address.trim()){alert('Name and address cannot be empty.');return}
- let coords=null;
- if(address.trim()!==s.address){
-  try{const response=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(address.trim()+', London, UK'));if(response.ok){const data=await response.json(),feature=data.features&&data.features[0];if(feature&&feature.geometry&&feature.geometry.coordinates){const [lon,lat]=feature.geometry.coordinates;coords={lat,lon};}}}catch(e){}
-  if(!coords){alert('Could not find the new address. Existing coordinates have been kept and the route has not changed.');return}
- }
- s.name=name.trim();s.address=address.trim();if(coords){s.lat=coords.lat;s.lon=coords.lon}
- s.arrivalTime=arrival.trim();s.visitMinutes=visit.trim()?Number(visit):'';s.notes=notes.trim();save();
-}
 function move(i,d){let j=i+d;if(!stops[i]||!stops[j])return;[stops[i],stops[j]]=[stops[j],stops[i]];save();routeActionMessage('Stop order changed. '+finishText())}
 function removeStop(i){stops.splice(i,1);save()}
 function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
@@ -845,10 +846,12 @@ async function route(origin=null){
   if(buildToken!==routeBuildToken)return null;
   const latlng=data.trip.legs.flatMap((leg,i)=>{const pts=decodePolyline6(leg.shape);return i?pts.slice(1):pts});
   if(!latlng.length)throw Error('Empty route');
+  data.trip.legs.forEach((leg,i)=>{const minutes=Number(leg.summary?.time)/60;if(Number.isFinite(minutes)&&points[i+1])legTimes.set(legKey(points[i],points[i+1]),minutes)});
   line=L.polyline(latlng,{color:'#1d5c4b',weight:5,opacity:.85}).addTo(map);
   map.fitBounds(L.featureGroup([...markers,line]).getBounds().pad(.12));
   distance.textContent=data.trip.summary.length.toFixed(1)+' km';
   duration.textContent=Math.round(data.trip.summary.time/60)+' min walk'+(end?' · returns to '+end.name:'');
+  refreshTimes();
   return true;
  }catch(e){
   if(buildToken!==routeBuildToken)return null;
@@ -904,12 +907,12 @@ function applyAnswers(answers){
  });
  passedChoices=new Map();
  if(!unsureStops().length)passed=null;
- save();showPassed();
+ save();showPassed();refreshTimes();
  if(changed.length)routeActionMessage('Answers saved. '+finishText()+(lwWalkSession?'':' Save changes to the family cloud to sync them.'));
  // During a recorded walk marks go to the cloud at once, like other check-ins.
  if(lwWalkSession&&changed.length&&window.lwSaveStopProgress)window.lwSaveStopProgress(changed).catch(e=>lwWalkMessage('Answers are saved on this device but not in the cloud yet: '+(e.message||e)));
 }
-function closePassed(){passed=null;passedChoices=new Map();document.getElementById('passedCard').innerHTML='';}
+function closePassed(){passed=null;passedChoices=new Map();document.getElementById('passedCard').innerHTML='';refreshTimes();}
 function showPassed({scroll=false}={}){
  const root=document.getElementById('passedCard'),waiting=!!passed?.waiting;root.innerHTML='';
  const list=waiting?skippedOver(passed.at):unsureStops();
@@ -961,6 +964,7 @@ function findMeOnRoute(){
  if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
  routeActionMessage('Getting your location…');
  navigator.geolocation.getCurrentPosition(pos=>{
+  notePosition({lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy});
   const at=stopNear({lat:pos.coords.latitude,lon:pos.coords.longitude},150);
   if(!at){routeActionMessage('No remaining stop within 150 m of you. Mark the last stop you visited in the list instead.');return}
   if(!passedBefore(at))routeActionMessage(at===stops.find(isAhead)?'You are at your next stop: '+at.name+'.':'You are at '+at.name+'.');
@@ -978,21 +982,279 @@ function watchForPassed(point,justOpened=false){
  const gap=skippedOver(at);if(!gap.length)return;
  suggestAnswers(gap,at);passed={at,waiting:true};showPassed();
 }
-// Runs only during a walk that has begun today, and only where location access was already
+// Runs only during a walk that has begun today, or on its day when a stop has a set time, and only where location access was already
 // given, so opening the app never brings up a permission request by itself.
 async function startPassedWatch(){
  if(passedWatch!==null||lwWalkSession||document.visibilityState!=='visible'||!lwAppActivated||!navigator.geolocation)return;
- const mark=lastMark();if(!mark||Date.now()-mark.time>18*3600000||activeStopsNow().length<2)return;
+ const asksAboutPassed=()=>walkBegun()&&activeStopsNow().length>=2;
+ if(!asksAboutPassed()&&!(onTheWalk()&&activeStopsNow().some(hasSetTime)))return;
  try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}catch(e){return}
  if(passedWatch!==null||document.visibilityState!=='visible')return;
  let first=true;
  passedWatch=navigator.geolocation.watchPosition(pos=>{
-  const c=pos.coords;watchForPassed({lat:c.latitude,lon:c.longitude,accuracy:c.accuracy},first);
+  const c=pos.coords,point={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy};notePosition(point);if(asksAboutPassed())watchForPassed(point,first);
   if(c.accuracy<=80)first=false;
  },error=>{if(error.code===1)stopPassedWatch();},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 function stopPassedWatch(){if(passedWatch!==null)navigator.geolocation.clearWatch(passedWatch);passedWatch=null;passedNear=null;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void startPassedWatch();else stopPassedWatch();});
+
+// ---- Stops with a set time ----
+// The person must be there at a given time: a table, a train, the end of parking, a meeting.
+// All arrival times here are estimates, so they are rounded and shown as "about".
+const DEFAULT_STAY=30,MIN=60000;
+const legTimes=new Map(); // walking minutes between two stops, from the routing service
+let herePoint=null,nearSince=null; // last known position; {stop, at} since when the person is at a stop
+let late=null; // the open question: {stop, picked, step}
+let lateDone=null,lateShown='',editForm=null;
+function clock(value){const m=/^(\d{1,2}):(\d{2})/.exec(String(value||'').trim());return m&&Number(m[1])<24&&Number(m[2])<60?m[1].padStart(2,'0')+':'+m[2]:''}
+function clockMs(value){const time=clock(value);if(!time)return NaN;const d=new Date();d.setHours(Number(time.slice(0,2)),Number(time.slice(3)),0,0);return d.getTime()}
+function timeText(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function about(ms){return timeText(Math.round(ms/(5*MIN))*5*MIN)}
+function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function routeMeta(){try{return JSON.parse(localStorage.getItem('lw-route-meta')||'{}')||{}}catch(e){return {}}}
+function hasSetTime(s){return !!s.fixed&&!!clock(s.arrivalTime)}
+function stayMinutes(s){const n=Number(s.visitMinutes);return s.visitMinutes!==''&&s.visitMinutes!=null&&Number.isFinite(n)&&n>=0?n:DEFAULT_STAY}
+function slackOf(s){const n=Number(s.slack);return s.slack!==''&&s.slack!=null&&Number.isFinite(n)?n:10}
+function legKey(a,b){return [a.lat,a.lon,b.lat,b.lon].map(v=>Number(v).toFixed(5)).join()}
+function walkMinutes(a,b){return legTimes.get(legKey(a,b))??legTimes.get(legKey(b,a))??haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon))*1.3/75}
+function walkBegun(){const mark=lastMark();return !!mark&&Date.now()-mark.time<=18*3600000}
+// Compared with the clock only on the day of the walk. Before that only the plan itself is checked.
+function onTheWalk(){return walkBegun()||routeMeta().date===dayKey()}
+function notePosition(point){
+ if(point.accuracy>80)return;
+ herePoint={lat:point.lat,lon:point.lon,at:Date.now()};
+ const next=stops.find(isAhead);
+ if(next&&haversine(point.lat,point.lon,Number(next.lat),Number(next.lon))<=100){if(nearSince?.stop!==next)nearSince={stop:next,at:Date.now()};}else nearSince=null;
+ refreshTimes();
+}
+// Where the person is and when they are free to move on.
+// {point, free, current, since, list}: list holds the stops that can be timed after that; null means nothing is known.
+function whereNow(){
+ const list=activeStopsNow(),first=list[0],now=Date.now(),start=clockMs(routeMeta().startTime);
+ if(!first)return null;
+ if(!onTheWalk()){
+  if(Number.isFinite(start))return {point:null,free:start,current:null,list};
+  const index=list.findIndex(hasSetTime);
+  return index<0?null:{point:null,free:clockMs(list[index].arrivalTime),current:null,list:list.slice(index)};
+ }
+ const at=(since)=>({point:first,since,current:first,list:list.slice(1),free:Math.max(now,(hasSetTime(first)?Math.max(since,clockMs(first.arrivalTime)):since)+stayMinutes(first)*MIN)});
+ const arrived=Date.parse(first.actualArrivalAt||'');
+ if(Number.isFinite(arrived)&&now-arrived<18*3600000)return at(arrived);
+ if(herePoint&&now-herePoint.at<5*MIN){
+  if(nearSince?.stop===first)return at(nearSince.at);
+  // Too far to be walking there: the person has not arrived in the area yet.
+  if(haversine(herePoint.lat,herePoint.lon,Number(first.lat),Number(first.lon))>5000)return null;
+  return {point:herePoint,free:now,current:null,list,gps:true};
+ }
+ const mark=lastMark();
+ if(mark&&walkBegun()){const eta=mark.time+walkMinutes(mark.stop,first)*MIN;return eta<=now?at(eta):{point:mark.stop,free:mark.time,current:null,list};}
+ if(Number.isFinite(start)&&start>now)return {point:null,free:start,current:null,list};
+ return at(Number.isFinite(start)?start:now);
+}
+// Estimated arrival at each stop. stay replaces planned minutes, free replaces the time of leaving.
+function timeline(from,{list=from.list,stay=new Map(),free=from.free}={}){
+ let point=from.point,time=free;
+ return list.map(stop=>{
+  const eta=time+(point?walkMinutes(point,stop)*MIN:0),begin=hasSetTime(stop)?Math.max(eta,clockMs(stop.arrivalTime)):eta;
+  time=begin+(stay.get(stop)??stayMinutes(stop))*MIN;point=stop;
+  return {stop,eta};
+ });
+}
+function lateBy(rows,stop){const row=rows.find(r=>r.stop===stop);return row?(row.eta-clockMs(stop.arrivalTime))/MIN:NaN}
+function isLate(stop,minutes){return minutes>=slackOf(stop)+3&&minutes<=180}
+function isMuted(stop,minutes){const ok=stop.lateAccepted;return stop.lateOff===dayKey()||(ok?.day===dayKey()&&minutes<=ok.minutes+10)}
+function findLate(){
+ const from=whereNow();if(!from)return null;
+ const rows=timeline(from);
+ for(const {stop} of rows){if(!hasSetTime(stop))continue;const minutes=lateBy(rows,stop);if(isLate(stop,minutes)&&!isMuted(stop,minutes))return {from,rows,stop,minutes};}
+ return null;
+}
+function names(list){return list.length>2?list.slice(0,2).map(s=>s.name).join(', ')+' and '+(list.length-2)+' more':list.map(s=>s.name).join(' and ')}
+// Ways to change the route: skip, shorten or postpone what comes before the stop, or keep everything.
+function lateOptions({from,rows,stop,minutes}){
+ const list=from.list,index=list.indexOf(stop),before=list.slice(0,index),lastSet=before.map(hasSetTime).lastIndexOf(true),slack=slackOf(stop);
+ const flexible=before.slice(lastSet+1).filter(s=>!hasSetTime(s)),options=[];
+ const result=(change)=>{const r=timeline(from,change);return {rows:r,eta:r.find(x=>x.stop===stop).eta,minutes:lateBy(r,stop)}};
+ if(flexible.length){
+  const without=gone=>result({list:list.filter(s=>!gone.includes(s))});
+  // The smallest loss that is enough; otherwise everything before the stop.
+  const single=flexible.map(s=>({gone:[s],...without([s])})).filter(o=>o.minutes<=slack).sort((a,b)=>b.minutes-a.minutes)[0];
+  const skip=single||{gone:flexible,...without(flexible)};
+  options.push({id:'skip',name:skip.gone.length===1?'Skip '+skip.gone[0].name:'Skip '+skip.gone.length+' stops',note:skip.gone.length===1?'You can put it back from the list':names(skip.gone),...skip,
+   apply:()=>skip.gone.forEach(s=>{s.skip='skipped'})});
+ }
+ // Shorter visits, at the current stop first and never below 10 minutes at the others.
+ let need=minutes-Math.min(slack,5),free=from.free;const stay=new Map(),parts=[];
+ if(from.current&&lastSet<0&&!hasSetTime(from.current)){
+  const cut=Math.min(need,(from.free-Date.now())/MIN);
+  if(cut>=1){free-=cut*MIN;need-=cut;parts.push(free-Date.now()<3*MIN?'leave '+from.current.name+' now':'leave '+from.current.name+' by '+timeText(free));}
+ }
+ for(const s of flexible){if(need<=0)break;const planned=stayMinutes(s),cut=Math.min(Math.ceil(need/5)*5,planned-10);if(cut<=0)continue;stay.set(s,planned-cut);need-=cut;parts.push((planned-cut)+' min at '+s.name);}
+ const short=parts.length?result({stay,free}):null;
+ if(short&&short.minutes<=slack){
+  const text=parts.join(', ');
+  options.push({id:'short',name:parts.length===1?(stay.size?'Only '+text:text[0].toUpperCase()+text.slice(1)):'Shorter stops',note:parts.length===1?'The rest stays as planned':text[0].toUpperCase()+text.slice(1),stay,...short,
+   apply:()=>{stay.forEach((value,s)=>{s.visitMinutes=value});if(free!==from.free)from.current.visitMinutes=Math.max(0,Math.round((free-from.since)/MIN));}});
+ }else if(flexible.length){
+  const order=[...list.slice(0,lastSet+1),stop,...flexible,...list.slice(index+1)],r=result({list:order});
+  const harms=r.rows.some(({stop:s})=>s!==stop&&hasSetTime(s)&&isLate(s,lateBy(r.rows,s))&&!isLate(s,lateBy(rows,s)));
+  if(!harms&&r.minutes<minutes-1)options.push({id:'after',name:'Go to '+stop.name+' first',note:names(flexible)+(flexible.length===1?' comes':' come')+' after it',...r,
+   apply:()=>{const rest=stops.filter(s=>!flexible.includes(s));rest.splice(rest.indexOf(stop)+1,0,...flexible);stops=rest;}});
+ }
+ options.push({id:'keep',name:'Keep the route',note:'Arrive late and change nothing',rows,eta:rows.find(r=>r.stop===stop).eta,minutes,apply:()=>{stop.lateAccepted={day:dayKey(),minutes}}});
+ return options;
+}
+function lateText(minutes){const n=Math.round(minutes/5)*5;return n<=0?'on time':n<60?n+' min late':Math.floor(n/60)+' h '+(n%60?n%60+' min ':'')+'late'}
+// Every change made from the card can be taken back until the route is edited again.
+function changeWithUndo(change,title,note){
+ const before=stops.map(s=>({s,copy:{...s}}));
+ change();late=null;save();
+ lateDone={before,title,note,after:JSON.stringify(stops)};showLate();
+}
+function undoLate(){
+ const {before}=lateDone;lateDone=null;
+ before.forEach(({s,copy})=>{Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,copy)});
+ stops=before.map(x=>x.s);save();routeActionMessage('Your route is back as it was.');
+}
+function showLate(){
+ const root=document.getElementById('lateCard');
+ if(lateDone&&JSON.stringify(stops)!==lateDone.after)lateDone=null;
+ const clear=()=>{if(root.firstChild)root.innerHTML='';lateShown='';};
+ // One question at a time: stops that were passed come first, because the answer changes the estimate.
+ if(document.getElementById('passedCard').firstChild){clear();return}
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+ const button=(text,cls,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b};
+ if(lateDone){
+  if(lateShown==='done:'+lateDone.title)return;
+  lateShown='done:'+lateDone.title;root.innerHTML='';
+  const card=make('div','planner late-done'),links=make('div','late-links');
+  links.append(button('Undo','link',undoLate),button('Close','link',()=>{lateDone=null;showLate()}));
+  card.append(make('b','',lateDone.title),make('div','note',lateDone.note),links);root.appendChild(card);return;
+ }
+ const found=findLate();
+ if(!found){late=null;clear();return}
+ const {stop,from,minutes}=found,walking=onTheWalk(),options=lateOptions(found),eta=options[options.length-1].eta;
+ if(late?.stop!==stop)late={stop,picked:options[0].id,step:'choose'};
+ if(!options.some(o=>o.id===late.picked))late.picked=options[0].id;
+ const picked=options.find(o=>o.id===late.picked);
+ const sign=JSON.stringify([late.step,late.picked,walking,!!from.gps,about(eta),lateText(minutes),options.map(o=>[o.name,o.note,about(o.eta),lateText(o.minutes),o.rows.map(r=>r.stop.name+about(r.eta))])]);
+ if(sign===lateShown)return;
+ const hadFocus=root.contains(document.activeElement)?document.activeElement.textContent:null;
+ lateShown=sign;root.innerHTML='';
+ const card=make('div','planner'),again=()=>{lateShown='';showLate()};
+ if(late.step==='ask'){
+  card.append(make('b','late-title','Is there a new time?'),make('div','note','Pick it if '+stop.name+' was moved or you have more time. The route stays as it is.'));
+  const row=make('div','row finish-mode'),step=15*MIN,first=Math.ceil(eta/step)*step;
+  [0,1,2].forEach(n=>{const time=timeText(first+n*step);row.appendChild(button(time,'',()=>changeWithUndo(()=>{stop.arrivalTime=time;stop.lateAccepted=null;stop.lateOff='';},stop.name+' is now at '+time,'The route has not changed. Save it in Library to share the new time.')));});
+  const links=make('div','late-links');
+  links.append(button('Just stop warning me','link',()=>changeWithUndo(()=>{stop.lateOff=dayKey()},'Sorted','No more warnings about '+stop.name+' today.')),button('Back','link',()=>{late.step='choose';again()}));
+  card.append(row,links);
+ }else{
+  card.append(make('b','late-title',walking?'You may be '+lateText(minutes)+' for '+stop.name:'This plan gets you to '+stop.name+' '+lateText(minutes)));
+  card.append(make('div','note','Be there by '+clock(stop.arrivalTime)+'. '+(walking?'At this pace you':'You')+' arrive at about '+about(eta)+(!walking?'.':from.gps||nearSince?.stop===from.current&&from.current?', judging by your location.':', judging by your last marked stop.')));
+  if(options.length>1){
+   options.forEach(o=>{
+    const b=button('','late-option',()=>{late.picked=o.id;again()});b.setAttribute('aria-pressed',String(o===picked));
+    const text=make('span','late-name',o.name);text.appendChild(make('small','',o.note));
+    const time=make('span','late-time','~'+about(o.eta));time.appendChild(make('small',o.minutes>slackOf(stop)+1?'bad':'',lateText(o.minutes)));
+    b.append(text,time);card.appendChild(b);
+   });
+   const upTo=picked.rows.slice(0,picked.rows.findIndex(r=>r.stop===stop)+1);
+   if(picked.id!=='keep'&&upTo.length>1){
+    const list=make('div','late-route');
+    upTo.forEach(r=>{const line=make('div','');line.append(make('span','','~'+about(r.eta)),make('span','',r.stop.name));list.appendChild(line)});
+    card.appendChild(list);
+   }
+   const go=button(picked.id==='keep'?'Keep the route':'Change the route','',()=>{
+    if(picked.id==='keep'){picked.apply();late=null;save();routeActionMessage('The route stays as it is. The app will warn you again only if you fall further behind.');return}
+    changeWithUndo(picked.apply,'Route changed',stop.name+' at about '+about(picked.eta)+', '+lateText(picked.minutes)+'.');
+   });go.style.cssText='width:100%;margin-top:10px';card.appendChild(go);
+  }else{
+   card.appendChild(make('div','note','There is nothing to skip before it'+(from.point&&walking?': it is about '+Math.max(1,Math.round(walkMinutes(from.point,stop)))+' min on foot.':'.')));
+  }
+  const links=make('div','late-links');
+  links.appendChild(button('It\'s sorted','link',()=>{late.step='ask';again()}));
+  if(options.length===1)links.appendChild(button('Close','link',()=>{picked.apply();late=null;save()}));
+  if(walking&&!from.gps&&nearSince?.stop!==from.current)links.appendChild(button('Use my location','link',locateForTimes));
+  card.appendChild(links);
+ }
+ root.appendChild(card);
+ if(hadFocus)[...root.querySelectorAll('button')].find(b=>b.textContent===hadFocus)?.focus({preventScroll:true});
+}
+function locateForTimes(){
+ if(!navigator.geolocation){routeActionMessage('Geolocation is not supported by this browser.');return}
+ routeActionMessage('Getting your location…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const c=pos.coords;if(c.accuracy>80){routeActionMessage('Your location is not precise enough yet. Try again in a moment.');return}
+  notePosition({lat:c.latitude,lon:c.longitude,accuracy:c.accuracy});routeActionMessage('Arrival times now use your location.');
+ },()=>routeActionMessage('Could not get your location. Allow location access in your browser settings.'),{enableHighAccuracy:true,timeout:12000,maximumAge:15000});
+}
+// "Be at … by …, leave by …" for the nearest stop with a set time.
+function setTimeLine(){
+ const from=whereNow(),list=activeStopsNow().filter(s=>s!==from?.current),index=list.findIndex(hasSetTime);
+ if(index<0)return '';
+ const stop=list[index],previous=index?list[index-1]:from?.current||from?.point,by='Be at '+stop.name+' by '+clock(stop.arrivalTime)+'.';
+ if(!previous)return by;
+ const leave=Math.floor((clockMs(stop.arrivalTime)-walkMinutes(previous,stop)*MIN)/(5*MIN))*5*MIN;
+ if(onTheWalk()&&leave<=Date.now())return by+(index?'':' Leave now.');
+ return by+' Leave '+(previous.name?previous.name+' ':'')+'by about '+timeText(leave)+'.';
+}
+function refreshTimes(){
+ if(!lwAppActivated)return;
+ const line=document.getElementById('setTimeLine'),text=setTimeLine();
+ if(line&&line.textContent!==text){line.textContent=text;line.style.display=text?'':'none';}
+ showLate();
+}
+setInterval(()=>{if(document.visibilityState==='visible')refreshTimes()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshTimes()});
+
+// The form for one stop. The same node is kept while the list is redrawn, so typed text is not lost.
+function stopForm(s){
+ if(editForm?.stop===s)return editForm.node;
+ const form=document.createElement('form');form.className='stop-edit';form.noValidate=true;
+ const field=(label,type,value,props={})=>{const l=document.createElement('label'),input=document.createElement('input');l.textContent=label;input.type=type;input.value=value??'';Object.assign(input,props);l.appendChild(input);l.input=input;return l};
+ const name=field('Name','text',s.name),address=field('Address','text',s.address);
+ const toggle=document.createElement('label'),fixed=document.createElement('input');toggle.className='set-time';toggle.append('Be here at a set time',fixed);fixed.type='checkbox';fixed.checked=!!s.fixed;
+ const time=field('','time',clock(s.arrivalTime)),stay=field('Stay for, min','number',s.visitMinutes,{min:0,max:1440,inputMode:'numeric',placeholder:String(DEFAULT_STAY)});
+ const caption=document.createTextNode('');time.prepend(caption);
+ const row=document.createElement('div');row.className='row';row.append(time,stay);
+ let slack=slackOf(s);
+ const slackBox=document.createElement('div'),slackLabel=document.createElement('div'),choices=document.createElement('div');
+ slackLabel.className='note';slackLabel.style.margin='2px 0 6px';slackLabel.textContent='How late is still fine?';choices.className='row finish-mode';choices.setAttribute('role','group');choices.setAttribute('aria-label','How late is still fine?');
+ [[0,'Not at all'],[10,'10 min'],[30,'30 min']].forEach(([value,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(slack===value));b.onclick=()=>{slack=value;[...choices.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};choices.appendChild(b)});
+ slackBox.append(slackLabel,choices);
+ const notes=document.createElement('label'),area=document.createElement('textarea');notes.textContent='Notes';area.rows=2;area.value=s.notes||'';notes.appendChild(area);
+ const error=document.createElement('div');error.className='form-error';error.setAttribute('role','alert');
+ const buttons=document.createElement('div'),ok=document.createElement('button'),cancel=document.createElement('button');buttons.className='row';ok.type='submit';ok.textContent='Save';cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel';cancel.onclick=()=>{editForm=null;render()};buttons.append(ok,cancel);
+ const show=()=>{caption.textContent=fixed.checked?'Arrive by':'Planned arrival';slackBox.style.display=fixed.checked?'':'none';};
+ fixed.onchange=show;show();form.oninput=()=>{error.textContent=''};
+ form.append(name,address,toggle,row,slackBox,notes,error,buttons);
+ form.onsubmit=async event=>{
+  event.preventDefault();error.textContent='';
+  const newName=name.input.value.trim(),newAddress=address.input.value.trim(),newTime=time.input.value;
+  if(!newName||!newAddress){error.textContent='Enter a name and an address.';return}
+  if(fixed.checked&&!clock(newTime)){error.textContent='Enter the time you need to be here.';time.input.focus();return}
+  let coords=null;
+  if(newAddress!==s.address){
+   ok.disabled=true;ok.textContent='Finding the address…';
+   try{const response=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(newAddress+', London, UK'));if(response.ok){const found=(await response.json()).features?.[0]?.geometry?.coordinates;if(found)coords={lat:found[1],lon:found[0]};}}catch(e){}
+   ok.disabled=false;ok.textContent='Save';
+   if(!coords){error.textContent='Could not find this address. Nothing has been changed.';return}
+  }
+  if(!stops.includes(s)){editForm=null;render();return}
+  const oldTime=clock(s.arrivalTime);
+  s.name=newName;s.address=newAddress;if(coords){s.lat=coords.lat;s.lon=coords.lon}
+  // Text that is not a clock time (older imports) is kept unless a time replaces it.
+  if(newTime||oldTime)s.arrivalTime=newTime;
+  s.visitMinutes=stay.input.value.trim()&&Number(stay.input.value)>=0?Math.round(Number(stay.input.value)):'';
+  s.fixed=fixed.checked;s.slack=slack;s.notes=area.value.trim();s.lateOff='';s.lateAccepted=null;
+  editForm=null;openStop=null;lateDone=null;save();
+  routeActionMessage('Saved: '+s.name+'.'+(s.fixed?' Be here by '+clock(s.arrivalTime)+'.':''));
+ };
+ editForm={stop:s,node:form};return form;
+}
+function editStop(i){const s=stops[i];if(!s)return;openStop=s;stopForm(s);render();}
 
 let lwAppActivated=false;
 window.lwActivateApp=()=>{
@@ -1297,7 +1559,7 @@ window.lwSaveCloud=async()=>{
   stage('Step 4/5: saving stops ('+stops.length+')…');
   // Stop IDs and actual visit timestamps are preserved by the incremental upsert RPC.
   const stopIds=await resolveStopIds(routeId,stops);
-  const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
+  const rows=stops.map((x,i)=>({id:stopIds[i],route_id:routeId,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',time_fixed:!!x.fixed,late_ok_minutes:Number.isFinite(Number(x.slack??10))?Number(x.slack??10):10,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}));
   const inserted=await db.rpc('replace_family_route_stops',{p_route_id:routeId,p_stops:rows.map(({route_id,...stop})=>stop)});if(inserted.error)throw inserted.error;
   cloudRouteId=routeId;localStorage.setItem('lw-cloud-route-id',routeId);
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
@@ -1315,7 +1577,7 @@ window.lwLoadCloud=async()=>{
   db.from('route_stops').select('*').eq('route_id',id).order('position')
  ]);
  if(re||se){status('Loading error: '+(re||se).message);return}
- const next=stops.map(s=>({id:s.id,name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,skip:s.visited?'':s.skip_status||'',actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
+ const next=stops.map(s=>({id:s.id,name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,arrivalTime:s.arrival_time||'',visitMinutes:s.visit_minutes||'',openingHours:s.opening_hours||'',hoursSource:s.hours_source||'',notes:s.notes||'',visited:!!s.visited,skip:s.visited?'':s.skip_status||'',fixed:!!s.time_fixed,slack:s.late_ok_minutes??10,actualArrivalAt:s.actual_arrival_at||'',actualDepartureAt:s.actual_departure_at||''}));
  localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:route.travel_date||'',startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
