@@ -32,6 +32,11 @@ json_files = [ROOT / "manifest.webmanifest", *sorted((ROOT / "routes").glob("*.j
 for path in json_files:
     json.loads(path.read_text(encoding="utf-8"))
 
+cache_version = re.search(r"london-walks-v(\d+)", (ROOT / "sw.js").read_text(encoding="utf-8"))
+page_version = re.search(r"const APP_VERSION=(\d+);", html)
+if not cache_version or not page_version or cache_version.group(1) != page_version.group(1):
+    raise SystemExit("APP_VERSION in index.html and CACHE in sw.js must have the same number.")
+
 if checked == 0:
     raise SystemExit("No inline JavaScript blocks were checked.")
 

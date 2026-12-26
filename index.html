@@ -169,6 +169,7 @@ button.route-card-delete:disabled{opacity:.5}
   <button type="button" id="mapsAppApple" aria-pressed="false" onclick="setMapsApp('apple')">Apple Maps</button>
  </div>
 </div>
+   <button class="secondary" id="refreshAppButton" type="button" onclick="refreshApp(this)" style="width:100%;margin-bottom:8px">Refresh the app</button>
    <button id="googleSignIn" onclick="window.lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
    <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
   </div>
@@ -916,7 +917,31 @@ async function route(origin=null){
   return false;
  }
 }
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline support is unavailable:',e)));
+// ---- New versions ----
+// An app opened from the home screen has no reload button, so it looks for a new version itself.
+// Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
+const APP_VERSION=61;
+let newVersion=0,updateLooked=0;
+async function noteNewVersion(){
+ try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
+}
+async function lookForUpdate(){
+ if(!('serviceWorker' in navigator)||Date.now()-updateLooked<10*60000)return;
+ updateLooked=Date.now();
+ try{await (await navigator.serviceWorker.getRegistration())?.update();}catch(e){updateLooked=0;}
+}
+async function refreshApp(button){
+ if(button){button.disabled=true;button.textContent='Refreshing…';}
+ try{await Promise.race([navigator.serviceWorker?.getRegistration().then(r=>r?.update()),new Promise((_,no)=>setTimeout(()=>no(Error('slow')),6000))]);}
+ catch(e){if(button){button.disabled=false;button.textContent='Refresh the app';lwToggleAccountMenu(false);routeActionMessage('No connection. Try again when you are online.');return}}
+ location.reload();
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>void noteNewVersion());
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline support is unavailable:',e));updateLooked=Date.now();void noteNewVersion();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void lookForUpdate()});
+ setInterval(()=>{if(document.visibilityState==='visible')void lookForUpdate()},30*60000);
+}
 window.addEventListener('online',()=>{if(lwAppActivated&&!line)route();});
 // ---- Stops that were passed without a mark ----
 // Being further along suggests a visit but does not prove it, so the app asks once.
@@ -1722,6 +1747,10 @@ function closeSheet(){
 }
 function dismissed(){try{const off=JSON.parse(localStorage.getItem('lw-notice-off')||'{}');return off.day===dayKey()?off.keys:[]}catch(e){return []}}
 function noticeNow(){
+ // A new version can wait: it never interrupts a walk or another question.
+ return urgentNotice()||(newVersion&&!walkBegun()&&sheetNow()!=='plan'?{kind:'update',title:'A new version is ready',action:'Update',key:'update|'+newVersion}:null);
+}
+function urgentNotice(){
  const kind=sheetNow();if(!kind||kind==='plan')return null;
  const card=document.getElementById(SHEET_CARDS[kind==='done'?'late':kind]),title=card.querySelector('b')?.textContent||'';
  if(kind==='done')return {kind,title,action:'Undo',key:''};
@@ -1744,7 +1773,7 @@ function updateNotice(){
   bar.dataset.kind=found.kind;
   const text=document.getElementById('noticeText');if(text.textContent!==found.title)text.textContent=found.title;
   document.getElementById('noticeAction').textContent=found.action;
-  document.getElementById('noticeMain').onclick=found.kind==='done'?undoLate:openSheet;
+  document.getElementById('noticeMain').onclick=found.kind==='done'?undoLate:found.kind==='update'?()=>void refreshApp():openSheet;
   document.getElementById('noticeClose').onclick=()=>{if(found.kind==='done'){lateDone=null;refreshTimes();}else localStorage.setItem('lw-notice-off',JSON.stringify({day:dayKey(),keys:[...dismissed(),found.key]}));updateNotice()};
  }
  showPlanHints();
