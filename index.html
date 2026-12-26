@@ -75,6 +75,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .kid-next{background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px;font-size:16px;line-height:1.4}.kid-next strong{font-size:25px;line-height:1.2;overflow-wrap:anywhere}.kid-next .button{background:#fff;color:var(--accent);margin-top:6px}
 .kid-stops{list-style:none;margin:14px 0 0;padding:0}.kid-stops li{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}.kid-stops li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.kid-stops .note{margin:0;font-size:14px;font-weight:400}.kid-stops .done{color:var(--muted);font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .simple #suggestionTools>h3{display:none}.simple #suggestionTools label{font-size:18px}.simple #suggestionTitle{font-size:17px;min-height:50px}.simple #ideaSend{min-height:50px;font-size:16px}#kidChoose{margin:0 0 14px}.idea-reply{margin-top:6px;font-size:15px;line-height:1.4}
+#newWalk{display:grid;gap:10px}#newWalk textarea,#newWalk .note{margin:0}#newWalk .button,#newWalk>button{width:100%;min-height:50px;font-size:16px;box-sizing:border-box}#pasteBox:not([hidden]){display:grid;gap:8px}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
 a.link{display:inline-flex;align-items:center;text-decoration:none}
@@ -255,15 +256,17 @@ button.route-card-delete:disabled{opacity:.5}
  </div>
  <div id="cloudStatus" class="note" aria-live="polite"></div>
 </div>
-<div class="section"><h2>Create a route with ChatGPT</h2></div>
-<div class="planner">
- <p class="note" style="margin:4px 0 8px">Describe the city, date, start time, interests and constraints. I'll prepare a prompt for ChatGPT to check opening hours and suggest an efficient stop order.</p>
- <textarea id="tripRequest" rows="3" placeholder="e.g. Rome on Saturday, 10:00–18:00, starting at the hotel, history, great views and a good lunch…"></textarea>
- <button onclick="copyTripPrompt()" style="width:100%">Copy prompt for ChatGPT</button>
- <p class="note" style="margin:8px 2px">Send the copied prompt to ChatGPT. Ask it to return the route as JSON, then paste the response below.</p>
- <textarea id="routeJson" rows="5" placeholder='Paste the route JSON here'></textarea>
- <button onclick="importRoute()" style="width:100%">Import route</button>
- <div id="plannerStatus" class="note" aria-live="polite"></div>
+<div class="section"><h2>Plan a new walk</h2></div>
+<div class="planner" id="newWalk">
+ <label for="tripRequest"><b>Where, when and what do you like?</b></label>
+ <textarea id="tripRequest" rows="3" placeholder="e.g. Rome on Saturday, 10:00 to 18:00, history, great views and a good lunch"></textarea>
+ <a class="button" id="askButton" onclick="askChatGPT(event)">1. Copy and open ChatGPT</a>
+ <button type="button" id="pasteButton" onclick="pasteAnswer()">2. Paste the answer</button>
+ <div id="plannerStatus" class="note" aria-live="polite">ChatGPT answers with one block. Tap Copy on it and come back here.</div>
+ <div id="pasteBox" hidden>
+  <textarea id="routeJson" rows="4" aria-label="Answer from ChatGPT" placeholder="Paste the answer here"></textarea>
+  <button type="button" onclick="importRoute()" style="width:100%">Create the walk</button>
+ </div>
 </div>
 
 <div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
@@ -429,40 +432,90 @@ function cheapestInsertIndex(newStop,active,legs){
 }
 function save(){sortIntoDays();localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
-function copyTripPrompt(){
- const brief=document.getElementById('tripRequest').value.trim();
- if(!brief){plannerMessage('First describe the route you want.');return}
- const prompt=`Plan an optimised walking route. My preferences: ${brief}
-Use current sources to verify opening hours and availability for each place on the specified date and time. Include source links and the time checked. Exclude closed places; account for visit duration, real distances and walking times. Optimise the stop order while preserving the specified start and finish. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If the date is close enough for a forecast, check the weather and put outdoor stops in the driest hours; otherwise avoid long outdoor stretches with nothing indoors nearby. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal. Choose places next to stops already on the route and say in notes whether to book. Suggest public transport in the explanation when a walk between stops takes over 20 minutes. Clearly flag unverified opening hours or tickets; never invent details.
-Return a brief explanation and itinerary first, followed by ONLY valid JSON in this format:
-{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","travelMode":"walking","stops":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","hoursCheckedAt":"YYYY-MM-DD HH:mm","hoursSource":"Source URL","notes":"What to see / ticket / notes"}]}
-Set fixedTime to true only when I must be there at arrivalTime (a booking, a train, a meeting). Set indoors to false for places that are mostly in the open air. Set meal to true for stops to eat. Include latitude and longitude for every stop. Do not wrap the JSON in Markdown fences. For a trip of several days number the days from 1 in day and plan each day on its own; date and startTime are for the first day. Maximum 12 stops a day.`;
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>plannerMessage('Prompt copied. Send it to ChatGPT, then paste the returned JSON here.')).catch(()=>plannerMessage('Could not copy automatically. Allow clipboard access or copy the prompt manually.'))}
- else{plannerMessage('Clipboard is unavailable in this browser.');}
+// The whole answer is one block of JSON: ChatGPT shows a Copy button on it, and nothing else has to be read.
+function tripPrompt(brief){return `Plan a walking route for me: ${brief}
+Today is ${dayKey()}. If something is missing, choose sensibly and do not ask me questions.
+
+Reply with ONE JSON code block and nothing else: no introduction, no explanation, no pictures, no maps, no tables, no links, no citations. Put anything I should know in the notes of the stop.
+
+{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","stops":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","notes":"What to see, ticket, what to book. One or two short sentences"}]}
+
+How to plan: check opening hours for that date and leave out closed places. If you could not check hours or tickets, say so in notes; never invent details. Use real distances and walking times, put stops in the shortest sensible order, and keep the start and finish I gave. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If a forecast is available, put outdoor stops in the driest hours. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal, next to stops already on the route. When a walk between two stops takes over 20 minutes, say in notes which bus or train to take.
+Fields: fixedTime is true only when I must be there at arrivalTime. indoors is false for places mostly in the open air. meal is true for stops to eat. Every stop has lat and lon. For several days number them from 1 in day and plan each on its own; date and startTime are for the first day. At most 12 stops a day.`}
+// Copies at once, so the text is ready before ChatGPT opens.
+function copyNow(text){
+ const box=document.createElement('textarea');box.value=text;box.readOnly=true;box.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(box);
+ box.select();box.setSelectionRange(0,text.length);let done=false;try{done=document.execCommand('copy')}catch(e){}box.remove();return done;
 }
-function importRoute(){
+function askChatGPT(event){
+ const field=document.getElementById('tripRequest'),brief=field.value.trim();
+ if(!brief){event?.preventDefault();plannerMessage('First write where, when and what you like.');field.focus();return}
+ const text=tripPrompt(brief);localStorage.setItem('lw-trip-request',brief);
+ if(copyNow(text)){plannerMessage('The question is copied. Paste it in ChatGPT and send it.');return}
+ if(!navigator.clipboard?.writeText){event?.preventDefault();plannerMessage('This browser does not let the app copy.');return}
+ navigator.clipboard.writeText(text).then(()=>plannerMessage('The question is copied. Paste it in ChatGPT and send it.')).catch(()=>plannerMessage('Could not copy the question. Tap the button again.'));
+}
+function pasteByHand(message=''){document.getElementById('pasteBox').hidden=false;if(message)plannerMessage(message);document.getElementById('routeJson').focus({preventScroll:true});}
+async function pasteAnswer(){
+ let text='';
+ try{text=await navigator.clipboard.readText()}catch(e){pasteByHand('Paste the answer into the field.');return}
+ if(!text.trim()){plannerMessage('Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.');return}
+ document.getElementById('routeJson').value=text;await importRoute();
+}
+// Finds the route in whatever was copied: with or without text around it, code marks, curly quotes or a comma too many.
+function readPlan(text){
+ const pieces=source=>{const found=[];for(let i=source.search(/[{[]/);i>=0&&i<source.length;){
+   if(!/[{[]/.test(source[i])){i++;continue}
+   let depth=0,quoted=false,j=i;for(;j<source.length;j++){const c=source[j];if(quoted){if(c==='\\')j++;else if(c==='"')quoted=false;}else if(c==='"')quoted=true;else if(c==='{'||c==='[')depth++;else if((c==='}'||c===']')&&!--depth)break;}
+   if(j>=source.length){i++;continue}
+   found.push(source.slice(i,j+1));i=j+1;}
+  return found};
+ const tidy=text.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"').replace(/\u00a0/g,' ').replace(/,\s*([}\]])/g,'$1');
+ for(const source of [text,text.replace(/,\s*([}\]])/g,'$1'),tidy])for(const piece of pieces(source)){
+  let data=null;try{data=JSON.parse(piece)}catch(e){continue}
+  if(Array.isArray(data)&&data[0]?.name)data={stops:data};
+  if(data?.title==='Route name'&&data.stops?.[0]?.name==='Name')throw Error('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
+  if(Array.isArray(data?.stops)&&data.stops.length)return data;
+ }
+ throw Error(/"stops"/.test(tidy)?'The answer is cut off or damaged. Ask ChatGPT to send the whole JSON again.':'There is no route in this text. In ChatGPT tap Copy on the answer, then come back.');
+}
+function plain(value){return String(value??'').replace(/【[^】]*】/g,'').replace(/\[([^\]]*)\]\(https?:[^)]*\)/g,'$1').replace(/\*\*/g,'').trim()}
+async function findOnMap(query){
+ const near=(lat,lon)=>Number.isFinite(lat=Number(lat))&&Number.isFinite(lon=Number(lon))?{lat,lon}:null;
+ try{const r=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(query));if(r.ok){const c=(await r.json()).features?.[0]?.geometry?.coordinates;if(c)return near(c[1],c[0]);}}catch(e){}
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(query));if(r.ok){const c=(await r.json())[0];if(c)return near(c.lat,c.lon);}}catch(e){}
+ return null;
+}
+async function importRoute(){
  try{
-  const data=JSON.parse(document.getElementById('routeJson').value);
-  if(!Array.isArray(data.stops)||!data.stops.length)throw Error('The JSON does not contain a stops array.');
-  const next=data.stops.map((p)=>{
-   if(!p.name||!p.address)throw Error('Every stop must have a name and address.');
-   const lat=Number(p.lat),lon=Number(p.lon);
-   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Missing valid coordinates for '+p.name+': valid lat/lon coordinates were not provided.');
-   return {name:p.name,address:p.address,lat,lon,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:p.notes||'',fixed:p.fixedTime===true&&!!clock(p.arrivalTime),slack:10};
-  });
-  data.stops.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal)});
+  const data=readPlan(document.getElementById('routeJson').value),lost=[],ready=[];
+  for(const p of data.stops){
+   const name=plain(p?.name),address=plain(p?.address)||name;if(!name)continue;
+   const given=v=>v!==''&&v!=null&&Number.isFinite(Number(v)),ok=given(p.lat)&&given(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&!(Number(p.lat)===0&&Number(p.lon)===0);
+   let place=ok?{lat:Number(p.lat),lon:Number(p.lon)}:null;
+   if(!place){plannerMessage('Looking for “'+name+'” on the map…');place=await findOnMap(address)||await findOnMap(name+', '+(plain(data.city)||address));}
+   if(!place){lost.push(name);continue}
+   ready.push({p,stop:{name,address,...place,arrivalTime:p.arrivalTime||'',visitMinutes:p.visitMinutes||'',openingHours:plain(p.openingHours),hoursCheckedAt:p.hoursCheckedAt||'',hoursSource:p.hoursSource||'',notes:plain(p.notes),fixed:p.fixedTime===true&&!!clock(p.arrivalTime),slack:10}});
+  }
+  if(!ready.length)throw Error('None of the places could be found on the map.');
+  // The route that is open now is replaced only with a yes when it has something to lose.
+  if(typeof window.lwMayReplace==='function'&&!window.lwMayReplace('Open the new route')){plannerMessage('Nothing changed. Your route is still open.');return}
+  const next=ready.map(x=>x.stop),plan=ready.map(x=>x.p),title=plain(data.title)||plain(data.city)||'My route';
+  plan.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal)});
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
   stops=next;
-  const numbers=[...new Set(data.stops.map(p=>Number(p.day)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
-  data.stops.forEach((p,i)=>{const at=numbers.indexOf(Number(p.day));if(numbers.length>1)next[i].day=(at<0?0:at)+1});
+  const numbers=[...new Set(plan.map(p=>Number(p.day)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
+  plan.forEach((p,i)=>{const at=numbers.indexOf(Number(p.day));if(numbers.length>1)next[i].day=(at<0?0:at)+1});
   const firstDay=Date.parse((data.date||'')+'T12:00:00Z');
   setDays(numbers.length>1?numbers.map((n,i)=>({n:i+1,date:Number.isFinite(firstDay)?new Date(firstDay+(n-numbers[0])*86400000).toISOString().slice(0,10):'',startTime:clock(data.startTime)||'10:00'})):[]);
   // The cloud module keeps its own copy of the route id, so it must be told to detach.
   if(typeof window.lwDetachCloudRoute==='function')window.lwDetachCloudRoute();
   else localStorage.removeItem('lw-cloud-route-id');
-  localStorage.setItem('lw-route-meta',JSON.stringify({title:data.title||'My route',city:data.city||'',date:data.date||'',startTime:data.startTime||''}));
-  save();plannerMessage('Route imported: '+(data.title||data.city||'My route')+'. You can restore the previous route using the button above.');
- }catch(e){plannerMessage('Import failed: '+e.message)}
+  localStorage.setItem('lw-route-meta',JSON.stringify({title,city:plain(data.city),date:Number.isFinite(firstDay)?data.date:'',startTime:clock(data.startTime)||''}));
+  save();document.getElementById('routeJson').value='';document.getElementById('pasteBox').hidden=true;document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');
+  window.lwShowScreen?.('route');
+  routeActionMessage('New route: '+title+', '+next.length+(next.length===1?' stop':' stops')+'.'+(lost.length?' Not found on the map: '+lost.join(', ')+'. Add '+(lost.length===1?'it':'them')+' with “＋ Add”.':''));
+ }catch(e){pasteByHand(e.message)}
 }
 // The best order for the stops still ahead, from two stops up. Set times come first, then walking and waiting.
 // During a walk it starts from where the person is; before it any stop may be first, unless keepFirst is asked for.
@@ -1809,6 +1862,7 @@ window.lwActivateApp=()=>{
  const watch=new MutationObserver(updateNotice);Object.values(SHEET_CARDS).forEach(id=>watch.observe(document.getElementById(id),{childList:true}));
  chooseDay();sortIntoDays();
  showFinishMode();showMapsApp();render();route();void startPassedWatch();
+ externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';
  setTimeout(()=>map.invalidateSize(),150);
 };
 </script><script>
@@ -2352,6 +2406,10 @@ window.lwLoadCloud=async()=>{
  markSaved('opened');
  location.reload();
 };
+window.lwMayReplace=what=>{
+ if(lwWalkSession){alert('Finish recording the current walk first.');return false}
+ return !hasUnsaved()||confirm('“'+openName()+'” has changes that are not saved. '+what+' and lose them?');
+};
 window.lwDetachCloudRoute=()=>{
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
  el('cloudRouteTitle').value='';
@@ -2563,7 +2621,7 @@ setTimeout(()=>{
    const cloud=right.querySelector('#cloudPanel');
    if(cloudHeading)screens.library.appendChild(cloudHeading);
    if(cloud)screens.library.appendChild(cloud);
-   const createHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Create a route with ChatGPT'));
+   const createHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Plan a new walk'));
    const createPlanner=createHeading&&createHeading.nextElementSibling;
    if(createHeading)screens.create.appendChild(createHeading);
    if(createPlanner)screens.create.appendChild(createPlanner);
@@ -2606,8 +2664,8 @@ setTimeout(()=>{
  const css=document.createElement('style');css.textContent='#lwTripPlanner{margin-top:14px}#lwTripDays .planner{margin:10px 0}#lwTripDays ol{padding-left:22px}#lwTripDays li{margin:6px 0}.lw-trip-meta{font-size:12px;color:var(--muted);margin-top:5px}';document.head.appendChild(css);
  const host=document.querySelector('#screen-create .planner');
  if(!host||document.getElementById('lwTripPlanner'))return;
- const box=document.createElement('div');box.id='lwTripPlanner';box.className='planner';
- box.innerHTML='<div style="font-weight:700;margin-bottom:8px">Multi-day trip</div><p class="note" style="margin:4px 0 8px">Add all places to one route and choose the number of days. The app will group stops by area and estimate each day&#39;s workload. Tap “Use this plan” to see the days on the Route screen.</p><div class="row"><div><label for="lwTripDayCount">Days</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Hours per day</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Day starts</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">First day date</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Distribute places across days</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwUseDays" type="button" style="display:none;width:100%;margin-top:8px">Use this plan</button><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Save the days for the family</button>';
+ const box=document.createElement('details');box.id='lwTripPlanner';box.className='more';
+ box.innerHTML='<summary>Split the open route into days</summary><div class="more-body"><p class="note" style="margin:0">The app groups nearby stops and fills each day. You see the plan first.</p><div class="row"><div><label for="lwTripDayCount">Days</label><input id="lwTripDayCount" type="number" min="1" max="14" value="2"></div><div><label for="lwTripHours">Hours per day</label><input id="lwTripHours" type="number" min="2" max="12" value="7"></div></div><div class="row"><div><label for="lwTripStart">Day starts</label><input id="lwTripStart" type="time" value="10:00"></div><div><label for="lwTripDate">First day date</label><input id="lwTripDate" type="date"></div></div><button id="lwMakeDays" type="button" style="width:100%">Distribute places across days</button><div id="lwTripFeedback" class="note" aria-live="polite"></div><div id="lwTripDays"></div><button id="lwUseDays" type="button" style="display:none;width:100%;margin-top:8px">Use this plan</button><button id="lwSaveDays" type="button" class="secondary" style="display:none;width:100%;margin-top:8px">Save the days for the family</button></div>';
  host.insertAdjacentElement('afterend',box);
  let plan=[];
  const $=id=>document.getElementById(id);
