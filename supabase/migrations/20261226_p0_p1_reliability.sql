@@ -130,23 +130,51 @@ for insert to authenticated with check (exists (
 
 drop policy if exists route_visit_events_insert on public.route_visit_events;
 create policy route_visit_events_insert on public.route_visit_events
-for insert to authenticated with check (exists (
-  select 1 from public.route_track_sessions s
-  where s.id = session_id and s.route_id = route_id
-    and s.user_id = (select auth.uid()) and s.ended_at is null
-    and can_edit_route(route_id)
-));
+for insert to authenticated with check (
+  exists (
+    select 1 from public.route_track_sessions s
+    where s.id = route_visit_events.session_id
+      and s.route_id = route_visit_events.route_id
+      and s.user_id = (select auth.uid())
+      and s.ended_at is null
+      and can_edit_route(route_visit_events.route_id)
+  )
+  and (
+    route_visit_events.stop_id is null
+    or exists (
+      select 1 from public.route_stops rs
+      where rs.id = route_visit_events.stop_id
+        and rs.route_id = route_visit_events.route_id
+    )
+  )
+);
 drop policy if exists route_visit_events_update on public.route_visit_events;
 create policy route_visit_events_update on public.route_visit_events
-for update to authenticated using (exists (
-  select 1 from public.route_track_sessions s
-  where s.id = session_id and s.route_id = route_id
-    and s.user_id = (select auth.uid()) and can_edit_route(route_id)
-)) with check (exists (
-  select 1 from public.route_track_sessions s
-  where s.id = session_id and s.route_id = route_id
-    and s.user_id = (select auth.uid()) and can_edit_route(route_id)
-));
+for update to authenticated using (
+  exists (
+    select 1 from public.route_track_sessions s
+    where s.id = route_visit_events.session_id
+      and s.route_id = route_visit_events.route_id
+      and s.user_id = (select auth.uid())
+      and can_edit_route(route_visit_events.route_id)
+  )
+) with check (
+  exists (
+    select 1 from public.route_track_sessions s
+    where s.id = route_visit_events.session_id
+      and s.route_id = route_visit_events.route_id
+      and s.user_id = (select auth.uid())
+      and can_edit_route(route_visit_events.route_id)
+  )
+  and (
+    route_visit_events.stop_id is null
+    or exists (
+      select 1 from public.route_stops rs
+      where rs.id = route_visit_events.stop_id
+        and rs.route_id = route_visit_events.route_id
+    )
+  )
+);
 
 drop policy if exists route_days_select on public.route_days;
 create policy route_days_select on public.route_days
@@ -205,9 +233,11 @@ grant execute on function public.create_family(text) to authenticated;
 grant execute on function public.create_family_route(uuid,text,text,date,time,text) to authenticated;
 grant execute on function public.is_family_member(uuid) to authenticated;
 
-grant select,insert,update on public.route_track_sessions to authenticated;
+grant select,insert on public.route_track_sessions to authenticated;
+grant update(ended_at) on public.route_track_sessions to authenticated;
 grant select,insert on public.route_track_points to authenticated;
-grant select,insert,update on public.route_visit_events to authenticated;
+grant select,insert on public.route_visit_events to authenticated;
+grant update(departed_at) on public.route_visit_events to authenticated;
 grant select,insert,update,delete on public.route_days,public.route_day_stops to authenticated;
 
 -- SECURITY INVOKER: RLS policies remain in force inside these RPCs.
