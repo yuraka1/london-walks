@@ -800,9 +800,24 @@ async function loadFamily(){
  if(familyId){await refreshCloud();await loadFamilyMembers();}
 }
 window.lwSignIn=async()=>{
- status('Redirecting to Google…');loginStatus('Redirecting to Google…');el('loginGoogle').disabled=true;
- const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname+window.location.search}});
- if(error){status('Sign-in error: '+error.message);loginStatus('Sign-in error: '+error.message);el('loginGoogle').disabled=false;}
+ const button=el('loginGoogle');
+ try{
+  loginStatus('Connecting to Google…');
+  if(button)button.disabled=true;
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {data,error}=await db.auth.signInWithOAuth({
+   provider:'google',
+   options:{redirectTo,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}
+  });
+  if(error)throw error;
+  if(!data?.url)throw new Error('Google sign-in URL was not returned by Supabase.');
+  loginStatus('Opening Google sign-in…');
+  window.location.assign(data.url);
+ }catch(error){
+  console.error('London Walks Google sign-in failed:',error);
+  loginStatus('Sign-in failed: '+(error?.message||String(error)));
+  if(button)button.disabled=false;
+ }
 };
 window.lwSignOut=async()=>{
  const {error}=await db.auth.signOut();
