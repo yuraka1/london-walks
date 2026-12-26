@@ -75,7 +75,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <button class="secondary" id="menuToggle" type="button" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1">☰</button>
   <div id="accountMenu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(290px,85vw);padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003">
    <div id="authStatus" class="note" style="margin:0 0 10px">Checking connection…</div>
-   <button id="googleSignIn" onclick="lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
+   <button id="googleSignIn" onclick="window.lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
    <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
   </div>
  </div>
@@ -201,10 +201,16 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <h1>London Walks</h1>
   <p>Plan walks, save routes and share them with your family.</p>
   <div id="loginStatus">Checking sign-in…</div>
-  <button id="loginGoogle" onclick="lwSignIn()" disabled>Continue with Google</button>
+  <button id="loginGoogle" onclick="window.lwSignIn()" disabled>Continue with Google</button>
   <small>Sign in with Google to use the app.</small>
  </div>
 </section>
+<script>
+window.lwSignIn=async function(){
+ const status=document.getElementById('loginStatus');
+ if(status)status.textContent='Sign-in is still initialising. Please wait a moment and try again.';
+};
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||[];
