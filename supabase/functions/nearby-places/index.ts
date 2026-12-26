@@ -44,8 +44,10 @@ Deno.serve(async (req: Request) => {
       ? body.includedTypes.filter((x: unknown) => typeof x === "string").slice(0, 10)
       : ["restaurant", "cafe"];
 
-    if (!points.length || !includedTypes.length) {
-      return json({ error: "At least one route point and one place type are required." }, 400);
+    const customQuery = typeof body.customQuery === "string" ? body.customQuery.trim().slice(0, 160) : "";
+
+    if (!points.length || (!includedTypes.length && !customQuery)) {
+      return json({ error: "At least one route point and either a place type or search phrase are required." }, 400);
     }
 
     const placesById = new Map<string, unknown>();
@@ -55,7 +57,11 @@ Deno.serve(async (req: Request) => {
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
           latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) continue;
 
-      const response = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
+      const searchEndpoint = customQuery ? "searchText" : "searchNearby";
+      const searchBody = customQuery
+        ? { textQuery: customQuery, maxResultCount: 20, rankPreference: "DISTANCE", locationBias: { circle: { center: { latitude, longitude }, radius } } }
+        : { includedTypes, maxResultCount: 20, rankPreference: "DISTANCE", locationRestriction: { circle: { center: { latitude, longitude }, radius } } };
+      const response = await fetch(`https://places.googleapis.com/v1/places:${searchEndpoint}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -76,17 +82,7 @@ Deno.serve(async (req: Request) => {
             "places.businessStatus"
           ].join(","),
         },
-        body: JSON.stringify({
-          includedTypes,
-          maxResultCount: 20,
-          rankPreference: "DISTANCE",
-          locationRestriction: {
-            circle: {
-              center: { latitude, longitude },
-              radius
-            }
-          }
-        }),
+        body: JSON.stringify(searchBody),
       });
 
       const payload = await response.json().catch(() => ({}));
