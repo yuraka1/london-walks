@@ -138,7 +138,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <input id="cloudRouteTitle" placeholder="e.g. Edinburgh family trip" style="margin:6px 0 10px">
   <button class="secondary" type="button" onclick="lwStartNewCloudRoute()" style="width:100%;margin-bottom:8px">＋ Create new route</button>
   <button class="secondary" type="button" id="importLegacyRoutesButton" onclick="lwImportLegacyRoutes()" style="width:100%;margin-bottom:8px">Import existing routes into family library</button>
-  <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Starting save…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Ошибка запуска: '+(e&&e.message||e);});})()" style="width:100%">Save route to cloud</button>
+  <button id="saveCloudButton" type="button" onclick="(function(){var x=document.getElementById('cloudActionFeedback');x.textContent='Button pressed. Starting save…';if(typeof window.lwSaveCloud!=='function'){x.textContent='Error: cloud module did not load. Refresh the page.';return;}Promise.resolve().then(function(){return window.lwSaveCloud();}).catch(function(e){x.textContent='Launch error: '+(e&&e.message||e);});})()" style="width:100%">Save route to cloud</button>
   <div id="cloudActionFeedback" role="status" aria-live="polite" style="font-size:13px;line-height:1.5;padding:8px 2px;color:var(--muted)">Ready to save.</div>
   <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Loading family library…</div></div>
   <select id="cloudRouteSelect" aria-label="Selected family route" style="display:none"><option value="">My family routes</option></select>
@@ -191,7 +191,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 <div class="section"><h2>Stops</h2><button class="secondary" onclick="toggleAdd()">＋ Add</button></div>
 <div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div></div>
 <div id="visitProgress" class="planner" style="margin:10px 0" aria-live="polite"></div><div id="stops"></div>
-<div class="note">Изменения сохраняются на этом устройстве автоматически. Перемещай остановки стрелками ↑ ↓. Missing valid coordinates for добавления mеста введи название и адрес. Route строится по пешеходным улицам, когда доступен сервис mаршрутизации.</div>
+<div class="note">Changes are saved automatically on this device. Reorder stops with ↑ ↓. To add a place, enter its name and address. Routes follow pedestrian streets when the routing service is available.</div>
 </div></div>
 </main>
 </div>
@@ -822,7 +822,7 @@ async function refreshCloud(){
   });
   if(cloudRouteId&&data.some(r=>r.id===cloudRouteId)){select.value=cloudRouteId;if(top)top.value=cloudRouteId;}
   if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Saved routes: '+data.length+'.';
-  status('Список обновлён. Семейных mаршрутов: '+data.length+'.');el('cloudActionFeedback').textContent='Список обновлён. routes: '+data.length+'.';
+  status('List refreshed. Family routes: '+data.length+'.');el('cloudActionFeedback').textContent='List refreshed. Routes: '+data.length+'.';
   await lwLoadSuggestions();
  }catch(e){status('Could not refresh list: '+(e?.message||e));if(el('familyRouteTopStatus'))el('familyRouteTopStatus').textContent='Error: '+(e?.message||e);el('cloudActionFeedback').textContent='Refresh error: '+(e?.message||e);}
 }
@@ -1078,7 +1078,7 @@ window.lwRecordVisit=async(sessionId,index,action,p)=>{
  if(!cloudRouteId)throw new Error('No cloud route selected.');
  const {data:rs,error:re}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
  if(re)throw re;
- const stop=rs?.[index];if(!stop)throw new Error('Не найдена остановка в облачном mаршруте. Сначала сохрани изменения mаршрута.');
+ const stop=rs?.[index];if(!stop)throw new Error('Stop not found in the cloud route. Save your route changes first.');
  const now=new Date().toISOString();
  if(action==='arrive'){
   const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false}).eq('id',stop.id);
@@ -1154,7 +1154,7 @@ await applySession(session);
    const createPlanner=createHeading&&createHeading.nextElementSibling;
    if(createHeading)screens.create.appendChild(createHeading);
    if(createPlanner)screens.create.appendChild(createPlanner);
-   const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Сохранённые mаршруты семьи'));
+   const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Family saved routes'));
    const savedPlanner=savedHeading&&savedHeading.nextElementSibling;
    if(savedHeading)screens.library.appendChild(savedHeading);
    if(savedPlanner)screens.library.appendChild(savedPlanner);
