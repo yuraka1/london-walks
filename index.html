@@ -109,6 +109,15 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
   <button class="secondary" type="button" onclick="navigateToNextStop()">➜ К следующей остановке</button>
  </div>
  <div id="routeActionStatus" class="note" aria-live="polite" style="margin:8px 2px 0">Пересчитай маршрут после изменений или начни навигацию от своего местоположения.</div>
+ <div class="planner" id="liveWalkPanel" style="margin-top:10px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Live Walk · фактическая прогулка</b><span id="lwWalkBadge" class="pill">Не начата</span></div>
+ <div class="stats" style="margin:8px 0"><span class="pill" id="lwWalkElapsed">00:00</span><span class="pill" id="lwWalkDistance">0.0 км</span><span class="pill" id="lwWalkGps">GPS не активен</span></div>
+ <div class="row"><button type="button" id="lwWalkStart" onclick="lwStartWalk()">▶ Начать прогулку</button><button type="button" class="secondary" id="lwWalkFinish" onclick="lwFinishWalk()" disabled>Завершить</button></div>
+ <label for="lwWalkStopSelect" style="display:block;margin-top:10px"><b>Остановка</b></label>
+ <select id="lwWalkStopSelect" style="width:100%;margin:5px 0 8px"></select>
+ <div class="row"><button type="button" class="secondary" id="lwWalkArrive" onclick="lwWalkArrive()" disabled>Я здесь</button><button type="button" class="secondary" id="lwWalkLeave" onclick="lwWalkLeave()" disabled>Продолжить</button></div>
+ <div id="lwWalkStatus" class="note" aria-live="polite" style="margin-top:8px">Сохрани маршрут в семейное облако, затем начни прогулку. При выключенном экране GPS может прерваться - контрольные отметки прибытия и ухода сохранятся.</div>
+</div>
  <div class="row" style="margin-top:8px">
   <button class="secondary" type="button" onclick="compareTransport()">🚇 Сравнить транспорт</button>
   <button class="secondary" type="button" onclick="findNearbyPlaces()">✦ Что рядом?</button>
@@ -442,6 +451,103 @@ function render(){
   document.getElementById('stops').appendChild(el);
  });
 }
+
+
+let lwWalkSession=null,lwWalkWatch=null,lwWalkStartedAt=null,lwWalkDistanceM=0,lwWalkLastPoint=null,lwWalkLastWrite=0,lwWalkLastNearNotice='',lwWalkTimer=null;
+function lwWalkMessage(t){const e=document.getElementById('lwWalkStatus');if(e)e.textContent=t;}
+function lwWalkSelectedIndex(){return Number(document.getElementById('lwWalkStopSelect')?.value||0);}
+function lwWalkRefreshStops(){
+ const sel=document.getElementById('lwWalkStopSelect');if(!sel)return;
+ const previous=sel.value;sel.innerHTML='';
+ stops.forEach((st,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(st.visited?'✓ ':'')+(i+1)+'. '+st.name;sel.appendChild(o);});
+ if(previous&&Number(previous)<stops.length)sel.value=previous;
+ const active=!!lwWalkSession;
+ document.getElementById('lwWalkArrive').disabled=!active||!stops.length;
+ document.getElementById('lwWalkLeave').disabled=!active||!stops.length;
+}
+function lwWalkSetGps(t){const e=document.getElementById('lwWalkGps');if(e)e.textContent=t;}
+function lwWalkTick(){
+ if(!lwWalkStartedAt)return;
+ const sec=Math.max(0,Math.floor((Date.now()-lwWalkStartedAt)/1000));
+ const e=document.getElementById('lwWalkElapsed');if(e)e.textContent=String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0');
+}
+async function lwStartWalk(){
+ if(lwWalkSession)return;
+ if(!navigator.geolocation){lwWalkMessage('Геолокация не поддерживается этим браузером.');return;}
+ const start=document.getElementById('lwWalkStart');start.disabled=true;
+ try{
+  if(typeof window.lwCreateTrackSession!=='function')throw Error('Облачный модуль ещё загружается.');
+  lwWalkSession=await window.lwCreateTrackSession();
+  lwWalkStartedAt=Date.now();lwWalkDistanceM=0;lwWalkLastPoint=null;lwWalkLastWrite=0;
+  document.getElementById('lwWalkBadge').textContent='Идёт запись';
+  document.getElementById('lwWalkBadge').style.background='var(--soft)';
+  document.getElementById('lwWalkFinish').disabled=false;
+  lwWalkRefreshStops();lwWalkTimer=setInterval(lwWalkTick,1000);lwWalkTick();
+  lwWalkMessage('Прогулка началась. Держи приложение открытым на переходах, если хочешь записать полный GPS-трек. При посещении места используй «Я здесь» и «Продолжить».');
+  lwWalkWatch=navigator.geolocation.watchPosition(async pos=>{
+   const c=pos.coords,now=Date.now();
+   if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||c.accuracy>80){lwWalkSetGps('Слабый GPS');return;}
+   lwWalkSetGps('GPS ±'+Math.round(c.accuracy)+' м');
+   const point={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,recordedAt:new Date(pos.timestamp||now).toISOString()};
+   if(lwWalkLastPoint){const d=haversine(lwWalkLastPoint.lat,lwWalkLastPoint.lon,point.lat,point.lon);if(d>3&&d<500)lwWalkDistanceM+=d;}
+   lwWalkLastPoint=point;
+   const de=document.getElementById('lwWalkDistance');if(de)de.textContent=(lwWalkDistanceM/1000).toFixed(1)+' км';
+   if(now-lwWalkLastWrite>=10000){
+    lwWalkLastWrite=now;
+    try{await window.lwSaveTrackPoint(lwWalkSession,point);}catch(e){lwWalkMessage('GPS получен, но не удалось синхронизировать точку: '+(e.message||e));}
+   }
+   let nearest=null,nearestD=Infinity;
+   stops.forEach((st,i)=>{if(st.visited)return;const d=haversine(point.lat,point.lon,st.lat,st.lon);if(d<nearestD){nearestD=d;nearest=i;}});
+   if(nearest!==null&&nearestD<=75&&lwWalkLastNearNotice!==String(nearest)){
+    lwWalkLastNearNotice=String(nearest);
+    const sel=document.getElementById('lwWalkStopSelect');if(sel)sel.value=String(nearest);
+    lwWalkMessage('Похоже, ты рядом с «'+stops[nearest].name+'» ('+Math.round(nearestD)+' м). Подтверди прибытие кнопкой «Я здесь».');
+   }
+  },err=>{lwWalkSetGps('GPS недоступен');lwWalkMessage('Не удалось получить GPS: '+err.message+'. Можно продолжить вручную, отметки посещений сохранятся.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ }catch(e){lwWalkSession=null;start.disabled=false;lwWalkMessage('Не удалось начать прогулку: '+(e.message||e));}
+}
+async function lwWalkArrive(){
+ if(!lwWalkSession)return;
+ const i=lwWalkSelectedIndex(),st=stops[i];if(!st)return;
+ try{
+  let pos=null;
+  if(lwWalkLastPoint)pos=lwWalkLastPoint;
+  await window.lwRecordVisit(lwWalkSession,i,'arrive',pos);
+  st.actualArrivalAt=new Date().toISOString();st.visited=false;save();lwWalkRefreshStops();
+  lwWalkMessage('Прибытие отмечено: '+st.name+'. Когда закончишь, нажми «Продолжить».');
+ }catch(e){lwWalkMessage('Не удалось записать прибытие: '+(e.message||e));}
+}
+async function lwWalkLeave(){
+ if(!lwWalkSession)return;
+ const i=lwWalkSelectedIndex(),st=stops[i];if(!st)return;
+ try{
+  await window.lwRecordVisit(lwWalkSession,i,'depart',lwWalkLastPoint);
+  st.visited=true;st.actualDepartureAt=new Date().toISOString();save();lwWalkRefreshStops();
+  const next=stops.findIndex(x=>!x.visited);
+  if(next>=0)document.getElementById('lwWalkStopSelect').value=String(next);
+  lwWalkMessage('Посещение сохранено: '+st.name+'. '+(next>=0?'Следующая остановка: '+stops[next].name:'Все остановки посещены!'));
+ }catch(e){lwWalkMessage('Не удалось записать уход: '+(e.message||e));}
+}
+async function lwFinishWalk(){
+ if(!lwWalkSession)return;
+ const b=document.getElementById('lwWalkFinish');b.disabled=true;
+ try{
+  if(lwWalkWatch!==null)navigator.geolocation.clearWatch(lwWalkWatch);
+  if(lwWalkTimer)clearInterval(lwWalkTimer);
+  await window.lwFinishTrackSession(lwWalkSession);
+  lwWalkSession=null;lwWalkWatch=null;lwWalkStartedAt=null;lwWalkTimer=null;
+  document.getElementById('lwWalkBadge').textContent='Завершена';
+  document.getElementById('lwWalkStart').disabled=false;
+  lwWalkSetGps('Запись остановлена');lwWalkMessage('Прогулка завершена. GPS-трек и отметки посещений сохранены в семейном облаке.');
+  lwWalkRefreshStops();
+ }catch(e){b.disabled=false;lwWalkMessage('Не удалось завершить сессию: '+(e.message||e));}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&lwWalkSession){
+  lwWalkMessage('Ты вернулся в приложение. GPS обновится автоматически. Если между отметками был выключен экран, этот участок может отсутствовать в треке.');
+  if(lwWalkLastPoint&&Date.now()-lwWalkLastWrite>10000){lwWalkLastWrite=Date.now();window.lwSaveTrackPoint(lwWalkSession,lwWalkLastPoint).catch(()=>{});}
+ }
+});
 
 function toggleVisited(i){if(!stops[i])return;stops[i].visited=!stops[i].visited;save();const next=stops.find(s=>!s.visited);routeActionMessage(stops[i].visited?(next?'Отмечено: '+stops[i].name+'. Следующая: '+next.name+'.':'Все остановки посещены!'):'Отметка снята: '+stops[i].name+'.');}
 async function editStop(i){
@@ -915,6 +1021,42 @@ async function applySession(session){
  applyingSession=false;
 }
 db.auth.onAuthStateChange((_event,session)=>{void applySession(session)});
+
+
+window.lwCreateTrackSession=async()=>{
+ if(!user||!cloudRouteId)throw new Error('Сначала войди и сохрани текущий маршрут в семейное облако.');
+ const {data,error}=await db.from('route_track_sessions').insert({route_id:cloudRouteId,user_id:user.id,source:'gps'}).select('id').single();
+ if(error)throw error;
+ return data.id;
+};
+window.lwSaveTrackPoint=async(sessionId,p)=>{
+ const {error}=await db.from('route_track_points').insert({session_id:sessionId,recorded_at:p.recordedAt,latitude:p.lat,longitude:p.lon,accuracy_m:p.accuracy});
+ if(error)throw error;
+};
+window.lwRecordVisit=async(sessionId,index,action,p)=>{
+ if(!cloudRouteId)throw new Error('Не выбран облачный маршрут.');
+ const {data:rs,error:re}=await db.from('route_stops').select('id,position').eq('route_id',cloudRouteId).order('position');
+ if(re)throw re;
+ const stop=rs?.[index];if(!stop)throw new Error('Не найдена остановка в облачном маршруте. Сначала сохрани изменения маршрута.');
+ const now=new Date().toISOString();
+ if(action==='arrive'){
+  const {error}=await db.from('route_stops').update({actual_arrival_at:now,actual_departure_at:null,visited:false}).eq('id',stop.id);
+  if(error)throw error;
+  const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,session_id:sessionId,arrived_at:now,source:'manual',confidence:p?'high':'medium'});
+  if(ev)throw ev;
+ }else{
+  const {data:events,error}=await db.from('route_visit_events').select('id').eq('session_id',sessionId).eq('stop_id',stop.id).is('departed_at',null).order('created_at',{ascending:false}).limit(1);
+  if(error)throw error;
+  if(events?.length){const {error:ev}=await db.from('route_visit_events').update({departed_at:now}).eq('id',events[0].id);if(ev)throw ev;}
+  else{const {error:ev}=await db.from('route_visit_events').insert({route_id:cloudRouteId,stop_id:stop.id,session_id:sessionId,departed_at:now,source:'manual',confidence:'low'});if(ev)throw ev;}
+  const {error}=await db.from('route_stops').update({actual_departure_at:now,visited:true}).eq('id',stop.id);
+  if(error)throw error;
+ }
+};
+window.lwFinishTrackSession=async(sessionId)=>{
+ const {error}=await db.from('route_track_sessions').update({ended_at:new Date().toISOString()}).eq('id',sessionId);
+ if(error)throw error;
+};
 
 window.lwPersistDayPlan=async(days)=>{
  if(!user||!cloudRouteId)throw new Error('Сначала сохрани поездку в семейное облако.');
