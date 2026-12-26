@@ -50,13 +50,40 @@ Deno.serve(async (req: Request) => {
       return json({ error: "At least one route point and either a place type or search phrase are required." }, 400);
     }
 
-    const placesById = new Map<string, unknown>();
-    for (const point of points) {
-      const latitude = Number(point.latitude);
-      const longitude = Number(point.longitude);
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
-          latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) continue;
+    const validPoints = points
+      .map((point: { latitude?: unknown; longitude?: unknown } | null) => ({
+        latitude: Number(point?.latitude),
+        longitude: Number(point?.longitude),
+      }))
+      .filter(({ latitude, longitude }: { latitude: number; longitude: number }) =>
+        Number.isFinite(latitude) && Number.isFinite(longitude) &&
+        latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180);
+    if (!validPoints.length) return json({ error: "No valid route points were supplied." }, 400);
 
+    // Each point is one paid Google request. Without a reservation nothing is sent.
+    const limitResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/reserve_places_requests`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": supabaseAnonKey,
+        "Authorization": authorization,
+      },
+      body: JSON.stringify({ p_count: validPoints.length }),
+    });
+    const reservation = limitResponse.ok ? await limitResponse.json().catch(() => null) : null;
+    if (reservation === "day") {
+      return json({ error: "The daily search limit has been reached. Search opens again at about 08:00 UK time" }, 429);
+    }
+    if (reservation === "month") {
+      return json({ error: "The monthly search limit has been reached. Search opens again on the 1st" }, 429);
+    }
+    if (reservation !== "ok") {
+      console.error("Search limit check failed", limitResponse.status);
+      return json({ error: "The search limit could not be checked" }, 503);
+    }
+
+    const placesById = new Map<string, unknown>();
+    for (const { latitude, longitude } of validPoints) {
       const searchEndpoint = customQuery ? "searchText" : "searchNearby";
       const searchBody = customQuery
         ? { textQuery: customQuery, maxResultCount: 20, rankPreference: "DISTANCE", locationBias: { circle: { center: { latitude, longitude }, radius } } }
