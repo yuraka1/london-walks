@@ -1,6 +1,6 @@
 -- London Walks P0/P1 reliability migration.
--- Safe incremental migration: does not drop existing routes or users.
--- Run once in Supabase SQL Editor before deploying the matching application version.
+-- Incremental and data-preserving. Safe to run against the current live schema.
+-- Adds missing schema objects, tightens write policies and introduces atomic RPCs.
 begin;
 
 alter table public.route_stops
@@ -11,77 +11,87 @@ alter table public.route_stops
 create table if not exists public.route_track_sessions (
   id uuid primary key default gen_random_uuid(),
   route_id uuid not null references public.routes(id) on delete cascade,
+  day_id uuid references public.route_days(id) on delete set null,
   user_id uuid not null references auth.users(id) on delete cascade,
-  source text not null default 'gps' check (source in ('gps','manual','import')),
+  source text not null default 'gps',
   started_at timestamptz not null default now(),
   ended_at timestamptz,
-  created_at timestamptz not null default now(),
-  check (ended_at is null or ended_at >= started_at)
+  created_at timestamptz not null default now()
 );
-create index if not exists route_track_sessions_route_user_idx
-  on public.route_track_sessions(route_id,user_id,started_at desc);
-create unique index if not exists route_track_sessions_one_open_per_user_route
-  on public.route_track_sessions(route_id,user_id) where ended_at is null;
-
 create table if not exists public.route_track_points (
   id bigint generated always as identity primary key,
   session_id uuid not null references public.route_track_sessions(id) on delete cascade,
   recorded_at timestamptz not null,
   latitude double precision not null check (latitude between -90 and 90),
   longitude double precision not null check (longitude between -180 and 180),
-  accuracy_m double precision check (accuracy_m is null or accuracy_m >= 0),
+  accuracy_m double precision,
   created_at timestamptz not null default now()
 );
-create index if not exists route_track_points_session_time_idx
-  on public.route_track_points(session_id,recorded_at);
-
 create table if not exists public.route_visit_events (
   id uuid primary key default gen_random_uuid(),
   route_id uuid not null references public.routes(id) on delete cascade,
   stop_id uuid references public.route_stops(id) on delete set null,
   stop_name text,
   stop_address text,
-  session_id uuid not null references public.route_track_sessions(id) on delete cascade,
+  session_id uuid references public.route_track_sessions(id) on delete set null,
   arrived_at timestamptz,
   departed_at timestamptz,
-  source text not null default 'manual' check (source in ('gps','manual','import')),
-  confidence text not null default 'medium' check (confidence in ('low','medium','high')),
-  created_at timestamptz not null default now(),
-  check (arrived_at is not null or departed_at is not null),
-  check (departed_at is null or arrived_at is null or departed_at >= arrived_at)
+  source text not null default 'gps',
+  confidence text not null default 'medium',
+  created_at timestamptz not null default now()
 );
-create index if not exists route_visit_events_session_stop_idx
-  on public.route_visit_events(session_id,stop_id,created_at desc);
-create index if not exists route_visit_events_route_idx
-  on public.route_visit_events(route_id,created_at desc);
-
 create table if not exists public.route_days (
   id uuid primary key default gen_random_uuid(),
   route_id uuid not null references public.routes(id) on delete cascade,
   day_number integer not null check (day_number > 0),
   travel_date date,
-  title text not null,
-  start_time time not null default '10:00',
-  end_time time not null default '18:00',
-  time_budget_minutes integer not null default 480 check (time_budget_minutes between 1 and 1440),
-  created_at timestamptz not null default now(),
-  unique (route_id,day_number)
+  title text,
+  start_time time,
+  end_time time,
+  time_budget_minutes integer,
+  notes text,
+  created_at timestamptz not null default now()
 );
-create index if not exists route_days_route_idx on public.route_days(route_id,day_number);
-
 create table if not exists public.route_day_stops (
   id uuid primary key default gen_random_uuid(),
   day_id uuid not null references public.route_days(id) on delete cascade,
   stop_id uuid not null references public.route_stops(id) on delete cascade,
   position integer not null check (position >= 0),
   planned_arrival time,
-  status text not null default 'planned' check (status in ('planned','visited','skipped')),
-  created_at timestamptz not null default now(),
-  unique (day_id,position),
-  unique (day_id,stop_id)
+  planned_departure time,
+  status text not null default 'planned',
+  created_at timestamptz not null default now()
 );
+
+-- Upgrade the existing visit-event table without losing existing event rows.
+alter table public.route_visit_events
+  add column if not exists stop_name text,
+  add column if not exists stop_address text;
+update public.route_visit_events e
+set stop_name = coalesce(e.stop_name,s.name),
+    stop_address = coalesce(e.stop_address,s.address)
+from public.route_stops s
+where e.stop_id = s.id and (e.stop_name is null or e.stop_address is null);
+alter table public.route_visit_events alter column stop_id drop not null;
+alter table public.route_visit_events alter column arrived_at drop not null;
+alter table public.route_visit_events drop constraint if exists route_visit_events_stop_id_fkey;
+alter table public.route_visit_events
+  add constraint route_visit_events_stop_id_fkey
+  foreign key (stop_id) references public.route_stops(id) on delete set null;
+
+create index if not exists route_track_sessions_route_user_idx
+  on public.route_track_sessions(route_id,user_id,started_at desc);
+create unique index if not exists route_track_sessions_one_open_per_user_route
+  on public.route_track_sessions(route_id,user_id) where ended_at is null;
+create index if not exists route_track_points_session_time_idx
+  on public.route_track_points(session_id,recorded_at);
+create index if not exists route_visit_events_session_stop_idx
+  on public.route_visit_events(session_id,stop_id,created_at desc);
+create index if not exists route_days_route_idx on public.route_days(route_id,day_number);
+create unique index if not exists route_days_route_day_unique on public.route_days(route_id,day_number);
 create index if not exists route_day_stops_day_idx on public.route_day_stops(day_id,position);
-create index if not exists route_day_stops_stop_idx on public.route_day_stops(stop_id);
+create unique index if not exists route_day_stops_day_position_unique on public.route_day_stops(day_id,position);
+create unique index if not exists route_day_stops_day_stop_unique on public.route_day_stops(day_id,stop_id);
 
 alter table public.route_track_sessions enable row level security;
 alter table public.route_track_points enable row level security;
@@ -89,91 +99,78 @@ alter table public.route_visit_events enable row level security;
 alter table public.route_days enable row level security;
 alter table public.route_day_stops enable row level security;
 
-drop policy if exists route_track_sessions_select_own on public.route_track_sessions;
-create policy route_track_sessions_select_own on public.route_track_sessions
-for select to authenticated using (user_id = auth.uid() and public.can_view_route(route_id));
-drop policy if exists route_track_sessions_insert_own on public.route_track_sessions;
-create policy route_track_sessions_insert_own on public.route_track_sessions
-for insert to authenticated with check (user_id = auth.uid() and public.can_edit_route(route_id));
-drop policy if exists route_track_sessions_update_own on public.route_track_sessions;
-create policy route_track_sessions_update_own on public.route_track_sessions
-for update to authenticated using (user_id = auth.uid() and public.can_edit_route(route_id))
-with check (user_id = auth.uid() and public.can_edit_route(route_id));
+-- Replace the existing permissive write policies rather than adding overlapping policies.
+drop policy if exists route_track_sessions_insert on public.route_track_sessions;
+create policy route_track_sessions_insert on public.route_track_sessions
+for insert to authenticated with check (user_id = (select auth.uid()) and can_edit_route(route_id));
+drop policy if exists route_track_sessions_update on public.route_track_sessions;
+create policy route_track_sessions_update on public.route_track_sessions
+for update to authenticated using (user_id = (select auth.uid()) and can_edit_route(route_id))
+with check (user_id = (select auth.uid()) and can_edit_route(route_id));
 
-drop policy if exists route_track_points_select_own on public.route_track_points;
-create policy route_track_points_select_own on public.route_track_points
-for select to authenticated using (exists (
-  select 1 from public.route_track_sessions s
-  where s.id = session_id and s.user_id = auth.uid() and public.can_view_route(s.route_id)
-));
-drop policy if exists route_track_points_insert_own on public.route_track_points;
-create policy route_track_points_insert_own on public.route_track_points
+drop policy if exists route_track_points_insert on public.route_track_points;
+create policy route_track_points_insert on public.route_track_points
 for insert to authenticated with check (exists (
   select 1 from public.route_track_sessions s
-  where s.id = session_id and s.user_id = auth.uid() and s.ended_at is null
-    and public.can_edit_route(s.route_id)
+  where s.id = session_id and s.user_id = (select auth.uid())
+    and s.ended_at is null and can_edit_route(s.route_id)
 ));
 
-drop policy if exists route_visit_events_select_own on public.route_visit_events;
-create policy route_visit_events_select_own on public.route_visit_events
-for select to authenticated using (
-  public.can_view_route(route_id) and exists (
-    select 1 from public.route_track_sessions s
-    where s.id = session_id and s.user_id = auth.uid()
-  )
-);
-drop policy if exists route_visit_events_insert_own on public.route_visit_events;
-create policy route_visit_events_insert_own on public.route_visit_events
+drop policy if exists route_visit_events_insert on public.route_visit_events;
+create policy route_visit_events_insert on public.route_visit_events
 for insert to authenticated with check (exists (
   select 1 from public.route_track_sessions s
-  where s.id = session_id and s.route_id = route_id and s.user_id = auth.uid()
-    and s.ended_at is null and public.can_edit_route(route_id)
+  where s.id = session_id and s.route_id = route_id
+    and s.user_id = (select auth.uid()) and s.ended_at is null
+    and can_edit_route(route_id)
 ));
-drop policy if exists route_visit_events_update_own on public.route_visit_events;
-create policy route_visit_events_update_own on public.route_visit_events
+drop policy if exists route_visit_events_update on public.route_visit_events;
+create policy route_visit_events_update on public.route_visit_events
 for update to authenticated using (exists (
   select 1 from public.route_track_sessions s
-  where s.id = session_id and s.user_id = auth.uid() and public.can_edit_route(route_id)
+  where s.id = session_id and s.route_id = route_id
+    and s.user_id = (select auth.uid()) and can_edit_route(route_id)
 )) with check (exists (
   select 1 from public.route_track_sessions s
-  where s.id = session_id and s.user_id = auth.uid() and public.can_edit_route(route_id)
+  where s.id = session_id and s.route_id = route_id
+    and s.user_id = (select auth.uid()) and can_edit_route(route_id)
 ));
 
-drop policy if exists route_days_select_visible on public.route_days;
-create policy route_days_select_visible on public.route_days
-for select to authenticated using (public.can_view_route(route_id));
-drop policy if exists route_days_insert_editor on public.route_days;
-create policy route_days_insert_editor on public.route_days
-for insert to authenticated with check (public.can_edit_route(route_id));
-drop policy if exists route_days_update_editor on public.route_days;
-create policy route_days_update_editor on public.route_days
-for update to authenticated using (public.can_edit_route(route_id))
-with check (public.can_edit_route(route_id));
-drop policy if exists route_days_delete_editor on public.route_days;
-create policy route_days_delete_editor on public.route_days
-for delete to authenticated using (public.can_edit_route(route_id));
+drop policy if exists route_days_select on public.route_days;
+create policy route_days_select on public.route_days
+for select to authenticated using (can_view_route(route_id));
+drop policy if exists route_days_insert on public.route_days;
+create policy route_days_insert on public.route_days
+for insert to authenticated with check (can_edit_route(route_id));
+drop policy if exists route_days_update on public.route_days;
+create policy route_days_update on public.route_days
+for update to authenticated using (can_edit_route(route_id))
+with check (can_edit_route(route_id));
+drop policy if exists route_days_delete on public.route_days;
+create policy route_days_delete on public.route_days
+for delete to authenticated using (can_edit_route(route_id));
 
-drop policy if exists route_day_stops_select_visible on public.route_day_stops;
-create policy route_day_stops_select_visible on public.route_day_stops
+drop policy if exists route_day_stops_select on public.route_day_stops;
+create policy route_day_stops_select on public.route_day_stops
 for select to authenticated using (exists (
-  select 1 from public.route_days d where d.id = day_id and public.can_view_route(d.route_id)
+  select 1 from public.route_days d where d.id = day_id and can_view_route(d.route_id)
 ));
-drop policy if exists route_day_stops_insert_editor on public.route_day_stops;
-create policy route_day_stops_insert_editor on public.route_day_stops
+drop policy if exists route_day_stops_insert on public.route_day_stops;
+create policy route_day_stops_insert on public.route_day_stops
 for insert to authenticated with check (exists (
-  select 1 from public.route_days d where d.id = day_id and public.can_edit_route(d.route_id)
+  select 1 from public.route_days d where d.id = day_id and can_edit_route(d.route_id)
 ));
-drop policy if exists route_day_stops_update_editor on public.route_day_stops;
-create policy route_day_stops_update_editor on public.route_day_stops
+drop policy if exists route_day_stops_update on public.route_day_stops;
+create policy route_day_stops_update on public.route_day_stops
 for update to authenticated using (exists (
-  select 1 from public.route_days d where d.id = day_id and public.can_edit_route(d.route_id)
+  select 1 from public.route_days d where d.id = day_id and can_edit_route(d.route_id)
 )) with check (exists (
-  select 1 from public.route_days d where d.id = day_id and public.can_edit_route(d.route_id)
+  select 1 from public.route_days d where d.id = day_id and can_edit_route(d.route_id)
 ));
-drop policy if exists route_day_stops_delete_editor on public.route_day_stops;
-create policy route_day_stops_delete_editor on public.route_day_stops
+drop policy if exists route_day_stops_delete on public.route_day_stops;
+create policy route_day_stops_delete on public.route_day_stops
 for delete to authenticated using (exists (
-  select 1 from public.route_days d where d.id = day_id and public.can_edit_route(d.route_id)
+  select 1 from public.route_days d where d.id = day_id and can_edit_route(d.route_id)
 ));
 
 grant select,insert,update on public.route_track_sessions to authenticated;
@@ -181,11 +178,10 @@ grant select,insert on public.route_track_points to authenticated;
 grant select,insert,update on public.route_visit_events to authenticated;
 grant select,insert,update,delete on public.route_days,public.route_day_stops to authenticated;
 
--- Stable stop IDs preserve links to visit history and day plans on edits.
+-- SECURITY INVOKER: RLS policies remain in force inside these RPCs.
 create or replace function public.replace_family_route_stops(p_route_id uuid,p_stops jsonb)
-returns integer
-language plpgsql security definer
-set search_path = public set row_security = off
+returns integer language plpgsql security invoker
+set search_path = public
 as $$
 declare
   v_count integer := 0;
@@ -208,8 +204,6 @@ begin
     and not exists (
       select 1 from jsonb_to_recordset(p_stops) as x(id uuid) where x.id = rs.id
     );
-
-  -- Avoid transient unique(route_id,position) collisions when stops are reordered.
   update public.route_stops set position = position + 1000000 where route_id = p_route_id;
 
   for s in
@@ -243,11 +237,9 @@ $$;
 revoke all on function public.replace_family_route_stops(uuid,jsonb) from public;
 grant execute on function public.replace_family_route_stops(uuid,jsonb) to authenticated;
 
--- One RPC call makes replacement of a multi-day plan atomic.
 create or replace function public.replace_route_day_plan(p_route_id uuid,p_days jsonb)
-returns boolean
-language plpgsql security definer
-set search_path = public set row_security = off
+returns boolean language plpgsql security invoker
+set search_path = public
 as $$
 declare
   d jsonb;
