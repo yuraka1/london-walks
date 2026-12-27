@@ -1,4 +1,4 @@
-const CACHE='london-walks-v66';
+const CACHE='london-walks-v67';
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 // Libraries the app cannot start without. Map tiles are not stored.
 const LIBRARIES=[
