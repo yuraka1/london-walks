@@ -75,6 +75,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .kid-next{background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px;font-size:16px;line-height:1.4}.kid-next strong{font-size:25px;line-height:1.2;overflow-wrap:anywhere}.kid-next .button{background:#fff;color:var(--accent);margin-top:6px}
 .kid-stops{list-style:none;margin:14px 0 0;padding:0}.kid-stops li{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}.kid-stops li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.kid-stops .note{margin:0;font-size:14px;font-weight:400}.kid-stops .done{color:var(--muted);font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .simple #suggestionTools>h3{display:none}.simple #suggestionTools label{font-size:18px}.simple #suggestionTitle{font-size:17px;min-height:50px}.simple #ideaSend{min-height:50px;font-size:16px}#kidChoose{margin:0 0 14px}.idea-reply{margin-top:6px;font-size:15px;line-height:1.4}
+#sharedScreen{display:none}.shared #sharedScreen{display:block}.shared #appShell,.shared #loginScreen{display:none!important}#sharedScreen header{min-height:0;align-items:center}#sharedScreen main{max-width:600px;margin:0 auto;padding:18px 16px 40px}#sharedMap{height:36vh;min-height:240px;border-radius:18px;margin:14px 0}#sharedMap[hidden]{display:none}.shared-note{font-size:18px;line-height:1.4;margin:10px 0 0;overflow-wrap:anywhere}.shared-pin{background:#1d5c4b;color:#fff;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:0 2px 6px #0005}#sharedPlaces{display:grid;gap:12px}#sharedPlaces>button:not(.link),#sharedPlaces .button{min-height:50px;font-size:16px}#sharedPlaces .addr{display:block;font-weight:400}#sharedPlaces .note:empty{display:none}
+#sharePanel:not([hidden]){display:grid;gap:10px;margin-top:10px}#sharePanel input:not([type=checkbox]),#sharePanel .note{margin:0}#sharePanel strong{font-size:17px}#sharePanel .note:empty{display:none}.share-places .idea-tick{min-height:44px;border-bottom:1px solid var(--line)}
+.lw-tab{position:relative}#ideasBadge{position:absolute;top:5px;left:calc(50% + 8px);min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#b3442f;color:#fff;font-size:11.5px;line-height:19px;font-weight:700;text-align:center}#ideasBadge[hidden]{display:none}.idea-new{display:inline-block;margin-top:5px;color:#8a3323;font-weight:650;font-size:13px}#boxWalk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .idea-line{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:4px}.idea-line .addr{flex:1 1 140px;margin:0}.idea-line .link{min-height:44px}.idea-tick{display:flex;align-items:center;gap:10px;min-height:32px;min-width:0}.idea-tick input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}#ideaBoxes:not([hidden]){margin:0 0 14px}#ideaPick{font-size:15px;line-height:1.4}
 #walkOptions .walk-option{display:grid;gap:8px;margin:10px 0}.walk-option .note{margin:0}.walk-option .note:empty{display:none}.walk-option strong{font-size:17px}.walk-option ol{margin:0;padding-left:22px;line-height:1.5}
 .member #saveCloudButton,.member #copyRouteButton,.member #saveNote,.member #walkRecorder,.member #lwSaveDays{display:none!important}
@@ -200,7 +203,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab active" type="button" data-screen="route" onclick="lwShowScreen('route')"><span class="lw-tab-icon">⌖</span><span>Route</span></button>
  <button class="lw-tab" type="button" data-screen="library" onclick="lwShowScreen('library')"><span class="lw-tab-icon">▤</span><span>Library</span></button>
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
- <button class="lw-tab" type="button" data-screen="ideas" onclick="lwShowScreen('ideas')"><span class="lw-tab-icon">♡</span><span>Ideas</span></button>
+ <button class="lw-tab" type="button" data-screen="ideas" onclick="lwShowScreen('ideas')"><span class="lw-tab-icon">♡</span><span>Ideas</span><span id="ideasBadge" hidden></span></button>
 </nav>
 <div id="notice" role="status" hidden><button type="button" id="noticeMain"><span id="noticeText"></span><b id="noticeAction"></b></button><button type="button" id="noticeClose" aria-label="Hide">×</button></div>
 <div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
@@ -222,7 +225,9 @@ button.route-card-delete:disabled{opacity:.5}
    <div id="cloudEditMode" role="status"></div>
    <button id="saveCloudButton" type="button" onclick="window.lwSaveCloud?.()">Save</button>
    <button id="copyRouteButton" type="button" class="link" onclick="window.lwCopyRoute?.()">Save as a separate copy</button>
+   <button id="shareButton" type="button" class="link" style="display:none" onclick="window.lwShareWalk?.()">Share this walk</button>
   </div>
+  <div id="sharePanel" class="planner" hidden></div>
   <div id="cloudActionFeedback" role="status" aria-live="polite"></div>
   <h3 class="saved-head">Saved for the family</h3>
   <div id="familyRouteCards" class="route-cards" aria-live="polite"><div class="note">Loading…</div></div>
@@ -308,6 +313,7 @@ button.route-card-delete:disabled{opacity:.5}
 </div></div>
 </main>
 </div>
+<section id="sharedScreen" aria-label="Shared walk"><header><h1>London Walks</h1></header><main><div id="sharedWalk" aria-live="polite"></div><div id="sharedMap" hidden></div><div id="sharedPlaces"></div></main></section>
 <section id="loginScreen" aria-live="polite">
  <div class="login-card">
   <div class="login-mark">LW</div>
@@ -775,7 +781,7 @@ function render(){
  // On the way the next stop comes first and the map follows; before that the map does.
  const walking=walkBegun()&&activeStopsNow().length>0,changed=document.body.classList.contains('walking')!==walking;document.body.classList.toggle('walking',walking);if(changed)setTimeout(()=>map.invalidateSize(),60);
  const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),progress=document.getElementById('visitProgress');
- if(progress){progress.innerHTML='';const head=document.createElement('div');head.className='now-head';const info=document.createElement('div');info.className='now-next';const c=document.createElement('span');c.className='now-count';c.textContent=shown.length?done+' of '+shown.length+(skipped?' · '+skipped+' skipped':''):'';head.append(info,c);const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':shown.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(head,setTime);if(remaining||back){const away=back?0:walkToNext(stops[nextIndex]);if(away>LONG_WALK)info.textContent+=' · about '+Math.round(away)+' min on foot';const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;if(following){const go=document.createElement('button');go.style.width='100%';go.textContent='Go to '+dayName(following);go.onclick=()=>showDay(following.n);progress.appendChild(go);}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
+ if(progress){progress.innerHTML='';const head=document.createElement('div');head.className='now-head';const info=document.createElement('div');info.className='now-next';const c=document.createElement('span');c.className='now-count';c.textContent=shown.length?done+' of '+shown.length+(skipped?' · '+skipped+' skipped':''):'';head.append(info,c);const setTime=document.createElement('div');setTime.id='setTimeLine';setTime.className='stop-time';setTime.style.cssText='margin:0 0 10px;display:none';const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null;info.textContent=remaining?'Next: '+stops[nextIndex].name:back?'No stops left. Head back to '+back.name+'.':shown.length?(unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!'):'Add your first stop to plan a walk.';progress.append(head,setTime);if(remaining||back){const away=back?0:walkToNext(stops[nextIndex]);if(away>LONG_WALK)info.textContent+=' · about '+Math.round(away)+' min on foot';const next=externalLink(document.createElement('a'),directionsUrl([back||stops[nextIndex]]));next.className='button';next.id='navigateNext';next.textContent=back?'Navigate back to start':'Navigate to next stop';progress.appendChild(next);}if(remaining)progress.appendChild(progressActions(nextIndex,remaining));if(transport){if(transport.stop===stops[nextIndex])progress.appendChild(transport.node);else transport=null;}const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;if(!remaining&&!following&&!unsure&&done&&window.lwCanShare?.()){const tell=document.createElement('button');tell.type='button';tell.className='secondary';tell.style.cssText='width:100%;margin-top:8px';tell.textContent='Share this walk';tell.onclick=()=>{window.lwShowScreen('library');if(document.getElementById('sharePanel').hidden)void window.lwShareWalk();document.getElementById('sharePanel').scrollIntoView({block:'center'})};progress.appendChild(tell);}if(following){const go=document.createElement('button');go.style.width='100%';go.textContent='Go to '+dayName(following);go.onclick=()=>showDay(following.n);progress.appendChild(go);}if(unsure){const ask=document.createElement('button');ask.className='link';ask.style.width='100%';ask.textContent=unsure===1?'1 stop to confirm':unsure+' stops to confirm';ask.onclick=()=>showPassed({scroll:true});progress.appendChild(ask);}}
  markers.forEach(m=>map.removeLayer(m));markers=[];
  let number=0,heading=null,before=null;legRows=[];
  stops.forEach((s,i)=>{
@@ -1055,7 +1061,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=63;
+const APP_VERSION=64;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2012,6 +2018,7 @@ function showSaveState(){
  if(familyRole==='member')el('cloudEditMode').textContent='You can look at family walks. The family owner and admins save changes.';
  el('saveNote').hidden=!(unsaved&&familyId&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
  button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':'Save for the family';
+ showShareButton();
  el('copyRouteButton').style.display=cloudRouteId&&stops.length?'':'none';
 }
 window.lwShowSaveState=showSaveState;
@@ -2063,7 +2070,7 @@ window.lwSignIn=async()=>{
 };
 window.lwSignOut=async()=>{
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-walk-options'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-walk-options','lw-ideas-seen','lw-shared-copy'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();}
  if(error)status('Sign-out error: '+error.message);
 };
 window.lwCreateFamily=async()=>{
@@ -2244,6 +2251,21 @@ async function readFamilyIdeas(){
  familyIdeas=list.data;ideaVotes=votes.data||[];ideaPeople=Object.fromEntries((people||[]).map(p=>[p.user_id,p.display_name||p.email||'Someone']));
  const open=new Set(familyIdeas.filter(i=>!ideaWalk(i)).map(i=>i.id));pickedIdeas.forEach(id=>{if(!open.has(id))pickedIdeas.delete(id)});
 }
+// Ideas that wait for a grown-up: unanswered ones for a walk, and common ones added since the Ideas screen was last open.
+let waitingFor={};
+async function readWaiting(){
+ if(!mayEdit()||!familyId||offline){waitingFor={};showIdeasBadge();return}
+ const ids=familyRoutes.map(r=>r.id),{data,error}=ids.length?await db.from('route_suggestions').select('id,route_id,proposed_by').eq('status','pending').in('route_id',ids):{data:[]};
+ if(!error){waitingFor={};(data||[]).forEach(i=>{waitingFor[i.route_id]=(waitingFor[i.route_id]||0)+1});}
+ showIdeasBadge();
+}
+function showIdeasBadge(){
+ const open=el('screen-ideas').classList.contains('active');if(open&&familyIdeas)localStorage.setItem('lw-ideas-seen',new Date().toISOString());
+ const seen=Date.parse(localStorage.getItem('lw-ideas-seen')||'')||0,fresh=mayEdit()?(familyIdeas||[]).filter(i=>!ideaWalk(i)&&i.proposed_by!==user?.id&&Date.parse(i.created_at)>seen).length:0;
+ const count=fresh+Object.values(waitingFor).reduce((a,b)=>a+b,0),badge=el('ideasBadge');badge.hidden=!count;badge.textContent=count>9?'9+':String(count);badge.setAttribute('aria-label',count+(count===1?' idea waits':' ideas wait'));
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&mayEdit()&&!document.body.classList.contains('simple')&&!el('screen-ideas').classList.contains('active'))void readFamilyIdeas().then(readWaiting)},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mayEdit()&&!document.body.classList.contains('simple'))void readFamilyIdeas().then(readWaiting)});
 function ideaWalk(idea){return idea.route_id?familyRoutes.find(r=>r.id===idea.route_id)||null:null}
 function showFamilyIdeas(){
  const box=el('suggestionList'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};box.innerHTML='';
@@ -2391,6 +2413,116 @@ async function sendMarks(){
 window.lwSendMarksSoon=sendMarksSoon;window.lwLoadKid=loadKid;
 window.addEventListener('online',sendMarksSoon);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sendMarksSoon()});
+// ---- Share a walk with people outside the family ----
+let shareLink=null,shareFor='',shareBusy=false;
+const HOME_PLACE=/(^|[\s,(-])(my|our) |\b(home|hotel|airbnb|hostel|flat|apartments?)\b|дом(?![а-яё])|отель|квартира/i;
+function shareUrl(token){return location.origin+location.pathname+'#walk='+token}
+function showShareButton(){
+ const on=!!cloudRouteId&&!!familyId&&mayEdit()&&stops.length>0;el('shareButton').style.display=on?'':'none';
+ if(!on||shareFor&&shareFor!==cloudRouteId)el('sharePanel').hidden=true;
+}
+window.lwCanShare=()=>!!cloudRouteId&&!!familyId&&mayEdit();
+window.lwShareWalk=async()=>{
+ const panel=el('sharePanel'),id=cloudRouteId;if(!panel.hidden){panel.hidden=true;return}
+ if(!id)return;shareFor=id;panel.hidden=false;panel.textContent='Loading…';
+ const [link,places,route]=await Promise.all([db.from('route_shares').select('token,content').eq('route_id',id),db.from('route_stops').select('id,name,address,skip_status').eq('route_id',id).order('position'),db.from('routes').select('title').eq('id',id).single()]);
+ if(cloudRouteId!==id)return;
+ if(link.error||places.error||route.error){panel.textContent='Could not open sharing: '+(link.error||places.error||route.error).message;return}
+ shareLink=link.data?.[0]||null;showSharePanel(route.data.title,places.data||[]);
+};
+function showSharePanel(title,places,said=''){
+ const panel=el('sharePanel'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},id=cloudRouteId;panel.innerHTML='';
+ const shared=shareLink?.content?.stops||null,was=s=>shared.some(x=>x.name===s.name&&x.address===s.address);
+ const label=make('label'),bold=make('b','','Say a few words'),note=make('input');label.htmlFor=note.id='shareNote';label.append(bold);note.maxLength=200;note.placeholder='e.g. We loved this one';note.value=shareLink?.content?.note||'';
+ panel.append(make('strong','','Share “'+title+'”'),label,note,make('div','','People with the link see these places. Untick your home or hotel.'));
+ const list=make('div','share-places');places.forEach(s=>{const row=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.value=s.id;tick.checked=shared?was(s):!HOME_PLACE.test(s.name)&&s.skip_status!=='skipped';row.append(tick,make('span','',s.name));list.append(row)});panel.append(list);
+ panel.append(make('div','note','They never see dates, times, your notes, names or GPS.'+(hasUnsaved()?' Your latest changes are not saved yet, so they are not in the link.':'')));
+ const status=make('div','note',said);status.setAttribute('role','status');
+ const publish=async()=>{
+  const chosen=[...list.querySelectorAll('input:checked')].map(x=>x.value);if(!chosen.length){status.textContent='Tick at least one place.';return false}
+  const {data,error}=await db.rpc('share_route',{p_route_id:id,p_stop_ids:chosen,p_note:note.value.trim()});
+  if(error){status.textContent='Could not make the link: '+error.message;return false}
+  shareLink={token:data,content:{note:note.value.trim(),stops:places.filter(s=>chosen.includes(s.id)).map(s=>({name:s.name,address:s.address}))}};return true;
+ };
+ const press=(b,run)=>async()=>{if(shareBusy)return;shareBusy=true;b.disabled=true;try{await run()}finally{shareBusy=false;b.disabled=false}};
+ const main=make('button','',shareLink?'Update the link':'Make the link');main.type='button';main.onclick=press(main,async()=>{const fresh=!shareLink;if(await publish()){showSharePanel(title,places,fresh?'The link is ready.':'The link shows the new version.');}});
+ if(shareLink){
+  const send=make('button','',navigator.share?'Send the link':'Copy the link');send.type='button';send.onclick=()=>void sendShareLink(title,status);
+  const off=make('button','link','Turn off the link');off.type='button';off.onclick=press(off,async()=>{if(!confirm('Turn off the link? Nobody will be able to open it, and a new link will be different.'))return;const {error}=await db.from('route_shares').delete().eq('route_id',id);if(error){status.textContent='Could not turn it off: '+error.message;return}shareLink=null;showSharePanel(title,places,'The link is off.');});
+  main.className='secondary';panel.append(send,main,off);
+ }else panel.append(main);
+ panel.append(status);
+}
+async function sendShareLink(title,status){
+ const url=shareUrl(shareLink.token),text=[title,shareLink.content.note].filter(Boolean).join(': ');
+ if(navigator.share){try{await navigator.share({title,text,url})}catch(e){if(e?.name!=='AbortError')status.textContent=url}return}
+ if(copyNow(url)){status.textContent='Link copied.';return}
+ try{await navigator.clipboard.writeText(url);status.textContent='Link copied.'}catch(e){status.textContent=url}
+}
+// ---- Opening a shared walk: no sign-in, nothing on this device changes ----
+let sharedWalk=null,sharedMap=null,sharedLayer=null;
+function sharedToken(){return location.hash.match(/^#walk=([0-9a-f]{32})$/)?.[1]||''}
+async function openShared(){
+ const token=sharedToken(),root=el('sharedWalk');document.body.classList.toggle('shared',!!token);if(!token)return;
+ sharedWalk=null;el('sharedMap').hidden=true;root.textContent='Opening the walk…';el('sharedPlaces').innerHTML='';
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+ const leave=()=>{const b=make('button','link','Open London Walks');b.type='button';b.onclick=closeShared;return b};
+ let data=null,error=null;try{({data,error}=await db.rpc('open_shared_walk',{p_token:token}))}catch(e){error=e}
+ if(sharedToken()!==token)return;root.innerHTML='';
+ if(error||!data){root.append(make('h2','kid-title',error?'The walk did not open':'This link is turned off'),make('div','note',error?'Check the connection and open the link again.':'Ask the person who sent it for a new one.'),leave());return}
+ sharedWalk=data;const places=(data.stops||[]).filter(s=>s?.name);
+ root.append(make('h2','kid-title',data.title),make('div','note',[data.city,places.length+(places.length===1?' place':' places')].filter(Boolean).join(' · ')));
+ if(data.note)root.append(make('p','shared-note','“'+data.note+'”'));
+ const box=el('sharedPlaces'),list=make('ol','kid-stops');
+ places.forEach((s,i)=>{const row=make('li'),mark=make('span','num',String(i+1)),text=make('span');mark.setAttribute('aria-hidden','true');text.append(make('span','',s.name));if(s.address&&s.address!==s.name)text.append(make('span','addr',s.address));row.append(mark,text);list.append(row)});
+ const keep=make('button','','Save a copy'),said=make('div','note');keep.type='button';said.setAttribute('role','status');keep.onclick=()=>void keepShared(keep,said);
+ box.append(list,keep,said);
+ const points=places.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));
+ if(points.length){const way=externalLink(make('a','button plain','Open in '+mapsAppName()),directionsUrl(points));box.append(way);}
+ box.append(leave());if(points.length)void drawShared(points,token);
+}
+async function drawShared(points,token){
+ const holder=el('sharedMap');holder.hidden=false;
+ if(!sharedMap){sharedMap=L.map(holder,{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(sharedMap);sharedLayer=L.layerGroup().addTo(sharedMap);}
+ sharedMap.invalidateSize();sharedLayer.clearLayers();
+ points.forEach((s,i)=>L.marker([s.lat,s.lon],{icon:L.divIcon({className:'shared-pin',html:String(i+1),iconSize:[30,30]}),title:s.name}).addTo(sharedLayer));
+ const bounds=L.latLngBounds(points.map(s=>[s.lat,s.lon])).pad(.18);points.length>1?sharedMap.fitBounds(bounds):sharedMap.setView([points[0].lat,points[0].lon],15);
+ if(points.length<2)return;
+ try{
+  const r=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:points.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers',shape_format:'polyline6'})});
+  if(!r.ok)return;const trip=(await r.json()).trip;if(sharedToken()!==token||!trip?.legs)return;
+  L.polyline(trip.legs.flatMap(leg=>decodePolyline6(leg.shape)),{color:'#1d5c4b',weight:5,opacity:.85}).addTo(sharedLayer);
+  el('sharedWalk').querySelector('.note').textContent+=' · '+trip.summary.length.toFixed(1)+' km · about '+Math.round(trip.summary.time/60)+' min walk';
+ }catch(e){}
+}
+function closeShared(){history.replaceState({},'',location.origin+location.pathname);document.body.classList.remove('shared');window.scrollTo(0,0);window.dispatchEvent(new Event('resize'));if(lwAppActivated)setTimeout(()=>map.invalidateSize(),60);}
+function sharedCopy(data){return {title:String(data.title||'Shared walk').slice(0,160),city:String(data.city||''),stops:(data.stops||[]).filter(s=>s?.name&&Number.isFinite(s.lat)&&Number.isFinite(s.lon)).map(s=>({name:String(s.name),address:String(s.address||s.name),lat:s.lat,lon:s.lon,arrivalTime:'',visitMinutes:Number(s.minutes)||'',openingHours:'',hoursSource:'',notes:'',fixed:false,slack:10}))}}
+async function keepShared(button,said){
+ const copy=sharedCopy(sharedWalk);if(!copy.stops.length){said.textContent='These places have no position on the map, so they cannot be copied.';return}
+ if(!user){localStorage.setItem('lw-shared-copy',JSON.stringify(copy));closeShared();loginStatus('Sign in to keep your copy of “'+copy.title+'”.');return}
+ if(familyId&&mayEdit()){
+  button.disabled=true;button.textContent='Saving…';
+  try{const id=await window.lwSaveWalk({...copy,ideas:[]});button.hidden=true;said.textContent='Saved in your Library. ';const open=document.createElement('button');open.type='button';open.className='link';open.textContent='Open it';open.onclick=()=>{closeShared();window.lwOpenWalk(id)};said.append(open);}
+  catch(e){button.disabled=false;button.textContent='Save a copy';said.textContent='Could not save it: '+(e?.message||e);}
+  return;
+ }
+ closeShared();openCopy(copy);
+}
+// Without a family the copy opens on this phone; it can be saved once there is a family.
+function openCopy(copy){
+ if(!window.lwMayReplace('Open the copy'))return;
+ localStorage.setItem('lw-previous-stops',JSON.stringify(stops));window.lwDetachCloudRoute();setDays([]);stops=copy.stops;
+ localStorage.setItem('lw-route-meta',JSON.stringify({title:copy.title,city:copy.city,date:'',startTime:''}));el('cloudRouteTitle').value=copy.title;save();window.lwShowScreen('route');
+ routeActionMessage('Your copy of “'+copy.title+'” is open on this phone.');
+}
+async function pickUpCopy(){
+ let copy=null;try{copy=JSON.parse(localStorage.getItem('lw-shared-copy')||'null')}catch(e){}
+ if(!copy?.stops?.length||!user||offline)return;localStorage.removeItem('lw-shared-copy');
+ if(familyId&&mayEdit()){try{await window.lwSaveWalk({...copy,ideas:[]});window.lwShowScreen('library');el('cloudActionFeedback').textContent='Saved: your copy of “'+copy.title+'”.';return}catch(e){}}
+ openCopy(copy);
+}
+window.addEventListener('hashchange',()=>{if(sharedToken()||document.body.classList.contains('shared'))void openShared()});
+void openShared();
 // An idea always belongs to one walk, and the walk is named before and after sending.
 let familyRoutes=[],ideaRoute='',ideaStops={};
 function walkName(r){return r.title||'Untitled'}
@@ -2402,7 +2534,7 @@ function chooseIdeaRoute(){
 let walksOpen=false;
 function showIdeaWalks(){
  const fresh=chooseBox()==='new',waiting=(familyIdeas||[]).filter(i=>!ideaWalk(i)).length;
- el('ideaBoxes').hidden=!familyIdeas;el('boxWalk').setAttribute('aria-pressed',String(!fresh));el('boxNew').setAttribute('aria-pressed',String(fresh));el('boxNew').textContent='Somewhere new'+(waiting?' · '+waiting:'');
+ el('ideaBoxes').hidden=!familyIdeas;el('boxWalk').setAttribute('aria-pressed',String(!fresh));el('boxNew').setAttribute('aria-pressed',String(fresh));const named=familyRoutes.find(r=>r.id===ideaRoute);el('boxWalk').textContent=named?'For “'+walkName(named)+'”':'For a walk';el('boxNew').textContent='Somewhere new'+(waiting?' · '+waiting:'');
  el('ideaLabel').textContent=fresh?'Where would you like to go?':'What else would be fun?';el('suggestionTitle').placeholder=fresh?'e.g. a castle':'e.g. an anime shop';el('ideaWalks').hidden=fresh;
  if(fresh){for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=false;el('ideaSend').textContent='Add the idea';return}
  const box=el('ideaWalks'),route=familyRoutes.find(r=>r.id===ideaRoute);box.innerHTML='';
@@ -2413,9 +2545,9 @@ function showIdeaWalks(){
  (open?all:all.filter(r=>r.id===ideaRoute)).forEach(r=>{
   const b=document.createElement('button'),small=document.createElement('small');b.type='button';b.className='idea-walk';b.textContent=walkName(r);b.setAttribute('aria-pressed',String(r.id===ideaRoute));
   small.textContent=[r.travel_date?new Date(String(r.travel_date).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'',r.id===ideaRoute&&ideaStops[r.id]?ideaStops[r.id]:''].filter(Boolean).join(' · ');
-  if(small.textContent)b.appendChild(small);b.onclick=()=>{walksOpen=!kid&&!open;if(!open){showIdeaWalks();return}ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();if(document.body.classList.contains('simple')){kidChoosing=false;void loadKid();}else void lwLoadSuggestions();};box.appendChild(b);
+  if(small.textContent)b.appendChild(small);if(waitingFor[r.id]){const n=document.createElement('span');n.className='idea-new';n.textContent=waitingFor[r.id]===1?'1 idea waits for an answer':waitingFor[r.id]+' ideas wait for an answer';b.append(document.createElement('br'),n);}b.onclick=()=>{walksOpen=!kid&&!open;if(!open){showIdeaWalks();return}ideaRoute=r.id;el('ideaStatus').textContent='';showIdeaWalks();if(document.body.classList.contains('simple')){kidChoosing=false;void loadKid();}else void lwLoadSuggestions();};box.appendChild(b);
  });
- if(!open){const more=document.createElement('button');more.type='button';more.className='link';more.textContent='Choose another walk';more.onclick=()=>{walksOpen=true;showIdeaWalks()};box.appendChild(more);}
+ if(!open){const more=document.createElement('button');more.type='button';more.className='link';const others=Object.entries(waitingFor).reduce((sum,[id,n])=>sum+(id===ideaRoute?0:n),0);more.textContent='Choose another walk'+(others?' · '+others+(others===1?' idea waits':' ideas wait'):'');more.onclick=()=>{walksOpen=true;showIdeaWalks()};box.appendChild(more);}
 }
 window.lwSubmitSuggestion=async()=>{
  if(chooseBox()==='new'){
@@ -2435,7 +2567,7 @@ window.lwSubmitSuggestion=async()=>{
  await lwLoadSuggestions();
 };
 window.lwLoadSuggestions=async()=>{
- await readFamilyIdeas();chooseIdeaRoute();showIdeaWalks();
+ await readFamilyIdeas();await readWaiting();chooseIdeaRoute();showIdeaWalks();
  if(chooseBox()==='new'){if(document.body.classList.contains('simple'))showKid();showFamilyIdeas();return}
  const routeId=ideaRoute,box=el('suggestionList');
  if(!routeId){box.textContent='';return}
@@ -2624,6 +2756,7 @@ async function applySession(session){
    if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
    loginStatus('Signed in.');
    if(inviteError)alert(inviteError);
+   await pickUpCopy();
   }else{
    familyId=null;
    authUI();
