@@ -148,6 +148,9 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .how-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600}.how-option span{min-width:0;overflow-wrap:anywhere}.how-option small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.how-option[aria-pressed=true]{border:2px solid var(--accent);background:#eef5f1}.how-option[aria-pressed=true]::after{content:'✓';color:var(--accent)}.how-field{display:flex;gap:8px;margin:0}.how-field input{flex:1;min-width:0;margin:0;font-size:16px}.how-field button{flex:none}.how-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.how-grid span{color:var(--muted)}.how-grid div{min-width:0;overflow-wrap:anywhere}#howCard>button:not(.link):not(.how-option){min-height:50px;font-size:16px;width:100%}
 .edge,.stop.edge-stop{display:flex;align-items:center;gap:11px;background:#eef5f1;border:1px solid #cfe0d7;border-radius:15px;padding:12px;margin:8px 0}.edge .info{min-width:0;flex:1}.edge-name,.edge-stop .name{font-weight:650;font-size:15px;overflow-wrap:anywhere}.edge .num,.edge-stop .num{background:var(--accent);color:#fff}.edge.none{background:none;border-style:dashed}.edge.none .num{background:none;color:var(--accent)}.edge-change{flex:none;min-height:44px;font-size:13.5px}.edge .link{font-size:13px}.day-edges{margin:-4px 3px 8px}.on-walk .edge:not(.home),.on-walk .edge-change{display:none}.edge-stop{flex-wrap:wrap}.choosing #notice,.choosing #routeActionStatus{display:none}
 #openPlan{display:none}.on-walk #screen-route{max-width:600px;margin:0 auto}.on-walk #screen-route>.section,.on-walk #screen-route>.more,.on-walk #addPanel,.on-walk #saveNote,.on-walk #dayBar,.on-walk #screen-route #map,.on-walk #routeFacts{display:none!important}.on-walk.recording #routeFacts{display:flex!important}.on-walk #routeFacts>:not(#recordingNow){display:none!important}
+.kid-next.flip{touch-action:pan-y;transition:transform .2s}.kid-next.peek{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.on-walk #visitProgress .kid-next.peek .button{background:var(--accent);color:#fff}.peek .walk-done{border-color:var(--line);color:var(--ink)}.peek .walk-links .link{color:var(--accent)}.card-note .link{color:inherit;text-decoration:underline;min-height:0;padding:4px;font-size:inherit}
+.from-right{animation:flip-right .2s}.from-left{animation:flip-left .2s}@keyframes flip-right{from{transform:translateX(60px);opacity:.3}}@keyframes flip-left{from{transform:translateX(-60px);opacity:.3}}@media(prefers-reduced-motion:reduce){.from-right,.from-left{animation:none}}
+.flip-bar{display:flex;justify-content:center;align-items:center;gap:10px;min-height:44px}.flip-bar button{background:none;border:0;color:var(--accent);font-size:26px;line-height:1;min-width:48px;min-height:44px;padding:0}.flip-bar button:disabled{opacity:.25}.flip-dots{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--muted)}.flip-dots i{width:7px;height:7px;border-radius:50%;background:#c4ccc7}.flip-dots i.on{background:var(--accent);width:9px;height:9px}
 .on-walk #visitProgress{background:none;border:0;padding:0;order:-1}.walk-head{margin:4px 0 12px}.walk-head .note{margin:0;font-size:14px}.kid-next .stop-time{color:inherit;font-size:16px;margin:0}.kid-next>div:empty{display:none}.on-walk #visitProgress .kid-next .button,.walk-done{min-height:52px;font-size:16px;margin-top:6px;display:grid;place-items:center}.walk-done{width:100%;background:none;border:1px solid #ffffff80;margin-top:0}.walk-done.main{background:#fff;color:var(--accent);margin-top:6px}.walk-links{display:flex;justify-content:center;gap:0 22px;flex-wrap:wrap;margin-bottom:-8px}.walk-links .link{color:#fff;font-size:14px;min-height:44px}
 .on-walk .stop{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:4px 0;min-height:54px;flex-wrap:wrap}.on-walk .stop.now,.on-walk .leg:not(.home){display:none}.on-walk .leg.home{margin-top:12px}.on-walk .stop .info{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.on-walk .stop .name{font-size:17px;font-weight:600;flex:1 1 120px;min-width:0;overflow-wrap:anywhere;padding:10px 0;text-decoration:none!important}.on-walk .stop.off .name{font-weight:400}.on-walk .stop .addr,.on-walk .stop .stop-time{font-size:14px;margin:0}.on-walk .stop .stop-state{flex-basis:100%;margin:0}.on-walk .stop .actions button{background:none;border:0;color:var(--muted);min-width:44px;min-height:44px}
 .on-walk #openPlan{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;margin:16px 0 0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;text-align:left}#openPlan::after{content:'›';font-size:20px;line-height:1;color:var(--muted)}
@@ -155,7 +158,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 #cloudEditMode{font-size:14px;line-height:1.45;color:#46524b}#cloudActionFeedback{font-size:14px;line-height:1.45;color:#46524b;margin-top:8px}#cloudActionFeedback:empty{display:none}.saved-head{font-size:15px;margin:20px 0 8px}.route-card.open{border-color:var(--accent);background:#f3f8f5}
 .idea-walk{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);margin:7px 0;font-size:15px}.idea-walk[aria-pressed=true]{border-color:var(--accent);background:#e8f0ec}.idea-walk small{display:block;font-weight:400;font-size:12.5px;line-height:1.4;color:#56605a;margin-top:2px}
 #ideaWalks{margin-bottom:14px}#ideaStatus:empty{display:none}
-.idea{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;margin:8px 0}.idea-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.idea-badge{flex:none;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:650;background:#fdecd2;color:#6b3d06}.idea-badge.accepted{background:#dcebe4;color:#174a3c}.idea-badge.rejected{background:#e6e8f2;color:#343c66}
+.idea{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;margin:8px 0}.idea-place{display:grid;gap:9px;margin-top:12px}.idea-options{display:grid;gap:8px}.idea-options:empty{display:none}.idea-place .note{margin:0}.idea-place .note:empty{display:none}.idea-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.idea-badge{flex:none;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:650;background:#fdecd2;color:#6b3d06}.idea-badge.accepted{background:#dcebe4;color:#174a3c}.idea-badge.rejected{background:#e6e8f2;color:#343c66}
 .leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0 0 0 27px;padding:2px 0 2px 18px;border-left:2px dashed #b9c6bd;font-size:13px;color:#46524b}.leg[hidden]{display:none}.leg.gap{margin:10px 0;padding:8px 14px;border:1px dashed #b9a98a;border-radius:14px;background:#fbf6ea;font-size:14px}.leg-answer{flex-basis:100%;padding:6px 0 4px;line-height:1.45;color:var(--ink)}.leg-answer .late-links{justify-content:flex-start;margin:0}
 .stop-hours{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.5}
 
@@ -1214,7 +1217,7 @@ function showExtras(){
 function addExtra(p){
  const day=hasDays()?p.day||dayView||1:0,own=stops.filter(s=>!hasDays()||s.day===day),last=own.reduce((n,s,i)=>s.visited?i:n,-1),far=(a,b)=>a&&b?haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon)):0;let best=own.length,cost=Infinity;
  for(let i=Math.max(1,last+1);i<=own.length;i++){const more=far(own[i-1],p)+far(p,own[i])-far(own[i-1],own[i]);if(more<cost-1){cost=more;best=i;}}
- const stop={name:p.name,address:p.address,lat:p.lat,lon:p.lon,arrivalTime:'',visitMinutes:p.visitMinutes||'',openingHours:'',hoursSource:'',notes:p.why||'',fixed:false,slack:10,...(day?{day}:{})};
+ const stop={name:p.name,address:p.address,lat:p.lat,lon:p.lon,arrivalTime:'',visitMinutes:p.visitMinutes||'',openingHours:'',hoursSource:'',notes:p.why||'',fixed:false,slack:10,...(p.googlePlaceId?{googlePlaceId:p.googlePlaceId}:{}),...(day?{day}:{})};
  changeWithUndo(()=>{const before=own[best],at=before?stops.indexOf(before):own.length?stops.indexOf(own[own.length-1])+1:stops.length;stops=[...stops.slice(0,at),stop,...stops.slice(at)]},p.name+' is added',finishText());
 }
 function stopMenu(s,i){
@@ -1256,6 +1259,43 @@ function walkFacts(s){
  const ride=isHere(s)?null:rideAhead(s),foot=isHere(s)?0:walkToNext(s),time=clock(s.arrivalTime);
  return [ride?ride.name+', about '+Math.round(ride.minutes)+' min':tooFar(s)?'About '+kmText(metres(lastPlace(),s)*1.2)+' away':foot?'About '+Math.max(1,Math.round(foot))+' min on foot':'',!isHere(s)&&time&&!hasSetTime(s)?'Planned for '+time:'',stayText(s.visitMinutes)&&'Stay about '+stayText(s.visitMinutes)].filter(Boolean).join(' · ');
 }
+// A note is cut only between sentences and only when it is really long. A sentence that warns always stays.
+const WARNS=/(^|[^а-яё])(не |нельзя|осторож|опасн|берегит|запрещ|прилив|высокой вод|скольз|закрыт)|\b(do not|don['’]t|never|danger|careful|caution|warning|avoid|beware|tides?|slippery|closed|steep|allerg)/i;
+function shortNote(text){
+ const note=String(text||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();if(note.length<=320)return {short:note,full:note};
+ const parts=note.match(/[^.!?…]+[.!?…]*\s*/g)||[note];let used=0;
+ const short=parts.filter((p,i)=>{const keep=!i||WARNS.test(p)||used+p.length<=220;if(keep)used+=p.length;return keep}).join('').trim();
+ return {short,full:note};
+}
+function noteBlock(text){
+ const {short,full}=shortNote(text),box=document.createElement('div');if(!full)return null;box.className='card-note';box.textContent=short;
+ if(short!==full){const more=document.createElement('button');more.type='button';more.className='link';more.textContent='More';more.onclick=()=>{box.textContent=full};box.append(' ',more);}
+ return box;
+}
+// ---- Looking ahead: the card is swiped to see the stops after the next one. Nothing is marked by a swipe. ----
+let peek=null,flipped='';
+function flip(step){
+ const list=activeStopsNow(),at=Math.max(0,list.indexOf(peek)),to=Math.min(list.length-1,Math.max(0,at+step));if(to===at)return;
+ peek=to?list[to]:null;flipped=step>0?'from-right':'from-left';showProgress();flipped='';refreshTimes();
+}
+function goNow(s){
+ peek=null;changeWithUndo(()=>{const first=stops.find(isAhead);if(!first||first===s)return;stops.splice(stops.indexOf(s),1);stops.splice(stops.indexOf(first),0,s);tidyTimes([dayN()])},'Next: '+s.name,'The other stops follow in the same order.');window.scrollTo(0,0);
+}
+function swipeable(card){
+ let x=0,y=0,dx=0,side=null;
+ card.addEventListener('touchstart',e=>{const t=e.touches[0];side=e.touches.length>1||t.clientX<24||t.clientX>innerWidth-24?false:null;x=t.clientX;y=t.clientY;dx=0},{passive:true}); // the edge belongs to the phone's own "back"
+ card.addEventListener('touchmove',e=>{if(side===false)return;const t=e.touches[0];dx=t.clientX-x;const dy=t.clientY-y;if(side===null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;side=Math.abs(dx)>Math.abs(dy)*1.3;if(!side)return}
+  if(e.cancelable)e.preventDefault();const list=activeStopsNow(),at=Math.max(0,list.indexOf(peek)),end=dx<0?at===list.length-1:at===0;card.style.transition='none';card.style.transform='translateX('+(end?dx*.2:dx)+'px)'},{passive:false});
+ const done=()=>{if(side!==true)return;side=false;card.style.transition='';card.style.transform='';if(Math.abs(dx)>60)flip(dx<0?1:-1)};
+ card.addEventListener('touchend',done);card.addEventListener('touchcancel',()=>{dx=0;done()});
+}
+function flipBar(){
+ const list=activeStopsNow(),at=Math.max(0,list.indexOf(peek)),bar=document.createElement('div');bar.className='flip-bar';if(list.length<2)return bar;
+ const arrow=(text,label,step,off)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.disabled=off;b.onclick=()=>flip(step);return b},dots=document.createElement('span');dots.className='flip-dots';dots.setAttribute('role','img');dots.setAttribute('aria-label',(at+1)+' of '+list.length);
+ if(list.length<=10)list.forEach((_,i)=>{const d=document.createElement('i');if(i===at)d.className='on';dots.append(d)});else dots.textContent=(at+1)+' of '+list.length;
+ bar.append(arrow('‹','Previous stop',-1,!at),dots,arrow('›','Next stop',1,at===list.length-1));return bar;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&peek){peek=null;showProgress();refreshTimes()}});
 function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
@@ -1269,11 +1309,17 @@ function showProgress(){
  if(plain){
   const day=dayInfo(),title=make('div','walk-head'),card=make('div','kid-next'),here=isHere(next);
   title.append(make('h2','kid-title',savedMeta().title||'Our walk'),make('div','note',[day?'Day '+day.n:'',done+' of '+places.length+' done',skipped?skipped+' skipped':''].filter(Boolean).join(' · ')));
-  if(next){
-   const facts=make('div','',walkFacts(next)),note=String(next.notes||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim(),finish=make('button','walk-done',baseKind(next)==='car'?'Parked, next':baseKind(next)==='station'?'Arrived, next':remaining>1?'Done here, next':'Done here'),row=make('div','walk-links');facts.id='walkFacts';
+  const ahead=activeStopsNow();if(peek&&(!ahead.includes(peek)||peek===next))peek=null;
+  if(next&&peek){
+   const at=ahead.indexOf(peek),before=ahead[at-1],time=clock(peek.arrivalTime),stay=stayText(peek.visitMinutes),gap=isGap(before,peek),note=noteBlock(peek.notes),row=make('div','walk-links');card.classList.add('peek');
+   card.append(make('div','',at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length),make('strong','',peek.name),make('div','',[time?(hasSetTime(peek)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,gap?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,peek)))+' min from '+before.name].filter(Boolean).join(' · ')));if(note)card.append(note);
+   const go=make('button','walk-done','Go here now');go.onclick=()=>goNow(peek);const back=make('button','link','Back to the next stop');back.onclick=()=>flip(-at);row.append(back);if(!canPlan())go.hidden=true;
+   card.append(way('Show the way',peek),go,row);
+  }else if(next){
+   const facts=make('div','',walkFacts(next)),note=noteBlock(next.notes),finish=make('button','walk-done',baseKind(next)==='car'?'Parked, next':baseKind(next)==='station'?'Arrived, next':remaining>1?'Done here, next':'Done here'),row=make('div','walk-links');facts.id='walkFacts';
    finish.onclick=()=>toggleVisited(nextIndex);
    const link=(text,click)=>{const b=make('button','link',text);b.onclick=click;row.append(b)};
-   card.append(make('div','',here?'We are at':done?'Next we go to':'First we go to'),make('strong','',next.name),facts);if(note)card.append(make('div','',note.length>160?note.slice(0,157).trim()+'…':note));
+   card.append(make('div','',here?'We are at':done?'Next we go to':'First we go to'),make('strong','',next.name),facts);if(note)card.append(note);
    // A set time later on comes last, the one of this stop first.
    if(hasSetTime(next))facts.before(setTime);else card.append(setTime);
    // At the place itself the way there is no longer needed.
@@ -1289,7 +1335,7 @@ function showProgress(){
    card.append(make('strong','',over));const start=ends.length?null:pointOf('startAt')||walkStart();
    if(start&&shown.length>1&&lastMark()?.stop!==start&&!isHere(start)){const go=way('Back to the start',start);card.append(make('div','','We started at '+start.name+'.'),go);}
   }
-  progress.append(title,card);
+  progress.append(title,card);if(next){card.classList.add('flip');if(flipped)card.classList.add(flipped);swipeable(card);progress.append(flipBar())}
  }else{
   const head=make('div','now-head'),info=make('div','now-next',next?'Next: '+next.name:back?'No stops left. Head back to '+back.name+'.':shown.length?over:'Add your first stop to plan a walk.');
   head.append(info,make('span','now-count',shown.length?done+' of '+places.length+(skipped?' · '+skipped+' skipped':''):''));setTime.style.margin='0 0 10px';progress.append(head,setTime);
@@ -1579,7 +1625,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=71;
+const APP_VERSION=72;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2909,7 +2955,7 @@ function showKid(trouble=''){
   const card=make('div','kid-next');card.append(make('div','',list.some(s=>s.visited)?'Next we go to':'First we go to'),make('strong','',next.name));
   const facts=[next.time?(next.fixed?'Be there by ':'At about ')+next.time:'',next.minutes?'Stay about '+(next.minutes>=60?Math.floor(next.minutes/60)+' h'+(next.minutes%60?' '+next.minutes%60+' min':''):next.minutes+' min'):''].filter(Boolean).join(' · ');
   if(facts)card.append(make('div','',facts));
-  const note=next.notes.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();if(note)card.append(make('div','',note.length>160?note.slice(0,157).trim()+'…':note));
+  const note=noteBlock(next.notes);if(note)card.append(note);
   if(next.lat!=null&&next.lon!=null){const way=externalLink(make('a','button','Show the way'),directionsUrl([next]));card.append(way);}
   root.append(card);
  }else if(list.length)root.append(make('div','kid-next','All done. What a walk!'));
@@ -3243,18 +3289,74 @@ window.lwLoadSuggestions=async()=>{
  const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
  box.innerHTML='';
  items.forEach(item=>{
-  const card=make('div','idea'),top=make('div','idea-top'),who=byId[item.proposed_by];
-  top.append(make('strong','',item.title||'Idea'),make('span','idea-badge '+item.status,{pending:'Thinking about it',accepted:'We are going!',rejected:'Not this time',withdrawn:'Taken back'}[item.status]||item.status));
+  const card=make('div','idea'),top=make('div','idea-top'),who=byId[item.proposed_by],placed=Array.isArray(item.suggested_stops)?item.suggested_stops[0]:null,from=who?.display_name||who?.email||'your family';
+  top.append(make('strong','',item.title||'Idea'),make('span','idea-badge '+item.status,{pending:'Thinking about it',accepted:placed?'We are going!':'Yes! Choosing the place',rejected:'Not this time',withdrawn:'Taken back'}[item.status]||item.status));
   card.append(top);if(item.message)card.append(make('div','',item.message));
   if(item.reply)card.append(make('div','idea-reply',(item.reviewed_by===user?.id?'You':byId[item.reviewed_by]?.display_name||'Answer')+': '+item.reply));
   card.append(make('div','addr',item.proposed_by===user?.id?'Your idea':'From '+(who?.display_name||who?.email||'your family')));
   if(['owner','admin'].includes(familyRole)&&item.status==='pending'){
    const actions=make('div','row'),yes=make('button','','Yes, let\'s go'),no=make('button','secondary','Not this time');actions.style.marginTop='10px';
-   yes.type=no.type='button';yes.onclick=()=>lwReviewSuggestion(item.id,'accepted');no.onclick=()=>'reply' in item?askReason(item,actions):lwReviewSuggestion(item.id,'rejected');actions.append(yes,no);card.append(actions);
+   yes.type=no.type='button';yes.onclick=()=>choosePlace(item,from,actions);no.onclick=()=>'reply' in item?askReason(item,actions):lwReviewSuggestion(item.id,'rejected');actions.append(yes,no);card.append(actions);
   }
+  if(item.status==='accepted'&&placed?.name)card.append(make('div','idea-reply','In the route: '+placed.name));
+  else if(item.status==='accepted'&&!placed&&['owner','admin'].includes(familyRole)){const actions=make('div'),put=make('button','','Put it in the route');put.type='button';put.style.cssText='width:100%;margin-top:10px';put.onclick=()=>choosePlace(item,from,actions);actions.append(put);card.append(actions);}
   box.append(card);
  });
 };
+// "Yes" means a place in the route: it is looked for near the walk, put on the nearest day and saved for the family.
+async function searchIdea(text,near,city){
+ const at=near.find(s=>!s.visited)||near[0],away=p=>Math.min(...near.map(s=>haversine(s.latitude,s.longitude,p.lat,p.lon)));let list=[],trouble='';
+ if(at)try{const data=await lwSearchPlaces({points:[{latitude:at.latitude,longitude:at.longitude}],radius:2000,includedTypes:[],customQuery:text});list=(data.places||[]).map(p=>({name:p.displayName?.text||'',address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),googlePlaceId:p.id}))}catch(e){trouble=e.message||String(e)}
+ if(!list.length)try{const p=await findOnMap(text+(city?', '+city:''));if(p)list=[{name:text,address:text,...p}]}catch(e){}
+ return {trouble,list:list.filter(p=>p.name&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({...p,away:near.length?away(p):0})).filter(p=>p.away<40000).sort((a,b)=>a.away-b.away).slice(0,4)};
+}
+// Is the copy on this phone the one the family has? Marks travel on their own and are not compared.
+async function sameAsSaved(routeId){
+ const {data,error}=await db.from('route_stops').select('name,address,arrival_time,notes').eq('route_id',routeId);if(error)throw error;
+ const line=(...x)=>x.map(v=>String(v||'').trim()).join('|');
+ return data.map(x=>line(x.name,x.address,clock(x.arrival_time),x.notes)).sort().join('\n')===stops.map(x=>line(x.name,x.address,clock(x.arrivalTime),x.notes)).sort().join('\n');
+}
+async function placeIdea(item,p,from){
+ const dirty=hasUnsaved(),open=stops.filter(s=>!s.visited),day=hasDays()?(open.length?open:stops).reduce((a,b)=>!a||metres(p,b)<metres(p,a)?b:a,null)?.day||1:0;
+ addExtra({...p,day,why:'Idea from '+from+(item.title&&item.title.toLowerCase()!==p.name.toLowerCase()?': '+item.title:'')});
+ if(!dirty)await lwSaveCloud(true);
+ const {error}=await db.from('route_suggestions').update({status:'accepted',reviewed_by:user.id,reviewed_at:new Date().toISOString(),suggested_stops:[{name:p.name,address:p.address,lat:p.lat,lon:p.lon,...(day?{day}:{})}]}).eq('id',item.id);
+ answering=false;const text='“'+p.name+'” is in “'+openName()+'”'+(day?', Day '+day:'')+'. '+(hasUnsaved()?'Save the route so that your family sees it.':'Your family sees it.')+(error?' The answer to the idea was not saved: '+error.message:'');
+ await lwLoadSuggestions();el('ideaStatus').textContent=text;return text;
+}
+async function finishIdea(){
+ let wait=null;try{wait=JSON.parse(localStorage.getItem('lw-idea-place')||'null')}catch(e){}
+ if(!wait||!lwAppActivated||!user)return;localStorage.removeItem('lw-idea-place');
+ if(wait.routeId!==cloudRouteId||Date.now()-wait.at>5*60000||!['owner','admin'].includes(familyRole))return;
+ try{routeActionMessage(await placeIdea(wait.item,wait.place,wait.from))}catch(e){routeActionMessage('Could not add the idea: '+(e?.message||e)+'.')}
+}
+async function choosePlace(item,from,actions){
+ answering=true;const routeId=item.route_id,route=familyRoutes.find(r=>r.id===routeId),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+ const box=make('div','idea-place'),list=make('div','idea-options'),said=make('div','note','Looking near your walk…'),form=make('form','how-field'),input=make('input'),find=make('button','secondary','Find'),later=make('button','link','Say yes, choose the place later'),back=make('button','link','Back');
+ input.value=item.title||'';input.setAttribute('aria-label','Place to look for');find.type='submit';later.type=back.type='button';said.setAttribute('role','status');form.append(input,find);box.append(make('b','','Which place?'),list,said,form);if(item.status==='pending')box.append(later);box.append(back);actions.replaceWith(box);
+ const close=()=>{answering=false;void lwLoadSuggestions()};back.onclick=close;later.onclick=()=>{answering=false;void lwReviewSuggestion(item.id,'accepted')};
+ const {data}=await db.from('route_stops').select('name,latitude,longitude,visited').eq('route_id',routeId).order('position'),near=(data||[]).filter(s=>s.latitude!=null&&s.longitude!=null);
+ const look=async text=>{
+  find.disabled=true;said.textContent='Looking near your walk…';list.innerHTML='';const {list:found,trouble}=await searchIdea(text,near,route?.city||'');find.disabled=false;
+  said.textContent=found.length?'':(trouble?trouble.replace(/\.?$/,'.')+' ':'')+'Nothing found. Write the name of the place, or its address.';
+  found.forEach(p=>{const b=make('button','how-option'),t=make('span','',p.name);b.type='button';t.append(make('small','',[near.length?p.away<950?'About '+Math.max(1,Math.round(p.away*1.3/75))+' min on foot from your walk':'About '+(p.away/1000).toFixed(1)+' km from your walk':'',p.address].filter(Boolean).join(' · ')));b.append(t);b.onclick=()=>void put(p);list.append(b)});
+ };
+ const put=async p=>{
+  box.querySelectorAll('button').forEach(b=>b.disabled=true);said.textContent='Adding it to the route…';
+  try{
+   const other=cloudRouteId!==routeId;
+   if(other&&!lwMayReplace('Open “'+walkName(route)+'” to add the idea')){box.querySelectorAll('button').forEach(b=>b.disabled=false);said.textContent='Not added. Save the route that is open first.';return}
+   // Another walk, or an older copy of this one, is opened first. Opening restarts the app, so the choice waits for it.
+   if(other||(!hasUnsaved()&&!await sameAsSaved(routeId))){
+    localStorage.setItem('lw-idea-place',JSON.stringify({routeId,item:{id:item.id,title:item.title},place:p,from,at:Date.now()}));el('cloudRouteSelect').value=routeId;
+    const opened=await lwLoadCloud();if(opened)return;localStorage.removeItem('lw-idea-place');throw Error('the walk did not open');
+   }
+   await placeIdea(item,p,from);
+  }catch(e){answering=false;el('ideaStatus').textContent='Could not add it: '+(e?.message||e)+'.';await lwLoadSuggestions()}
+ };
+ form.onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(text)void look(text)};
+ await look(item.title||'');
+}
 // A short reason is kinder than a plain no, but it is never required.
 let answering=false;
 function askReason(item,actions){
@@ -3268,7 +3370,7 @@ function askReason(item,actions){
 window.lwReviewSuggestion=async(id,statusValue,reply='')=>{
  const {error}=await db.from('route_suggestions').update({...(reply?{reply}:{}),status:statusValue,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
  if(error){el('ideaStatus').textContent='Could not save the answer: '+error.message;await lwLoadSuggestions();return}
- el('ideaStatus').textContent=statusValue==='accepted'?'Great. Now add the place to the route with “＋ Add” on the Route screen.':'';
+ el('ideaStatus').textContent=statusValue==='accepted'?'Yes is sent. The idea is not in the route yet: tap “Put it in the route” when you know the place.':'';
  await lwLoadSuggestions();
 };
 
@@ -3290,7 +3392,7 @@ function storeStopIds(saved,ids){
  localStorage.setItem('lw-stops',JSON.stringify(stops));
 }
 function stopRow(x,i,id){return {id,position:i,name:x.name,address:x.address,latitude:Number.isFinite(Number(x.lat))?Number(x.lat):null,longitude:Number.isFinite(Number(x.lon))?Number(x.lon):null,arrival_time:x.arrivalTime||null,visit_minutes:x.visitMinutes?Number(x.visitMinutes):null,opening_hours:x.openingHours||null,hours_source:x.hoursSource||null,notes:x.notes||null,visited:!!x.visited,skip_status:x.visited?'':x.skip||'',time_fixed:!!x.fixed,late_ok_minutes:Number.isFinite(Number(x.slack??10))?Number(x.slack??10):10,actual_arrival_at:x.actualArrivalAt||null,actual_departure_at:x.actualDepartureAt||null}}
-window.lwSaveCloud=async()=>{
+window.lwSaveCloud=async(quiet=false)=>{
  const button=el('saveCloudButton'), feedback=el('cloudActionFeedback');
  const stage=t=>{feedback.textContent=t;status(t);};
  try{
@@ -3305,7 +3407,7 @@ window.lwSaveCloud=async()=>{
   const payload={owner_id:user.id,family_id:familyId,title,city:meta.city||null,travel_date:meta.date||null,start_time:meta.startTime||null,travel_mode:meta.travelMode||'walking',visibility:'family'};
   let routeId=cloudRouteId;
   if(routeId){
-   if(!confirm('Save your changes to “'+title+'”? Everyone in your family will see them.')){stage('Not saved.');return;}
+   if(!quiet&&!confirm('Save your changes to “'+title+'”? Everyone in your family will see them.')){stage('Not saved.');return;}
    const {owner_id,family_id,...editable}=payload;
    const upd=await db.from('routes').update(editable).eq('id',routeId);if(upd.error)throw upd.error;
    /* Existing stops are replaced atomically by the authorised RPC below. */
@@ -3355,7 +3457,7 @@ window.lwLoadCloud=async()=>{
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);
  el('cloudRouteTitle').value=route.title||'';
  markSaved('opened');
- location.reload();
+ location.reload();return true;
 };
 window.lwMayReplace=what=>{
  if(lwWalkSession){alert('Finish recording the current walk first.');return false}
@@ -3417,7 +3519,7 @@ async function applySession(session){
    if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
    loginStatus('Signed in.');
    if(inviteError)alert(inviteError);
-   await pickUpCopy();await pickUpTrip();
+   await pickUpCopy();await pickUpTrip();await finishIdea();
   }else{
    familyId=null;
    authUI();
