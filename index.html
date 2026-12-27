@@ -83,6 +83,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .member #saveCloudButton,.member #copyRouteButton,.member #saveNote,.member #walkRecorder,.member #lwSaveDays{display:none!important}
 .trip-card{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0}.trip-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;color:var(--ink);text-align:left;padding:14px;min-height:56px;border:0}.trip-head strong{display:block;font-size:16px;overflow-wrap:anywhere}.trip-head small,.trip-crew small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}.trip-arrow{font-size:20px;color:var(--muted)}
 .trip-body,.trip-form,.who-comes{display:grid;gap:10px}.trip-body{padding:0 14px 14px;font-size:15px;line-height:1.45}.trip-form{font-size:15px;line-height:1.45}#tripList>.trip-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.trip-form input,.trip-form select,.trip-body .note,.trip-form .note{margin:0;min-width:0}.trip-form select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}.trip-form [hidden],.who-comes[hidden]{display:none}.trip-form .row>div{flex:1;min-width:0}.trip-form .row label{font-size:13px;color:var(--muted)}.trip-form .row input{width:100%;box-sizing:border-box}.trip-body .note:empty,.trip-form .note:empty{display:none}
+/* meeting point */
+#meetBar{max-width:600px;margin:0 auto 14px;background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:11px;font-size:16px;line-height:1.4;text-align:center}#meetBar[hidden]{display:none}#meetBar>strong{font-size:24px;line-height:1.2;overflow-wrap:anywhere}#meetBar .note{color:#d3e4dc;font-size:14px;margin:0}#meetBar .note:empty{display:none}#meetBar button:not(.link){width:100%;min-height:52px;background:#fff;color:var(--accent);border:0}#meetBar button.secondary{background:none;color:#fff;border:1px solid rgba(255,255,255,.65)}#meetBar .away-who button[aria-pressed=true]{background:#fff;color:var(--accent)}#meetBar .link{color:#fff;text-decoration:underline;min-height:44px}#meetBar label{text-align:left;font-weight:600}#meetBar input{border:0;border-radius:11px;padding:13px;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:#fff}.meet-hint{font-size:20px;font-weight:600;overflow-wrap:anywhere}#meetArrow{font-size:110px;line-height:1;width:120px;height:120px;margin:6px auto;display:grid;place-items:center;transition:transform .25s}#meetArrow[hidden]{display:none}#meetFar{font-size:26px;font-weight:700}#meetTip:empty{display:none}.meet-links{display:flex;justify-content:center;gap:22px;align-items:center;flex-wrap:wrap}.meet-links a.link{display:inline-flex;align-items:center}.meet-people{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}.meet-people li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center}.meet-people .num{background:#fff;color:var(--accent);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:700}@media(prefers-reduced-motion:reduce){#meetArrow{transition:none}}
+.away-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.away-who button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.away-times{display:grid;gap:8px}.plan-row.away{color:#46524b}.plan-row.away .late{color:#a33a1c;font-weight:600}.plan-row.away .leave{color:var(--accent);font-weight:600}.plan-row time{align-self:start;padding-top:1px}.plan-row.away button{margin-top:8px}.plan-row.away .link{padding-left:0;min-height:40px}.plan-split{font-size:13.5px;font-weight:650;color:#8a5a12;padding:12px 2px 2px}.plan-split.meet{color:var(--accent)}.split{display:grid;gap:8px;width:100%;margin-top:4px}.split .how-option[aria-pressed=true]{border:2px solid var(--accent);background:#f0f6f3}.split-days{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.split-days button{min-height:44px;padding:6px 14px}
 /* plan of a trip */
 .trip-plan{display:grid;gap:10px}.trip-plan>.note:empty,.fit>.note:empty{display:none}.plan-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.plan-days button{flex:none;min-width:74px;min-height:52px;padding:6px 12px}.plan-days small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}.plan-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-list{display:grid}.plan-row{display:grid;grid-template-columns:50px 1fr;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:11px 2px;font-size:16px;font-weight:400;width:100%;min-height:48px;align-items:start}.plan-row time{color:#5c6761;font-variant-numeric:tabular-nums}.plan-row strong{display:block;font-weight:600;overflow-wrap:anywhere}.plan-row small{display:block;color:#5c6761;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}.plan-row.skip strong,.plan-row.skip time{color:#7a827d}.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c;padding-left:12px}.plan-row.new{background:#e4f0ea;border-radius:10px;border-bottom:0;padding:9px;margin:3px -9px;width:auto}.plan-more{padding:10px 2px 12px 58px;display:grid;gap:6px;justify-items:start;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.plan-more .link{padding-left:0}.wish-in{font-size:14px;font-weight:600;color:var(--accent);margin-top:8px}
@@ -214,6 +217,7 @@ button.route-card-delete:disabled{opacity:.5}
 </header>
 <main>
 
+<section id="meetBar" hidden aria-label="Meeting point"></section>
 <section id="kidScreen" aria-label="Our walk"><div id="kidWalk" aria-live="polite"></div><div id="kidChoose" hidden></div><div id="kidIdeas"></div></section>
 <div class="lw-screens" id="lwScreens">
  <section class="lw-screen active" id="screen-route" aria-label="My route"></section>
@@ -1381,7 +1385,7 @@ function showProgress(){
    if(toCar){facts.textContent='First back to '+pick.car.name+', then drive.';facts.removeAttribute('id');}
    const drive=()=>{const a=externalLink(make('a','button walk-done','Drive to the next stop'),directionsUrl([next],'driving'));a.style.cssText=quiet;return a};
    if(here)finish.classList.add('main');card.append(...(here?[finish]:toCar?[way('Show the way to the car',pick.car),drive(),finish]:[way('Show the way',next),finish]));
-   if(!baseKind(next))link('Skip this stop',()=>skipStop(nextIndex));if(!walkBegun()&&canPlan())link('Plans changed?',()=>{showPlan(true);openHow({step:'how'})});progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);card.append(row);
+   if(!baseKind(next))link('Skip this stop',()=>skipStop(nextIndex));if(!walkBegun()&&canPlan())link('Plans changed?',()=>{showPlan(true);openHow({step:'how'})});progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);if(window.lwCanMeet?.())link('Meet here',()=>window.lwMeetForm());card.append(row);
   }else if(back){card.append(make('div','','No stops left. We go back to'),make('strong','',back.name),way('Show the way',back));
    if(later){const go=externalLink(make('a','button walk-done','Then to '+later.name),directionsUrl([later],drives(back,back)?'driving':'transit'));go.style.cssText=quiet;card.append(go)}
   }else{
@@ -1670,7 +1674,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=76;
+const APP_VERSION=77;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2673,7 +2677,7 @@ async function loadFamily(){
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
- await loadTrips();
+ await loadTrips();void loadMeets();
  if(!familyId)window.lwShowScreen?.(trips.length?'library':'family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
 }
@@ -2699,7 +2703,7 @@ window.lwSignIn=async()=>{
 };
 window.lwSignOut=async()=>{
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
 };
 window.lwCreateFamily=async()=>{
@@ -3004,6 +3008,7 @@ function showKid(trouble=''){
   if(next.lat!=null&&next.lon!=null){const way=externalLink(make('a','button','Show the way'),directionsUrl([next]));card.append(way);}
   root.append(card);
  }else if(list.length)root.append(make('div','kid-next','All done. What a walk!'));
+ if(lwCanMeet()){const meet=make('button','secondary','Meet here');meet.type='button';meet.style.cssText='width:100%;margin-top:10px';meet.onclick=()=>lwMeetForm();root.append(meet)}
  const rows=make('ol','kid-stops');let number=0;
  list.forEach(s=>{number++;if(s===next||s.skip==='skipped'&&!s.visited)return;const row=make('li',s.visited?'done':''),mark=make('span','num',s.visited?'✓':String(number)),text=make('span','',s.name);mark.setAttribute('aria-hidden','true');row.append(mark,text);if(s.visited)row.append(make('span','sr','visited'));else if(s.time)row.append(make('span','note',s.time));rows.append(row);});
  if(rows.firstChild)root.append(rows);
@@ -3168,8 +3173,8 @@ async function loadTrips(){
  if(error){if(error.code)el('tripSection').hidden=true;return} // the functions may not be there yet; without a connection the trips stay as last seen
  el('tripSection').hidden=false;
  const wishes=await db.rpc('my_trip_wishes');if(wishBusy)return; // an answer is on its way, the next reading brings it
- const plans=await db.rpc('my_trip_plans'),old=trips;if(wishBusy)return;
- trips=(data||[]).map(t=>t.mine!=='in'||wishes.error?.code?t:{...t,wishes:wishes.error?old.find(x=>x.id===t.id)?.wishes:(wishes.data||[]).filter(w=>w.trip===t.id)}).map(t=>t.mine!=='in'||plans.error?.code?t:{...t,plan:plans.error?old.find(x=>x.id===t.id)?.plan:(plans.data||[]).find(p=>p.trip===t.id)});if(!trips.some(t=>t.id===openTrip))openTrip='';
+ const plans=await db.rpc('my_trip_plans'),gone=await db.rpc('my_trip_away'),old=trips;if(wishBusy)return;
+ trips=(data||[]).map(t=>t.mine!=='in'||wishes.error?.code?t:{...t,wishes:wishes.error?old.find(x=>x.id===t.id)?.wishes:(wishes.data||[]).filter(w=>w.trip===t.id)}).map(t=>t.mine!=='in'||plans.error?.code?t:{...t,plan:plans.error?old.find(x=>x.id===t.id)?.plan:(plans.data||[]).find(p=>p.trip===t.id),...(gone.error?.code?{}:{away:gone.error?old.find(x=>x.id===t.id)?.away:(gone.data||[]).filter(a=>a.trip===t.id)})});if(!trips.some(t=>t.id===openTrip))openTrip='';
  // With a trip coming up the section goes first; without one the family routes do.
  const library=el('screen-library'),section=el('tripSection'),first=trips.some(t=>!(t.to||t.from)||(t.to||t.from)>=dayKey());
  if(first?library.firstElementChild!==section:library.lastElementChild!==section)first?library.prepend(section):library.append(section);
@@ -3190,7 +3195,7 @@ function showTrips(){
   words.append(tripMake('strong','',t.title),tripMake('small','',[tripDates(t.from,t.to),t.mine==='asking'?'You asked to join':here+(here===1?' crew':' crews')].filter(Boolean).join(' · ')));
   if(asks)words.append(tripMake('span','idea-new',asks===1?'1 answer needed':asks+' answers needed'));
   const waiting=wishesWaiting(t);if(waiting)words.append(tripMake('span','idea-new',waiting===1?'1 wish waits for your answer':waiting+' wishes wait for your answer'));
-  head.append(words,tripMake('span','trip-arrow',open?'⌄':'›'));head.onclick=()=>{openTrip=open?'':t.id;tripSaid='';wishOrder=[];wishDraft='';crewsOpen=null;planDay=0;planOpen1='';planSaid='';ownForm=null;showTrips()};card.append(head);
+  head.append(words,tripMake('span','trip-arrow',open?'⌄':'›'));head.onclick=()=>{openTrip=open?'':t.id;tripSaid='';wishOrder=[];wishDraft='';crewsOpen=null;planDay=0;planOpen1='';planSaid='';ownForm=null;awayForm=null;showTrips()};card.append(head);
   if(open)card.append(tripBody(t));root.append(card);
  });
  const field=document.getElementById('tripWish');if(typing&&field){field.focus({preventScroll:true});field.setSelectionRange(caret,caret)}
@@ -3286,6 +3291,54 @@ function planOfDay(t,day){
  const list=commonStops(t).filter(s=>s.day===day);(t.plan?.stops||[]).filter(s=>s.own&&s.day===day).sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1).forEach(s=>{const at=s.time?list.findIndex(x=>x.time&&x.time>s.time):-1;at<0?list.push(s):list.splice(at,0,s)});return list;
 }
 const wantedWishes=t=>(t.wishes||[]).filter(w=>w.shown&&Object.values(w.votes).includes('yes')&&!commonStops(t).some(s=>s.wishes.includes(w.id))).slice(0,40);
+// ---- Splitting up: a crew decides for itself, everybody meets again at the next common stop ----
+let awayForm=null;
+const crewLabel=(t,a)=>{const crew=(t.crews||[]).find(c=>c.id===a.crew),mine=a.crew===tripCrew(t)?.id;return mine?a.whole?'Your crew':a.mine?'You':a.by||'One of your crew':(crew?.name||'A crew')+(a.whole?'':', one person')};
+const awayOfDay=(t,day)=>(t.away||[]).filter(a=>a.day===day);
+const awayFrom=t=>(t.away||[]).filter(a=>a.crew===tripCrew(t)?.id&&(a.whole||a.mine));
+// Is this common stop at the very time when I am somewhere else?
+const whileAway=(t,s)=>!s.own&&!!s.time&&awayFrom(t).some(a=>a.day===s.day&&s.time>=a.from&&s.time<a.to);
+const hhmm=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(Math.round(n)%60).padStart(2,'0'),minuteOf=v=>Number(v.slice(0,2))*60+Number(v.slice(3,5));
+// When to leave the own place for the next common stop, counted on this phone only.
+function backInTime(t,a){
+ const mine=tripCrew(t)?.id,next=commonStops(t).filter(s=>s.day===a.day&&s.time&&s.time>=a.to&&!(s.without||[]).includes(mine)).sort((x,y)=>x.time<y.time?-1:1)[0];if(!next)return null;if(a.lat==null)return {next};
+ const foot=footMinutes(a,next),ride=foot>TOO_FAR,minutes=ride?rideGuess(a,next):foot,leave=Math.floor((minuteOf(next.time)-minutes-5)/5)*5,late=Math.ceil((minuteOf(a.to)+minutes-minuteOf(next.time))/5)*5;
+ return {next,ride,leave:hhmm(Math.max(0,leave)),late:late>=5?late:0,there:hhmm(minuteOf(next.time)+Math.max(0,late))};
+}
+function awayRow(t,a){
+ const mine=a.crew===tripCrew(t)?.id,row=tripMake('div','plan-row away'+(mine?' own':'')),words=tripMake('span'),who=crewLabel(t,a),until='until '+a.to+(a.back?', back with us at '+a.back:'');row.append(tripMake('time','',a.from),words);
+ words.append(tripMake('strong','',mine&&(a.whole||a.mine)?a.place||'Somewhere else':who+': split '+until));
+ if(!mine||!(a.whole||a.mine)){if(a.place)words.append(tripMake('small','',a.place));return row}
+ words.append(tripMake('small','',who+' '+until),tripMake('small','',a.shown?'The others see where you are.':a.only_me?'Nobody else sees the place.':'The others see only “Split '+until+'”.'));
+ const back=backInTime(t,a);
+ if(back?.late&&!a.back){words.append(tripMake('small','late','About '+back.late+' min late for '+back.next.name+' ('+back.next.time+').'));if(a.edit)words.append(tripButton('Tell the others: there at '+back.there,'secondary',async()=>{try{await callTrip('say_trip_back',{p_away:a.id,p_at:back.there});planSaid='The others see that you will be there at '+back.there+'.'}catch(e){planSaid=e.message||String(e)}await loadTrips()}))}
+ else if(back?.leave&&!back.late)words.append(tripMake('small','leave','Leave by '+(back.leave>a.to?back.leave:a.to)+(back.ride?', by car or bus,':'')+' to be at '+back.next.name+' at '+back.next.time+'.'));
+ if(a.edit)words.append(tripButton('Take it out','link quiet',async()=>{try{await callTrip('drop_trip_away',{p_away:a.id});planSaid=''}catch(e){planSaid=e.message||String(e)}await loadTrips()}));return row;
+}
+function awayBox(t){
+ const f=awayForm,box=tripMake('div','fit'),form=tripMake('form','how-field'),label=tripMake('label'),input=tripMake('input'),find=tripMake('button','secondary','Find'),list=tripMake('div','idea-options'),times=tripMake('div','away-times'),said=tripMake('div','note',f.said),cancel=tripMake('button','link','Cancel'),save=tripMake('button','','Save');cancel.type=save.type='button';cancel.onclick=()=>{awayForm=null;showTrips()};said.setAttribute('role','status');
+ const who=tripMake('div','away-who');[['whole','Our whole crew'],['me','Just me']].forEach(([k,text])=>{const b=tripMake('button','secondary',text);b.type='button';b.setAttribute('aria-pressed',String((f.whole?'whole':'me')===k));b.onclick=()=>{f.whole=k==='whole';if(f.whole)f.only_me=false;showTrips()};who.append(b)});
+ const time=(text,key)=>{const l=tripMake('label','own-time'),i=tripMake('input');i.type='time';i.value=f[key];i.id='away-'+key;i.onchange=()=>{f[key]=i.value};l.append(tripMake('span','',text),i);return l};times.append(time(tripDays(t)>1?'Day '+planDay+', from':'From','from'),time('Until','to'));
+ label.htmlFor=input.id='awayPlace';label.textContent='Where (optional)';input.maxLength=160;input.value=f.text;input.placeholder='Name or address';input.oninput=()=>{f.text=input.value;f.spot=null};form.append(input,find);
+ form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;f.said='Looking near your plan…';f.list=null;showTrips();const near=(planOfDay(t,planDay).length?planOfDay(t,planDay):t.plan.stops).map(s=>({latitude:s.lat,longitude:s.lon})),{list:found}=await searchIdea(text,near,'');if(awayForm!==f)return;f.list=found;f.said=found.length?'':'Nothing found on the map. You can save it as it is, but then nobody counts the way back.';showTrips()};
+ (f.list||[]).forEach(p=>{const b=tripMake('button','how-option'),words=tripMake('span','',p.name);b.type='button';words.append(tripMake('small','',p.address));b.append(words);b.onclick=()=>{f.spot=p;f.text=p.name;f.list=null;f.said='';showTrips()};list.append(b)});
+ const tick=(text,key,on)=>{const l=tripMake('label','idea-tick'),i=tripMake('input');i.type='checkbox';i.checked=f[key];i.onchange=()=>{f[key]=i.checked;if(i.checked)f[key==='shown'?'only_me':'shown']=false;showTrips()};l.append(i,tripMake('span','',text));return l};
+ save.onclick=async()=>{const from=document.getElementById('away-from').value,to=document.getElementById('away-to').value;f.from=from;f.to=to;if(!from||!to){f.said='Say from when until when.';showTrips();return}if(to<=from){f.said='The end is before the start.';showTrips();return}
+  save.disabled=true;try{await callTrip('add_trip_away',{p_trip:t.id,p_away:{whole:f.whole,day:planDay,from,to,place:f.text.trim(),...(f.spot?{lat:f.spot.lat,lon:f.spot.lon}:{}),only_me:f.only_me,shown:f.shown}});awayForm=null;planSaid=f.shown?'Saved. The others see where you are.':'Saved. The others see only “Split until '+to+'”.'}catch(e){f.said=e.message||String(e)}await loadTrips()};
+ box.append(tripMake('b','','I have to be somewhere'),who,times,label,form,list);if(f.text.trim())box.append(tick('Show the others where','shown'),...(f.whole?[]:[tick('Not even my crew sees the place','only_me')]));box.append(said,save,cancel);return box;
+}
+// Not everybody goes: the organiser chooses what happens with the stop.
+function splitChoices(t,s){
+ const box=tripMake('div','split'),crews=crewsIn(t),no=stayAway(t,s.wishes),away=(s.without||[]).filter(id=>crews.some(c=>c.id===id)),common=commonStops(t),names=ids=>crews.filter(c=>ids.includes(c.id)).map(c=>c.id===tripCrew(t)?.id?'your crew':c.name).join(', '),others=no.length?no:away;
+ const same=commonStops(t).filter(x=>x.id!==s.id&&x.day===s.day&&x.time&&s.time&&Math.abs(minuteOf(x.time)-minuteOf(s.time))<=60&&!others.every(id=>(x.without||[]).includes(id)))[0],meet=common.filter(x=>x.day===s.day&&x.time&&s.time&&x.time>s.time&&!(x.without||[]).length&&x.id!==same?.id)[0];
+ const put=(change,said)=>async()=>{await putTripPlan(t,change(common),said)};
+ const option=(title,sub,on,run)=>{const b=tripButton('','how-option',run),words=tripMake('span','',title);if(sub)words.append(tripMake('small','',sub));b.append(words);b.setAttribute('aria-pressed',String(on));return b};
+ const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;box.append(tripMake('b','','Not everyone wants this. What do we do?'));
+ box.append(option('Split up, then meet',cap(names(others))+(same?' can go to '+same.name:' '+(others.length===1?'has':'have')+' free time')+(meet?'. Together again at '+meet.time+', '+meet.name:'')+'.',!!away.length,put(list=>list.map(x=>x.id===s.id?{...x,without:others}:x),'The crews split up at “'+s.name+'”.')));
+ box.append(option('Everyone goes','',!away.length,put(list=>list.map(x=>x.id===s.id?{...x,without:[]}:x),'Everyone goes to “'+s.name+'”.')));
+ if(tripDays(t)>1){const row=tripMake('div','split-days');row.append(tripMake('span','','Another day:'));for(let n=1;n<=tripDays(t);n++)if(n!==s.day)row.append(tripButton('Day '+n,'secondary',put(list=>{const rest=list.filter(x=>x.id!==s.id),at=rest.findIndex(x=>x.day>n||x.day===n&&s.time&&x.time&&x.time>s.time),moved={...s,day:n};at<0?rest.push(moved):rest.splice(at,0,moved);return rest},'“'+s.name+'” is on Day '+n+' now.')));box.append(row);}
+ box.append(option('Leave it out','The wish stays in the list.',false,put(list=>list.filter(x=>x.id!==s.id),'“'+s.name+'” is out of the plan.')));return box;
+}
 function readTripAsk(){try{const f=JSON.parse(localStorage.getItem('lw-trip-ask')||'null');if(f&&Date.now()-f.at<86400000)return f;if(f)localStorage.removeItem('lw-trip-ask')}catch(e){}return null}
 function writeTripAsk(f){if(f)localStorage.setItem('lw-trip-ask',JSON.stringify(f));else localStorage.removeItem('lw-trip-ask');planSaid='';planByHand=false;showTrips()}
 const crewLetter=i=>i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i);
@@ -3299,6 +3352,7 @@ Today is ${dayKey()}. Do not ask me questions.
 Days:
 ${Array.from({length:days},(_,i)=>i+1).map(n=>'Day '+n+(tripDayDate(t,n)?', '+tripDayDate(t,n):'')+(list.length?'\n'+(list.map((s,i)=>({s,i})).filter(({s})=>s.day===n).map(({s,i})=>line(s,i)).join('\n')||'(empty)'):'')).join('\n')}
 
+${crews.flatMap(c=>(t.away||[]).filter(a=>a.crew===c.id&&a.whole).map(a=>'Group '+letter.get(c.id)+' is away on day '+a.day+' from '+a.from+' to '+a.to+'.')).join('\n')}
 Wishes and what each group says about them:
 ${wishes.map((w,i)=>(i+1)+'. '+w.title+' — '+[['yes','yes'],['either','do not mind'],['no','do not go'],['','no answer']].map(([a,text])=>say(w,a)&&text+': '+say(w,a)).filter(Boolean).join('; ')).join('\n')}
 
@@ -3362,14 +3416,18 @@ function planBox(t){
  if(all.length){
   const today=dayKey(),now=Array.from({length:days},(_,i)=>i+1).find(n=>tripDayDate(t,n)===today);if(!planDay||planDay>days)planDay=now||1;
   box.append(tripMake('b','','The plan'));
-  if(days>1){const tabs=tripMake('div','plan-days');for(let n=1;n<=days;n++){const b=tripMake('button','secondary','Day '+n),date=tripDayDate(t,n);b.type='button';b.setAttribute('aria-pressed',String(n===planDay));if(date)b.append(tripMake('small','',new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})));b.onclick=()=>{planDay=n;planOpen1='';ownForm=null;showTrips()};tabs.append(b)}box.append(tabs);}
-  const list=tripMake('div','plan-list'),rows=planOfDay(t,planDay);if(!rows.length)list.append(tripMake('div','note','Nothing is planned for this day yet.'));
-  rows.forEach(s=>{list.append(planRow(t,s,false,()=>{planOpen1=planOpen1===s.id?'':s.id;showTrips()}));if(planOpen1!==s.id)return;
+  if(days>1){const tabs=tripMake('div','plan-days');for(let n=1;n<=days;n++){const b=tripMake('button','secondary','Day '+n),date=tripDayDate(t,n);b.type='button';b.setAttribute('aria-pressed',String(n===planDay));if(date)b.append(tripMake('small','',new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})));b.onclick=()=>{planDay=n;planOpen1='';ownForm=null;awayForm=null;showTrips()};tabs.append(b)}box.append(tabs);}
+  const list=tripMake('div','plan-list'),rows=planOfDay(t,planDay),gone=awayOfDay(t,planDay).sort((a,b)=>a.from<b.from?-1:1);let split=false;if(!rows.length&&!gone.length)list.append(tripMake('div','note','Nothing is planned for this day yet.'));
+  rows.forEach(s=>{while(gone.length&&s.time&&gone[0].from<=s.time)list.append(awayRow(t,gone.shift()));
+   if(!s.own&&crewsIn(t).length>1){const parts=(s.without||[]).some(id=>crewsIn(t).some(c=>c.id===id));if(parts!==split){split=parts;list.append(tripMake('div','plan-split'+(parts?'':' meet'),parts?'We split up':'We meet again'))}}
+   list.append(planRow(t,s,false,()=>{planOpen1=planOpen1===s.id?'':s.id;showTrips()}));if(planOpen1!==s.id)return;
    const more=tripMake('div','plan-more'),way=tripMake('a','link','Show the way');externalLink(way,directionsUrl([s]));if(s.notes)more.append(tripMake('div','',s.notes));if(s.address&&s.address!==s.name)more.append(tripMake('div','note',s.address));more.append(way);
    if(s.own&&tripCrew(t)?.speak)more.append(tripButton('Take it out','link quiet',async()=>{try{await callTrip('drop_own_trip_stop',{p_stop:s.id});planSaid=''}catch(e){planSaid=e.message||String(e)}await loadTrips()}));
-   if(!s.own&&t.run)more.append(tripButton('Take it out','link quiet',async()=>{if(confirm('Take “'+s.name+'” out of the plan for all crews?'+(s.wishes.length?' The wish stays in the list.':'')))await putTripPlan(t,common.filter(x=>x.id!==s.id),'“'+s.name+'” is out of the plan.')}));list.append(more)});
-  box.append(list);
-  if(!document.body.classList.contains('simple')){box.append(tripButton('Open as my route','secondary',async()=>openTripPlan(t)));if(tripCrew(t)?.speak)box.append(ownForm?ownBox(t):tripButton('＋ Add a place just for us','link',async()=>{ownForm={text:'',list:null,said:'',time:''};showTrips();document.getElementById('ownPlace')?.focus()}));}
+   if(!s.own&&t.away&&tripCrew(t)?.speak&&crewsIn(t).length>1){const out=(s.without||[]).includes(tripCrew(t).id);more.append(tripButton(out?'Our crew goes too':'Our crew does not go','link',async()=>{try{await callTrip('go_to_trip_stop',{p_stop:s.id,p_go:out});planSaid=out?'Your crew goes to “'+s.name+'”.':'The others see that your crew does not go to “'+s.name+'”.'}catch(e){planSaid=e.message||String(e)}await loadTrips()}))}
+   if(!s.own&&t.run&&t.away&&((s.without||[]).length||stayAway(t,s.wishes).length))more.append(splitChoices(t,s));
+   else if(!s.own&&t.run)more.append(tripButton('Take it out','link quiet',async()=>{if(confirm('Take “'+s.name+'” out of the plan for all crews?'+(s.wishes.length?' The wish stays in the list.':'')))await putTripPlan(t,common.filter(x=>x.id!==s.id),'“'+s.name+'” is out of the plan.')}));list.append(more)});
+  gone.forEach(a=>list.append(awayRow(t,a)));box.append(list);
+  if(!document.body.classList.contains('simple')){box.append(tripButton('Open as my route','secondary',async()=>openTripPlan(t)));if(tripCrew(t)?.speak)box.append(ownForm?ownBox(t):awayForm?awayBox(t):tripButton('＋ Add a place just for us','link',async()=>{ownForm={text:'',list:null,said:'',time:''};showTrips();document.getElementById('ownPlace')?.focus()}),...(t.away&&!ownForm&&!awayForm?[tripButton('I have to be somewhere','link',async()=>{awayForm={whole:true,text:'',spot:null,list:null,from:'',to:'',only_me:false,shown:false,said:''};planSaid='';showTrips()})]:[]));}
  }
  if(t.run&&wanted.length&&t.status==='open'||t.run&&wanted.length&&!all.length)box.append(tripButton(common.length?wanted.length===1?'Fit 1 new wish in with ChatGPT':'Fit '+wanted.length+' new wishes in with ChatGPT':'Make the plan from '+(wanted.length===1?'1 wish':wanted.length===2?'both wishes':'all '+wanted.length+' wishes'),'',async()=>{planSaid='';writeTripAsk({trip:t.id,at:Date.now()})}));
  else if(!all.length&&!t.run&&(t.wishes||[]).length)box.append(tripMake('div','note','The organiser makes the plan from the wishes. It will be here for everybody.'));
@@ -3402,12 +3460,15 @@ function ownBox(t){
  (ownForm.list||[]).forEach(p=>{const words=tripMake('span','',p.name);words.append(tripMake('small','',p.address));const b=tripButton('','how-option',async()=>{try{await callTrip('add_own_trip_stop',{p_trip:t.id,p_stop:{name:p.name,address:p.address,lat:p.lat,lon:p.lon,day:planDay,time:ownForm.time||''}});ownForm=null;planSaid='“'+p.name+'” is added. Only your crew sees it.'}catch(e){ownForm.said=e.message||String(e)}await loadTrips()});b.append(words);list.append(b)});
  box.append(label,form,timeRow,list,said,cancel);return box;
 }
+function dayWithAway(t,n){
+ const list=planOfDay(t,n);awayFrom(t).filter(a=>a.day===n&&a.lat!=null).forEach(a=>{const at=list.findIndex(x=>x.time&&x.time>=a.from),s={id:'away-'+a.id,own:true,day:n,name:a.place||'Somewhere else',address:'',lat:a.lat,lon:a.lon,time:a.from,minutes:minuteOf(a.to)-minuteOf(a.from),notes:'',fixed:true,without:[],wishes:[]};at<0?list.push(s):list.splice(at,0,s)});return list;
+}
 // ---- The plan as a route on this phone: map, walk, times. The organiser can save it back for everybody. ----
 const tripRouteSign=()=>JSON.stringify(stops.map(s=>[s.name,s.day||1,clock(s.arrivalTime),s.visitMinutes||'',s.notes||'',!!s.fixed]));
 function openTripPlan(t){
  const link=savedMeta().trip,same=link?.id===t.id,mine=tripCrew(t)?.id;if(!(same&&link.sign===tripRouteSign())&&!lwMayReplace('Open “'+t.title+'”'))return;if(lwWalkSession){lwMayReplace('');return}
  const done=new Map(same?stops.filter(s=>s.tripStop&&(s.visited||s.skip)).map(s=>[s.tripStop,s]):[]),days=tripDays(t),list=[];
- for(let n=1;n<=days;n++)planOfDay(t,n).forEach(s=>{if((s.without||[]).includes(mine))return;const was=done.get(s.id);list.push({name:s.name,address:s.address||s.name,lat:s.lat,lon:s.lon,arrivalTime:s.time||'',visitMinutes:s.minutes||'',openingHours:'',hoursSource:'',notes:s.notes||'',fixed:!!s.fixed,slack:10,day:n,tripStop:s.id,...(s.own?{tripOwn:true}:{}),...(was?{visited:was.visited,skip:was.skip,markedAt:was.markedAt,actualArrivalAt:was.actualArrivalAt,actualDepartureAt:was.actualDepartureAt}:{})})});
+ for(let n=1;n<=days;n++)dayWithAway(t,n).forEach(s=>{if((s.without||[]).includes(mine)||whileAway(t,s))return;const was=done.get(s.id);list.push({name:s.name,address:s.address||s.name,lat:s.lat,lon:s.lon,arrivalTime:s.time||'',visitMinutes:s.minutes||'',openingHours:'',hoursSource:'',notes:s.notes||'',fixed:!!s.fixed,slack:10,day:n,tripStop:s.id,...(s.own?{tripOwn:true}:{}),...(was?{visited:was.visited,skip:was.skip,markedAt:was.markedAt,actualArrivalAt:was.actualArrivalAt,actualDepartureAt:was.actualDepartureAt}:{})})});
  localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',JSON.stringify(stops));window.lwDetachCloudRoute();setDays([]);stops=list;
  const first=n=>list.find(s=>s.day===n)?.arrivalTime||'10:00';if(days>1)setDays(Array.from({length:days},(_,i)=>({n:i+1,date:tripDayDate(t,i+1),startTime:first(i+1)})));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:t.title,city:'',date:tripDayDate(t,1),startTime:first(1),trip:{id:t.id,rev:t.plan.rev,had:list.filter(s=>!s.tripOwn).map(s=>s.tripStop)}}));el('cloudRouteTitle').value=t.title;save();setMeta({trip:{...savedMeta().trip,sign:tripRouteSign()}});window.lwShowScreen('route');showTripBar();
@@ -3418,6 +3479,80 @@ function showTripBar(){
  if(newer)bar.append(tripButton('Open the new plan',changed?'secondary':'',async()=>openTripPlan(t)));else if(changed&&t.run)bar.append(tripButton('Save for all crews','',async()=>saveTripRoute(t)));if(planSaid&&changed&&t.run)bar.append(tripMake('div','note',planSaid));
 }
 window.lwTripBar=showTripBar;
+// ---- Meet here: one spot, an arrow, a distance and a few words. The position of the others is never sent anywhere. ----
+let meets=null,meetForm=null,meetSaid='',meetBusy=false,meetWatch=null,meetHere=null,meetHeading=null,meetSeen='',meetRead=0;
+const tripsNow=()=>trips.filter(t=>t.mine==='in'&&t.status==='open'&&crewsIn(t).length>1&&(!t.from||dayKey()>=t.from)&&(!(t.to||t.from)||dayKey()<=(t.to||t.from)));
+window.lwCanMeet=()=>!!user&&!offline&&meets!==null&&!meets.length&&!meetForm&&(!!familyId||tripsNow().length>0);
+async function loadMeets(){
+ if(!user||offline)return;meetRead=Date.now();const {data,error}=await db.rpc('my_meets');if(error){if(error.code&&meets!==null){meets=null;showMeet()}return} // the functions may not be there yet
+ const first=meets===null;meets=data||[];const now=meets[0];if(now&&!now.mine&&now.id!==meetSeen){meetSeen=now.id;meetSaid='';meetForm=null;stopMeetWatch();navigator.vibrate?.([200,100,200]);if(!first)window.scrollTo(0,0)}
+ if(!now)stopMeetWatch();showMeet();
+}
+window.lwLoadMeets=loadMeets;
+function stopMeetWatch(){if(meetWatch!==null){navigator.geolocation.clearWatch(meetWatch);meetWatch=null}window.removeEventListener('deviceorientation',readCompass);window.removeEventListener('deviceorientationabsolute',readCompass);meetHere=null;meetHeading=null}
+function readCompass(e){const turn=screen.orientation?.angle||0,h=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:e.absolute&&Number.isFinite(e.alpha)?360-e.alpha:null;if(h===null)return;meetHeading=(h+turn+360)%360;turnArrow()}
+const bearing=(a,b)=>{const k=Math.PI/180,y=Math.sin((b.lon-a.lon)*k)*Math.cos(b.lat*k),x=Math.cos(a.lat*k)*Math.sin(b.lat*k)-Math.sin(a.lat*k)*Math.cos(b.lat*k)*Math.cos((b.lon-a.lon)*k);return (Math.atan2(y,x)/k+360)%360};
+const SIDES=['north','north-east','east','south-east','south','south-west','west','north-west'];
+function turnArrow(){
+ const now=meets?.[0],arrow=document.getElementById('meetArrow'),far=document.getElementById('meetFar'),tip=document.getElementById('meetTip');if(!arrow||!now||now.lat==null)return;
+ if(!meetHere){arrow.hidden=true;far.textContent='Looking for you…';tip.textContent='';return}
+ const m=metres(meetHere,now),side=bearing(meetHere,now),blur=Math.max(meetHere.accuracy||0,now.accuracy||0),close=m<=Math.max(15,Math.min(blur,40));
+ arrow.hidden=close||meetHeading===null;arrow.style.transform='rotate('+Math.round(side-(meetHeading||0))+'deg)';
+ far.textContent=close?'You are very close':m<1000?'About '+(m<100?Math.max(10,Math.round(m/10)*10):Math.round(m/50)*50)+' m':'About '+(m/1000).toFixed(1)+' km';
+ tip.textContent=close?'Look around'+(now.hint?': '+now.hint:'')+'.':meetHeading===null?'It is to the '+SIDES[Math.round(side/45)%8]+' of you.':'Turn until the arrow points up.'+(blur>40?' It can be wrong by '+Math.round(blur/10)*10+' m here.':'');
+}
+async function findMeet(){
+ meetSaid='';if(!navigator.geolocation){meetSaid='This phone does not say where it is. Use the map or the words.';showMeet();return}
+ stopMeetWatch();
+ // The phone may ask about the compass, on iPhone only right after a tap. Without it the side is told in words.
+ const compass=()=>{window.addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',readCompass)};
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission(true).then(x=>{if(x==='granted')compass()}).catch(()=>{})}else compass()}catch(e){}
+ meetWatch=navigator.geolocation.watchPosition(p=>{meetHere={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};turnArrow()},()=>{if(meetHere)return;stopMeetWatch();meetSaid='Could not get your location. Allow it in the settings of the phone, or open the map.';showMeet()},{enableHighAccuracy:true,timeout:20000,maximumAge:3000});showMeet();
+}
+async function sayMeet(name,args){if(meetBusy)return;meetBusy=true;showMeet();try{await callTrip(name,args);meetSaid=''}catch(e){meetSaid=e.message||String(e)}meetBusy=false;await loadMeets();showMeet()}
+window.lwMeetForm=()=>{const list=tripsNow();meetForm={hint:'',trip:familyId?'':list[0]?.id||''};meetSaid='';showMeet();window.scrollTo(0,0)};
+async function callMeet(){
+ const f=meetForm;if(!f||meetBusy)return;f.hint=el('meetHint').value.trim();meetBusy=true;meetSaid='Finding your spot…';showMeet();
+ const spot=await new Promise(done=>{if(!navigator.geolocation)return done(null);navigator.geolocation.getCurrentPosition(p=>done(p.coords),()=>done(null),{enableHighAccuracy:true,timeout:12000,maximumAge:5000})});
+ if(!spot&&!f.hint){meetBusy=false;meetSaid='Your phone does not say where you are. Write in a few words what is next to you.';showMeet();el('meetHint')?.focus();return}
+ try{await callTrip('call_meet',{p_trip:f.trip||null,p_lat:spot?.latitude??null,p_lon:spot?.longitude??null,p_accuracy:spot?Math.round(spot.accuracy):null,p_hint:f.hint});meetForm=null;meetSaid=''}catch(e){meetSaid=e.message||String(e)}
+ meetBusy=false;await loadMeets();showMeet();
+}
+// The button “Meet here” is on the walk card, so the card is drawn again when it comes or goes.
+let meetCould=false;
+function showMeet(){
+ drawMeet();const can=lwCanMeet();if(can===meetCould)return;meetCould=can;if(document.body.classList.contains('simple'))showKid();else{showProgress();refreshTimes()}
+}
+function drawMeet(){
+ const bar=el('meetBar'),now=meets?.[0],make=tripMake,button=(text,cls,run)=>{const b=make('button',cls,text);b.type='button';b.disabled=meetBusy;b.onclick=run;return b},typed=document.getElementById('meetHint')?.value;
+ if(!meetForm&&!now){bar.hidden=true;bar.innerHTML='';return}
+ if(typed!==undefined&&meetForm)meetForm.hint=typed;const typing=document.activeElement?.id==='meetHint';bar.innerHTML='';bar.hidden=false;const said=make('div','note',meetSaid);said.setAttribute('role','status');
+ if(meetForm){
+  const f=meetForm,list=tripsNow(),label=make('label','','What is next to you?'),input=make('input');label.htmlFor=input.id='meetHint';input.maxLength=80;input.value=f.hint;input.placeholder='e.g. the big whale, left side';input.oninput=()=>{f.hint=input.value};
+  bar.append(make('strong','','Meet here'),make('div','','Everyone sees the way to the spot where you stand now.'));
+  if(list.length&&(familyId||list.length>1)){const who=make('div','away-who');[...(familyId?[['','My family']]:[]),...list.map(t=>[t.id,list.length>1?t.title:'All crews'])].forEach(([id,text])=>{const b=button(text,'secondary',()=>{f.trip=id;showMeet()});b.setAttribute('aria-pressed',String(f.trip===id));who.append(b)});bar.append(who);}
+  bar.append(label,input,button(meetBusy?'One moment…':'Call everyone here','',()=>void callMeet()),said,button('Cancel','link',()=>{meetForm=null;meetSaid='';showMeet()}));if(typing)input.focus({preventScroll:true});return;
+ }
+ const ago=Math.floor(now.ago/60),when=ago<1?'just now':ago+' min ago',people=make('ul','meet-people'),person=(mark,name,text)=>{const li=make('li'),m=make('span','num',mark);m.setAttribute('aria-hidden','true');li.append(m,make('span','',name),make('span','note',text));people.append(li)};
+ now.answers.forEach(a=>person(a.state==='here'?'✓':'?',a.name,a.state==='here'?'is here':'cannot find it'));
+ if(now.mine){
+  (now.silent||[]).forEach(n=>person('·',n,'no answer yet'));bar.append(make('strong','','You called everyone here'));if(now.hint)bar.append(make('div','meet-hint',now.hint));
+  bar.append(make('div','','Stay at this spot until all have come.'));if(people.firstChild)bar.append(people);bar.append(make('div','note','They see it when the app is open. If somebody does not answer, call them.'),said,button('Everyone is here','',()=>void sayMeet('end_meet',{p_meet:now.id})));return;
+ }
+ bar.append(make('strong','',(now.by||'Someone')+': meet here'));if(now.hint)bar.append(make('div','meet-hint',now.hint));
+ if(now.answer==='here'){stopMeetWatch();bar.append(make('div','','You are there. Stay at this spot.'))}
+ else{
+  if(now.lat!=null){
+   if(meetWatch!==null){const arrow=make('div'),far=make('div'),tip=make('div');arrow.id='meetArrow';arrow.innerHTML='<svg viewBox="0 0 100 100" width="104" height="104"><path d="M50 6 90 52H66V94H34V52H10Z" fill="currentColor"/></svg>';arrow.setAttribute('aria-hidden','true');far.id='meetFar';tip.id='meetTip';far.setAttribute('role','status');bar.append(arrow,far,tip)}
+   else bar.append(button('Show me the way','',()=>void findMeet()));
+  }
+  bar.append(button('I’m here',meetWatch!==null||now.lat==null?'':'secondary',()=>void sayMeet('answer_meet',{p_meet:now.id,p_state:'here'})));
+  const row=make('div','meet-links');row.append(now.answer==='lost'?make('span','note',(now.by||'They')+' can see that you cannot find it.'):button('I can’t find it','link',()=>void sayMeet('answer_meet',{p_meet:now.id,p_state:'lost'})));if(now.lat!=null){const map=externalLink(make('a','link','Open the map'),directionsUrl([{lat:now.lat,lon:now.lon,name:'Meeting point'}]));row.append(map)}bar.append(row);
+ }
+ bar.append(make('div','note','Called '+when+'.'),said);if(now.can_end)bar.append(button('End it for everyone','link',()=>{if(confirm('End the meeting for everyone?'))void sayMeet('end_meet',{p_meet:now.id})}));turnArrow();
+}
+setInterval(()=>{if(document.visibilityState!=='visible'||!user||offline||meetBusy)return;const active=!!meets?.length,out=active||document.body.classList.contains('simple')||onWalkScreen()||tripsNow().length>0;if(Date.now()-meetRead>=(active?10000:out?30000:180000))void loadMeets()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadMeets();else if(meetWatch!==null){stopMeetWatch();showMeet()}});
 async function saveTripRoute(t){
  const link=savedMeta().trip,old=new Map(commonStops(t).map(s=>[s.id,s])),mine=stops.filter(s=>!s.tripOwn);if(mine.some(s=>!Number.isFinite(Number(s.lat))||!Number.isFinite(Number(s.lon)))){planSaid='One of the stops has no place on the map.';showTripBar();return}
  const list=mine.map(s=>{const was=old.get(s.tripStop);return {...(was?{id:was.id,without:was.without,wishes:was.wishes}:{without:[],wishes:[]}),day:s.day||1,name:s.name,address:s.address||'',lat:Number(s.lat),lon:Number(s.lon),time:clock(s.arrivalTime)||'',minutes:Number(s.visitMinutes)||null,notes:s.notes||'',fixed:!!s.fixed}});
@@ -3493,7 +3628,7 @@ async function pickUpTrip(){
 }
 window.addEventListener('hashchange',()=>{if(tripToken())void openTripInvite()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!tripForm&&!tripBusy)void loadTrips()});
-setInterval(()=>{if(document.visibilityState==='visible'&&!tripForm&&!tripBusy&&!document.body.classList.contains('shared'))void loadTrips()},120000);
+setInterval(()=>{if(document.visibilityState==='visible'&&!tripForm&&!ownForm&&!awayForm&&!tripBusy&&!document.body.classList.contains('shared'))void loadTrips()},120000);
 window.lwLoadTrips=loadTrips;
 if(tripToken())void openTripInvite();
 // An idea always belongs to one walk, and the walk is named before and after sending.
