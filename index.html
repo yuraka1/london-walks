@@ -144,7 +144,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 #planHintWords,#walkHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty,#walkHintWords:empty{display:none}
 .lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}.walking #visitProgress{background:none;border:0;padding:0}.walking #backToWalk{min-height:50px;font-size:16px}
 /* The walk itself: the same calm look as the children's view. */
-#howCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#howCard[hidden],.member #howCard,.on-walk #howCard{display:none}#howCard>b{font-size:18px}#howCard .note{margin:0;font-size:13.5px}.how-three,.how-two{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.how-two{grid-template-columns:1fr 1fr}.how-three button,.how-two button{min-height:58px;padding:8px 4px;font-size:14px;line-height:1.25;background:#fff;color:var(--ink);border:1px solid var(--line)}.how-three button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#howCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#howCard[hidden],.member #howCard,.on-walk #howCard{display:none}#howCard>b{font-size:18px}#howCard .note{margin:0;font-size:13.5px}.how-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.how-three button{min-height:58px;padding:8px 4px;font-size:14px;line-height:1.25;background:#fff;color:var(--ink);border:1px solid var(--line)}.how-three button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .how-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600}.how-option span{min-width:0;overflow-wrap:anywhere}.how-option small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.how-option[aria-pressed=true]{border:2px solid var(--accent);background:#eef5f1}.how-option[aria-pressed=true]::after{content:'✓';color:var(--accent)}.how-field{display:flex;gap:8px;margin:0}.how-field input{flex:1;min-width:0;margin:0;font-size:16px}.how-field button{flex:none}.how-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.how-grid span{color:var(--muted)}.how-grid div{min-width:0;overflow-wrap:anywhere}#howCard>button:not(.link):not(.how-option){min-height:50px;font-size:16px;width:100%}
 .edge,.stop.edge-stop{display:flex;align-items:center;gap:11px;background:#eef5f1;border:1px solid #cfe0d7;border-radius:15px;padding:12px;margin:8px 0}.edge .info{min-width:0;flex:1}.edge-name,.edge-stop .name{font-weight:650;font-size:15px;overflow-wrap:anywhere}.edge .num,.edge-stop .num{background:var(--accent);color:#fff}.edge.none{background:none;border-style:dashed}.edge.none .num{background:none;color:var(--accent)}.edge-change{flex:none;min-height:44px;font-size:13.5px}.edge .link{font-size:13px}.day-edges{margin:-4px 3px 8px}.on-walk .edge:not(.home),.on-walk .edge-change{display:none}.edge-stop{flex-wrap:wrap}.choosing #notice,.choosing #routeActionStatus{display:none}
 #openPlan{display:none}.on-walk #screen-route{max-width:600px;margin:0 auto}.on-walk #screen-route>.section,.on-walk #screen-route>.more,.on-walk #addPanel,.on-walk #saveNote,.on-walk #dayBar,.on-walk #screen-route #map,.on-walk #routeFacts{display:none!important}.on-walk.recording #routeFacts{display:flex!important}.on-walk #routeFacts>:not(#recordingNow){display:none!important}
@@ -597,11 +597,13 @@ function showHow(){
   box.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text){input.focus();return}go.disabled=true;go.textContent='Looking…';const p=await findNearRoute(text).catch(()=>null);go.disabled=false;go.textContent='Find';if(how!==now&&!now.auto)return;if(!p){now.note='Not found. Write the street and the town, or the postcode.';how=now;showHow();document.getElementById('howField').value=text;return}done({name:text,address:text,...p})};
   box.append(input,go);return box};
  if(now.step==='sleep'){
-  const row=make('div','how-two');row.append(button('Hotel or flat','',()=>openHow({step:'hotel'})),button('At home','',()=>{how=null;setMeta({sleep:'home'});showHow()}));
-  add(make('b','','Where do you sleep?'),row,close('Not sure yet',()=>setMeta({sleep:'later'})));
+  // The answer is for every day of the trip; a day by car or by train goes back to the car or the station by itself.
+  const row=make('div','how-three'),every=mode=>()=>{how=null;setMeta({sleep:mode,noBase:[],endAt:{},finish:Object.fromEntries(dayPlan.map(d=>[d.n,mode]))});render();route()};
+  row.append(button('To the start','',every('loop')),button('To a hotel or flat','',()=>openHow({step:'hotel'})),button('Nowhere, we go on','',every('last')));
+  add(make('b','','Where do you go back to each day?'),row,close('Not sure yet',()=>setMeta({sleep:'later'})));
  }else if(now.step==='hotel'){
   const save=p=>{how=null;setHotel(p)};
-  add(make('b','','Where do you sleep?'),...savedExtras().filter(p=>baseKind(p)==='hotel'||/sleep|stay|hotel|отел|прожив/i.test(p.why||'')&&!Number(p.visitMinutes)).slice(0,4).map(p=>option({name:p.name,note:p.why},false,()=>save(p))),field('Name or address',save));
+  add(make('b','','Which hotel or flat?'),...savedExtras().filter(p=>baseKind(p)==='hotel'||/sleep|stay|hotel|отел|прожив/i.test(p.why||'')&&!Number(p.visitMinutes)).slice(0,4).map(p=>option({name:p.name,note:p.why},false,()=>save(p))),field('Name or address',save));
   if(now.note)add(make('div','note',now.note));add(close('Not now',()=>setMeta({sleep:savedMeta().sleep||'later'})));
  }else if(now.step==='how'||now.step==='place'){
   const kind=now.kind||(dayStops().some(s=>baseKind(s)==='car')?'car':dayStops().some(s=>baseKind(s)==='station')?'train':ofDay('how')),foot=hasDays()&&hotelOf(dayView-1)||baseKind(activeStopsNow()[0])==='hotel',row=make('div','how-three');
@@ -615,7 +617,7 @@ function showHow(){
   add(close(now.auto?'Not sure yet':'Close',()=>{if(now.auto)setOfDay('how','later');render()}));
  }else if(now.step==='finish'){
   const list=finishChoices();add(make('b','',hasDays()?'Where does this day finish?':'Where does the walk finish?'),...list.map(p=>option(p,p.on,p.pick)),field('Another place',p=>void planChange(finishChange({name:p.name,address:p.address,lat:p.lat,lon:p.lon}))));
-  if(now.note)add(make('div','note',now.note));if(hasDays())add(button('Change the hotel','link',()=>openHow({step:'hotel'})));add(close('Close'));
+  if(now.note)add(make('div','note',now.note));if(hasDays())add(button(stops.some(s=>baseKind(s)==='hotel')?'Change the hotel':'Go back to a hotel every day','link',()=>openHow({step:'hotel'})));add(close('Close'));
  }else if(now.step==='wait')add(make('div','',now.text));
  else if(now.step==='preview'){
   const grid=make('div','how-grid'),line=(a,b,bad)=>{if(b)grid.append(make('span','',a),make('div',bad?'guide-warn':'',b))};
@@ -1531,7 +1533,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=69;
+const APP_VERSION=70;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
