@@ -2098,7 +2098,8 @@ window.lwActivateApp=()=>{
  chooseDay();sortIntoDays();
  showFinishMode();showMapsApp();render();route();void startPassedWatch();
  externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';document.getElementById('tripDays').value=localStorage.getItem('lw-trip-days')||'';showIdeaPick();showWalkOptions();
- setTimeout(()=>map.invalidateSize(),150);
+ // The page may get its size after the first route is drawn; then the whole world would be shown.
+ setTimeout(()=>{if(onWalkScreen())map.invalidateSize();else fitMap()},150);
 };
 </script><script>
 window.lwAuthBootstrapStarted=false;
