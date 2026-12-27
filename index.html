@@ -508,6 +508,8 @@ function baseKind(s){
  if(/\b(premier inn|holiday inn|travelodge)\b/i.test(name))return 'hotel';
  return /\b(hotel|hostel|motel|b&b|guest ?house|airbnb|aparthotel)\b/i.test(name)&&!isMeal(s)?'hotel':'';
 }
+// Each day of a trip finishes in its own way; a walk without days uses the usual choice.
+function finishNow(){return hasDays()&&!manyDays()&&savedMeta().finish?.[dayView]||finishMode}
 function baseOff(n){return (savedMeta().noBase||[]).includes(n)} // the person chose another finish for that day
 function hotelOf(n){return stops.filter(s=>s.skip!=='skipped'&&baseKind(s)==='hotel'&&(!hasDays()||s.day<=n)).pop()||null}
 // With a ride later in the day people walk back to the car first and drive on from there.
@@ -535,12 +537,12 @@ function dayStart(){
 function backTo(){
  const active=activeStopsNow(),last=active[active.length-1],ends=dayEnds();if(!last)return[];
  if(ends.length){const list=ends.filter((e,i)=>i||!(e===last||sameSpot(e,last)));return active.every(s=>list.includes(s))?[]:list}
- const start=walkStart();return finishMode==='loop'&&start&&active.some(s=>s!==start)?[start]:[];
+ const start=walkStart();return finishNow()==='loop'&&start&&active.some(s=>s!==start)?[start]:[];
 }
 function loopEnd(){return backTo()[0]||null}
 function showFinishMode(){
  const base=manyDays()?stops.some(s=>baseKind(s)==='hotel'):dayEnds().length>0,press=(id,on)=>document.getElementById(id).setAttribute('aria-pressed',String(on)),names=dayEnds().map(s=>s.name);
- press('finishLast',!base&&finishMode==='last');press('finishLoop',!base&&finishMode==='loop');press('finishBase',base);
+ press('finishLast',!base&&finishNow()==='last');press('finishLoop',!base&&finishNow()==='loop');press('finishBase',base);
  document.getElementById('finishModeLabel').textContent=names.length?'You go back to '+names.join(', then to ')+'.':'Where does the walk finish?';
  document.getElementById('baseNames').replaceChildren(...[...new Set([...stops,...savedExtras()].map(x=>x.name))].map(n=>new Option('',n)));
 }
@@ -550,8 +552,11 @@ function setFinishMode(mode){
   days.forEach(n=>off.delete(n));localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),noBase:[...off]}));
   const had=manyDays()?hotelOf(Infinity):dayEnds()[0];panel.hidden=!!had&&!panel.hidden;if(!had){panel.hidden=false;document.getElementById('baseField').focus({preventScroll:true})}
  }else{
-  days.forEach(n=>off.add(n));localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),noBase:[...off]}));panel.hidden=true;
-  finishMode=mode==='loop'?'loop':'last';localStorage.setItem('lw-finish-mode',finishMode);
+  days.forEach(n=>off.add(n));panel.hidden=true;mode=mode==='loop'?'loop':'last';
+  // On an open day only that day changes; in “All days” every day does.
+  const one=hasDays()&&!manyDays();
+  localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),noBase:[...off],finish:one?{...savedMeta().finish,[dayView]:mode}:{}}));
+  if(!one){finishMode=mode;localStorage.setItem('lw-finish-mode',finishMode);}
  }
  document.getElementById('smartStartResults').innerHTML='';
  showFinishMode();render();route();
@@ -610,7 +615,7 @@ function directionsUrl(points,mode='walking'){
  return 'https://www.google.com/maps/dir/?api=1'+(first?'&origin='+place(first):'')+'&destination='+place(last)+(middle.length?'&waypoints='+encodeURIComponent(middle.map(s=>s.lat+','+s.lon).join('|')):'')+'&travelmode='+mode;
 }
 function finishText(){
- if(!stops.length)return finishMode==='loop'?'The walk will return to its start.':'The walk will finish at the last stop.';
+ if(!stops.length)return finishNow()==='loop'?'The walk will return to its start.':'The walk will finish at the last stop.';
  const end=loopEnd(),active=activeStopsNow();
  if(end)return 'The walk returns to “'+end.name+'”.';
  return active.length?'The walk finishes at “'+active[active.length-1].name+'”.':'No stops left to visit.';
@@ -618,7 +623,7 @@ function finishText(){
 // Where a new stop adds the least walking. legs(a,b) returns the distance between two stops.
 function cheapestInsertIndex(newStop,active,legs){
  if(!active.length)return stops.length;
- const end=loopEnd()||(finishMode==='loop'?walkStart():null),n=active.length;let best=n,bestExtra=Infinity;
+ const end=loopEnd()||(finishNow()==='loop'?walkStart():null),n=active.length;let best=n,bestExtra=Infinity;
  // In a loop that has not started yet, the first stop stays the start.
  for(let pos=end&&end===active[0]?1:0;pos<=n;pos++){
   const before=pos>0?active[pos-1]:null,after=pos<n?active[pos]:end;
@@ -1053,7 +1058,7 @@ function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
  const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),next=remaining?stops[nextIndex]:null;
- const ends=dayEnds(),back=!remaining&&shown.length?ends.find(e=>lastMark()?.stop!==e)||(!ends.length&&finishMode==='loop'&&shown.length>1?walkStart():null):null,later=back&&ends[ends.indexOf(back)+1],over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
+ const ends=dayEnds(),back=!remaining&&shown.length?ends.find(e=>lastMark()?.stop!==e)||(!ends.length&&finishNow()==='loop'&&shown.length>1?walkStart():null):null,later=back&&ends[ends.indexOf(back)+1],over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
  if(transport&&transport.stop!==next)transport=null;
  if(walkOn()&&planOpen){const button=make('button','','Back to the walk');button.id='backToWalk';button.style.width='100%';button.onclick=()=>showPlan(false);progress.append(button);return}
  const setTime=make('div','stop-time');setTime.id='setTimeLine';setTime.style.display='none';
@@ -1367,7 +1372,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=68;
+const APP_VERSION=69;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -1825,7 +1830,7 @@ function showLegs(){
   if(home||from){
    const far=!ride&&minutes>TOO_FAR,drive=baseKind(a)==='car'||baseKind(b)==='car';text.textContent=(from?'From '+a.name:home+b.name)+', '+(ride?ride.name+', about '+ride.minutes+' min':far?(drive?'about ':'a ride of about ')+kmText(metres(a,b)*1.2):'about '+Math.max(1,Math.round(minutes))+' min on foot');node.classList.toggle('gap',far);
    if(far||ride){const m=externalLink(document.createElement('a'),directionsUrl([a,b],drive&&!ride?'driving':'transit'));m.className='link';m.textContent=drive&&!ride?'Drive ↗':'Bus or train ↗';node.appendChild(m);}
-   if(far&&last)link('Finish here instead',()=>setFinishMode('last'));
+   if(far&&last)link(hasDays()?'Finish here this day':'Finish here instead',()=>setFinishMode('last'));
    return;
   }
   if(!ride&&minutes>TOO_FAR){node.classList.add('gap');const drive=baseKind(a)==='car'||baseKind(b)==='car',m=externalLink(document.createElement('a'),directionsUrl([a,b],drive?'driving':'transit'));m.className='link';text.textContent=(drive?'Drive':'Ride')+', about '+kmText(metres(a,b)*1.2);m.textContent=drive?'Drive ↗':'Bus or train ↗';node.appendChild(m);if(legAnswer?.key===key)node.appendChild(legAnswer.node);else if(gapMoves(a,b).length)link('Move to another day',()=>showGapMoves(a,b));return}
