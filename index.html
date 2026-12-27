@@ -305,6 +305,7 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="planHints"></div>
  <button class="secondary" type="button" onclick="findBestOrder()">Find the best start and order</button>
  <button class="secondary" type="button" id="groupNearby" onclick="groupNearby()" hidden>Put nearby places on the same day</button>
+ <button class="secondary" type="button" id="comparePlaces" onclick="comparePlaces(true)" hidden>Check places on the map</button>
  <div id="smartStartResults" aria-live="polite"></div>
  <button class="secondary" type="button" onclick="checkRain()">Bad weather? Plan B</button>
  <button class="secondary" type="button" id="nearbyOpen" onclick="findNearbyPlaces()">Find places along the way</button>
@@ -861,19 +862,63 @@ async function placesFrom(list,city){
 // Only a clear match within 3 km is taken; without an answer everything stays as it was.
 const placeWords=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g,'').split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1&&!/^(the|of|and|an|in|at|on|by|saint)$/.test(w));
 function samePlaceName(a,b,least=.6){const x=new Set(placeWords(a)),y=new Set(placeWords(b)),both=[...x].filter(w=>y.has(w)).length;return both>0&&both===Math.min(x.size,y.size)&&both/Math.max(x.size,y.size)>=least}
+// A harbour is not the Harbour Hotel, and a beach is not the café on it: such a word has to be on both sides.
+const KIND_WORDS=['hotel','hostel','cafe','restaurant','bar','pub','inn','office','parking','station','shop','store','school','apartments','cottage','house','beach'];
+function samePlace(found,wanted,city=''){
+ if(!found.name||/^(highway|route|boundary|place|landuse)$/.test(found.group||''))return false; // a path, a road or a town has no single point
+ const a=placeWords(found.name),b=placeWords(wanted),type=String(found.type||'');
+ if(KIND_WORDS.some(k=>a.includes(k)&&!b.includes(k)||b.includes(k)&&!a.includes(k)&&type!==k))return false;
+ return samePlaceName(found.name,wanted)||type==='station'&&samePlaceName(found.name+' station',wanted)||!!city&&samePlaceName(found.name+' '+city.split(',')[0],wanted,1);
+}
+// The exact point for a stop, or null when nothing clearly matches within 3 km.
+async function exactPoint(stop,city,ask){
+ const near=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&haversine(Number(stop.lat),Number(stop.lon),p.lat,p.lon)<=3000,name=stop.name.replace(/^(hotel|home|parking|car|station)\s*:\s*/i,'');
+ const found=(await ask(name)).find(p=>near(p)&&samePlace(p,name,city));if(found)return found;
+ const house=/^\s*(\d+[a-z]?)\s+([^,]+)/i.exec(stop.address||'');if(!house)return null;
+ return (await ask(stop.address)).find(p=>near(p)&&String(p.house||'').toLowerCase()===house[1].toLowerCase()&&samePlaceName(p.street,house[2]))||null;
+}
+const boxAround=(stop,d=.027)=>{const lat=Number(stop.lat),lon=Number(stop.lon),wide=d/Math.max(.2,Math.cos(lat*Math.PI/180));return {w:(lon-wide).toFixed(4),e:(lon+wide).toFixed(4),n:(lat+d).toFixed(4),s:(lat-d).toFixed(4)}};
+// Fast search first. Returns the stops it could not ask about; those are looked up later, one by one.
 async function exactPlaces(list,city){
- const queue=[...list],until=Date.now()+8000;
- const look=async stop=>{
-  const lat=stop.lat,lon=stop.lon,wide=.027/Math.max(.2,Math.cos(lat*Math.PI/180)),box=[lon-wide,lat-.027,lon+wide,lat+.027].map(v=>v.toFixed(4)).join();
-  const ask=async q=>{const r=await fetch('https://photon.komoot.io/api/?limit=5&bbox='+box+'&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(Math.max(1,Math.min(4000,until-Date.now())))});if(!r.ok)throw Error('HTTP '+r.status);return (await r.json()).features||[]};
-  const take=f=>{const c=f?.geometry?.coordinates;if(!c||!Number.isFinite(c[0])||!Number.isFinite(c[1])||haversine(lat,lon,c[1],c[0])>3000)return false;stop.lat=c[1];stop.lon=c[0];return true};
-  // A path, a road or a town has no single point, so its name proves nothing.
-  if(take((await ask(stop.name)).find(f=>!/^(highway|route|boundary|place|landuse)$/.test(f.properties?.osm_key||'')&&(samePlaceName(f.properties?.name,stop.name)||city&&samePlaceName(f.properties?.name+' '+city.split(',')[0],stop.name,1)))))return;
-  const house=/^\s*(\d+[a-z]?)\s+([^,]+)/i.exec(stop.address||'');
-  if(house)take((await ask(stop.address)).find(f=>String(f.properties?.housenumber||'').toLowerCase()===house[1].toLowerCase()&&samePlaceName(f.properties?.street,house[2])));
+ const queue=[...list],left=[],until=Date.now()+8000;let down=false;
+ const worker=async()=>{while(queue.length){const stop=queue.shift();if(down||Date.now()>=until){left.push(stop);continue}
+  const {w,e,n,s}=boxAround(stop),ask=async q=>{const r=await fetch('https://photon.komoot.io/api/?limit=5&bbox='+[w,s,e,n].join()+'&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(Math.max(1,Math.min(4000,until-Date.now())))});if(!r.ok)throw Error('HTTP '+r.status);return ((await r.json()).features||[]).map(f=>({name:f.properties?.name,group:f.properties?.osm_key,type:f.properties?.osm_value,house:f.properties?.housenumber,street:f.properties?.street,lat:f.geometry?.coordinates?.[1],lon:f.geometry?.coordinates?.[0]}))};
+  try{const p=await exactPoint(stop,city,ask);if(p){stop.lat=p.lat;stop.lon=p.lon;}rememberExact(stop)}catch(e){down=true;left.push(stop)}
+ }};
+ await Promise.all([worker(),worker(),worker()]);return left;
+}
+// Places that were compared with the map once are not asked about again.
+const exactKey=s=>placeKey(s)+'|'+Number(s.lat).toFixed(4)+','+Number(s.lon).toFixed(4);
+function exactKnown(){try{return JSON.parse(localStorage.getItem('lw-exact')||'[]')||[]}catch(e){return []}}
+function rememberExact(s){const key=exactKey(s),all=exactKnown();if(!all.includes(key))localStorage.setItem('lw-exact',JSON.stringify([...all,key].slice(-400)))}
+const notCompared=()=>{const known=new Set(exactKnown());return stops.filter(s=>!s.visited&&!s.googlePlaceId&&Number.isFinite(Number(s.lat))&&!known.has(exactKey(s)))};
+// The second search takes one question a second, so it works in the background and changes the route once, at the end.
+let comparing=null;
+async function comparePlaces(byHand=false){
+ const list=notCompared(),city=savedMeta().city||'';if(comparing||!list.length)return;
+ const run=comparing={done:0,all:list.length};showComparing();const moves=[];let last=0,failed=0;
+ const ask=async(stop,q)=>{
+  await new Promise(done=>setTimeout(done,Math.max(0,last+1100-Date.now())));last=Date.now();const {w,e,n,s}=boxAround(stop);
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&bounded=1&viewbox='+[w,n,e,s].join()+'&q='+encodeURIComponent(q),{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('HTTP '+r.status);
+  return (await r.json()).map(p=>({name:p.name,group:p.category,type:p.type,house:p.address?.house_number,street:p.address?.road,lat:Number(p.lat),lon:Number(p.lon)}));
  };
- const worker=async()=>{while(queue.length&&Date.now()<until){try{await look(queue.shift())}catch(e){return}}};
- await Promise.all([worker(),worker(),worker()]);
+ for(const stop of list){
+  if(!stops.includes(stop)){run.done++;continue} // another route was opened, or the stop was deleted
+  const was=exactKey(stop);
+  try{const p=await exactPoint(stop,city,q=>ask(stop,q));failed=0;if(p&&haversine(Number(stop.lat),Number(stop.lon),p.lat,p.lon)>=30)moves.push({stop,was,lat:p.lat,lon:p.lon});else if(stops.includes(stop)&&exactKey(stop)===was)rememberExact(stop)}catch(e){if(++failed>1)break}
+  run.done++;showComparing();
+ }
+ comparing=null;const ready=moves.filter(m=>stops.includes(m.stop)&&!m.stop.visited&&exactKey(m.stop)===m.was);
+ const apply=()=>ready.forEach(m=>{m.stop.lat=m.lat;m.stop.lon=m.lon;rememberExact(m.stop)}),text=ready.length===1?ready[0].stop.name+' is now at its exact place':ready.length+' places are now at their exact spot';
+ // A change the person has just made keeps its Undo.
+ if(ready.length&&lateDone&&!byHand){apply();save();routeActionMessage(text+'.')}
+ else if(ready.length)changeWithUndo(apply,text,'Distances are worked out again.');
+ else if(byHand)routeActionMessage(failed>1?'The map search does not answer now. Try again later.':'All places are already where they should be.');
+ localStorage.setItem('lw-compare',failed>1&&!byHand?'1':'');showComparing();
+}
+function showComparing(){
+ const b=document.getElementById('comparePlaces');if(!b)return;const left=notCompared().length;
+ b.hidden=!comparing&&!left||walkOn();b.disabled=!!comparing;b.textContent=comparing?'Checking places… '+comparing.done+' of '+comparing.all:'Check places on the map';
 }
 // ---- Several walks from the family's ideas ----
 function ideaPick(){try{return JSON.parse(localStorage.getItem('lw-idea-pick')||'[]')||[]}catch(e){return []}}
@@ -936,7 +981,7 @@ async function importRoute(){
   if(data.walks||ideaPick().length){await offerWalks(data.walks||[data]);return}
   const {ready,lost}=await placesFrom(data.stops,plain(data.city));
   if(!ready.length)throw Error('None of the places could be found on the map.');
-  plannerMessage('Checking the places on the map…');await exactPlaces(ready.map(x=>x.stop),plain(data.city));
+  plannerMessage('Checking the places on the map…');const later=await exactPlaces(ready.map(x=>x.stop),plain(data.city));
   // The route that is open now is replaced only with a yes when it has something to lose.
   if(typeof window.lwMayReplace==='function'&&!window.lwMayReplace('Open the new route')){plannerMessage('Nothing changed. Your route is still open.');return}
   const spare=await placesFrom((Array.isArray(data.extras)?data.extras:[]).slice(0,21),plain(data.city));
@@ -956,6 +1001,7 @@ async function importRoute(){
   else localStorage.removeItem('lw-cloud-route-id');
   localStorage.setItem('lw-route-meta',JSON.stringify({title,city:plain(data.city),date:Number.isFinite(firstDay)?data.date:'',startTime:clock(data.startTime)||''}));
   save();document.getElementById('routeJson').value='';document.getElementById('pasteBox').hidden=true;document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');
+  if(later.length)void comparePlaces();
   window.lwShowScreen?.('route');
   routeActionMessage('New route: '+title+', '+next.length+(next.length===1?' stop':' stops')+'.'+(lost.length?' Not found on the map: '+lost.join(', ')+'. Add '+(lost.length===1?'it':'them')+' with “＋ Add”.':''));
  }catch(e){pasteByHand(e.message)}
@@ -1258,7 +1304,7 @@ function showProgress(){
 }
 function render(){
  document.getElementById('stops').innerHTML='';
- const shown=dayStops();renderDays();document.getElementById('groupNearby').hidden=!hasDays();showHow();
+ const shown=dayStops();renderDays();document.getElementById('groupNearby').hidden=!hasDays();showHow();showComparing();
  // On the way there is a screen of its own: the next stop, then the rest. The map and the tools are one tap away.
  const body=document.body.classList,plain=onWalkScreen(),changed=body.contains('on-walk')!==plain;body.toggle('walking',walkOn()&&!plain);body.toggle('on-walk',plain);if(changed&&!plain)setTimeout(fitMap,60);
  const remaining=activeStopsNow().length,unsure=unsureStops().length;showProgress();
@@ -1448,7 +1494,7 @@ async function addStop(){
  try{
   const coords=await findNearRoute(address);
   if(!coords)throw Error('Address not found. Check your connection, or enter a more precise address or place name.');
-  const newStop={name,address,lat:coords.lat,lon:coords.lon};
+  const newStop={name,address,lat:coords.lat,lon:coords.lon};rememberExact(newStop);
   // Insert the new stop where it adds the least extra walking distance,
   // preserving the relative order of all existing unvisited stops.
   const active=activeStopsNow(),start=walkStart(),places=[...active,...(start&&!active.includes(start)?[start]:[]),newStop];
@@ -1533,7 +1579,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=70;
+const APP_VERSION=71;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2433,6 +2479,7 @@ window.lwActivateApp=()=>{
  const watch=new MutationObserver(updateNotice);Object.values(SHEET_CARDS).forEach(id=>watch.observe(document.getElementById(id),{childList:true}));
  chooseDay();sortIntoDays();
  showMapsApp();render();route();void startPassedWatch();
+ if(localStorage.getItem('lw-compare'))void comparePlaces(); // it was cut short last time
  externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';document.getElementById('tripDays').value=localStorage.getItem('lw-trip-days')||'';showIdeaPick();showWalkOptions();
  // The page may get its size after the first route is drawn; then the whole world would be shown.
  setTimeout(()=>{if(onWalkScreen())map.invalidateSize();else fitMap()},150);
