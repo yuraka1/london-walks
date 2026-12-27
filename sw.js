@@ -1,22 +1,13 @@
-const CACHE='london-walks-v75';
-const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-// Libraries the app cannot start without. Map tiles are not stored.
-const LIBRARIES=[
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'
-];
+const CACHE='london-walks-v76';
+const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
+  // The libraries live with the app: signing in and the map do not depend on another site. Map tiles are not stored.
+  './lib/supabase.js','./lib/leaflet.js','./lib/leaflet.css','./lib/images/marker-icon.png','./lib/images/marker-icon-2x.png','./lib/images/marker-shadow.png'];
 const PAGE_TIMEOUT=4000;
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then(async cache => {
     await cache.addAll(APP.map(path => new Request(path, { cache: 'reload' })));
-    // A library that fails now is stored the next time the page loads it.
-    await Promise.allSettled(LIBRARIES.map(url => cache.add(url)));
   }));
 });
 
@@ -47,11 +38,6 @@ async function asset(event, url) {
   const cache = await caches.open(CACHE);
   const stored = await cache.match(event.request);
   if (stored) return stored;
-  if (LIBRARIES.includes(url.href)) {
-    const response = await fetch(url.href, { mode: 'cors', credentials: 'omit' });
-    if (response.ok) event.waitUntil(cache.put(url.href, response.clone()));
-    return response;
-  }
   const response = await fetch(event.request);
   if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));
   return response;
@@ -64,7 +50,7 @@ self.addEventListener('fetch', event => {
   if (sameOrigin && (event.request.mode === 'navigate' ||
       url.pathname.endsWith('/index.html') || url.pathname.endsWith('/london-walks/'))) {
     event.respondWith(appPage(event));
-  } else if (sameOrigin || LIBRARIES.includes(url.href)) {
+  } else if (sameOrigin) {
     event.respondWith(asset(event, url));
   }
 });
