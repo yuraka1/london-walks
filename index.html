@@ -146,7 +146,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 /* The walk itself: the same calm look as the children's view. */
 #openPlan{display:none}.on-walk #screen-route{max-width:600px;margin:0 auto}.on-walk #screen-route>.section,.on-walk #screen-route>.more,.on-walk #addPanel,.on-walk #saveNote,.on-walk #dayBar,.on-walk #screen-route #map,.on-walk #routeFacts{display:none!important}.on-walk.recording #routeFacts{display:flex!important}.on-walk #routeFacts>:not(#recordingNow){display:none!important}
 .on-walk #visitProgress{background:none;border:0;padding:0;order:-1}.walk-head{margin:4px 0 12px}.walk-head .note{margin:0;font-size:14px}.kid-next .stop-time{color:inherit;font-size:16px;margin:0}.kid-next>div:empty{display:none}.on-walk #visitProgress .kid-next .button,.walk-done{min-height:52px;font-size:16px;margin-top:6px;display:grid;place-items:center}.walk-done{width:100%;background:none;border:1px solid #ffffff80;margin-top:0}.walk-done.main{background:#fff;color:var(--accent);margin-top:6px}.walk-links{display:flex;justify-content:center;gap:0 22px;flex-wrap:wrap;margin-bottom:-8px}.walk-links .link{color:#fff;font-size:14px;min-height:44px}
-.on-walk .stop{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:4px 0;min-height:54px;flex-wrap:wrap}.on-walk .stop.now,.on-walk .leg{display:none}.on-walk .stop .info{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.on-walk .stop .name{font-size:17px;font-weight:600;flex:1 1 120px;min-width:0;overflow-wrap:anywhere;padding:10px 0;text-decoration:none!important}.on-walk .stop.off .name{font-weight:400}.on-walk .stop .addr,.on-walk .stop .stop-time{font-size:14px;margin:0}.on-walk .stop .stop-state{flex-basis:100%;margin:0}.on-walk .stop .actions button{background:none;border:0;color:var(--muted);min-width:44px;min-height:44px}
+.on-walk .stop{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:4px 0;min-height:54px;flex-wrap:wrap}.on-walk .stop.now,.on-walk .leg:not(.home){display:none}.on-walk .leg.home{margin-top:12px}.on-walk .stop .info{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.on-walk .stop .name{font-size:17px;font-weight:600;flex:1 1 120px;min-width:0;overflow-wrap:anywhere;padding:10px 0;text-decoration:none!important}.on-walk .stop.off .name{font-weight:400}.on-walk .stop .addr,.on-walk .stop .stop-time{font-size:14px;margin:0}.on-walk .stop .stop-state{flex-basis:100%;margin:0}.on-walk .stop .actions button{background:none;border:0;color:var(--muted);min-width:44px;min-height:44px}
 .on-walk #openPlan{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;margin:16px 0 0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;text-align:left}#openPlan::after{content:'›';font-size:20px;line-height:1;color:var(--muted)}
 .open-label{display:inline-block;background:#dcebe4;color:#174a3c;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:650}.open-route{display:grid;gap:8px;justify-items:start}.open-route input{margin:0;font-size:17px;font-weight:650}.open-route>button:not(.link){width:100%;min-height:46px}
 #cloudEditMode{font-size:14px;line-height:1.45;color:#46524b}#cloudActionFeedback{font-size:14px;line-height:1.45;color:#46524b;margin-top:8px}#cloudActionFeedback:empty{display:none}.saved-head{font-size:15px;margin:20px 0 8px}.route-card.open{border-color:var(--accent);background:#f3f8f5}
@@ -386,8 +386,6 @@ function spread(list,cost=m=>m){
 }
 // A stretch nobody walks. It is a ride between two parts of the day, unless a ride is planned there already.
 const isGap=(a,b)=>!rideOf(a,b)&&footMinutes(a,b)>TOO_FAR;
-// True when a day has places in two areas, whatever their order.
-function hasGap(list){let most=0;spread(list,m=>{most=Math.max(most,m);return m});return most*1.3/75>TOO_FAR}
 // A ride with waiting. Only for planning: the real time comes from the bus or the train.
 const rideGuess=(a,b)=>15+metres(a,b)*1.2/420;
 // After stops change places the planned times of those days follow, but only when they no longer fit one after another.
@@ -496,12 +494,10 @@ function activeStopsNow(){return stops.filter(isAhead)}
 // The walk starts at the first visited stop, or at the first stop ahead when nothing is visited yet.
 function walkStart(){return stops.find(s=>s.visited&&inDay(s))||stops.find(isAhead)||null}
 // The stop to return to after the remaining stops, or null when the walk ends at the last one.
-function comesBack(){return finishMode==='loop'&&!hasGap(dayStops().filter(s=>s.skip!=='skipped'))} // nobody rides back just to close the circle
-function loopEnd(){const start=walkStart(),active=activeStopsNow();return comesBack()&&start&&active.some(s=>s!==start)?start:null}
+function loopEnd(){const start=walkStart(),active=activeStopsNow();return finishMode==='loop'&&start&&active.some(s=>s!==start)?start:null}
 function showFinishMode(){
  document.getElementById('finishLast').setAttribute('aria-pressed',String(finishMode==='last'));
  document.getElementById('finishLoop').setAttribute('aria-pressed',String(finishMode==='loop'));
- document.getElementById('finishModeLabel').textContent=finishMode==='loop'&&!comesBack()&&!manyDays()?'This day has a ride in it, so it finishes at the last stop.':'Where does the walk finish?';
 }
 function setFinishMode(mode){
  finishMode=mode==='loop'?'loop':'last';
@@ -529,7 +525,7 @@ function showMapsLink(){
  link.textContent=mapsAppName()+' ↗';link.style.display=active.length?'':'none';
  // On foot only as far as the first ride: the rest is another area.
  const cut=active.findIndex((s,i)=>i&&isGap(active[i-1],s)),near=cut>0?active.slice(0,cut):active;
- if(active.length)externalLink(link,directionsUrl(end&&cut<0?[...active,end]:near));
+ if(active.length)externalLink(link,directionsUrl(end&&cut<0&&!isGap(active[active.length-1],end)?[...active,end]:near));
 }
 function setMapsApp(app){mapsApp=app==='apple'?'apple':'google';localStorage.setItem('lw-maps-app',mapsApp);showMapsApp();render();}
 // With one point, both apps start from the current location.
@@ -552,7 +548,7 @@ function finishText(){
 // Where a new stop adds the least walking. legs(a,b) returns the distance between two stops.
 function cheapestInsertIndex(newStop,active,legs){
  if(!active.length)return stops.length;
- const end=loopEnd()||(comesBack()?walkStart():null),n=active.length;let best=n,bestExtra=Infinity;
+ const end=loopEnd()||(finishMode==='loop'?walkStart():null),n=active.length;let best=n,bestExtra=Infinity;
  // In a loop that has not started yet, the first stop stays the start.
  for(let pos=end&&end===active[0]?1:0;pos<=n;pos++){
   const before=pos>0?active[pos-1]:null,after=pos<n?active[pos]:end;
@@ -983,11 +979,11 @@ function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
  const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),next=remaining?stops[nextIndex]:null;
- const back=!remaining&&comesBack()&&shown.length>1?walkStart():null,over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
+ const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null,over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
  if(transport&&transport.stop!==next)transport=null;
  if(walkOn()&&planOpen){const button=make('button','','Back to the walk');button.id='backToWalk';button.style.width='100%';button.onclick=()=>showPlan(false);progress.append(button);return}
  const setTime=make('div','stop-time');setTime.id='setTimeLine';setTime.style.display='none';
- const way=(text,to)=>{const a=externalLink(make('a','button',text),directionsUrl([to],to===next&&(rideAhead(to)||tooFar(to))?'transit':'walking'));a.id='navigateNext';return a};
+ const way=(text,to)=>{const a=externalLink(make('a','button',text),directionsUrl([to],to===next&&rideAhead(to)||tooFar(to)?'transit':'walking'));a.id='navigateNext';return a};
  if(plain){
   const day=dayInfo(),title=make('div','walk-head'),card=make('div','kid-next'),here=isHere(next);
   title.append(make('h2','kid-title',savedMeta().title||'Our walk'),make('div','note',[day?'Day '+day.n:'',done+' of '+shown.length+' done',skipped?skipped+' skipped':''].filter(Boolean).join(' · ')));
@@ -1002,7 +998,11 @@ function showProgress(){
    if(here)finish.classList.add('main');card.append(...(here?[finish]:[way('Show the way',next),finish]));
    link('Skip this stop',()=>skipStop(nextIndex));progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);card.append(row);
   }else if(back)card.append(make('div','','No stops left. We go back to'),make('strong','',back.name),way('Show the way',back));
-  else card.append(make('strong','',over));
+  else{
+   // The walk ended elsewhere: the car or the hotel may still be at the start.
+   card.append(make('strong','',over));const start=walkStart();
+   if(start&&shown.length>1&&lastMark()?.stop!==start&&!isHere(start)){const go=way('Back to the start',start);card.append(make('div','','We started at '+start.name+'.'),go);}
+  }
   progress.append(title,card);
  }else{
   const head=make('div','now-head'),info=make('div','now-next',next?'Next: '+next.name:back?'No stops left. Head back to '+back.name+'.':shown.length?over:'Add your first stop to plan a walk.');
@@ -1040,6 +1040,9 @@ function render(){
   if(isAhead(s)){if(before&&before.day===s.day){const leg=document.createElement('div');leg.className='leg';leg.hidden=true;document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:s});}before=s;}
   document.getElementById('stops').appendChild(el);
  });
+ // The way back is a part of the walk, so it stands at the end of the list.
+ const home=manyDays()?null:loopEnd();
+ if(home&&before){const leg=document.createElement('div');leg.className='leg home';document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:home,home:true});}
  showExtras();showLegs();showMapsLink();lwWalkRefreshStops();window.lwShowSaveState?.();window.lwSendMarksSoon?.();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
@@ -1283,7 +1286,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=67;
+const APP_VERSION=68;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -1734,10 +1737,16 @@ function legStart(a){
  return d.getTime();
 }
 function showLegs(){
- legRows.forEach(({node,a,b})=>{
-  const minutes=footMinutes(a,b),ride=rideOf(a,b),key=legKey(a,b);node.innerHTML='';node.hidden=minutes<=LONG_WALK&&!ride;if(node.hidden)return;
+ legRows.forEach(({node,a,b,home})=>{
+  const minutes=footMinutes(a,b),ride=rideOf(a,b),key=legKey(a,b);node.innerHTML='';node.hidden=minutes<=LONG_WALK&&!ride&&!home;if(node.hidden)return;
   const text=document.createElement('span');text.textContent=ride?ride.name+', about '+ride.minutes+' min':'About '+Math.round(minutes)+' min on foot';node.appendChild(text);
   const link=(label,click)=>{const x=document.createElement('button');x.type='button';x.className='link';x.textContent=label;x.onclick=click;node.appendChild(x)};
+  if(home){
+   const far=!ride&&minutes>TOO_FAR;text.textContent='Back to '+b.name+', '+(ride?ride.name+', about '+ride.minutes+' min':far?'a ride of about '+kmText(metres(a,b)*1.2):'about '+Math.max(1,Math.round(minutes))+' min on foot');node.classList.toggle('gap',far);
+   if(far||ride){const m=externalLink(document.createElement('a'),directionsUrl([a,b],'transit'));m.className='link';m.textContent='Bus or train ↗';node.appendChild(m);}
+   if(far)link('Finish here instead',()=>setFinishMode('last'));
+   return;
+  }
   if(!ride&&minutes>TOO_FAR){node.classList.add('gap');text.textContent='Ride, about '+kmText(metres(a,b)*1.2);const m=externalLink(document.createElement('a'),directionsUrl([a,b],'transit'));m.className='link';m.textContent='Bus or train ↗';node.appendChild(m);if(legAnswer?.key===key)node.appendChild(legAnswer.node);else if(gapMoves(a,b).length)link('Move to another day',()=>showGapMoves(a,b));return}
   node.classList.remove('gap');
   if(ride){const m=externalLink(document.createElement('a'),directionsUrl([a,b],'transit'));m.className='link';m.textContent='Map ↗';node.appendChild(m);link('Walk instead',()=>saveRide(a,b,null));}
