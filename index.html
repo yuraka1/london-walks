@@ -309,7 +309,11 @@ button.route-card-delete:disabled{opacity:.5}
  <div class="row finish-mode" role="group" aria-labelledby="finishModeLabel">
   <button type="button" id="finishLast" aria-pressed="true" onclick="setFinishMode('last')">At the last stop</button>
   <button type="button" id="finishLoop" aria-pressed="false" onclick="setFinishMode('loop')">Back at the start</button>
- </div></div>
+  <button type="button" id="finishBase" aria-pressed="false" onclick="setFinishMode('base')">Hotel or car</button>
+ </div>
+ <div id="basePanel" hidden style="margin-top:10px"><label for="baseField">Where do you go back to?</label><input id="baseField" list="baseNames" placeholder="Name or address" autocomplete="off"><datalist id="baseNames"></datalist>
+  <div class="row" style="margin-top:8px"><button type="button" onclick="setBase('hotel')">We sleep here</button><button type="button" onclick="setBase('car')">The car is here</button></div>
+  <div id="baseNote" class="note" role="status" style="margin:8px 0 0">Every day starts and ends where you sleep. The car is for this day only.</div></div></div>
 </div></details>
 <details class="more" id="walkRecorder"><summary>Record this walk</summary><div class="more-body">
 <div class="planner" id="liveWalkPanel" style="margin-top:10px">
@@ -427,7 +431,7 @@ function moveToDay(group,n){
 function gapMoves(a,b){
  const list=activeStopsNow().filter(s=>s.day===a.day),at=list.indexOf(b),cut=k=>k>0&&isGap(list[k-1],list[k]);if(!hasDays()||at<1)return[];
  let from=at-1,to=at+1;while(from>0&&!cut(from))from--;while(to<list.length&&!cut(to))to++;
- return [list.slice(at,to),list.slice(from,at)].filter(g=>!g.some(s=>s.fixed)&&g.length<list.length).map(group=>({group,days:dayPlan.filter(d=>d.n!==a.day).map(d=>({d,near:Math.min(...stops.filter(s=>s.day===d.n&&s.skip!=='skipped').map(x=>Math.min(...group.map(s=>metres(s,x)))))})).filter(x=>x.near<=3000).sort((x,y)=>x.near-y.near)})).filter(x=>x.days.length).sort((x,y)=>x.group.length-y.group.length).slice(0,1);
+ return [list.slice(at,to),list.slice(from,at)].filter(g=>!g.some(s=>s.fixed||baseKind(s))&&g.length<list.length).map(group=>({group,days:dayPlan.filter(d=>d.n!==a.day).map(d=>({d,near:Math.min(...stops.filter(s=>s.day===d.n&&s.skip!=='skipped').map(x=>Math.min(...group.map(s=>metres(s,x)))))})).filter(x=>x.near<=3000).sort((x,y)=>x.near-y.near)})).filter(x=>x.days.length).sort((x,y)=>x.group.length-y.group.length).slice(0,1);
 }
 function showGapMoves(a,b){
  const key=legKey(a,b),node=document.createElement('div'),move=gapMoves(a,b)[0];node.className='leg-answer';if(!move)return;
@@ -444,7 +448,7 @@ function showGapMoves(a,b){
 // stay on their day, and no day gets longer than ten hours, dinner included.
 function planNearby(){
  const days=new Map(dayPlan.map(d=>[d.n,stops.filter(s=>s.day===d.n)])),before=[...days.values()].reduce((n,l)=>n+pathOf(l),0),moved=new Map();
- const stays=s=>s.visited||s.fixed||isMeal(s),load=list=>list.reduce((n,s)=>n+stayMinutes(s),0)+spread(list,m=>m*1.3/75>TOO_FAR?40:m*1.3/75);
+ const stays=s=>s.visited||s.fixed||isMeal(s)||!!baseKind(s),load=list=>list.reduce((n,s)=>n+stayMinutes(s),0)+spread(list,m=>m*1.3/75>TOO_FAR?40:m*1.3/75);
  const limit=n=>Math.max(dayPlan.find(d=>d.n===n)?.budget||600,600);
  for(let step=0;step<20;step++){
   let best=null;
@@ -494,17 +498,83 @@ function activeStopsNow(){return stops.filter(isAhead)}
 // The walk starts at the first visited stop, or at the first stop ahead when nothing is visited yet.
 function walkStart(){return stops.find(s=>s.visited&&inDay(s))||stops.find(isAhead)||null}
 // The stop to return to after the remaining stops, or null when the walk ends at the last one.
-function loopEnd(){const start=walkStart(),active=activeStopsNow();return finishMode==='loop'&&start&&active.some(s=>s!==start)?start:null}
+// ---- Where the day goes back to: the hotel every evening, the car on the day it was left somewhere ----
+// The name says it ("Premier Inn", "Trenwith Car Park"); any other name gets "Hotel:" or "Parking:" in front, so the family sees it too.
+function baseKind(s){
+ const name=s?.name||'';
+ if(/^(parking|car)\s*:/i.test(name)||/\b(car ?park|parking|park (and|&) ride)\b/i.test(name))return 'car';
+ if(/^(hotel|home)\s*:/i.test(name))return 'hotel';
+ const stay=Number(s?.visitMinutes)||0;if(stay>30||/hotel chocolat/i.test(name))return '';
+ if(/\b(premier inn|holiday inn|travelodge)\b/i.test(name))return 'hotel';
+ return /\b(hotel|hostel|motel|b&b|guest ?house|airbnb|aparthotel)\b/i.test(name)&&!isMeal(s)?'hotel':'';
+}
+function baseOff(n){return (savedMeta().noBase||[]).includes(n)} // the person chose another finish for that day
+function hotelOf(n){return stops.filter(s=>s.skip!=='skipped'&&baseKind(s)==='hotel'&&(!hasDays()||s.day<=n)).pop()||null}
+// With a ride later in the day people walk back to the car first and drive on from there.
+function carLeaves(){
+ if(manyDays()||baseOff(hasDays()?dayView:0))return null;
+ const list=dayStops().filter(s=>s.skip!=='skipped'),car=list.filter(s=>baseKind(s)==='car').pop(),from=list.indexOf(car);
+ const at=car?list.findIndex((s,i)=>i>from+1&&isGap(list[i-1],s)):-1;return at<0?null:{car,before:list[at-1],after:list[at]};
+}
+// The stops ahead with everything around them: from the hotel, back to the car on the way, and back at the end.
+function dayChain(){
+ const active=activeStopsNow(),pick=carLeaves(),morning=dayStart(),at=pick?active.indexOf(pick.after):-1;
+ return [...(morning?[morning]:[]),...(at<0?active:[...active.slice(0,at),pick.car,...active.slice(at)]),...backTo()];
+}
+// First the car, then the hotel.
+function dayEnds(){
+ const n=hasDays()?dayView:0;if(manyDays()||baseOff(n))return[];
+ const car=dayStops().filter(s=>s.skip!=='skipped'&&baseKind(s)==='car').pop(),hotel=hotelOf(n);return [carLeaves()?null:car,hotel].filter(Boolean);
+}
+// The morning after a night at the hotel starts there, although the hotel is a stop of an earlier day.
+function dayStart(){
+ if(!hasDays()||manyDays()||baseOff(dayView)||walkBegun())return null;
+ const hotel=hotelOf(dayView-1),first=activeStopsNow()[0];return hotel&&first&&!sameSpot(hotel,first)?hotel:null;
+}
+// Everything that comes after the last stop.
+function backTo(){
+ const active=activeStopsNow(),last=active[active.length-1],ends=dayEnds();if(!last)return[];
+ if(ends.length){const list=ends.filter((e,i)=>i||!(e===last||sameSpot(e,last)));return active.every(s=>list.includes(s))?[]:list}
+ const start=walkStart();return finishMode==='loop'&&start&&active.some(s=>s!==start)?[start]:[];
+}
+function loopEnd(){return backTo()[0]||null}
 function showFinishMode(){
- document.getElementById('finishLast').setAttribute('aria-pressed',String(finishMode==='last'));
- document.getElementById('finishLoop').setAttribute('aria-pressed',String(finishMode==='loop'));
+ const base=manyDays()?stops.some(s=>baseKind(s)==='hotel'):dayEnds().length>0,press=(id,on)=>document.getElementById(id).setAttribute('aria-pressed',String(on)),names=dayEnds().map(s=>s.name);
+ press('finishLast',!base&&finishMode==='last');press('finishLoop',!base&&finishMode==='loop');press('finishBase',base);
+ document.getElementById('finishModeLabel').textContent=names.length?'You go back to '+names.join(', then to ')+'.':'Where does the walk finish?';
+ document.getElementById('baseNames').replaceChildren(...[...new Set([...stops,...savedExtras()].map(x=>x.name))].map(n=>new Option('',n)));
 }
 function setFinishMode(mode){
- finishMode=mode==='loop'?'loop':'last';
- localStorage.setItem('lw-finish-mode',finishMode);
+ const days=manyDays()?dayPlan.map(d=>d.n):[hasDays()?dayView:0],panel=document.getElementById('basePanel'),off=new Set(savedMeta().noBase||[]);
+ if(mode==='base'){
+  days.forEach(n=>off.delete(n));localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),noBase:[...off]}));
+  const had=manyDays()?hotelOf(Infinity):dayEnds()[0];panel.hidden=!!had&&!panel.hidden;if(!had){panel.hidden=false;document.getElementById('baseField').focus({preventScroll:true})}
+ }else{
+  days.forEach(n=>off.add(n));localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),noBase:[...off]}));panel.hidden=true;
+  finishMode=mode==='loop'?'loop':'last';localStorage.setItem('lw-finish-mode',finishMode);
+ }
  document.getElementById('smartStartResults').innerHTML='';
  showFinishMode();render();route();
- routeActionMessage(finishText());
+ if(stops.length&&(mode!=='base'||loopEnd()))routeActionMessage(finishText());
+}
+function savedExtras(){try{const list=JSON.parse(localStorage.getItem('lw-extras')||'[]');return Array.isArray(list)?list:[]}catch(e){return []}}
+async function setBase(kind){
+ const field=document.getElementById('baseField'),note=document.getElementById('baseNote'),text=field.value.trim(),same=x=>x.name.trim().toLowerCase()===text.toLowerCase();
+ if(!text){note.textContent='Write the name or the address first.';field.focus();return}
+ const day=hasDays()?dayView||1:0,known=stops.find(s=>same(s)&&(kind==='hotel'||!day||s.day===day)),extra=savedExtras().find(same);let place=known||extra;
+ if(!place){note.textContent='Looking for it on the map…';place=await findNearRoute(text).catch(()=>null);if(!place){note.textContent='Not found. Write the street and the town, or the postcode.';return}}
+ const word=kind==='hotel'?'Hotel: ':'Parking: ',title=x=>baseKind({name:x})===kind?x:word+x.replace(/^(hotel|home|parking|car)\s*:\s*/i,'');
+ const others=stops.some(s=>s!==known&&baseKind(s)==='hotel');
+ changeWithUndo(()=>{
+  const base=known||{name:place.name||text,address:place.address||text,lat:place.lat,lon:place.lon,arrivalTime:'',openingHours:'',hoursSource:'',notes:'',fixed:false,slack:10};
+  base.name=title(base.name);base.visitMinutes='';base.skip='';if(known)return;
+  // The first hotel is where the trip begins; another one later means moving there. The car is left before the walk.
+  if(day)base.day=kind==='hotel'&&!others?dayPlan[0].n:day;
+  const own=stops.filter(s=>!day||s.day===base.day),done=own.reduce((k,s,i)=>s.visited?i+1:k,0),at=kind==='hotel'?(others?own.length:done):Math.max(done,baseKind(own[0])==='hotel'?1:0);
+  own.splice(at,0,base);stops=[...stops.filter(s=>day&&s.day!==base.day),...own];sortIntoDays();
+ },kind==='hotel'?'You go back to the hotel every evening':'You go back to the car after the walk',title(place.name||text));
+ const meta=savedMeta();localStorage.setItem('lw-route-meta',JSON.stringify({...meta,noBase:kind==='hotel'?[]:(meta.noBase||[]).filter(n=>n!==day)}));
+ field.value='';note.textContent='';document.getElementById('basePanel').hidden=true;render();route();
 }
 // Apple Maps is offered on Apple devices only; Google Maps opens in the browser when its app is missing.
 const appleDevice=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
@@ -524,8 +594,8 @@ function showMapsLink(){
  const link=document.getElementById('openMapsButton'),active=activeStopsNow(),end=loopEnd();
  link.textContent=mapsAppName()+' ↗';link.style.display=active.length?'':'none';
  // On foot only as far as the first ride: the rest is another area.
- const cut=active.findIndex((s,i)=>i&&isGap(active[i-1],s)),near=cut>0?active.slice(0,cut):active;
- if(active.length)externalLink(link,directionsUrl(end&&cut<0&&!isGap(active[active.length-1],end)?[...active,end]:near));
+ const morning=dayStart(),chain=dayChain(),from=morning&&active.length&&isGap(morning,active[0])?1:0,cut=chain.findIndex((s,i)=>i>from&&isGap(chain[i-1],s));
+ if(active.length)externalLink(link,directionsUrl(chain.slice(from,cut<0?undefined:cut)));
 }
 function setMapsApp(app){mapsApp=app==='apple'?'apple':'google';localStorage.setItem('lw-maps-app',mapsApp);showMapsApp();render();}
 // With one point, both apps start from the current location.
@@ -561,14 +631,14 @@ function cheapestInsertIndex(newStop,active,legs){
 function save(){sortIntoDays();localStorage.setItem("lw-stops",JSON.stringify(stops));render();route()}
 function plannerMessage(message){document.getElementById('plannerStatus').textContent=message}
 const PLAN_RULES=`How to plan: check opening hours for that date and leave out closed places. If you could not check hours or tickets, say so in notes; never invent details. Use real distances and walking times, put stops in the shortest sensible order, and keep the start and finish I gave. Keep all stops of one day in one area within walking distance; put a place that needs a ride on a day of its own or on the day when we are near it anyway. Name each place once in the whole plan: going back to the hotel or home is not a stop. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If a forecast is available, put outdoor stops in the driest hours. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal, next to stops already on the route. When a walk between two stops takes over 20 minutes, say in notes which bus or train to take.
-Fields: visitMinutes is the time you recommend for a normal visit to that very place, with queues. fixedTime is true only when I must be there at arrivalTime. indoors is false for places mostly in the open air. meal is true for stops to eat. Every stop has lat and lon. At most 12 stops a day.`;
+Fields: visitMinutes is the time you recommend for a normal visit to that very place, with queues. fixedTime is true only when I must be there at arrivalTime. indoors is false for places mostly in the open air. meal is true for stops to eat. base is "hotel" for the place where we sleep, "car" for a car park where we leave the car, otherwise empty: put our hotel first on the day we arrive and only once; when we come by car, put a real car park first on that day. We go back to them at the end of the day by ourselves, so never repeat them. Add neither when I did not mention a hotel or a car. Every stop has lat and lon. At most 12 stops a day.`;
 // The whole answer is one block of JSON: ChatGPT shows a Copy button on it, and nothing else has to be read.
 function tripPrompt(brief,days=0){return `Plan a walking route for me: ${brief}
 ${days?`Plan exactly ${days} ${days===1?'day':'days'}. `:''}Today is ${dayKey()}. If something is missing, choose sensibly and do not ask me questions.
 
 Reply with ONE JSON code block and nothing else: no introduction, no explanation, no pictures, no maps, no tables, no links, no citations. Put anything I should know in the notes of the stop.
 
-{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","stops":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","notes":"What to see first, ticket, what to book. One or two short sentences"}],"extras":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"visitMinutes":45,"why":"Why it is worth it, in a few words"}]}
+{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","stops":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"base":"","openingHours":"Opening hours for this date","notes":"What to see first, ticket, what to book. One or two short sentences"}],"extras":[{"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"visitMinutes":45,"why":"Why it is worth it, in a few words"}]}
 
 ${PLAN_RULES} Fill each day for the hours I gave without rushing: enough places, not as many as possible. In extras give up to 3 more places a day, close to the way of that day, which I can add myself; do not count them in the times. For several days number them from 1 in day and plan each on its own; date and startTime are for the first day.`}
 function ideasPrompt(brief,ideas){return `Make one, two or three separate walks from our family's ideas. About us: ${brief}
@@ -579,7 +649,7 @@ ${ideas.map((idea,i)=>(i+1)+'. '+idea.title).join('\n')}
 
 Reply with ONE JSON code block and nothing else: no introduction, no explanation, no pictures, no maps, no tables, no links, no citations. Put anything I should know in the notes of the stop.
 
-{"walks":[{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","ideas":[1,2],"stops":[{"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"openingHours":"Opening hours for this date","notes":"What to see, ticket, what to book. One or two short sentences"}]}]}
+{"walks":[{"title":"Route name","city":"City","date":"YYYY-MM-DD","startTime":"10:00","ideas":[1,2],"stops":[{"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"10:30","visitMinutes":60,"fixedTime":false,"indoors":true,"meal":false,"base":"","openingHours":"Opening hours for this date","notes":"What to see, ticket, what to book. One or two short sentences"}]}]}
 
 How to group: one walk is one day. Put ideas that are close to each other in the same walk and ideas in different areas in different walks. Turn every idea you use into one real place. Leave out ideas that do not fit instead of forcing them in, and list the numbers of the ideas used in ideas. Use a different date for each walk; leave date empty when I gave none.
 ${PLAN_RULES}`}
@@ -727,6 +797,8 @@ async function importRoute(){
   const spare=await placesFrom((Array.isArray(data.extras)?data.extras:[]).slice(0,21),plain(data.city));
   const next=ready.map(x=>x.stop),plan=ready.map(x=>x.p),title=plain(data.title)||plain(data.city)||'My route';
   plan.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal)});
+  // The planner may say which stop is the hotel or the car park when the name does not.
+  plan.forEach((p,i)=>{const kind=/^(hotel|car)$/.exec(String(p.base||'').trim().toLowerCase())?.[1];if(kind){next[i].visitMinutes='';if(baseKind(next[i])!==kind)next[i].name=(kind==='hotel'?'Hotel: ':'Parking: ')+next[i].name;}});
   localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
   stops=next;
   const numbers=[...new Set(plan.map(p=>Number(p.day)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
@@ -751,10 +823,12 @@ async function findBestOrder(chosen=null){
  const active=activeStopsNow(),root=document.getElementById('smartStartResults'),say=t=>{root.textContent=t};
  if(manyDays()){say('Choose one day first.');return}
  if(active.length<2){say(active.length?'Only one stop left, so there is nothing to reorder.':'Add at least two stops first.');return}
- const end=loopEnd(),begun=walkBegun()||!!active[0].actualArrivalAt,from=begun?whereNow():null,mark=lastMark(),planned=clockMs(routeMeta().startTime);
- const start=begun&&!from?.current?from?.point||mark?.stop||null:null;
+ const endNow=()=>dayEnds()[0]||loopEnd(),end=endNow(),morning=dayStart(),begun=walkBegun()||!!active[0].actualArrivalAt,from=begun?whereNow():null,mark=lastMark(),planned=clockMs(routeMeta().startTime);
+ const start=begun&&!from?.current?from?.point||mark?.stop||null:begun?null:morning;
  // The stop the person is at stays first. A round walk that has not begun can start anywhere on its circle.
- const first=from?.current||(!start&&active.includes(chosen)?chosen:null),round=!!end&&active.includes(end)&&!from?.current&&!start;
+ // The car is left before anything else, and so are the bags at the hotel.
+ const parked=begun?null:active.find(s=>baseKind(s)==='car')||(baseKind(active[0])==='hotel'?active[0]:null);
+ const first=from?.current||parked||((!start||start===morning)&&active.includes(chosen)?chosen:null),round=!!end&&!dayEnds().length&&active.includes(end)&&!from?.current&&!start;
  const timed=active.filter(hasSetTime).map(s=>clockMs(s.arrivalTime)),free=from?.free??(begun?Date.now():Number.isFinite(planned)?(onTheWalk()?Math.max(planned,Date.now()):planned):Math.min(clockMs('10:00'),...timed));
  say('Comparing walking times…');
  try{
@@ -766,7 +840,7 @@ async function findBestOrder(chosen=null){
   const minutes=(a,b)=>{const ride=rideOf(nodes[a],nodes[b]);if(ride)return ride.minutes;const t=matrix?.[a]?.[b]?.time;return a===b?0:t!=null&&Number.isFinite(Number(t))?Number(t)/60:NaN};
   const way=nodes.map((_,a)=>nodes.map((_,b)=>minutes(a,b)));
   if(way.some(row=>row.some(Number.isNaN)))throw Error('Some of these stops cannot be reached on foot from each other.');
-  if(!sameActiveStops(active)||(end||null)!==(loopEnd()||null)){say('The stops have changed. Try again.');return}
+  if(!sameActiveStops(active)||(end||null)!==(endNow()||null)){say('The stops have changed. Try again.');return}
   const n=active.length,startAt=start?n:-1,endAt=end?nodes.indexOf(end):-1,pinned=first?active.indexOf(first):-1;
   // One more stop at the end of a partial walk. A minute late counts as much as 1000 min of walking.
   const step=(w,i)=>{
@@ -797,11 +871,11 @@ async function findBestOrder(chosen=null){
   }
   const foot=m=>{const v=Math.max(1,Math.round(m));return 'about '+(v>=60?Math.floor(v/60)+' h '+(v%60?v%60+' min':''):v+' min').trim()},lateWords=best.late>0?' You would still be late for a set time.':'';
   const startName=active[best.order[0]].name,startChoice=now=>{
-   if(start||from?.current)return[];
-   const label=document.createElement('label'),pick=document.createElement('select');label.textContent='Start at';label.htmlFor=pick.id='startPick';
+   if(start&&start!==morning||from?.current||parked)return[];
+   const label=document.createElement('label'),pick=document.createElement('select');label.textContent=start?'First stop':'Start at';label.htmlFor=pick.id='startPick';
    active.forEach((s,i)=>pick.add(new Option(s.name,i,false,s===now)));pick.onchange=()=>void findBestOrder(active[Number(pick.value)]);return [label,pick];
   };
-  if(best.order[0]===0&&best.late>current.late-1&&cost(best)-best.late*1000>cost(current)-current.late*1000-2){const before=active.map(s=>s.arrivalTime);const tidied=tidyTimes([dayView]);if(tidied){const after=active.map(s=>s.arrivalTime);active.forEach((s,i)=>{s.arrivalTime=before[i]});changeWithUndo(()=>active.forEach((s,i)=>{s.arrivalTime=after[i]}),'The planned times now follow the order','The order itself is already the best.')}say((start||from?.current?'':'“'+startName+'” is the best start. ')+'Your order is already the best: '+foot(current.walk)+' on the way.'+(tidied?' Planned times now follow it.':'')+lateWords);root.append(...startChoice(active[0]));return}
+  if(best.order[0]===0&&best.late>current.late-1&&cost(best)-best.late*1000>cost(current)-current.late*1000-2){const before=active.map(s=>s.arrivalTime);const tidied=tidyTimes([dayView]);if(tidied){const after=active.map(s=>s.arrivalTime);active.forEach((s,i)=>{s.arrivalTime=before[i]});changeWithUndo(()=>active.forEach((s,i)=>{s.arrivalTime=after[i]}),'The planned times now follow the order','The order itself is already the best.')}say((start&&start!==morning||from?.current||parked?'':'“'+startName+'” is the best '+(start?'first stop':'start')+'. ')+'Your order is already the best: '+foot(current.walk)+' on the way.'+(tidied?' Planned times now follow it.':'')+lateWords);root.append(...startChoice(active[0]));return}
   const order=best.order.map(i=>active[i]);root.innerHTML='';
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},card=make('div','order-card');
   const less=Math.round(current.walk-best.walk),title=best.late<current.late-1?'This order fits your set times':less>=1?'About '+less+' min less on the way':less<=-1?'About '+-less+' min more on the way than now':best.off<current.off-1?'Meals are closer to their time':best.wait<current.wait-1?'Less waiting on the way':'About the same way, another start';
@@ -979,10 +1053,11 @@ function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
  const done=shown.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),next=remaining?stops[nextIndex]:null;
- const back=!remaining&&finishMode==='loop'&&shown.length>1?walkStart():null,over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
+ const ends=dayEnds(),back=!remaining&&shown.length?ends.find(e=>lastMark()?.stop!==e)||(!ends.length&&finishMode==='loop'&&shown.length>1?walkStart():null):null,later=back&&ends[ends.indexOf(back)+1],over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
  if(transport&&transport.stop!==next)transport=null;
  if(walkOn()&&planOpen){const button=make('button','','Back to the walk');button.id='backToWalk';button.style.width='100%';button.onclick=()=>showPlan(false);progress.append(button);return}
  const setTime=make('div','stop-time');setTime.id='setTimeLine';setTime.style.display='none';
+ const quiet='display:grid;background:none;color:#fff';
  const way=(text,to)=>{const a=externalLink(make('a','button',text),directionsUrl([to],to===next&&rideAhead(to)||tooFar(to)?'transit':'walking'));a.id='navigateNext';return a};
  if(plain){
   const day=dayInfo(),title=make('div','walk-head'),card=make('div','kid-next'),here=isHere(next);
@@ -995,12 +1070,16 @@ function showProgress(){
    // A set time later on comes last, the one of this stop first.
    if(hasSetTime(next))facts.before(setTime);else card.append(setTime);
    // At the place itself the way there is no longer needed.
-   if(here)finish.classList.add('main');card.append(...(here?[finish]:[way('Show the way',next),finish]));
+   const pick=carLeaves(),toCar=!here&&pick?.after===next;
+   if(toCar){facts.textContent='First back to '+pick.car.name+', then drive.';facts.removeAttribute('id');}
+   const drive=()=>{const a=externalLink(make('a','button walk-done','Drive to the next stop'),directionsUrl([next],'driving'));a.style.cssText=quiet;return a};
+   if(here)finish.classList.add('main');card.append(...(here?[finish]:toCar?[way('Show the way to the car',pick.car),drive(),finish]:[way('Show the way',next),finish]));
    link('Skip this stop',()=>skipStop(nextIndex));progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);card.append(row);
-  }else if(back)card.append(make('div','','No stops left. We go back to'),make('strong','',back.name),way('Show the way',back));
-  else{
+  }else if(back){card.append(make('div','','No stops left. We go back to'),make('strong','',back.name),way('Show the way',back));
+   if(later){const go=externalLink(make('a','button walk-done','Then to '+later.name),directionsUrl([later],baseKind(back)==='car'?'driving':'transit'));go.style.cssText=quiet;card.append(go)}
+  }else{
    // The walk ended elsewhere: the car or the hotel may still be at the start.
-   card.append(make('strong','',over));const start=walkStart();
+   card.append(make('strong','',over));const start=ends.length?null:walkStart();
    if(start&&shown.length>1&&lastMark()?.stop!==start&&!isHere(start)){const go=way('Back to the start',start);card.append(make('div','','We started at '+start.name+'.'),go);}
   }
   progress.append(title,card);
@@ -1037,12 +1116,14 @@ function render(){
   if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);el.querySelector('.addr').after(time);}
   const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;el.querySelector('.name').onclick=open;
   if(openStop===s)el.append(...stopMenu(s,i));
-  if(isAhead(s)){if(before&&before.day===s.day){const leg=document.createElement('div');leg.className='leg';leg.hidden=true;document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:s});}before=s;}
+  if(isAhead(s)&&!before&&!manyDays()&&dayStart()){const leg=document.createElement('div');leg.className='leg';document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:dayStart(),b:s,from:true});}
+  const drive=isAhead(s)?carLeaves():null;
+  if(drive?.after===s&&drive.before!==drive.car){const leg=document.createElement('div');leg.className='leg';document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:drive.before,b:drive.car,home:'Back to '});before=drive.car;}
+  if(isAhead(s)){if(before&&(before.day===s.day||before===drive?.car)){const leg=document.createElement('div');leg.className='leg';leg.hidden=true;document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:s});}before=s;}
   document.getElementById('stops').appendChild(el);
  });
  // The way back is a part of the walk, so it stands at the end of the list.
- const home=manyDays()?null:loopEnd();
- if(home&&before){const leg=document.createElement('div');leg.className='leg home';document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:before,b:home,home:true});}
+ if(!manyDays()&&before)backTo().forEach((home,i,all)=>{const leg=document.createElement('div');leg.className='leg home';document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:all[i-1]||before,b:home,home:i?'Then to ':'Back to ',last:i===all.length-1});});
  showExtras();showLegs();showMapsLink();lwWalkRefreshStops();window.lwShowSaveState?.();window.lwSendMarksSoon?.();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
@@ -1253,7 +1334,7 @@ async function route(origin=null){
  const distance=document.getElementById('distance'),duration=document.getElementById('duration');
  const activeStops=activeStopsNow(),end=loopEnd();
  if(!activeStops.length){distance.textContent=dayStops().length?'No stops left':'No stops yet';duration.textContent=dayStops().length?'Add another place to continue':'Add a place to start';return true}
- const points=[...(origin?[origin]:[]),...activeStops,...(end?[end]:[])];
+ const points=[...(origin?[origin]:[]),...dayChain()];
  if(points.length===1){distance.textContent='1 stop remaining';duration.textContent='Route ends at '+activeStops[0].name;map.setView([activeStops[0].lat,activeStops[0].lon],15);return true}
  distance.textContent='Calculating route…';duration.textContent='';
  try{
@@ -1273,7 +1354,7 @@ async function route(origin=null){
   // What is too far to walk is a trip of its own, not a part of the walk.
   const far=data.trip.legs.filter(l=>Number(l.summary?.time)>TOO_FAR*60),sum=key=>Number(data.trip.summary[key])-far.reduce((n,l)=>n+(Number(l.summary[key])||0),0);
   distance.textContent=sum('length').toFixed(1)+' km';
-  duration.textContent=Math.round(sum('time')/60)+' min walk'+(far.length?' and '+far.length+(far.length===1?' ride':' rides'):'')+(end?' · returns to '+end.name:'');
+  duration.textContent=Math.round(sum('time')/60)+' min walk'+(far.length?' and '+far.length+(far.length===1?' ride':' rides'):'')+(end?' · returns to '+backTo().pop().name:'');
   showLegs();refreshTimes();
   return true;
  }catch(e){
@@ -1443,7 +1524,7 @@ function routeMeta(){const meta=savedMeta(),day=dayInfo();return day?{...meta,da
 // All days at once cannot be timed as one walk.
 function manyDays(){return hasDays()&&!dayView}
 function hasSetTime(s){return !!s.fixed&&!!clock(s.arrivalTime)}
-function stayMinutes(s){const n=Number(s.visitMinutes);return s.visitMinutes!==''&&s.visitMinutes!=null&&Number.isFinite(n)&&n>=0?n:DEFAULT_STAY}
+function stayMinutes(s){if(baseKind(s)&&!Number(s.visitMinutes))return 0;const n=Number(s.visitMinutes);return s.visitMinutes!==''&&s.visitMinutes!=null&&Number.isFinite(n)&&n>=0?n:DEFAULT_STAY}
 function slackOf(s){const n=Number(s.slack);return s.slack!==''&&s.slack!=null&&Number.isFinite(n)?n:10}
 function legKey(a,b){return [a.lat,a.lon,b.lat,b.lon].map(v=>Number(v).toFixed(5)).join()}
 function walkMinutes(a,b){return rideOf(a,b)?.minutes??footMinutes(a,b)}
@@ -1737,17 +1818,17 @@ function legStart(a){
  return d.getTime();
 }
 function showLegs(){
- legRows.forEach(({node,a,b,home})=>{
-  const minutes=footMinutes(a,b),ride=rideOf(a,b),key=legKey(a,b);node.innerHTML='';node.hidden=minutes<=LONG_WALK&&!ride&&!home;if(node.hidden)return;
+ legRows.forEach(({node,a,b,home,from,last})=>{
+  const minutes=footMinutes(a,b),ride=rideOf(a,b),key=legKey(a,b);node.innerHTML='';node.hidden=minutes<=LONG_WALK&&!ride&&!home&&!from;if(node.hidden)return;
   const text=document.createElement('span');text.textContent=ride?ride.name+', about '+ride.minutes+' min':'About '+Math.round(minutes)+' min on foot';node.appendChild(text);
   const link=(label,click)=>{const x=document.createElement('button');x.type='button';x.className='link';x.textContent=label;x.onclick=click;node.appendChild(x)};
-  if(home){
-   const far=!ride&&minutes>TOO_FAR;text.textContent='Back to '+b.name+', '+(ride?ride.name+', about '+ride.minutes+' min':far?'a ride of about '+kmText(metres(a,b)*1.2):'about '+Math.max(1,Math.round(minutes))+' min on foot');node.classList.toggle('gap',far);
-   if(far||ride){const m=externalLink(document.createElement('a'),directionsUrl([a,b],'transit'));m.className='link';m.textContent='Bus or train ↗';node.appendChild(m);}
-   if(far)link('Finish here instead',()=>setFinishMode('last'));
+  if(home||from){
+   const far=!ride&&minutes>TOO_FAR,drive=baseKind(a)==='car'||baseKind(b)==='car';text.textContent=(from?'From '+a.name:home+b.name)+', '+(ride?ride.name+', about '+ride.minutes+' min':far?(drive?'about ':'a ride of about ')+kmText(metres(a,b)*1.2):'about '+Math.max(1,Math.round(minutes))+' min on foot');node.classList.toggle('gap',far);
+   if(far||ride){const m=externalLink(document.createElement('a'),directionsUrl([a,b],drive&&!ride?'driving':'transit'));m.className='link';m.textContent=drive&&!ride?'Drive ↗':'Bus or train ↗';node.appendChild(m);}
+   if(far&&last)link('Finish here instead',()=>setFinishMode('last'));
    return;
   }
-  if(!ride&&minutes>TOO_FAR){node.classList.add('gap');text.textContent='Ride, about '+kmText(metres(a,b)*1.2);const m=externalLink(document.createElement('a'),directionsUrl([a,b],'transit'));m.className='link';m.textContent='Bus or train ↗';node.appendChild(m);if(legAnswer?.key===key)node.appendChild(legAnswer.node);else if(gapMoves(a,b).length)link('Move to another day',()=>showGapMoves(a,b));return}
+  if(!ride&&minutes>TOO_FAR){node.classList.add('gap');const drive=baseKind(a)==='car'||baseKind(b)==='car',m=externalLink(document.createElement('a'),directionsUrl([a,b],drive?'driving':'transit'));m.className='link';text.textContent=(drive?'Drive':'Ride')+', about '+kmText(metres(a,b)*1.2);m.textContent=drive?'Drive ↗':'Bus or train ↗';node.appendChild(m);if(legAnswer?.key===key)node.appendChild(legAnswer.node);else if(gapMoves(a,b).length)link('Move to another day',()=>showGapMoves(a,b));return}
   node.classList.remove('gap');
   if(ride){const m=externalLink(document.createElement('a'),directionsUrl([a,b],'transit'));m.className='link';m.textContent='Map ↗';node.appendChild(m);link('Walk instead',()=>saveRide(a,b,null));}
   else if(legAnswer?.key!==key)link('Go by transport?',()=>void checkLeg(a,b));
