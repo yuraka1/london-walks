@@ -83,6 +83,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .member #saveCloudButton,.member #copyRouteButton,.member #saveNote,.member #walkRecorder,.member #lwSaveDays{display:none!important}
 .trip-card{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0}.trip-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;color:var(--ink);text-align:left;padding:14px;min-height:56px;border:0}.trip-head strong{display:block;font-size:16px;overflow-wrap:anywhere}.trip-head small,.trip-crew small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}.trip-arrow{font-size:20px;color:var(--muted)}
 .trip-body,.trip-form,.who-comes{display:grid;gap:10px}.trip-body{padding:0 14px 14px;font-size:15px;line-height:1.45}.trip-form{font-size:15px;line-height:1.45}#tripList>.trip-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.trip-form input,.trip-form select,.trip-body .note,.trip-form .note{margin:0;min-width:0}.trip-form select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}.trip-form [hidden],.who-comes[hidden]{display:none}.trip-form .row>div{flex:1;min-width:0}.trip-form .row label{font-size:13px;color:var(--muted)}.trip-form .row input{width:100%;box-sizing:border-box}.trip-body .note:empty,.trip-form .note:empty{display:none}
+/* wishes of a trip */
+.wishes{display:grid;gap:9px}.wishes .how-field{margin:0}.wish{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}#suggestionList .wish{margin:8px 0}.wish strong{display:block;font-size:16px;overflow-wrap:anywhere}.wish small{display:block;font-size:13.5px;color:#5c6761;margin-top:2px}.wish-answers{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:7px;margin-top:10px}.wish-answers button{min-height:46px;padding:6px;font-size:14px}.wish-answers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.wish-votes{font-size:14px;line-height:1.5;color:#46524b;margin-top:9px;overflow-wrap:anywhere}.wish>.link{padding-left:0;margin-bottom:-10px}
+.trip-crews{border-top:1px solid var(--line);margin-top:4px}.trip-crews>summary{min-height:48px;display:flex;align-items:center;font-weight:650;cursor:pointer;color:var(--accent)}.trip-crews>summary::-webkit-details-marker{display:none}.trip-crews>summary:after{content:"›";margin-left:auto;font-size:20px;color:var(--muted)}.trip-crews[open]>summary:after{content:"⌄"}
 .trip-crew{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}.trip-crew>div:first-child{flex:1 1 150px;min-width:0}.trip-name{font-weight:650;overflow-wrap:anywhere}.trip-crew .row{margin:0;flex:0 1 auto}.trip-crew .row button{min-height:44px;min-width:64px}button.link.quiet{color:var(--muted);min-height:44px}#sharedWalk .trip-form{margin-top:16px}#sharedWalk .trip-form>button:not(.link){min-height:50px;font-size:16px}
 #newWalk{display:grid;gap:10px}#tripDaysRow{display:flex;align-items:center;justify-content:space-between;gap:12px}#tripDaysRow[hidden]{display:none}#tripDays{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}.extra-place{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}.extra-place>div{min-width:0;overflow-wrap:anywhere}.extra-place small{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}.extra-place button{flex:none;min-height:44px}#morePlacesCount{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}.stop-about{flex-basis:100%;font-size:14px;line-height:1.5}#newWalk textarea,#newWalk .note{margin:0}#newWalk .button,#newWalk>button{width:100%;min-height:50px;font-size:16px;box-sizing:border-box}#pasteBox:not([hidden]){display:grid;gap:8px}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
@@ -272,7 +275,7 @@ button.route-card-delete:disabled{opacity:.5}
  </div>
  <div id="suggestionTools" style="display:none;margin-top:16px">
   <h3 style="margin:0 0 8px">Ideas</h3>
-  <div id="ideaBoxes" class="row finish-mode" role="group" aria-label="What the idea is for" hidden><button type="button" id="boxWalk" onclick="lwIdeaBox('walk')">For a walk</button><button type="button" id="boxNew" onclick="lwIdeaBox('new')">Somewhere new</button></div>
+  <div id="ideaBoxes" class="row finish-mode" role="group" aria-label="What the idea is for" hidden><button type="button" id="boxWalk" onclick="lwIdeaBox('walk')">For a walk</button><button type="button" id="boxNew" onclick="lwIdeaBox('new')">Somewhere new</button><button type="button" id="boxTrip" onclick="lwIdeaBox('trip')" hidden></button></div>
   <div id="ideaWalks"></div>
   <label for="suggestionTitle"><b id="ideaLabel">What else would be fun?</b></label>
   <input id="suggestionTitle" maxlength="120" placeholder="e.g. an anime shop">
@@ -1645,7 +1648,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=72;
+const APP_VERSION=73;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2841,6 +2844,7 @@ window.lwCopyInvite=async()=>{
 let ideaBox='',familyIdeas=null,ideaVotes=[],ideaPeople={},pickedIdeas=new Set();
 function mayEdit(){return ['owner','admin'].includes(familyRole)}
 function chooseBox(){
+ if(ideaBox==='trip'){if(kidTrip())return 'trip';ideaBox=''}
  if(!familyIdeas){return 'walk'}
  if(!ideaBox)ideaBox=familyRoutes.some(r=>!r.travel_date||String(r.travel_date).slice(0,10)>=dayKey())?'walk':'new';
  return ideaBox;
@@ -2964,7 +2968,7 @@ function kidDay(plan){
 function showKid(trouble=''){
  const root=el('kidWalk'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  if(!kidPlan){try{kidPlan=JSON.parse(localStorage.getItem('lw-kid')||'null')}catch(e){}}
- const plan=kidPlan;root.innerHTML='';el('kidIdeas').hidden=offline||(!plan&&!familyIdeas);el('kidChoose').hidden=!kidChoosing;
+ const plan=kidPlan;root.innerHTML='';el('kidIdeas').hidden=offline||(!plan&&!familyIdeas&&!kidTrip());el('kidChoose').hidden=!kidChoosing;
  if(trouble||offline)root.append(make('div','note',plan?'No connection. This is the walk as you last saw it.':'No connection. Open the app again when you are online.'));
  if(!plan){if(!trouble&&!offline)root.append(make('h2','kid-title',familyRoutes.length||!familyId?'Looking for your walk…':'No walk yet'),...(familyRoutes.length||!familyId?[]:[make('div','note',familyIdeas?'Say where you would like to go, and a walk can be made from your ideas.':'Ask a grown-up to plan one and save it.')]));return}
  const day=kidDay(plan),list=plan.stops.filter(s=>!day||s.day===day.n),left=list.filter(s=>!s.visited&&s.skip!=='skipped'),next=left[0],date=day?.date||plan.date;
@@ -3141,16 +3145,21 @@ async function callTrip(name,args){const {data,error}=await db.rpc(name,args);if
 async function loadTrips(){
  if(!user||offline)return;
  const {data,error}=await db.rpc('my_trips');
- el('tripSection').hidden=!!error;if(error)return; // the functions may not be there yet
- trips=data||[];if(!trips.some(t=>t.id===openTrip))openTrip='';
+ if(error){if(error.code)el('tripSection').hidden=true;return} // the functions may not be there yet; without a connection the trips stay as last seen
+ el('tripSection').hidden=false;
+ const wishes=await db.rpc('my_trip_wishes');if(wishBusy)return; // an answer is on its way, the next reading brings it
+ trips=(data||[]).map(t=>t.mine!=='in'||wishes.error?.code?t:{...t,wishes:wishes.error?trips.find(x=>x.id===t.id)?.wishes:(wishes.data||[]).filter(w=>w.trip===t.id)});if(!trips.some(t=>t.id===openTrip))openTrip='';
  // With a trip coming up the section goes first; without one the family routes do.
  const library=el('screen-library'),section=el('tripSection'),first=trips.some(t=>!(t.to||t.from)||(t.to||t.from)>=dayKey());
  if(first?library.firstElementChild!==section:library.lastElementChild!==section)first?library.prepend(section):library.append(section);
  showTrips();
 }
 function tripAsks(t){return (t.run&&t.status==='waiting'?1:0)+(t.crews||[]).reduce((n,c)=>n+(t.run&&c.status==='asking'?1:0)+(c.asking||[]).length,0)}
+function tripCrew(t){return (t.crews||[]).find(c=>c.mine&&c.status==='in')}
+function wishesWaiting(t){const crew=tripCrew(t);return crew?.speak?(t.wishes||[]).filter(w=>!w.votes[crew.id]).length:0}
 function showTrips(){
- const root=el('tripList'),count=trips.reduce((n,t)=>n+tripAsks(t),0),badge=el('tripsBadge');root.innerHTML='';
+ const typing=document.activeElement?.id==='tripWish',caret=typing?document.activeElement.selectionStart:0;
+ const root=el('tripList'),count=trips.reduce((n,t)=>n+tripAsks(t)+wishesWaiting(t),0),badge=el('tripsBadge');root.innerHTML='';
  badge.hidden=!count;badge.textContent=count>9?'9+':String(count);badge.setAttribute('aria-label',count+(count===1?' answer needed':' answers needed'));
  el('newTripButton').hidden=tripForm;if(tripForm)root.append(newTripForm());
  if(!trips.length&&!tripForm)root.append(tripMake('div','note','Plan together with friends: every family or person comes as a crew.'));
@@ -3159,9 +3168,12 @@ function showTrips(){
   const here=(t.crews||[]).filter(c=>c.status==='in').length;
   words.append(tripMake('strong','',t.title),tripMake('small','',[tripDates(t.from,t.to),t.mine==='asking'?'You asked to join':here+(here===1?' crew':' crews')].filter(Boolean).join(' · ')));
   if(asks)words.append(tripMake('span','idea-new',asks===1?'1 answer needed':asks+' answers needed'));
-  head.append(words,tripMake('span','trip-arrow',open?'⌄':'›'));head.onclick=()=>{openTrip=open?'':t.id;tripSaid='';showTrips()};card.append(head);
+  const waiting=wishesWaiting(t);if(waiting)words.append(tripMake('span','idea-new',waiting===1?'1 wish waits for your answer':waiting+' wishes wait for your answer'));
+  head.append(words,tripMake('span','trip-arrow',open?'⌄':'›'));head.onclick=()=>{openTrip=open?'':t.id;tripSaid='';wishOrder=[];wishDraft='';crewsOpen=null;showTrips()};card.append(head);
   if(open)card.append(tripBody(t));root.append(card);
  });
+ const field=document.getElementById('tripWish');if(typing&&field){field.focus({preventScroll:true});field.setSelectionRange(caret,caret)}
+ if(document.body.classList.contains('simple'))showIdeaWalks();
 }
 function tripBody(t){
  const box=tripMake('div','trip-body'),said=tripMake('div','note',tripSaid);said.id='tripSaid';said.setAttribute('role','status');
@@ -3169,7 +3181,9 @@ function tripBody(t){
  const leave=(text,question,name)=>tripButton(text,'link quiet',async()=>{if(confirm(question))await run(name,{p_trip:t.id})()});
  if(t.mine==='asking'){box.append(tripMake('div','','The organiser has to say yes. Then you will see the crews here.'),leave('Take back my request','Take back your request to join “'+t.title+'”?','leave_trip'),said);return box}
  if(t.status==='waiting')box.append(tripMake('div','',t.run?'Your family wants this trip. Say yes, and friends can be invited.':'A grown-up in your family has to say yes. Then friends can be invited.'),...(t.run?[tripButton('Yes, open it to friends','',run('approve_trip',{p_trip:t.id},'Now you can invite crews.'))]:[]));
- const list=tripMake('div');
+ if(t.wishes)box.append(wishBox(t));
+ const crews=tripMake('details','trip-crews'),here=(t.crews||[]).filter(c=>c.status==='in').length,list=tripMake('div');crews.append(tripMake('summary','','Crews and invitations'));
+ crews.open=!t.wishes||(crewsOpen??(here<2||tripAsks(t)>0||!!tripSaid));crews.ontoggle=()=>{if(crews.isConnected)crewsOpen=crews.open};
  (t.crews||[]).forEach(c=>{
   const line=tripMake('div','trip-crew'),who=tripMake('div');who.append(tripMake('span','trip-name',c.name));
   const facts=[c.mine?'Your crew':'',c.organiser?'Organiser':c.invited_by?'Invited by '+c.invited_by:''];
@@ -3178,17 +3192,75 @@ function tripBody(t){
   list.append(line);
   (c.asking||[]).forEach(p=>{const ask=tripMake('div','trip-crew'),name=tripMake('div');name.append(tripMake('span','trip-name',p.name),tripMake('small','','Wants to be in '+(c.mine?'your crew':'“'+c.name+'”')));const row=tripMake('div','row');row.append(tripButton('Yes','',run('answer_trip_person',{p_crew:c.id,p_user:p.user_id,p_yes:true},p.name+' is in.')),tripButton('No','secondary',run('answer_trip_person',{p_crew:c.id,p_user:p.user_id,p_yes:false})));ask.append(name,row);list.append(ask)});
  });
- box.append(list);
+ const inside=tripMake('div','trip-body');inside.style.padding='0';inside.append(list);crews.append(inside);box.append(crews);
  const own=(t.crews||[]).find(c=>c.token);
  if(own){
-  box.append(tripButton('Invite a crew','',async()=>{await sendTripLink(t,own,said)}),tripMake('div','note',t.needs_ok?t.run?'Nobody joins until you say yes.':'The organiser says yes to every new crew.':'Anyone with the link joins at once.'));
-  if(t.run){const label=tripMake('label','idea-tick'),tick=tripMake('input');tick.type='checkbox';tick.checked=t.needs_ok;tick.onchange=()=>void run('update_trip',{p_trip:t.id,p_title:t.title,p_from:t.from,p_to:t.to,p_needs_ok:tick.checked})();label.append(tick,tripMake('span','','Ask me before a crew joins'));box.append(label);}
-  box.append(tripButton('Make a new link','link quiet',async()=>{if(confirm('Make a new link? The old one will stop working. Crews that are in stay.'))await run('new_trip_link',{p_crew:own.id},'The old link is off. Send the new one.')()}));
+  inside.append(tripButton('Invite a crew','',async()=>{await sendTripLink(t,own,said)}),tripMake('div','note',t.needs_ok?t.run?'Nobody joins until you say yes.':'The organiser says yes to every new crew.':'Anyone with the link joins at once.'));
+  if(t.run){const label=tripMake('label','idea-tick'),tick=tripMake('input');tick.type='checkbox';tick.checked=t.needs_ok;tick.onchange=()=>void run('update_trip',{p_trip:t.id,p_title:t.title,p_from:t.from,p_to:t.to,p_needs_ok:tick.checked})();label.append(tick,tripMake('span','','Ask me before a crew joins'));inside.append(label);}
+  inside.append(tripButton('Make a new link','link quiet',async()=>{if(confirm('Make a new link? The old one will stop working. Crews that are in stay.'))await run('new_trip_link',{p_crew:own.id},'The old link is off. Send the new one.')()}));
  }
  const crew=(t.crews||[]).find(c=>c.mine);
- if(t.can_delete)box.append(leave('Delete the trip','Delete “'+t.title+'” for all crews? This cannot be undone.','delete_trip'));
- else if(crew?.speak&&!crew.organiser)box.append(leave('Leave the trip','Leave “'+t.title+'”?'+(crew.family?' Your whole family leaves.':''),'leave_trip'));
+ if(t.can_delete)inside.append(leave('Delete the trip','Delete “'+t.title+'” for all crews? This cannot be undone.','delete_trip'));
+ else if(crew?.speak&&!crew.organiser)inside.append(leave('Leave the trip','Leave “'+t.title+'”?'+(crew.family?' Your whole family leaves.':''),'leave_trip'));
  box.append(said);return box;
+}
+// ---- Wishes of the crews: everybody writes, one answer per crew ----
+let wishBusy=0,wishDraft='',wishOrder=[],wishSaid='',crewsOpen=null;
+const WISH_ANSWERS=[['yes','Yes'],['either','Don’t mind'],['no','No']];
+function wishVotes(t,w){
+ const crews=(t.crews||[]).filter(c=>c.status==='in'),mine=tripCrew(t),name=c=>c.id===mine?.id?'your crew':c.name,by=a=>crews.filter(c=>(w.votes[c.id]||'')===a),rows=[];
+ if(!w.shown)return [w.votes[mine?.id]==='no'?'Only your crew sees this.':mine?.speak?'Only your crew sees this until you answer.':'A grown-up in your crew answers first.'];
+ if(crews.length<2)return [];
+ if(by('yes').length===crews.length)return ['Yes: everyone'];
+ [...WISH_ANSWERS,['','No answer yet']].forEach(([a,text])=>{const list=by(a);if(list.length)rows.push(text+': '+list.map(name).join(', '))});return rows;
+}
+// The order stays while the trip is open, so nothing jumps away from under the finger: first what waits for an answer, then what most crews want.
+function wishList(t){
+ const crew=tripCrew(t),score=w=>(crew?.speak&&!w.votes[crew.id]?1000:0)+Object.values(w.votes).filter(v=>v==='yes').length,known=new Map(wishOrder.map((id,i)=>[id,i]));
+ const list=[...t.wishes].sort((a,b)=>known.size?(known.get(a.id)??-1)-(known.get(b.id)??-1):score(b)-score(a));wishOrder=list.map(w=>w.id);return list;
+}
+async function sayWish(t,w,answer){
+ const crew=tripCrew(t),before=w.votes[crew.id],shown=w.shown;if(before===answer)return;
+ w.votes[crew.id]=answer;if(w.crew===crew.id&&answer!=='no')w.shown=true;wishBusy++;wishSaid='';showTrips();
+ const {error}=await db.rpc('vote_trip_wish',{p_wish:w.id,p_answer:answer});wishBusy--;
+ if(error){if(before)w.votes[crew.id]=before;else delete w.votes[crew.id];w.shown=shown;wishSaid='Your answer was not saved: '+error.message;showTrips();}
+ if(!wishBusy)await loadTrips();
+}
+async function addWish(t,title){
+ const {data,error}=await db.rpc('add_trip_wish',{p_trip:t.id,p_title:title});
+ if(error)throw error;wishOrder=wishOrder.filter(id=>id!==data);await loadTrips();
+}
+async function dropWish(t,w,said){
+ const others=Object.entries(w.votes).filter(([id,a])=>id!==tripCrew(t)?.id&&a==='yes').length;
+ if(!confirm((w.own||w.crew===tripCrew(t)?.id?'Take back “':'Remove “')+w.title+'”?'+(others?' '+(others===1?'One more crew wants':others+' more crews want')+' it.':'')))return;
+ const {error}=await db.rpc('drop_trip_wish',{p_wish:w.id});said(error?'Could not remove it: '+error.message:'');await loadTrips();
+}
+function wishCard(t,w){
+ const crew=tripCrew(t),own=w.crew===crew?.id,from=(t.crews||[]).find(c=>c.id===w.crew),card=tripMake('div','wish'),answer=w.votes[crew?.id];
+ card.append(tripMake('strong','',w.title),tripMake('small','',own?(w.own?'Your wish':'From '+(w.by||'your crew')+(w.by?', your crew':'')):'From '+(from?.name||'a crew')));
+ if(crew?.speak){const row=tripMake('div','wish-answers');row.setAttribute('role','group');row.setAttribute('aria-label',w.title);
+  WISH_ANSWERS.forEach(([a,text])=>{const b=tripMake('button','secondary',text);b.type='button';b.setAttribute('aria-pressed',String(answer===a));b.onclick=()=>void sayWish(t,w,a);row.append(b)});card.append(row);}
+ const votes=tripMake('div','wish-votes');wishVotes(t,w).forEach(x=>votes.append(tripMake('div','',x)));if(votes.firstChild)card.append(votes);
+ if(w.own||own&&crew?.speak||t.run){const drop=tripMake('button','link quiet',own?'Take it back':'Remove');drop.type='button';drop.onclick=()=>void dropWish(t,w,x=>{wishSaid=x});card.append(drop);}
+ return card;
+}
+function wishBox(t){
+ const box=tripMake('div','wishes'),form=tripMake('form','how-field'),label=tripMake('label'),input=tripMake('input'),add=tripMake('button','','Add'),said=tripMake('div','note',wishSaid);
+ label.htmlFor=input.id='tripWish';label.innerHTML='<b>What would your crew like to do?</b>';input.maxLength=120;input.value=wishDraft;input.placeholder='e.g. a surf lesson';input.oninput=()=>{wishDraft=input.value};said.setAttribute('role','status');form.append(input,add);
+ form.onsubmit=async e=>{e.preventDefault();const title=input.value.trim();if(!title||add.disabled)return;add.disabled=true;
+  try{wishDraft='';wishSaid='';await addWish(t,title)}catch(error){wishDraft=title;wishSaid=error.message||String(error);showTrips()}};
+ box.append(label,form,said);const list=wishList(t);if(!list.length)box.append(tripMake('div','note','No wishes yet. Any place or wish will do. Every crew then says yes, don’t mind or no.'));
+ list.forEach(w=>box.append(wishCard(t,w)));return box;
+}
+// Children write their wishes in the simple view, for the next trip.
+function kidTrip(){return document.body.classList.contains('simple')?trips.filter(t=>t.wishes&&(!(t.to||t.from)||(t.to||t.from)>=dayKey())).sort((a,b)=>(a.from||'9')<(b.from||'9')?-1:1)[0]||null:null}
+async function sendKidWish(){
+ const t=kidTrip(),title=el('suggestionTitle').value.trim();if(!title){el('ideaStatus').textContent='Write your wish first.';return}
+ el('ideaSend').disabled=true;try{await addWish(t,title);el('suggestionTitle').value='';el('ideaStatus').textContent='Sent. A grown-up in your crew answers first.'}catch(e){el('ideaStatus').textContent=e.message||String(e)}
+ el('ideaSend').disabled=false;await lwLoadSuggestions();
+}
+function showKidWishes(){
+ const t=kidTrip(),box=el('suggestionList');box.innerHTML='';if(!t)return;if(!t.wishes.length)box.append(tripMake('div','note','No wishes yet.'));wishList(t).forEach(w=>box.append(wishCard(t,w)));
 }
 async function sendTripLink(t,crew,said){
  const url=location.origin+location.pathname+'#trip='+crew.token,text=crew.name+' invites you to “'+t.title+'”';
@@ -3260,8 +3332,10 @@ function chooseIdeaRoute(){
 let walksOpen=false;
 function showIdeaWalks(){
  const fresh=chooseBox()==='new',waiting=(familyIdeas||[]).filter(i=>!ideaWalk(i)).length;
- el('ideaBoxes').hidden=!familyIdeas;el('boxWalk').setAttribute('aria-pressed',String(!fresh));el('boxNew').setAttribute('aria-pressed',String(fresh));const named=familyRoutes.find(r=>r.id===ideaRoute);el('boxWalk').textContent=named?'For “'+walkName(named)+'”':'For a walk';el('boxNew').textContent='Somewhere new'+(waiting?' · '+waiting:'');
+ const trip=kidTrip(),forTrip=chooseBox()==='trip';el('boxTrip').hidden=!trip;if(trip)el('boxTrip').textContent='Trip “'+trip.title+'”';el('boxTrip').setAttribute('aria-pressed',String(forTrip));
+ el('ideaBoxes').hidden=!familyIdeas&&!trip;el('boxWalk').setAttribute('aria-pressed',String(!fresh&&!forTrip));el('boxNew').setAttribute('aria-pressed',String(fresh));const named=familyRoutes.find(r=>r.id===ideaRoute);el('boxWalk').textContent=named?'For “'+walkName(named)+'”':'For a walk';el('boxNew').textContent='Somewhere new'+(waiting?' · '+waiting:'');
  el('ideaLabel').textContent=fresh?'Where would you like to go?':'What else would be fun?';el('suggestionTitle').placeholder=fresh?'e.g. a castle':'e.g. an anime shop';el('ideaWalks').hidden=fresh;
+ if(forTrip){el('ideaLabel').textContent='What would you like to do there?';el('suggestionTitle').placeholder='e.g. a surf lesson';el('ideaWalks').hidden=true;for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=false;el('ideaSend').textContent='Send the wish';return}
  if(fresh){for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=false;el('ideaSend').textContent='Add the idea';return}
  const box=el('ideaWalks'),route=familyRoutes.find(r=>r.id===ideaRoute);box.innerHTML='';
  for(const x of [el('ideaSend'),el('suggestionTitle'),document.querySelector('label[for=suggestionTitle]')])x.hidden=!route;
@@ -3276,6 +3350,7 @@ function showIdeaWalks(){
  if(!open){const more=document.createElement('button');more.type='button';more.className='link';const others=Object.entries(waitingFor).reduce((sum,[id,n])=>sum+(id===ideaRoute?0:n),0);more.textContent='Choose another walk'+(others?' · '+others+(others===1?' idea waits':' ideas wait'):'');more.onclick=()=>{walksOpen=true;showIdeaWalks()};box.appendChild(more);}
 }
 window.lwSubmitSuggestion=async()=>{
+ if(chooseBox()==='trip'){await sendKidWish();return}
  if(chooseBox()==='new'){
   const title=el('suggestionTitle').value.trim();if(!title){el('ideaStatus').textContent='Write your idea first.';return}
   el('ideaSend').disabled=true;const {error}=await db.from('family_ideas').insert({family_id:familyId,proposed_by:user.id,title});el('ideaSend').disabled=false;
@@ -3300,7 +3375,7 @@ function writeFit(f){if(f)localStorage.setItem('lw-fit',JSON.stringify(f));else 
 const fitKey=s=>[s.name,s.address,s.day||''].join('|'),fitStops=()=>stops.filter(s=>!s.visited&&!s.skip);
 function showFit(){
  const root=el('fitCard'),fit=readFit(),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
- const old=document.getElementById('fitText')?.value||'';root.innerHTML='';if(!mayEdit()||chooseBox()==='new'||!ideaRoute||document.body.classList.contains('simple'))return;
+ const old=document.getElementById('fitText')?.value||'';root.innerHTML='';if(!mayEdit()||chooseBox()!=='walk'||!ideaRoute||document.body.classList.contains('simple'))return;
  const mine=fit&&fit.routeId===ideaRoute&&cloudRouteId===ideaRoute&&!fit.opening?fit:null;
  if(!mine){
   if(openIdeas.length<2)return;
@@ -3410,6 +3485,7 @@ async function putFit(){
 }
 window.lwLoadSuggestions=async()=>{
  await readFamilyIdeas();await readWaiting();chooseIdeaRoute();showIdeaWalks();
+ if(chooseBox()==='trip'){showKidWishes();return}
  if(chooseBox()==='new'){showFit();if(document.body.classList.contains('simple'))showKid();showFamilyIdeas();return}
  const routeId=ideaRoute,box=el('suggestionList');
  if(!routeId){box.textContent='';openIdeas=[];showFit();return}
@@ -3422,7 +3498,7 @@ window.lwLoadSuggestions=async()=>{
  if(!items?.length){openIdeas=[];showFit();box.innerHTML='';box.appendChild(make('div','note','No ideas for this walk yet.'));return}
  const ids=[...new Set(items.flatMap(x=>[x.proposed_by,x.reviewed_by]).filter(Boolean))];
  const {data:profiles}=await db.from('profiles').select('user_id,email,display_name').in('user_id',ids);
- if(ideaRoute!==routeId||answering||chooseBox()==='new')return; // an answer is being written
+ if(ideaRoute!==routeId||answering||chooseBox()!=='walk')return; // an answer is being written
  const byId=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
  // An idea counts as placed only while its place is really in the route: it may have been taken out, or added by hand.
  const placeOf=item=>{const p=Array.isArray(item.suggested_stops)?item.suggested_stops[0]:null;return p?.name?there.find(s=>s.name===p.name||p.address&&s.address===p.address)||null:item.status==='accepted'&&there.find(s=>samePlaceName(s.name,item.title||''))||null},nameOf=id=>byId[id]?.display_name||byId[id]?.email||'your family';
