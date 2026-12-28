@@ -29,4 +29,5 @@ After raising the version, change it in `t9.js` and `t22.js` too.
 | t27, t35, t37 – t41, `push.mjs` | trips with friends, votes, splitting up, "Meet here", messages |
 | t28, t44, t46, t48 | the museum guide, for the family and for all crews of a trip |
 | t49 | the weather of the day, kinds of places |
+| t50 | the walk screen: the sign, at the place, plans changed |
 | t42, t43 | the day of the walk, times on the way, what may be closed |

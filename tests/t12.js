@@ -39,7 +39,7 @@ const S=[['Start',0,30],['Museum',-.01,60],['Park',-.015,20],['Lunch',-.03166,75
   await load('09:00',{3:lunch},{startTime:'10:00:00',date:'2030-01-01'});s=await st();ok('plan from 10:00 fits',!s.card,s);
   await load('09:00',{3:lunch},{startTime:'12:00:00',date:'2030-01-01'});s=await st();ok('plan from 12:00 is late at any hour',s.card.includes('This plan gets you to Lunch')&&!s.card.includes('Use my location'),s);
   // on the walk
-  await load('12:00',{0:begun,3:lunch});s=await st();ok('on time: no card',!s.card&&s.line.includes('Leave Park by about 13:10'),s);
+  await load('12:00',{0:begun,3:lunch});s=await st();ok('on time: no card',!s.card&&await pg.evaluate(()=>[...document.querySelectorAll('.walk-then button')].some(b=>b.textContent.startsWith('13:30Lunch'))),s);
   await go('13:05');s=await st();ok('late by 20 is announced',s.card.includes('You may be 20 min late for Lunch')&&s.card.includes('last marked stop'),s);ok('skip suggested first, on time',s.opts[0].startsWith('Skip Park')&&s.opts[0].includes('~13:30'),s.opts);ok('at most three choices',s.opts.length===3&&s.opts[2].startsWith('Keep the route')&&s.opts[2].includes('20 min late'),s.opts);ok('going to lunch first keeps the park',s.opts[1].includes('Go to Lunch first')&&s.opts[1].includes('Park comes after it'),s.opts);
   await pg.evaluate(()=>window.scrollTo(0,0));await pg.screenshot({path:__dirname+'/out/late-card.png'});
   await click('Change the route');s=await st();ok('skipped, with undo',s.order==='Start✓ Museum Park- Lunch Garden'&&s.card.includes('Route changed')&&s.card.includes('Undo'),s);

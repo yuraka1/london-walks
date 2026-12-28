@@ -23,7 +23,7 @@ const S=[['A',-.0984],['B',-.1100],['C',-.1200],['D',-.1300],['E',-.1400]].map((
   const at=lon=>cx.setGeolocation({latitude:51.5138,longitude:lon,accuracy:10});
   const base=async(edit)=>{await pg.evaluate(([id,rows,S,edit])=>{const s=S.map((x,i)=>({...x,id:rows[i].id,...(edit[i]||{})}));localStorage.setItem('lw-stops',JSON.stringify(s));localStorage.setItem('lw-cloud-route-id',id);localStorage.setItem('lw-finish-mode','last')},[id,rows,S,edit||{}]);await pg.reload();await W(2600)};
   const st=()=>pg.evaluate(()=>({s:stops.map(x=>x.name+(x.visited?'✓':x.skip==='unsure'?'?':x.skip?'-':'')).join(' '),next:stops.find(isAhead)?.name||null,ahead:activeStopsNow().map(x=>x.name).join(''),card:passedCard.innerText,sel:[...passedCard.querySelectorAll('[aria-pressed=true]')].map(b=>b.textContent).join(),prog:visitProgress.innerText,wait:!!passed?.waiting}));
-  const click=async(t,root='#passedCard')=>{await pg.evaluate(([t,root])=>{const b=[...document.querySelectorAll(root+' button')].find(b=>b.textContent===t);if(!b)throw Error('no button '+t);b.click()},[t,root]);await W()};
+  const click=async(t,root='#passedCard')=>{await pg.evaluate(([t,root])=>{const b=[...document.querySelectorAll(root+' button')].find(b=>b.textContent===t||b.firstChild?.nodeValue===t);if(!b)throw Error('no button '+t);b.click()},[t,root]);await W()};
   const pick=async v=>{await pg.evaluate(v=>[...passedCard.querySelectorAll('.passed-row')].forEach(r=>[...r.querySelectorAll('button')].find(b=>b.textContent===v).click()),v);await click('Save answers')};
   const ago=m=>new Date(Date.now()-m*60000).toISOString();
   // manual tick further along
@@ -48,11 +48,11 @@ const S=[['A',-.0984],['B',-.1100],['C',-.1200],['D',-.1300],['E',-.1400]].map((
   await base({0:{visited:true,markedAt:ago(200)}});await W(500);await pick('Visited');s=await st();ok('answer confirms the position',s.s==='A✓ B✓ C✓ D E'&&s.next==='D',s);
   await base({0:{visited:true,markedAt:ago(3000)}});await W(500);s=await st();ok('a walk from days ago raises no question',!s.card,s);
   await base();await W(500);s=await st();ok('a walk that has not begun raises no question',!s.card,s);
-await click('Start the walk','#visitProgress');await click('Done here, next','#visitProgress');s=await st();ok('done here moves to the next stop',s.s==='A✓ B C D E'&&s.next==='B',s);
+await click('Start the walk','#visitProgress');await click('We are here','#visitProgress');await click('Done, next B','#visitProgress');s=await st();ok('done here moves to the next stop',s.s==='A✓ B C D E'&&s.next==='B',s);
   // walking past
   await at(0);await base({0:{visited:true,markedAt:ago(200)}});await W(300);await at(-.1200);await W(1500);s=await st();ok('walking past does not ask',!s.card,s);await pg.evaluate(()=>{passedNear.since-=130000});await at(-.12001);await W(600);s=await st();ok('two minutes nearby asks',s.card.includes('You seem to be at C'),s);
   // skip button and loop
-  await at(0);await base({0:{visited:true,markedAt:ago(9)}});await click('Skip this stop','#visitProgress');s=await st();ok('skip the next stop',s.s==='A✓ B- C D E'&&s.next==='C',s);
+  await at(0);await base({0:{visited:true,markedAt:ago(9)}});await click('Plans changed','#visitProgress');await click('It is closed, or too busy','#planCard');await click('Go on to C','#planCard');s=await st();ok('skip the next stop',s.s==='A✓ B- C D E'&&s.next==='C',s);
   await pg.evaluate(()=>setFinishMode('loop'));ok('loop still returns to the start',await pg.evaluate(()=>loopEnd()?.name)==='A');
   // cloud round trip, copies and older app versions
   await pg.evaluate(()=>{stops[2].skip='unsure';save()});await pg.evaluate(()=>lwSaveCloud());await W();let db=async()=>(await D.q('select name,visited,skip_status k from route_stops where route_id=$1 order by position',[id])).map(x=>x.name+(x.visited?'✓':x.k==='unsure'?'?':x.k?'-':'')).join(' ');ok('statuses saved to the cloud',await db()==='A✓ B- C? D E',await db());
