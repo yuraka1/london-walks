@@ -86,6 +86,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 /* meeting point */
 #meetBar{max-width:600px;margin:0 auto 14px;background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:11px;font-size:16px;line-height:1.4;text-align:center}#meetBar[hidden]{display:none}#meetBar>strong{font-size:24px;line-height:1.2;overflow-wrap:anywhere}#meetBar .note{color:#d3e4dc;font-size:14px;margin:0}#meetBar .note:empty{display:none}#meetBar button:not(.link){width:100%;min-height:52px;background:#fff;color:var(--accent);border:0}#meetBar button.secondary{background:none;color:#fff;border:1px solid rgba(255,255,255,.65)}#meetBar .away-who button[aria-pressed=true]{background:#fff;color:var(--accent)}#meetBar .link{color:#fff;text-decoration:underline;min-height:44px}#meetBar label{text-align:left;font-weight:600}#meetBar input{border:0;border-radius:11px;padding:13px;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:#fff}.meet-hint{font-size:20px;font-weight:600;overflow-wrap:anywhere}#meetArrow{font-size:110px;line-height:1;width:120px;height:120px;margin:6px auto;display:grid;place-items:center;transition:transform .25s}#meetArrow[hidden]{display:none}#meetFar{font-size:26px;font-weight:700}#meetTip:empty{display:none}.meet-links{display:flex;justify-content:center;gap:22px;align-items:center;flex-wrap:wrap}.meet-links a.link{display:inline-flex;align-items:center}.meet-people{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}.meet-people li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center}.meet-people .num{background:#fff;color:var(--accent);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:700}@media(prefers-reduced-motion:reduce){#meetArrow{transition:none}}
 .away-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.away-who button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.away-times{display:grid;gap:8px}.plan-row.away{color:#46524b}.plan-row.away .late{color:#a33a1c;font-weight:600}.plan-row.away .leave{color:var(--accent);font-weight:600}.plan-row time{align-self:start;padding-top:1px}.plan-row.away button{margin-top:8px}.plan-row.away .link{padding-left:0;min-height:40px}.plan-split{font-size:13.5px;font-weight:650;color:#8a5a12;padding:12px 2px 2px}.plan-split.meet{color:var(--accent)}.split{display:grid;gap:8px;width:100%;margin-top:4px}.split .how-option[aria-pressed=true]{border:2px solid var(--accent);background:#f0f6f3}.split-days{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.split-days button{min-height:44px;padding:6px 14px}
+#pushCard{max-width:600px;margin:0 auto 14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:9px;font-size:15px;line-height:1.4}#pushCard[hidden]{display:none}#pushCard strong{font-size:17px}#pushCard .note{margin:0}#pushCard .link{justify-self:center}
 /* plan of a trip */
 .trip-plan{display:grid;gap:10px}.trip-plan>.note:empty,.fit>.note:empty{display:none}.plan-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.plan-days button{flex:none;min-width:74px;min-height:52px;padding:6px 12px}.plan-days small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}.plan-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-list{display:grid}.plan-row{display:grid;grid-template-columns:50px 1fr;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:11px 2px;font-size:16px;font-weight:400;width:100%;min-height:48px;align-items:start}.plan-row time{color:#5c6761;font-variant-numeric:tabular-nums}.plan-row strong{display:block;font-weight:600;overflow-wrap:anywhere}.plan-row small{display:block;color:#5c6761;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}.plan-row.skip strong,.plan-row.skip time{color:#7a827d}.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c;padding-left:12px}.plan-row.new{background:#e4f0ea;border-radius:10px;border-bottom:0;padding:9px;margin:3px -9px;width:auto}.plan-more{padding:10px 2px 12px 58px;display:grid;gap:6px;justify-items:start;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.plan-more .link{padding-left:0}.wish-in{font-size:14px;font-weight:600;color:var(--accent);margin-top:8px}
@@ -209,6 +210,7 @@ button.route-card-delete:disabled{opacity:.5}
 </div>
    <button class="secondary" id="refreshAppButton" type="button" onclick="refreshApp(this)" style="width:100%;margin-bottom:8px">Refresh the app</button>
    <button class="secondary" id="familyButton" type="button" onclick="lwToggleAccountMenu(false);lwShowScreen('family')" style="display:none;width:100%;margin-bottom:8px">My family</button>
+   <button class="secondary" id="pushButton" type="button" style="display:none;width:100%;margin-bottom:8px"></button>
    <button class="secondary" id="simpleViewButton" type="button" style="display:none;width:100%;margin-bottom:8px">Simple view for kids</button>
    <button id="googleSignIn" onclick="window.lwSignIn();lwToggleAccountMenu(false)" style="width:100%">Sign in with Google</button>
    <button class="secondary" id="googleSignOut" onclick="lwSignOut();lwToggleAccountMenu(false)" style="display:none;width:100%">Sign out</button>
@@ -218,6 +220,7 @@ button.route-card-delete:disabled{opacity:.5}
 <main>
 
 <section id="meetBar" hidden aria-label="Meeting point"></section>
+<section id="pushCard" hidden aria-label="Messages"></section>
 <section id="kidScreen" aria-label="Our walk"><div id="kidWalk" aria-live="polite"></div><div id="kidChoose" hidden></div><div id="kidIdeas"></div></section>
 <div class="lw-screens" id="lwScreens">
  <section class="lw-screen active" id="screen-route" aria-label="My route"></section>
@@ -1674,7 +1677,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=77;
+const APP_VERSION=78;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2702,8 +2705,9 @@ window.lwSignIn=async()=>{
  }
 };
 window.lwSignOut=async()=>{
+ await dropDevice();
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
 };
 window.lwCreateFamily=async()=>{
@@ -3486,7 +3490,8 @@ window.lwCanMeet=()=>!!user&&!offline&&meets!==null&&!meets.length&&!meetForm&&(
 async function loadMeets(){
  if(!user||offline)return;meetRead=Date.now();const {data,error}=await db.rpc('my_meets');if(error){if(error.code&&meets!==null){meets=null;showMeet()}return} // the functions may not be there yet
  const first=meets===null;meets=data||[];const now=meets[0];if(now&&!now.mine&&now.id!==meetSeen){meetSeen=now.id;meetSaid='';meetForm=null;stopMeetWatch();navigator.vibrate?.([200,100,200]);if(!first)window.scrollTo(0,0)}
- if(!now)stopMeetWatch();showMeet();
+ if(!now){stopMeetWatch();if(pushOn)navigator.serviceWorker?.getRegistration().then(x=>x?.getNotifications({tag:'meet'})).then(list=>list?.forEach(n=>n.close())).catch(()=>{})}
+ showMeet();if(first)void startPush();
 }
 window.lwLoadMeets=loadMeets;
 function stopMeetWatch(){if(meetWatch!==null){navigator.geolocation.clearWatch(meetWatch);meetWatch=null}window.removeEventListener('deviceorientation',readCompass);window.removeEventListener('deviceorientationabsolute',readCompass);meetHere=null;meetHeading=null}
@@ -3509,19 +3514,69 @@ async function findMeet(){
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission(true).then(x=>{if(x==='granted')compass()}).catch(()=>{})}else compass()}catch(e){}
  meetWatch=navigator.geolocation.watchPosition(p=>{meetHere={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};turnArrow()},()=>{if(meetHere)return;stopMeetWatch();meetSaid='Could not get your location. Allow it in the settings of the phone, or open the map.';showMeet()},{enableHighAccuracy:true,timeout:20000,maximumAge:3000});showMeet();
 }
-async function sayMeet(name,args){if(meetBusy)return;meetBusy=true;showMeet();try{await callTrip(name,args);meetSaid=''}catch(e){meetSaid=e.message||String(e)}meetBusy=false;await loadMeets();showMeet()}
+// ---- A message on the phone when somebody calls, also with the app closed. Each person turns it on for the own phone. ----
+let pushKey=null,pushOn=false,pushSaid='',pushTold=null,pushBusy=false;
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+// On an iPhone messages come only to an app opened from the Home Screen.
+const needsHome=()=>!canPush()&&/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
+async function askPush(body){
+ const {data}=await db.auth.getSession();if(!data.session)throw Error('Sign in first.');
+ const answer=await fetch(SUPABASE_URL+'/functions/v1/meet-push',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+data.session.access_token},body:JSON.stringify(body)}),result=await answer.json().catch(()=>({}));
+ if(!answer.ok)throw Error(result.error||'The server did not answer.');return result;
+}
+const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function keepDevice(){
+ const reg=await navigator.serviceWorker.ready,want=keyBytes(pushKey);let sub=await reg.pushManager.getSubscription();
+ const has=sub?.options?.applicationServerKey;if(sub&&has&&new Uint8Array(has).join()!==want.join()){await sub.unsubscribe();sub=null}
+ sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});const {endpoint,keys}=sub.toJSON();
+ await callTrip('save_push_device',{p_endpoint:endpoint,p_p256dh:keys.p256dh,p_auth:keys.auth});localStorage.setItem('lw-push','on');pushOn=true;
+}
+async function startPush(){
+ if(!user||offline||meets===null||pushKey)return;try{pushKey=(await askPush({ask:'key'})).key||null}catch(e){return} // the function may not be there yet
+ if(pushKey&&canPush()&&Notification.permission==='granted'&&localStorage.getItem('lw-push')==='on')try{await keepDevice()}catch(e){}
+ showPush();
+}
+async function turnOnPush(){
+ if(pushBusy)return;pushBusy=true;pushSaid='';
+ try{
+  const answer=await Notification.requestPermission(); // has to be the first thing after the tap
+  if(answer!=='granted')pushSaid=answer==='denied'?'Messages are blocked for this app. Allow them in the settings of the phone.':'';
+  else{pushSaid='One moment…';showPush();await keepDevice();pushSaid='Messages are on for this phone.'}
+ }catch(e){pushSaid='Could not turn it on: '+(e?.message||e)+'.'}
+ pushBusy=false;showPush();
+}
+async function dropDevice(){
+ pushOn=false;localStorage.removeItem('lw-push');if(!canPush())return;
+ try{const sub=await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(sub){await db.rpc('drop_push_device',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch(e){}
+}
+function showPush(){
+ const card=el('pushCard'),button=el('pushButton'),ready=!!user&&!offline&&!!pushKey,calling=!!meetForm||!!meets?.[0]?.mine,blocked=canPush()&&Notification.permission==='denied',on=pushOn&&!blocked;
+ button.style.display=ready&&(canPush()||needsHome())?'block':'none';button.textContent=on?'Turn off messages about meeting':'Messages about meeting';
+ button.onclick=async()=>{lwToggleAccountMenu(false);if(on){await dropDevice();pushSaid='Messages are off for this phone.'}else{localStorage.removeItem('lw-push');pushSaid=blocked?'Messages are blocked for this app. Allow them in the settings of the phone.':''}pushAsked=true;showPush();window.scrollTo(0,0)};
+ const place=calling||document.body.classList.contains('simple')||onWalkScreen()||tripsNow().length>0,later=localStorage.getItem('lw-push')==='later';
+ card.innerHTML='';card.hidden=!(ready&&(pushSaid||pushAsked&&!on||!on&&!blocked&&!later&&(canPush()?place:needsHome()&&calling)));if(card.hidden)return;
+ const make=tripMake,link=(text,run)=>{const b=make('button','link',text);b.type='button';b.onclick=run;return b},close=()=>{pushSaid='';pushAsked=false;if(!pushOn)localStorage.setItem('lw-push','later');showPush()};
+ if(pushSaid&&(on||blocked||!pushAsked&&later)||pushSaid&&!canPush()||pushSaid.startsWith('Messages are off')){card.append(make('div','',pushSaid),link('OK',close));return}
+ card.append(make('strong','','Hear it when someone calls “Meet here”'));
+ if(canPush()){const go=make('button','','Turn on messages');go.type='button';go.disabled=pushBusy;go.onclick=()=>void turnOnPush();card.append(make('div','','A message comes even when the app is closed.'),go)}
+ else card.append(make('div','','On an iPhone it works from the Home Screen: tap Share, then “Add to Home Screen”. Open the app from there and turn it on.'));
+ if(pushSaid)card.append(make('div','note',pushSaid));card.append(link('Not now',close));
+}
+let pushAsked=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='meet')void loadMeets()});
+async function sayMeet(name,args){if(meetBusy)return;meetBusy=true;showMeet();try{await callTrip(name,args);meetSaid='';if(args.p_state==='lost')void askPush({meet:args.p_meet,kind:'lost'}).catch(()=>{})}catch(e){meetSaid=e.message||String(e)}meetBusy=false;await loadMeets();showMeet()}
 window.lwMeetForm=()=>{const list=tripsNow();meetForm={hint:'',trip:familyId?'':list[0]?.id||''};meetSaid='';showMeet();window.scrollTo(0,0)};
 async function callMeet(){
  const f=meetForm;if(!f||meetBusy)return;f.hint=el('meetHint').value.trim();meetBusy=true;meetSaid='Finding your spot…';showMeet();
  const spot=await new Promise(done=>{if(!navigator.geolocation)return done(null);navigator.geolocation.getCurrentPosition(p=>done(p.coords),()=>done(null),{enableHighAccuracy:true,timeout:12000,maximumAge:5000})});
  if(!spot&&!f.hint){meetBusy=false;meetSaid='Your phone does not say where you are. Write in a few words what is next to you.';showMeet();el('meetHint')?.focus();return}
- try{await callTrip('call_meet',{p_trip:f.trip||null,p_lat:spot?.latitude??null,p_lon:spot?.longitude??null,p_accuracy:spot?Math.round(spot.accuracy):null,p_hint:f.hint});meetForm=null;meetSaid=''}catch(e){meetSaid=e.message||String(e)}
+ try{const id=await callTrip('call_meet',{p_trip:f.trip||null,p_lat:spot?.latitude??null,p_lon:spot?.longitude??null,p_accuracy:spot?Math.round(spot.accuracy):null,p_hint:f.hint});meetForm=null;meetSaid='';if(pushKey)void askPush({meet:id,kind:'call'}).then(x=>{pushTold={id,n:x.sent||0};showMeet()}).catch(()=>{})}catch(e){meetSaid=e.message||String(e)}
  meetBusy=false;await loadMeets();showMeet();
 }
 // The button “Meet here” is on the walk card, so the card is drawn again when it comes or goes.
 let meetCould=false;
 function showMeet(){
- drawMeet();const can=lwCanMeet();if(can===meetCould)return;meetCould=can;if(document.body.classList.contains('simple'))showKid();else{showProgress();refreshTimes()}
+ drawMeet();showPush();const can=lwCanMeet();if(can===meetCould)return;meetCould=can;if(document.body.classList.contains('simple'))showKid();else{showProgress();refreshTimes()}
 }
 function drawMeet(){
  const bar=el('meetBar'),now=meets?.[0],make=tripMake,button=(text,cls,run)=>{const b=make('button',cls,text);b.type='button';b.disabled=meetBusy;b.onclick=run;return b},typed=document.getElementById('meetHint')?.value;
@@ -3537,7 +3592,7 @@ function drawMeet(){
  now.answers.forEach(a=>person(a.state==='here'?'✓':'?',a.name,a.state==='here'?'is here':'cannot find it'));
  if(now.mine){
   (now.silent||[]).forEach(n=>person('·',n,'no answer yet'));bar.append(make('strong','','You called everyone here'));if(now.hint)bar.append(make('div','meet-hint',now.hint));
-  bar.append(make('div','','Stay at this spot until all have come.'));if(people.firstChild)bar.append(people);bar.append(make('div','note','They see it when the app is open. If somebody does not answer, call them.'),said,button('Everyone is here','',()=>void sayMeet('end_meet',{p_meet:now.id})));return;
+  bar.append(make('div','','Stay at this spot until all have come.'));if(people.firstChild)bar.append(people);bar.append(make('div','note',(pushTold?.id===now.id&&pushTold.n?'A message went to '+pushTold.n+(pushTold.n===1?' phone':' phones')+'. The others see it when the app is open.':'They see it when the app is open.')+' If somebody does not answer, call them.'),said,button('Everyone is here','',()=>void sayMeet('end_meet',{p_meet:now.id})));return;
  }
  bar.append(make('strong','',(now.by||'Someone')+': meet here'));if(now.hint)bar.append(make('div','meet-hint',now.hint));
  if(now.answer==='here'){stopMeetWatch();bar.append(make('div','','You are there. Stay at this spot.'))}

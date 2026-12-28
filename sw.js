@@ -1,4 +1,4 @@
-const CACHE='london-walks-v77';
+const CACHE='london-walks-v78';
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   // The libraries live with the app: signing in and the map do not depend on another site. Map tiles are not stored.
   './lib/supabase.js','./lib/leaflet.js','./lib/leaflet.css','./lib/images/marker-icon.png','./lib/images/marker-icon-2x.png','./lib/images/marker-shadow.png'];
@@ -53,4 +53,25 @@ self.addEventListener('fetch', event => {
   } else if (sameOrigin) {
     event.respondWith(asset(event, url));
   }
+});
+
+// Somebody calls: the message is always shown, and an open app reads the meeting point at once.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {}
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(String(data.title || 'Meet here'), {
+      body: String(data.body || ''), tag: 'meet', renotify: true, icon: './icon-192.png', badge: './icon-192.png'
+    }),
+    self.clients.matchAll({ type: 'window' }).then(list => list.forEach(client => client.postMessage('meet')))
+  ]));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async list => {
+    const open = list.find(client => client.url.startsWith(self.registration.scope));
+    if (open) { open.postMessage('meet'); return open.focus(); }
+    return self.clients.openWindow('./');
+  }));
 });
