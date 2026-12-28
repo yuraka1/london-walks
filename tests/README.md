@@ -21,11 +21,11 @@ After raising the version, change it in `t9.js` and `t22.js` too.
 | t4, t17, t18 | saving, opening and choosing walks |
 | t5, t6, t19, t36, t45 | route line, map apps, transport, walking times, steps for ChatGPT |
 | t9, t22 | offline copy and new versions |
-| t10 – t13, t21, t29, t33 | the walk itself: marks, set times, being late, rain, the walk card |
+| t10 – t13, t21, t29, t33, t47 | the walk itself: marks, set times, being late, rain, the walk card |
 | t15, t30 – t32 | several days, where each day starts and ends |
 | t20, t23, t25, t34 | family, the children's screen, ideas |
 | t24 | a new route from ChatGPT |
 | t26 | sharing a walk by a link |
 | t27, t35, t37 – t41, `push.mjs` | trips with friends, votes, splitting up, "Meet here", messages |
-| t28, t44, t46 | the museum guide, for the family and for all crews of a trip |
+| t28, t44, t46, t48 | the museum guide, for the family and for all crews of a trip |
 | t42, t43 | the day of the walk, times on the way, what may be closed |
