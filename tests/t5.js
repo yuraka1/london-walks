@@ -62,7 +62,7 @@ const W=(pg,ms=250)=>pg.waitForTimeout(ms);
  let seed=7;const rnd=n=>(seed=(seed*16807)%2147483647)%n;delay=()=>rnd(120);let bad=null;const all=[...S,P('G',[1,1]),P('H',[1,3])];
  for(let k=0;k<40&&!bad;k++){await pg.evaluate(x=>{stops=x;save()},all.map(x=>({...x})));
   const ops=[...Array(8)].map(()=>[rnd(5),rnd(6),rnd(2)]);
-  await pg.evaluate(async ops=>{for(const [o,i,d] of ops){if(o<2)move(i,d?1:-1);else if(o===2)toggleVisited(i);else if(o===3&&stops.length>2)removeStop(i%stops.length);else setFinishMode(d?'loop':'last');await new Promise(r=>setTimeout(r,i*8))}},ops);await W(pg,200);
+  await pg.evaluate(async ops=>{for(const [o,i,d] of ops){if(o<2)move(i,d?1:-1);else if(o===2)toggleVisited(i);else if(o===3&&stops.length>2)removeStop(i%stops.length);else setFinishMode(d?'loop':'last');await new Promise(r=>setTimeout(r,i*8))}},ops);await W(pg,200);await pg.waitForFunction(()=>distance.textContent!=='Calculating route…',null,{timeout:8000}).catch(()=>{});
   const z=await pg.evaluate(()=>{const a=stops.filter(s=>!s.visited&&!s.skip),start=stops.find(s=>s.visited)||a[0],e=[...a];if(finishMode==='loop'&&a.some(s=>s!==start))e.push(start);return{want:a.length&&e.length>1?e.map(s=>s.lat.toFixed(4)+s.lon.toFixed(4)).join():'',got:line?line.getLatLngs().map(p=>p.lat.toFixed(4)+p.lng.toFixed(4)).join():'',n:document.querySelectorAll('.leaflet-overlay-pane path').length}});
   if(z.want!==z.got||z.n!==(z.want?1:0))bad={k,ops,z}}
  ok('40 random edit series: always one line matching the list',!bad,bad);ok('no page errors',!errs.length,errs);
