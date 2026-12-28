@@ -159,7 +159,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .sheet-open{overflow:hidden}.sheet-open #routeActionStatus{z-index:1800}
 .plan-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}.plan-hint .link{flex:none}.plan-hint+.plan-hint{border-top:1px solid var(--line)}#planHints:empty{display:none}
 #planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
-.lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}.walking #visitProgress{background:none;border:0;padding:0}.walking #backToWalk{min-height:50px;font-size:16px}
+.lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}.walking #visitProgress{background:none;border:0;padding:0}.walking #visitProgress:empty{display:none}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -192,6 +192,12 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .here-see{list-style:none;margin:0 20px 14px;padding:0}.here-see li{border-bottom:1px solid #cbd5d3}.here-see label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;padding:11px 0 10px;cursor:pointer}.here-see input{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;padding:0;border:2px solid #4f6165;border-radius:5px;background:#fff}.here-see input:checked{border-color:#14684e;background:#14684e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L20 7'/%3E%3C/svg%3E") center/17px no-repeat}.here-see b{font-size:19px;line-height:1.3;font-weight:700;padding-top:1px;overflow-wrap:anywhere}.here-see small{grid-column:2;font-size:16px;line-height:1.42;color:#4f6165}.here-see small.kids{color:#14684e;font-weight:600}
 .on-walk #visitProgress :focus-visible,.walk-whole:focus-visible{outline:3px solid #2f66a8;outline-offset:2px}
 .walk-pin{display:grid;place-items:center;width:26px!important;height:26px!important;border-radius:50%;background:#12262b;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #12262b66;font:700 13px/1 Overpass,sans-serif;padding-top:2px}.walk-pin.now{width:36px!important;height:36px!important;margin:-18px 0 0 -18px!important;border-width:3px;background:#ffc72e;color:#12262b;box-shadow:0 2px 10px #12262b80;font-size:16px}
+.day-rows{margin:10px 0 0}.day-row{display:grid;grid-template-columns:28px 58px minmax(0,1fr) auto;gap:0 8px;align-items:start;width:100%;min-height:52px;padding:11px 8px 9px;border:0;border-radius:12px;background:none;color:#12262b;text-align:left;font-size:17px;line-height:1.3;font-weight:400}.day-row.now{background:#ffc72e59}.day-row.off{color:#4f6165}
+.day-dot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#12262b;color:#fff;font-size:13px;font-weight:700;line-height:1;padding-top:2px}.now .day-dot{background:#ffc72e;color:#12262b}.off .day-dot{background:#d5dfdc;color:#12262b}.day-time{font-variant-numeric:tabular-nums}.day-name{overflow-wrap:anywhere;font-weight:600}.off .day-name{font-weight:400}.day-name small{display:block;font-size:14.5px;font-weight:400;color:#4f6165}.day-name small.bad{color:#a93a24;font-weight:600}.day-row .link{min-height:44px;margin:-8px 0;font-size:15px}
+.day-foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:8px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #cbd5d3;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}.day-foot button{min-height:52px;border-radius:14px;background:#d5dfdc;color:#12262b;font-size:17px;font-weight:700;padding:4px 10px 0}
+.on-walk #sheetBox,.on-walk #sheetBox button{font-family:Overpass,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.on-walk #sheetBox .changed-why button{border:0;background:#edf1f0;border-radius:14px}
+#walkBar{display:none;position:fixed;z-index:1490;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;min-height:56px;padding:8px 8px 8px 16px;border-radius:16px;background:#12262b;color:#fff;text-align:left;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 22px #12262b47}#walkBar[hidden]{display:none!important}.walking #walkBar,.on-walk:not(.simple):has(.lw-screen.active:not(#screen-route)) #walkBar{display:flex}#walkBar>span{min-width:0;font-weight:400;font-size:14px;line-height:1.35}#walkBar b{display:block;font-size:15px}#walkBar span span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#walkBar i{flex:none;font-style:normal;font-weight:700;font-size:14.5px;background:#ffc72e;color:#12262b;border-radius:11px;padding:11px 12px}
+.walking .lw-screens,.on-walk:has(.lw-screen.active:not(#screen-route)) .lw-screens{padding-bottom:160px}.walking #notice,.on-walk:has(.lw-screen.active:not(#screen-route)) #notice{bottom:calc(148px + env(safe-area-inset-bottom))}.walking #routeActionStatus{bottom:calc(152px + env(safe-area-inset-bottom))}.walking.has-notice .lw-screens{padding-bottom:224px}
 .changed-why{display:grid;gap:8px;margin-top:12px}.changed-why button{display:block;width:100%;min-height:56px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16.5px;line-height:1.3}.changed-why small{display:block;font-weight:400;font-size:14px;color:#56605a;margin-top:2px}
 #howCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#howCard[hidden],.member #howCard,.on-walk #howCard{display:none}#howCard>b{font-size:18px}#howCard .note{margin:0;font-size:13.5px}.how-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.how-three button{min-height:58px;padding:8px 4px;font-size:14px;line-height:1.25;background:#fff;color:var(--ink);border:1px solid var(--line)}.how-three button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .how-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600}.how-option span{min-width:0;overflow-wrap:anywhere}.how-option small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.how-option[aria-pressed=true]{border:2px solid var(--accent);background:#eef5f1}.how-option[aria-pressed=true]::after{content:'✓';color:var(--accent)}.how-field{display:flex;gap:8px;margin:0}.how-field input{flex:1;min-width:0;margin:0;font-size:16px}.how-field button{flex:none}.how-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.how-grid span{color:var(--muted)}.how-grid div{min-width:0;overflow-wrap:anywhere}#howCard>button:not(.link):not(.how-option){min-height:50px;font-size:16px;width:100%}
@@ -269,6 +275,7 @@ button.route-card-delete:disabled{opacity:.5}
  <button class="lw-tab" type="button" data-screen="create" onclick="lwShowScreen('create')"><span class="lw-tab-icon">✦</span><span>Create</span></button>
  <button class="lw-tab" type="button" data-screen="ideas" onclick="lwShowScreen('ideas')"><span class="lw-tab-icon">♡</span><span>Ideas</span><span id="ideasBadge" class="tab-badge" hidden></span></button>
 </nav>
+<button type="button" id="walkBar" hidden onclick="backToWalkNow()"><span><b>The walk is on</b><span id="walkBarNext"></span></span><i id="backToWalk">Back to the walk</i></button>
 <div id="notice" role="status" hidden><button type="button" id="noticeMain"><span id="noticeText"></span><b id="noticeAction"></b></button><button type="button" id="noticeClose" aria-label="Hide">×</button></div>
 <div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
 <div class="layout"><div class="lw-now"><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="map"></div><div class="stats" id="routeFacts"><span id="distance">Calculating route…</span><span id="duration"></span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a><button type="button" class="link" id="recordingNow" onclick="if(onWalkScreen())showPlan(true);walkRecorder.open=true;walkRecorder.scrollIntoView({behavior:'smooth',block:'center'})">● Recording your walk</button></div>
@@ -512,7 +519,7 @@ function setWhen(date,start,note=''){
   else setMeta({date,startTime:start});
   setMeta({started:undefined});
   if(date!==was)dayStops().forEach(s=>{if(s.markedAt&&dayKey(new Date(s.markedAt))>=date)return;if(s.visited||s.skip){s.visited=false;s.skip='';s.markedAt='';s.actualArrivalAt='';s.actualDepartureAt=''}s.lateOff='';s.lateAccepted=null});
-  useTimes(planTimes(start));
+  const plan=planTimes(start);if(!plan.over)useTimes(plan); // past midnight the written times stay, the live ones count anyway
  },(date?dayWords(date)+', from ':'From ')+start,note||'All times are worked out again. Set times stay.');
  lateDone.days=plan0;whenForm=null;showWhen();
 }
@@ -1748,14 +1755,21 @@ function stopMenu(s,i){
 // ---- On the way ----
 let planOpen=false; // the map and the tools were opened during a walk
 function walkStarted(){const start=savedMeta().started;return !!start&&Date.now()-start.at<18*3600000&&dayKey(new Date(start.at))>=(routeMeta().date||'')&&(start.day||0)===(hasDays()?dayView:0)}
-function walkOn(){return !manyDays()&&dayStops().length>0&&(walkBegun()||walkStarted())}
+function walkEnded(){const end=savedMeta().ended;return !!end&&Date.now()-end.at<18*3600000&&(end.day||0)===(hasDays()?dayView:0)&&end.date===(routeMeta().date||'')}
+function walkOn(){return !manyDays()&&dayStops().length>0&&!walkEnded()&&(walkBegun()||walkStarted())}
+// The marks stay, so the walk can be started again where it was left.
+function endWalk(){
+ const {started,...rest}=savedMeta();localStorage.setItem('lw-route-meta',JSON.stringify({...rest,ended:{at:Date.now(),day:hasDays()?dayView:0,date:routeMeta().date||''}}));
+ planOpen=false;peek=null;openStop=null;closeSheet();window.lwShowScreen?.('route');render();window.scrollTo(0,0);routeActionMessage('The walk is over. Your marks stay. “Start the walk” goes on from here.');
+}
 function onWalkScreen(){return walkOn()&&!planOpen}
 function startWalk(){
  const next=stops.find(isAhead);if(!next)return;
  if(manyDays())showDay(next.day);
  // Started on another day than planned: the plan moves to today and is counted from now.
- const planned=routeMeta().date||'',today=dayKey();if(planned&&planned!==today&&!walkBegun()){if(planned>today&&!confirm('This walk is planned for '+dayWords(planned,true).replace(/^T/,'t')+'. Start it now?'))return;const now=timeText(Math.ceil(Date.now()/(5*MIN))*5*MIN);if(clockMs(now)>=Date.now()-MIN&&!planTimes(now).over)setWhen(today,now,'Times are counted from now.')}
- localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),started:{at:Date.now(),day:hasDays()?dayView:0}}));
+ const planned=routeMeta().date||'',today=dayKey();if(planned&&planned!==today&&!walkBegun()){if(planned>today&&!confirm('This walk is planned for '+dayWords(planned,true).replace(/^T/,'t')+'. Start it now?'))return;// Late in the evening too: a walk that would end after midnight is still started.
+  let now=timeText(Math.ceil(Date.now()/(5*MIN))*5*MIN);if(clockMs(now)<Date.now()-MIN)now='23:55';setWhen(today,now,planTimes(now).over?'It would end after midnight, so some stops may not fit.':'Times are counted from now.')}
+ localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),ended:undefined,started:{at:Date.now(),day:hasDays()?dayView:0}}));
  planOpen=false;openStop=null;render();void startPassedWatch();window.scrollTo(0,0);
 }
 function showPlan(open){planOpen=open;openStop=null;editForm=null;render();window.lwTripBar?.();window.scrollTo(0,0)}
@@ -1866,6 +1880,29 @@ function walkMap(){
  else{map.setView([to.lat,to.lon],16,{animate:false});map.panBy([0,Math.round(box.offsetHeight/2-clockRow-free/2-(free>220?14:4))],{animate:false})}
 }
 function walkPin(s,text){const now=(peek||stops.find(isAhead))===s;return L.divIcon({className:'walk-pin'+(now?' now':''),html:String(text),iconSize:now?[36,36]:[26,26]})}
+// ---- The whole day ----
+// A look at the day without leaving the walk: a tap shows a stop on the sign. Planning is one step further.
+function openDay(){
+ planB={changed:true};lateDone=null;showLate();const live=liveTimes(),next=stops.find(isAhead),day=dayInfo(),list=dayStops(),left=activeStopsNow().filter(s=>!baseKind(s)).length;
+ const card=planBox(day?dayName(day):'The whole day',[left?left===1?'1 stop left.':left+' stops left.':'No stops left.',paceText()].filter(Boolean).join(' ')),rows=document.createElement('div');rows.className='day-rows';let n=0;
+ list.forEach(s=>{
+  const i=stops.indexOf(s),kind=baseKind(s),number=kind?{car:'P',station:'T',hotel:'H'}[kind]:++n,ahead=isAhead(s),row=document.createElement(ahead?'button':'div'),put=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;row.append(e);return e};
+  row.className='day-row'+(ahead?s===next?' now':'':' off');const eta=live?.get(s),plan=clock(s.arrivalTime);
+  put('span','day-dot',s.visited?'✓':s.skip?'–':number);put('b','day-time',!ahead?'':hasSetTime(s)?plan:Number.isFinite(eta)?'~'+about(eta):plan);const name=put('span','day-name',s.name);
+  const note=!ahead?s.visited?'Done':s.skip==='unsure'?'Did you visit this?':'Left out':[s===next?isHere(s)&&!kind?'We are here':'Next':'',hasSetTime(s)?'Be there by then':''].filter(Boolean).join('. '),shut=ahead?shutText(s,live):'';
+  if(note){const small=document.createElement('small');small.textContent=note;name.append(small)}if(shut){const small=document.createElement('small');small.className='bad';small.textContent=shut;name.append(small)}
+  if(ahead)row.onclick=()=>changedOver(()=>{peek=s===next?null:s;showProgress();refreshTimes();window.scrollTo(0,0)});
+  else if(!s.visited){const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back';back.setAttribute('aria-label','Put '+s.name+' back');back.onclick=()=>{changedOver(()=>putBack(i));openDay()};row.append(back)}
+  if(ahead)row.type='button';rows.append(row);
+ });
+ card.append(rows);const foot=document.createElement('div');foot.className='day-foot';
+ [[canPlan()?'Change the plan':'Open the full plan',()=>changedOver(()=>showPlan(true))],['End the walk',()=>changedOver(endWalk)]].forEach(([text,click])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;foot.append(b)});card.append(foot);openSheet();
+}
+// While something else is open the walk waits in one line above the tabs.
+function showWalkBar(){
+ const bar=document.getElementById('walkBar'),on=walkOn();bar.hidden=!on;if(!on)return;const next=stops.find(isAhead),text='Next: '+(next?next.name:'the way back');document.getElementById('walkBarNext').textContent=text;
+}
+function backToWalkNow(){window.lwShowScreen?.('route');showPlan(false)}
 // ---- Plans changed ----
 // One question, then one ready change. Set times are never moved.
 function openChanged(){planB={changed:true};lateDone=null;showLate();changedWhy();openSheet()}
@@ -1913,14 +1950,14 @@ function showProgress(){
  const places=shown.filter(s=>!baseKind(s)),done=places.filter(s=>s.visited).length,remaining=activeStopsNow().length,skipped=shown.filter(s=>!s.visited&&s.skip==='skipped').length,unsure=unsureStops().length,nextIndex=stops.findIndex(isAhead),next=remaining?stops[nextIndex]:null;
  const ends=dayEnds(),back=!remaining&&shown.length?ends.find(e=>lastMark()?.stop!==e)||(!ends.length&&finishNow()==='loop'&&shown.length>1?pointOf('startAt')||walkStart():null):null,later=back&&ends[ends.indexOf(back)+1],over=unsure||skipped?'No stops left on this walk.':'All stops visited. Great walk!';
  if(transport&&transport.stop!==next)transport=null;
- if(walkOn()&&planOpen){const button=make('button','','Back to the walk');button.id='backToWalk';button.style.width='100%';button.onclick=()=>showPlan(false);progress.append(button);return}
+ showWalkBar();if(walkOn()&&planOpen)return;
  const setTime=make('div','stop-time');setTime.id='setTimeLine';setTime.style.display='none';
  const way=(text,to)=>{const a=externalLink(make('a','button',text),directionsUrl([to],to===next&&baseKind(to)==='car'?'driving':to===next&&(rideAhead(to)||baseKind(to)==='station')||tooFar(to)?'transit':'walking'));a.id='navigateNext';return a};
  document.body.classList.toggle('at-place',plain&&!peek&&isHere(next)&&!baseKind(next));document.body.classList.toggle('no-map',plain&&!next&&!back);
  if(plain){
   const day=dayInfo(),ahead=activeStopsNow(),here=isHere(next)&&!baseKind(next),card=make('div','kid-next'),two=(...list)=>{const box=make('div','walk-two');box.append(...list.filter(Boolean));return box};
   const act=(text,click,cls='')=>{const b=make('button',cls,text);b.onclick=click;return b},row=make('div','walk-links'),link=(text,click)=>row.append(act(text,click,'link'));
-  const whole=act('Whole day',()=>showPlan(true),'walk-whole');whole.id='openPlan';
+  const whole=act('Whole day',openDay,'walk-whole');whole.id='openPlan';
   const sign=(over,name,...lines)=>{const big=make('strong','',name);big.style.setProperty('--name',name.length>34?'25px':name.length>22?'30px':'38px');card.append(...(over?[make('div','',over)]:[]),big,...lines.filter(Boolean))};
   const main=a=>{a.classList.add('main');return a};
   if(peek&&(!ahead.includes(peek)||peek===next))peek=null;
@@ -2250,7 +2287,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=85;
+const APP_VERSION=86;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2512,7 +2549,7 @@ function changeWithUndo(change,title,note){
 function undoLate(){
  const {before,meta,mode,days:lateDays}=lateDone;lateDone=null;how=null;
  if(lateDays){dayPlan=JSON.parse(lateDays);if(dayPlan.length)localStorage.setItem('lw-days',lateDays)}
- if(meta){setMeta(Object.fromEntries(['how','startAt','endAt','finish','noBase','sleep','date','startTime','started'].map(k=>[k,meta[k]])));finishMode=mode;localStorage.setItem('lw-finish-mode',mode);}
+ if(meta){setMeta(Object.fromEntries(['how','startAt','endAt','finish','noBase','sleep','date','startTime','started','ended'].map(k=>[k,meta[k]])));finishMode=mode;localStorage.setItem('lw-finish-mode',mode);}
  before.forEach(({s,copy})=>{Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,copy)});
  stops=before.map(x=>x.s);save();routeActionMessage('Your route is back as it was.');
 }
