@@ -91,7 +91,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .trip-plan{display:grid;gap:10px}.trip-plan>.note:empty,.fit>.note:empty{display:none}.plan-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.plan-days button{flex:none;min-width:74px;min-height:52px;padding:6px 12px}.plan-days small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}.plan-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-list{display:grid}.plan-row{display:grid;grid-template-columns:50px 1fr;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:11px 2px;font-size:16px;font-weight:400;width:100%;min-height:48px;align-items:start}.plan-row time{color:#5c6761;font-variant-numeric:tabular-nums}.plan-row strong{display:block;font-weight:600;overflow-wrap:anywhere}.plan-row small{display:block;color:#5c6761;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}.plan-row.skip strong,.plan-row.skip time{color:#7a827d}.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c;padding-left:12px}.plan-row.new{background:#e4f0ea;border-radius:10px;border-bottom:0;padding:9px;margin:3px -9px;width:auto}.plan-more{padding:10px 2px 12px 58px;display:grid;gap:6px;justify-items:start;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.plan-more .link{padding-left:0}.wish-in{font-size:14px;font-weight:600;color:var(--accent);margin-top:8px}
 .own-time{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.own-time input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;background:#fff}
-#whenCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;line-height:1.35}#whenCard[hidden],.member #whenCard{display:none}.when-words{flex:1 1 180px;min-width:0}#whenCard .note{margin:2px 0 0;font-size:14px}.when-fill{width:100%}.when-form{display:grid;gap:11px;width:100%}.when-days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.when-days button{min-height:46px;padding:6px;font-size:14px}.when-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.when-form>input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:#fff;width:100%;box-sizing:border-box}.when-form .own-time span{white-space:nowrap}.when-notes{margin:0;padding-left:20px;font-size:15px;color:#8a3a1c;line-height:1.45}.stop-closed{color:#a33a1c;font-size:14px;font-weight:600;margin-top:2px}.stop-closed:empty{display:none}
+#whenCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;line-height:1.35}#whenCard[hidden],.member #whenCard{display:none}.when-words{flex:1 1 180px;min-width:0}.when-hours{width:100%;display:grid;gap:5px}.when-warn{color:#a33a1c;font-size:15px}#whenCard .note{margin:2px 0 0;font-size:14px}.when-fill{width:100%}.when-form{display:grid;gap:11px;width:100%}.when-days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.when-days button{min-height:46px;padding:6px;font-size:14px}.when-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.when-form>input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:#fff;width:100%;box-sizing:border-box}.when-form .own-time span{white-space:nowrap}.when-notes{margin:0;padding-left:20px;font-size:15px;color:#8a3a1c;line-height:1.45}.stop-closed{color:#a33a1c;font-size:14px;font-weight:600;margin-top:2px}.stop-closed:empty{display:none}
 #tripBar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#tripBar[hidden],.simple #tripBar{display:none}
 /* wishes of a trip */
 .wishes{display:grid;gap:9px}.wishes .how-field{margin:0}.wish{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}#suggestionList .wish{margin:8px 0}.wish strong{display:block;font-size:16px;overflow-wrap:anywhere}.wish small{display:block;font-size:13.5px;color:#5c6761;margin-top:2px}.wish-answers{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:7px;margin-top:10px}.wish-answers button{min-height:46px;padding:6px;font-size:14px}.wish-answers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.wish-votes{font-size:14px;line-height:1.5;color:#46524b;margin-top:9px;overflow-wrap:anywhere}.wish>.link{padding-left:0;margin-bottom:-10px}
@@ -101,7 +101,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
 a.link{display:inline-flex;align-items:center;text-decoration:none}
-a.button{display:block;border-radius:12px;padding:13px 14px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;text-align:center;text-decoration:none}
+a.button{display:block;border-radius:12px;padding:13px 14px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;text-align:center;text-decoration:none}a.button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
 #passedCard:empty{display:none}
 #passedCard .planner{border-color:var(--accent);margin:0 0 12px}
 .passed-row{padding:10px 0;border-top:1px solid var(--line)}
@@ -449,7 +449,13 @@ function setWhen(date,start,note=''){
 }
 // ---- Opening hours as people write them: only a clear text gives an answer, anything else gives none ----
 const WEEK=['sun','mon','tue','wed','thu','fri','sat'],DAY_WORD='(sun|mon|tue|wed|thu|fri|sat)[a-z]*';
+// Hours checked for one day stand first: "28 Dec 2026: closed (bank holiday) · Usually: ...". They count for that day only.
+const dayLabel=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).replace('Sept','Sep');
+function datedHours(text){const m=String(text||'').match(/^(\d{1,2} [A-Z][a-z]{2} \d{4}): (.*?)(?: · Usually: ([\s\S]*))?$/);return m?{day:m[1],text:m[2],usual:m[3]||'',why:m[2].match(/^closed \((.+)\)$/)?.[1]||''}:null}
+const checkedFor=(s,date)=>{const d=date&&datedHours(s.openingHours);return d&&d.day===dayLabel(date)?d:null};
 function openHours(text,date){
+ const dated=datedHours(text);
+ if(dated){if(!date||dated.day!==dayLabel(date)||dated.text==='not confirmed')return openHours(dated.usual,date);return /^closed/.test(dated.text)?{closed:true,named:false,why:dated.why}:openHours(dated.text,'')}
  const t=String(text||'').toLowerCase().replace(/[–—−]/g,'-').replace(/(\d|m|day)\s+(to|until|till)\s+/g,'$1-').replace(/\s+/g,' ');if(!t||/varies|vary|unclear|unknown/.test(t))return null;
  const today=date?new Date(date+'T12:00:00').getDay():null,mins=(h,m,half)=>{let x=Number(h);if(half==='pm'&&x<12)x+=12;if(half==='am'&&x===12)x=0;return x*60+Number(m||0)};let last=null;
  const parts=[];for(const c of t.split(/[;\n|·]|,(?=\s*(?:sun|mon|tue|wed|thu|fri|sat|closed|last))|\.(?=\s|$)/)){
@@ -464,11 +470,69 @@ function openHours(text,date){
 }
 // What is wrong with coming at this time, in a few words, or nothing.
 function hoursTrouble(s,ms,date){
- const h=openHours(s.openingHours,date);if(!h||!Number.isFinite(ms))return '';if(h.closed)return h.named?'Closed on '+new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'})+'s':'Closed on this day';
+ const h=openHours(s.openingHours,date);if(!h)return '';if(h.closed)return h.why?'Closed on this day: '+h.why:h.named?'Closed on '+new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'})+'s':'Closed on this day';if(!Number.isFinite(ms))return '';
  const d=new Date(ms),at=d.getHours()*60+d.getMinutes(),hm=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(h.close>=1440&&at+1440<h.close||h.open===0&&h.close===1440)return '';
  if(at<h.open-5)return 'Opens at '+hm(h.open);if(at>=h.close)return 'Closed by then: it closes at '+hm(h.close);if(h.last!==null&&at>h.last)return 'Last entry is at '+hm(h.last);return at+Math.min(stayMinutes(s),180)>h.close+10?'Closes at '+hm(h.close):'';
 }
+// Bank holidays of England and Wales, worked out, for walks in that area only.
+function holidayText(date,list){
+ if(!date||!list.length||!list.every(s=>{const a=Number(s.lat),o=Number(s.lon);return a>49.9&&a<55&&o>-5.8&&o<(a<51.1?1.45:1.8)}))return '';
+ const y=Number(date.slice(0,4)),md=date.slice(5),iso=(m,d)=>new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10),wd=x=>new Date(x+'T12:00:00Z').getUTCDay();
+ if(md==='12-25')return 'It is Christmas Day. Most places are closed.';
+ const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114,easter=iso(Math.floor(n/31),n%31+1);
+ const first=mo=>{let d=1;while(wd(iso(mo,d))!==1)d++;return iso(mo,d)},lastMon=mo=>{let d=31;while(wd(iso(mo,d))!==1)d--;return iso(mo,d)},days=[addDays(easter,-2),addDays(easter,1),first(5),lastMon(5),lastMon(8),iso(1,1),iso(12,25),iso(12,26)];
+ [iso(1,1),iso(12,25),iso(12,26)].forEach(d=>{if(wd(d)%6)return;let x=d;while(!(wd(x)%6)||days.includes(x))x=addDays(x,1);days.push(x)});
+ return days.includes(date)?'It is a bank holiday. Some places may be closed or close earlier.':date===easter?'It is Easter Sunday. Some places may be closed.':md==='12-24'||md==='12-31'?'Many places close earlier on this day.':'';
+}
+// ---- What may be closed on the day of the walk: asked in ChatGPT for all stops at once, with holidays and one-off closures ----
+let hoursSaid='',hoursByHand=false;
+const hoursKey=s=>[s.name,Number(s.lat).toFixed(4),Number(s.lon).toFixed(4)].join('|'),readCheck=()=>{try{return JSON.parse(localStorage.getItem('lw-hours')||'null')}catch(e){return null}},writeCheck=x=>{if(x)localStorage.setItem('lw-hours',JSON.stringify(x));else{localStorage.removeItem('lw-hours');hoursByHand=false}};
+function hoursPrompt(list,date){return `Check which of these places are open on ${new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${savedMeta().city?' in '+savedMeta().city:''}. Today is ${dayKey()}. Do not ask me questions.
+
+${list.map((s,i)=>(i+1)+'. '+JSON.stringify({name:s.name,lat:Number(Number(s.lat).toFixed(4)),lon:Number(Number(s.lon).toFixed(4)),weArrive:clock(s.arrivalTime)||undefined})).join('\n')}
+
+Search the web, the official site of each place first. Look at the hours for exactly this date: public holidays, season, repairs, private events, matches and other one-off closures. Never guess: if you cannot confirm it, use "unknown".
+
+Reply with ONE JSON code block and nothing else: no introduction, no explanation, no links outside the block, no citations.
+
+{"hours":[{"stop":1,"state":"open","open":"10:00","close":"17:00","lastEntry":"16:30","why":"","source":"https://..."},{"stop":2,"state":"closed","why":"bank holiday"},{"stop":3,"state":"always"},{"stop":4,"state":"unknown"}]}
+
+One entry for every place, by its number. "always" is for streets, parks and views that are never shut. "why" is only for closed, in at most six words. "lastEntry" only if there is one.`}
+function takeHours(text){
+ const check=readCheck();if(!check)return;const list=activeStopsNow();let data=null;
+ for(let i=text.indexOf('{');i>=0&&!data;i=text.indexOf('{',i+1)){for(let j=text.lastIndexOf('}');j>i;j=text.lastIndexOf('}',j-1)){try{const x=JSON.parse(text.slice(i,j+1).replace(/[\u201c\u201d]/g,'"').replace(/,\s*([}\]])/g,'$1'));if(Array.isArray(x.hours)){data=x;break}}catch(e){}if(text.length>60000)break}if(i>400)break}
+ const say=t=>{hoursSaid=t;showWhen()};
+ if(/One entry for every place, by its number/.test(text))return say('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
+ if(!data)return say('This answer has no opening hours in it. Copy the question again and send it to ChatGPT.');
+ const found=[];data.hours.forEach(h=>{
+  const s=list.find(x=>hoursKey(x)===check.keys?.[Number(h?.stop)-1]);if(!s)return;const open=clock(h.open),close=clock(h.close),last=clock(h.lastEntry),why=plain(h.why).replace(/[()·\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+  const words=h.state==='closed'?'closed'+(why?' ('+why+')':''):h.state==='always'?'open all day':h.state==='open'&&open&&close?open+'–'+close+(last?' (last entry '+last+')':''):'not confirmed';found.push([s,words,/^https:\/\/[^\s"<>]+$/.test(h.source||'')?String(h.source).slice(0,400):'']);
+ });
+ if(!found.length)return say('This answer is about other places. Copy the question again and send it to ChatGPT.');
+ writeCheck(null);hoursSaid='';
+ changeWithUndo(()=>found.forEach(([s,words,source])=>{const usual=datedHours(s.openingHours)?.usual??s.openingHours??'';s.openingHours=dayLabel(check.date)+': '+words+(usual?' · Usually: '+usual:'');if(source)s.hoursSource=source}),'Opening hours are checked for '+dayWords(check.date).replace(/^[TY]/,x=>x.toLowerCase()),'See the marks under the stops.');
+}
+function showHours(root,list,date,make){
+ const holiday=holidayText(date,list),trouble=list.map(s=>[s,hoursTrouble(s,clockMs(s.arrivalTime),date)]).filter(x=>x[1]),left=list.filter(s=>!checkedFor(s,date)),unsure=list.filter(s=>checkedFor(s,date)?.text==='not confirmed'),notes=make('div','when-hours');
+ let check=readCheck();if(check&&check.date!==date){writeCheck(null);check=null;hoursSaid=''}
+ if(holiday&&left.length)notes.append(make('div','when-warn',holiday));
+ trouble.slice(0,4).forEach(([s,why])=>notes.append(make('div','when-warn',s.name+': '+why.replace(/^[COL]/,x=>x.toLowerCase())+'.')));if(trouble.length>4)notes.append(make('div','when-warn','And '+(trouble.length-4)+' more in the list.'));
+ if(unsure.length)notes.append(make('div','note','Could not be confirmed: '+names(unsure)+'. Look at the site or call.'));
+ if(!left.length&&!trouble.length&&!unsure.length)notes.append(make('div','note','Everything is open when you get there.'));if(notes.childNodes.length)root.append(notes);
+ if(!check){const go=make('button',left.length?'secondary when-fill':'link',left.length?'Check what may be closed':'Check opening hours again');go.id='checkHours';go.onclick=()=>{hoursSaid='';writeCheck({date});showWhen()};root.append(go);return}
+ const box=make('div','fit when-fill'),ask=make('a','button'+(check.copied?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',check.copied?'':'secondary','2. Paste the answer'),said=make('div','note',hoursSaid),cancel=make('button','link','Cancel');box.style.margin='0';said.setAttribute('role','status');externalLink(ask,'https://chatgpt.com/');
+ ask.onclick=e=>{const text=hoursPrompt(list,date);writeCheck({date,keys:list.map(hoursKey),copied:true});if(copyNow(text)){hoursSaid='The question is copied. Paste it in ChatGPT and send it.';setTimeout(showWhen,300);return}e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{hoursSaid='The question is copied. Open ChatGPT and paste it.';showWhen()}).catch(()=>{hoursSaid='Could not copy the question. Tap the button again.';showWhen()})};
+ paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){hoursByHand=true;hoursSaid='Paste the answer into the field.';showWhen();return}if(!text.trim()){hoursSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showWhen();return}takeHours(text)};
+ cancel.onclick=()=>{hoursSaid='';writeCheck(null);showWhen()};
+ box.append(make('b','','What is open '+(dayWords(date)==='Today'||dayWords(date)==='Tomorrow'?dayWords(date).toLowerCase():'on '+dayWords(date))+'?'),make('div','note','ChatGPT looks at all '+list.length+' stops, with holidays and one-off closures. Your plan stays as it is.'),ask,paste);
+ if(hoursByHand){const field=make('textarea'),use=make('button','','Use this answer');field.id='hoursText';field.rows=4;field.placeholder='Paste the answer here';field.setAttribute('aria-label','Answer from ChatGPT');use.onclick=()=>takeHours(field.value);box.append(field,use)}
+ box.append(said,cancel);root.append(box);
+}
 function showWhen(){
+ // What is being typed or pasted by hand is not thrown away by a redraw.
+ const typed=document.getElementById('hoursText')?.value||'';drawWhen();const field=document.getElementById('hoursText');if(field&&typed)field.value=typed;
+}
+function drawWhen(){
  const root=document.getElementById('whenCard'),list=activeStopsNow().filter(s=>!baseKind(s)),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},focused=document.activeElement?.id;
  root.innerHTML='';root.hidden=onWalkScreen()||walkBegun()||manyDays()||!list.length&&!oldMarks().length||!canPlan();if(root.hidden){whenForm=null;return}
  const meta=routeMeta(),date=meta.date||'',start=startOfDay(),timed=list.filter(s=>clock(s.arrivalTime)),empty=timed.length&&timed.length<list.length?list.length-timed.length:0;
@@ -479,6 +543,7 @@ function showWhen(){
   root.append(words,change);
   if(empty&&date&&!past){const fill=make('button','secondary when-fill','Work out the times');fill.onclick=()=>setWhen(date,start);root.append(fill)}
   if(!past&&date===dayKey()&&oldMarks().length){const clear=make('button','secondary when-fill','Take off the old marks');clear.onclick=()=>changeWithUndo(()=>oldMarks().forEach(s=>{s.visited=false;s.skip='';s.markedAt='';s.actualArrivalAt='';s.actualDepartureAt=''}),'The walk starts from the beginning',finishText());root.append(clear)}
+  if(date&&!past&&list.length)showHours(root,list,date,make);
   return;
  }
  const f=whenForm,today=dayKey(),pick=make('div','when-days'),plan=clock(f.start)?planTimes(f.start):null,box=make('div','when-form');
@@ -489,7 +554,8 @@ function showWhen(){
  const notes=[];if(plan&&f.date){
   plan.rows.filter(x=>x.late).forEach(x=>notes.push('You would get to '+x.s.name+' at about '+timeText(x.time)+', but you must be there by '+clock(x.s.arrivalTime)+'.'));
   plan.rows.forEach(x=>{const why=hoursTrouble(x.s,x.time,f.date);if(why)notes.push(x.s.name+' at '+timeText(x.time)+': '+why.replace(/^C/,'c').replace(/^O/,'o').replace(/^L/,'l')+'.')});
-  if(date&&f.date!==date&&list.some(s=>s.openingHours))notes.push('The opening hours were found for '+dayWords(date,true).replace(/^[TY]/,x=>x.toLowerCase())+'. Check them for the new day.');
+  const holiday=holidayText(f.date,list);if(holiday)notes.push(holiday);
+  if(date&&f.date!==date&&list.some(s=>s.openingHours&&!checkedFor(s,f.date)))notes.push('The opening hours were found for '+dayWords(date,true).replace(/^[TY]/,x=>x.toLowerCase())+'. Check them for the new day.');
  }
  const ok=make('button','','Work out the times');ok.disabled=!plan||!f.date||f.date<today||plan.over;ok.onclick=()=>setWhen(f.date,f.start);
  box.append(make('div','note',!plan?'Choose a start time.':plan.over?'Too late to start: the last stop would be after midnight.':'First stop at about '+timeText((plan.rows.find(x=>!baseKind(x.s))||plan.rows[0])?.time)+', finish about '+about(plan.end)+'.'));
@@ -1389,7 +1455,7 @@ function stopMenu(s,i){
  if(editForm?.stop===s)return [stopForm(s)];
  const parts=[],about=[stayText(s.visitMinutes)&&'Plan about '+stayText(s.visitMinutes)+' here.',s.notes].filter(Boolean).join(' ');
  if(about){const text=document.createElement('div');text.className='stop-about';text.textContent=about;parts.push(text);}
- if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;parts.push(hours);}
+ if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
  add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
