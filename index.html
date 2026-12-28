@@ -94,7 +94,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .trip-plan{display:grid;gap:10px}.trip-plan>.note:empty,.fit>.note:empty{display:none}.plan-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.plan-days button{flex:none;min-width:74px;min-height:52px;padding:6px 12px}.plan-days small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}.plan-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-list{display:grid}.plan-row{display:grid;grid-template-columns:50px 1fr;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:11px 2px;font-size:16px;font-weight:400;width:100%;min-height:48px;align-items:start}.plan-row time{color:#5c6761;font-variant-numeric:tabular-nums}.plan-row strong{display:block;font-weight:600;overflow-wrap:anywhere}.plan-row small{display:block;color:#5c6761;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}.plan-row.skip strong,.plan-row.skip time{color:#7a827d}.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c;padding-left:12px}.plan-row.new{background:#e4f0ea;border-radius:10px;border-bottom:0;padding:9px;margin:3px -9px;width:auto}.plan-more{padding:10px 2px 12px 58px;display:grid;gap:6px;justify-items:start;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.plan-more .link{padding-left:0}.wish-in{font-size:14px;font-weight:600;color:var(--accent);margin-top:8px}
 .own-time{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.own-time input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;background:#fff}
-.chat-help{border-top:1px solid var(--line);margin-top:4px}.chat-help summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:15px;cursor:pointer;list-style:none}.chat-help summary::-webkit-details-marker{display:none}.chat-help summary:after{content:'›';font-size:22px;color:var(--muted);transform:rotate(90deg)}.chat-help[open] summary:after{transform:rotate(-90deg)}.chat-help ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat-help li{display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:center;font-size:14.5px;line-height:1.38}.chat-help li b{display:block;font-size:16px;margin-bottom:2px}.chat-help svg{width:122px;display:block}.chat-help .note{margin:10px 0 4px;font-size:13px}.planner #plannerStatus:empty{display:none}
+.chat-help{border-top:1px solid var(--line);margin-top:4px}.chat-help summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:15px;cursor:pointer;list-style:none}.chat-help summary::-webkit-details-marker{display:none}.chat-help summary:after{content:'›';font-size:22px;color:var(--muted);transform:rotate(90deg)}.chat-help[open] summary:after{transform:rotate(-90deg)}.chat-help ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat-help li{display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:center;font-size:14.5px;line-height:1.38}.chat-help li b{display:block;font-size:16px;margin-bottom:2px}.chat-help svg{width:122px;display:block}.chat-help[open]{padding-bottom:8px}.planner #plannerStatus:empty{display:none}
 #whenCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;line-height:1.35}#whenCard[hidden],.member #whenCard{display:none}.when-words{flex:1 1 180px;min-width:0}.when-hours{width:100%;display:grid;gap:5px}.when-warn{color:#a33a1c;font-size:15px}#whenCard .note{margin:2px 0 0;font-size:14px}.when-fill{width:100%}.when-form{display:grid;gap:11px;width:100%}.when-days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.when-days button{min-height:46px;padding:6px;font-size:14px}.when-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.when-form>input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:#fff;width:100%;box-sizing:border-box}.when-form .own-time span{white-space:nowrap}.when-notes{margin:0;padding-left:20px;font-size:15px;color:#8a3a1c;line-height:1.45}.stop-closed{color:#a33a1c;font-size:14px;font-weight:600;margin-top:2px}.stop-closed:empty{display:none}
 #tripBar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#tripBar[hidden],.simple #tripBar{display:none}
 /* wishes of a trip */
@@ -250,7 +250,7 @@ button.route-card-delete:disabled{opacity:.5}
 <div class="planner" id="cloudPanel">
  <div id="familySetup" style="display:none;margin-top:12px">
   <label for="familyName"><b>Name your family</b></label>
-  <input id="familyName" value="Our Family" placeholder="e.g. Karpenko Family">
+  <input id="familyName" value="Our Family" placeholder="e.g. The Walkers">
   <button id="createFamily" onclick="lwCreateFamily()" style="width:100%">Create family</button>
  </div>
  <div id="cloudActions" style="display:none;margin-top:12px">
@@ -1029,7 +1029,7 @@ function chatHelp(){
  title.onclick=()=>{chatHelpOpen=!box.open};
  [['Paste and send','Button 1 has copied the question. Hold your finger on the message field, tap Paste, then the arrow.'],['Copy the answer','Wait until it stops writing, a minute or two. It looks like code, and that is right. Tap the copy sign under it, or hold the answer and choose Copy.'],['Come back here','Tap “2. Paste the answer”. If the phone asks, tap Paste.']].forEach(([head,text],i)=>{
   const row=document.createElement('li'),words=document.createElement('div'),b=document.createElement('b');row.innerHTML=HELP_PICTURES[i];b.textContent=head;words.append(b,document.createTextNode(text));row.append(words);list.append(row)});
- const note=document.createElement('div');note.className='note';note.textContent='These are drawings. ChatGPT may look a little different on your phone.';box.append(title,list,note);return box;
+ box.append(title,list);return box;
 }
 // The next step is the green one, also when the phone has closed the app in between.
 function showAskSteps(){
@@ -1243,7 +1243,7 @@ function guideLink(url){try{const u=new URL(String(url||'').replace(/^\[[^\]]*\]
 // Whatever comes in, from ChatGPT or from the family's copy, gets the same plain shape.
 function shapeGuide(data,name){
  const line=x=>({text:plain(x?.text??x).slice(0,400),source:guideLink(x?.source)?.href||''}),lines=list=>(Array.isArray(list)?list:[]).map(line).filter(x=>x.text).slice(0,8),day=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d:dayKey();
- return {id:String(data.id||'').slice(0,20),at:Number(data.at)||0,made:day(data.made),visit:day(data.visit),place:plain(data.place).slice(0,160)||name,today:lines(data.today),closed:lines(data.closed),
+ return {id:String(data.id||'').slice(0,20),...(data.from?{from:plain(data.from).slice(0,60)}:{}),at:Number(data.at)||0,made:day(data.made),visit:day(data.visit),place:plain(data.place).slice(0,160)||name,today:lines(data.today),closed:lines(data.closed),
   rooms:(Array.isArray(data.rooms)?data.rooms:[]).slice(0,20).map(r=>({room:plain(r?.room).slice(0,120),floor:plain(r?.floor).slice(0,60),items:(Array.isArray(r?.items)?r.items:[]).slice(0,12).map(i=>({name:plain(i?.name).slice(0,160),number:plain(i?.number).slice(0,60),why:plain(i?.why).slice(0,500),kids:plain(i?.kids).slice(0,300),source:guideLink(i?.source)?.href||'',seen:false})).filter(i=>i.name)})).filter(r=>r.items.length),
   practical:(Array.isArray(data.practical)?data.practical:[]).slice(0,8).map(p=>({what:plain(p?.what).slice(0,60),...line(p)})).filter(p=>p.text)};
 }
@@ -1251,7 +1251,7 @@ function readGuide(text,s){
  const data=readJson(text,d=>Array.isArray(d?.rooms)&&d.rooms.some(r=>r?.items?.length));
  if(!data)throw Error(/"rooms"/.test(text)?'The answer is cut off or damaged. Ask ChatGPT to send the whole JSON again.':'There is no guide in this text. In ChatGPT tap Copy on the answer, then come back.');
  if(data.place==='Official name')throw Error('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
- return {...shapeGuide(data,s.name),id:Math.random().toString(36).slice(2,10),at:Date.now(),made:dayKey(),visit:routeMeta().date||dayKey()};
+ return {...shapeGuide({...data,from:''},s.name),id:Math.random().toString(36).slice(2,10),at:Date.now(),made:dayKey(),visit:routeMeta().date||dayKey()};
 }
 // ---- Looking objects up in the catalogue ----
 function catalogueOf(s,guide){
@@ -1318,6 +1318,7 @@ function showGuide(){
  const items=guide.rooms.flatMap(r=>r.items),seen=items.filter(i=>i.seen).length,book=catalogueOf(s,guide),away=items.filter(i=>i.look&&!i.look.on).length;
  const here=onTheWalk()&&walkOn()&&!document.body.classList.contains('simple')?whereNow():null,until=here?.current&&placeKey(here.current)===placeKey(s)?here.free:0;
  root.append(make('div','guide-count',seen+' of '+items.length+' seen'+(until-Date.now()>5*MIN?' · here until about '+about(until):'')));
+ if(guide.from)root.append(make('div','note','Made by “'+guide.from+'”.'));else if(window.lwTripSees?.(placeKey(s)))root.append(make('div','note','All crews of the trip see this guide.'));
  if(guideBusy)root.append(make('div','note','Asking the '+(book?.name||'museum')+' catalogue what is on display…'));
  else if(book&&!guide.checked)root.append(make('div','note','The '+book.name+' catalogue did not answer, so rooms are not confirmed.'));
  else if(away)root.append(make('div','guide-warn',away===1?'1 thing may not be on display now. It is marked below.':away+' things may not be on display now. They are marked below.'));
@@ -1339,7 +1340,7 @@ function showGuide(){
  });
  block('Good to know',guide.practical);
  root.append(make('div','note','ChatGPT wrote this on '+new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'. It can be wrong. Rooms, events and prices change, so check the links.'+(guide.checked?' Display checked with the '+(book?.name||'museum')+' catalogue '+(new Date(guide.checked).toDateString()===new Date().toDateString()?'today':'on '+new Date(guide.checked).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'')));
- const again=make('button','link','Make a new guide');again.type='button';again.onclick=()=>{guideAgain=true;showGuide();window.scrollTo(0,0)};if(canPlan()&&!document.body.classList.contains('simple')){if(window.lwUnsavedWalk?.())root.append(make('div','note','Save the walk, and your family will see this guide too.'));root.append(again)}
+ const again=make('button','link',guide.from?'Make our own guide':'Make a new guide');again.type='button';again.onclick=()=>{guideAgain=true;showGuide();window.scrollTo(0,0)};if(canPlan()&&!document.body.classList.contains('simple')){if(window.lwUnsavedWalk?.())root.append(make('div','note','Save the walk, and your family will see this guide too.'));root.append(again)}
 }
 function guideForm(s,make){
  const form=make('div','trip-form'),row=make('div','guide-time'),label=make('label'),time=make('select'),kids=make('label','idea-tick'),tick=make('input'),ask=make('a','button','1. Copy and open ChatGPT'),paste=make('button','','2. Paste the answer'),said=make('div','note',guideSaid),hand=make('div'),field=make('textarea'),use=make('button','','Make the guide');
@@ -2021,7 +2022,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=81;
+const APP_VERSION=82;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3825,7 +3826,7 @@ function openTripPlan(t){
  for(let n=1;n<=days;n++)dayWithAway(t,n).forEach(s=>{if((s.without||[]).includes(mine)||whileAway(t,s))return;const was=done.get(s.id);list.push({name:s.name,address:s.address||s.name,lat:s.lat,lon:s.lon,arrivalTime:s.time||'',visitMinutes:s.minutes||'',openingHours:'',hoursSource:'',notes:s.notes||'',fixed:!!s.fixed,slack:10,day:n,tripStop:s.id,...(s.own?{tripOwn:true}:{}),...(was?{visited:was.visited,skip:was.skip,markedAt:was.markedAt,actualArrivalAt:was.actualArrivalAt,actualDepartureAt:was.actualDepartureAt}:{})})});
  localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',JSON.stringify(stops));window.lwDetachCloudRoute();setDays([]);stops=list;
  const first=n=>list.find(s=>s.day===n)?.arrivalTime||'10:00';if(days>1)setDays(Array.from({length:days},(_,i)=>({n:i+1,date:tripDayDate(t,i+1),startTime:first(i+1)})));
- localStorage.setItem('lw-route-meta',JSON.stringify({title:t.title,city:'',date:tripDayDate(t,1),startTime:first(1),trip:{id:t.id,rev:t.plan.rev,had:list.filter(s=>!s.tripOwn).map(s=>s.tripStop)}}));el('cloudRouteTitle').value=t.title;save();setMeta({trip:{...savedMeta().trip,sign:tripRouteSign()}});window.lwShowScreen('route');showTripBar();
+ localStorage.setItem('lw-route-meta',JSON.stringify({title:t.title,city:'',date:tripDayDate(t,1),startTime:first(1),trip:{id:t.id,rev:t.plan.rev,had:list.filter(s=>!s.tripOwn).map(s=>s.tripStop)}}));el('cloudRouteTitle').value=t.title;save();setMeta({trip:{...savedMeta().trip,sign:tripRouteSign()}});window.lwShowScreen('route');showTripBar();void lwSyncGuides();
 }
 function showTripBar(){
  const bar=el('tripBar'),link=savedMeta().trip,t=link&&trips.find(x=>x.id===link.id);newer=t?.plan&&t.plan.rev>link.rev;bar.innerHTML='';const changed=!!link&&link.sign!==tripRouteSign();bar.hidden=!t?.plan||!newer&&(!changed||onWalkScreen());if(bar.hidden)return; // only news and unsaved changes
@@ -3965,7 +3966,7 @@ async function saveTripRoute(t){
  commonStops(t).filter(s=>!link.had.includes(s.id)).forEach(s=>{const at=list.findIndex(x=>x.day>s.day||x.day===s.day&&s.time&&x.time&&x.time>s.time);at<0?list.push(s):list.splice(at,0,s)});
  if(!await putTripPlan({...t,plan:{...t.plan,rev:link.rev}},list,'')){showTripBar();return}
  const now=trips.find(x=>x.id===t.id),left=[...commonStops(now)];stops.forEach(s=>{if(s.tripOwn)return;const i=left.findIndex(x=>x.name===String(s.name).trim().slice(0,200)&&x.day===(s.day||1));s.tripStop=i<0?undefined:left.splice(i,1)[0].id});
- setMeta({trip:{id:t.id,rev:now.plan.rev,had:stops.filter(s=>!s.tripOwn&&s.tripStop).map(s=>s.tripStop)}});save();setMeta({trip:{...savedMeta().trip,sign:tripRouteSign()}});showTripBar();routeActionMessage('All crews see the new plan now.');
+ setMeta({trip:{id:t.id,rev:now.plan.rev,had:stops.filter(s=>!s.tripOwn&&s.tripStop).map(s=>s.tripStop)}});save();setMeta({trip:{...savedMeta().trip,sign:tripRouteSign()}});showTripBar();routeActionMessage('All crews see the new plan now.');void lwSyncGuides();
 }
 // Children write their wishes in the simple view, for the next trip.
 function kidTrip(){return document.body.classList.contains('simple')?trips.filter(t=>t.wishes&&(!(t.to||t.from)||(t.to||t.from)>=dayKey())).sort((a,b)=>(a.from||'9')<(b.from||'9')?-1:1)[0]||null:null}
@@ -4372,12 +4373,33 @@ async function syncGuides(routeId=cloudRouteId,list=stops){
   if(!mayEdit())return;
   for(const key of new Set(list.map(placeKey))){
    const mine=all[key],theirs=there.get(key);if(!mine?.id||theirs&&theirs.at>=mine.at)continue;
-   const {seen,checked,...rest}=mine,guide={...rest,rooms:mine.rooms.map(r=>({...r,items:r.items.map(({look,seen,...i})=>i)}))};
+   const guide={...bareGuide(mine),...(mine.from?{from:mine.from}:{})};
    const saved=await db.rpc('save_route_guide',{p_route_id:routeId,p_place:key,p_guide:guide});if(saved.error)throw saved.error;
   }
  }catch(e){console.warn('The guide was not shared:',e)}finally{guidesBusy=false}
 }
-window.lwSyncGuides=()=>syncGuides();
+// The common stops of a trip: the first crew that makes a guide makes it for everybody. A guide of our own stays ours.
+let tripSees=new Set(),tripGuidesBusy=false;
+window.lwTripSees=key=>tripSees.has(key);
+function bareGuide(g){const {seen,checked,from,...rest}=g;return {...rest,rooms:g.rooms.map(r=>({...r,items:r.items.map(({look,seen,...i})=>i)}))}}
+async function syncTripGuides(){
+ const id=savedMeta().trip?.id;if(!id||!user||offline||tripGuidesBusy)return;tripGuidesBusy=true;
+ try{
+  const {data,error}=await db.rpc('my_trip_guides',{p_trip:id});if(error||!Array.isArray(data)||savedMeta().trip?.id!==id)return;
+  const all=allGuides(),there=new Map(),ours=new Set(),was=tripSees.size;let fresh=false;
+  data.forEach(row=>{const g=row?.guide&&shapeGuide({...row.guide,from:row.mine?'':row.crew||'Another crew'},String(row.place).split('|')[0]);if(!g?.rooms.length||!g.id)return;there.set(row.place,{at:g.at,mine:!!row.mine});if(row.mine)ours.add(row.place);
+   const mine=all[row.place];if(mine&&(mine.id===g.id||!mine.from&&!row.mine||(mine.at||0)>=g.at))return;all[row.place]=g;fresh=true});
+  if(fresh)localStorage.setItem('lw-guides',JSON.stringify(all));
+  if(!trips.some(t=>t.id===id))await loadTrips();const trip=trips.find(t=>t.id===id);
+  if(trip&&tripCrew(trip)?.speak)for(const s of stops.filter(s=>s.tripStop&&!s.tripOwn)){
+   const key=placeKey(s),mine=all[key],other=there.get(key);if(!mine?.id||mine.from||ours.has(key)&&other.at>=mine.at||other&&!other.mine)continue;
+   const saved=await db.rpc('save_trip_guide',{p_trip:id,p_place:key,p_guide:bareGuide(mine)});if(saved.error)console.warn('The guide was not shared with the trip:',saved.error);else if(saved.data)ours.add(key);
+  }
+  tripSees=ours;
+  if(fresh||ours.size!==was){if(guideStop&&!guideAgain){const y=window.scrollY;showGuide();window.scrollTo(0,y);if(fresh)void checkGuide(guideStop)}else if(!guideStop)render()}
+ }catch(e){console.warn('The guides of the trip were not read:',e)}finally{tripGuidesBusy=false}
+}
+window.lwSyncGuides=async()=>{await syncTripGuides();await syncGuides()};
 window.lwLoadCloud=async()=>{
  const id=el('cloudRouteSelect').value;
  if(!id){status('Select a route from the list.');return}
@@ -4469,7 +4491,7 @@ async function applySession(session){
    if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
    loginStatus('Signed in.');
    if(inviteError)alert(inviteError);
-   await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();if(!document.body.classList.contains('simple')){resumeGuide();void syncGuides()}
+   await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();if(!document.body.classList.contains('simple')){resumeGuide();void lwSyncGuides()}
   }else{
    familyId=null;
    authUI();
