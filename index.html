@@ -78,6 +78,9 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 #sharedScreen{display:none}.shared #sharedScreen{display:block}.shared #appShell,.shared #loginScreen{display:none!important}#sharedScreen header{min-height:0;align-items:center}#sharedScreen main{max-width:600px;margin:0 auto;padding:18px 16px 40px}#sharedMap{height:36vh;min-height:240px;border-radius:18px;margin:14px 0}#sharedMap[hidden]{display:none}.shared-note{font-size:18px;line-height:1.4;margin:10px 0 0;overflow-wrap:anywhere}.shared-pin{background:#1d5c4b;color:#fff;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:0 2px 6px #0005}#sharedPlaces{display:grid;gap:12px}#sharedPlaces>button:not(.link),#sharedPlaces .button{min-height:50px;font-size:16px}#sharedPlaces .addr{display:block;font-weight:400}#sharedPlaces .note:empty{display:none}
 #sharePanel:not([hidden]){display:grid;gap:10px;margin-top:10px}#sharePanel input:not([type=checkbox]),#sharePanel .note{margin:0}#sharePanel strong{font-size:17px}#sharePanel .note:empty{display:none}.share-places .idea-tick{min-height:44px;border-bottom:1px solid var(--line)}
 .lw-tab{position:relative}.tab-badge{position:absolute;top:5px;left:calc(50% + 8px);min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#b3442f;color:#fff;font-size:11.5px;line-height:19px;font-weight:700;text-align:center}.tab-badge[hidden]{display:none}.idea-new{display:inline-block;margin-top:5px;color:#8a3323;font-weight:650;font-size:13px}#boxWalk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.simple .guide-source{display:none}#guideScreen{display:none}.guiding #guideScreen{display:block}.guiding #appShell,.guiding #loginScreen,.guiding #sharedScreen{display:none!important}#guideScreen header{position:sticky;top:0;z-index:5;min-height:0;align-items:center;gap:12px}#guideTitle{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}#guideClose{flex:none;background:#263244;color:#fff;border:1px solid #526071;min-height:44px}#guideBody{max-width:600px;margin:0 auto;padding:16px 16px 50px;font-size:16px;line-height:1.5}
+.guide-time{display:flex;align-items:center;justify-content:space-between;gap:12px}.trip-form .guide-time select{width:auto;min-height:46px;padding:0 12px}.trip-form .idea-tick input{width:22px}.guide-hand:not([hidden]){display:grid;gap:8px}#guideBody .button,#guideBody .trip-form>button{min-height:50px;font-size:16px}.guide-count{font-weight:650;margin:0 0 8px}.guide-warn{background:#fdecd2;color:#6b3d06;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}.guide-block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}.guide-block h3,.guide-room h3{margin:0 0 6px;font-size:17px}.guide-block p{margin:6px 0}.guide-block.today{background:#eaf2ee;border-color:#bfd6cb}
+.guide-room{margin:22px 0 0}.guide-room>.note{margin:0 0 6px}.guide-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;display:grid;gap:6px}.guide-item.seen{opacity:.65}.guide-item.away strong{color:var(--muted);text-decoration:line-through}.guide-look{font-size:14px;font-weight:650}.guide-look.on{color:#174a3c}.guide-look.off{color:#8a3323}.guide-kids{background:#eef0fa;border-radius:10px;padding:8px 10px;font-size:15px}.guide-source{font-size:13px;font-weight:400;color:var(--muted)}a.guide-source{color:var(--accent);display:inline-block;padding:6px 0}
 .idea-line{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:4px}.idea-line .addr{flex:1 1 140px;margin:0}.idea-line .link{min-height:44px}.idea-tick{display:flex;align-items:center;gap:10px;min-height:32px;min-width:0}.idea-tick input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}#ideaBoxes:not([hidden]){margin:0 0 14px}#ideaPick{font-size:15px;line-height:1.4}
 #walkOptions .walk-option{display:grid;gap:8px;margin:10px 0}.walk-option .note{margin:0}.walk-option .note:empty{display:none}.walk-option strong{font-size:17px}.walk-option ol{margin:0;padding-left:22px;line-height:1.5}
 .member #saveCloudButton,.member #copyRouteButton,.member #saveNote,.member #walkRecorder,.member #lwSaveDays{display:none!important}
@@ -347,6 +350,7 @@ button.route-card-delete:disabled{opacity:.5}
 </div></div>
 </main>
 </div>
+<section id="guideScreen" aria-labelledby="guideTitle"><header><h1 id="guideTitle"></h1><button type="button" class="secondary" id="guideClose" onclick="closeGuide()">Close</button></header><main id="guideBody"></main></section>
 <section id="sharedScreen" aria-label="Shared walk"><header><h1>London Walks</h1></header><main><div id="sharedWalk" aria-live="polite"></div><div id="sharedMap" hidden></div><div id="sharedPlaces"></div></main></section>
 <section id="loginScreen" aria-live="polite">
  <div class="login-card">
@@ -499,8 +503,7 @@ Reply with ONE JSON code block and nothing else: no introduction, no explanation
 
 One entry for every place, by its number. "always" is for streets, parks and views that are never shut. "why" is only for closed, in at most six words. "lastEntry" only if there is one.`}
 function takeHours(text){
- const check=readCheck();if(!check)return;const list=activeStopsNow();let data=null;
- for(let i=text.indexOf('{');i>=0&&!data;i=text.indexOf('{',i+1)){for(let j=text.lastIndexOf('}');j>i;j=text.lastIndexOf('}',j-1)){try{const x=JSON.parse(text.slice(i,j+1).replace(/[\u201c\u201d]/g,'"').replace(/,\s*([}\]])/g,'$1'));if(Array.isArray(x.hours)){data=x;break}}catch(e){}if(text.length>60000)break}if(i>400)break}
+ const check=readCheck();if(!check)return;const list=activeStopsNow(),data=readJson(text,d=>Array.isArray(d?.hours));
  const say=t=>{hoursSaid=t;showWhen()};
  if(/One entry for every place, by its number/.test(text))return say('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
  if(!data)return say('This answer has no opening hours in it. Copy the question again and send it to ChatGPT.');
@@ -1028,7 +1031,7 @@ async function pasteAnswer(){
  document.getElementById('routeJson').value=text;await importRoute();
 }
 // Finds the route in whatever was copied: with or without text around it, code marks, curly quotes or a comma too many.
-function readPlan(text){
+function readJson(text,fit){
  const pieces=source=>{const found=[];for(let i=source.search(/[{[]/);i>=0&&i<source.length;){
    if(!/[{[]/.test(source[i])){i++;continue}
    let depth=0,quoted=false,j=i;for(;j<source.length;j++){const c=source[j];if(quoted){if(c==='\\')j++;else if(c==='"')quoted=false;}else if(c==='"')quoted=true;else if(c==='{'||c==='[')depth++;else if((c==='}'||c===']')&&!--depth)break;}
@@ -1038,16 +1041,25 @@ function readPlan(text){
  const tidy=text.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"').replace(/\u00a0/g,' ').replace(/,\s*([}\]])/g,'$1');
  for(const source of [text,text.replace(/,\s*([}\]])/g,'$1'),tidy])for(const piece of pieces(source)){
   let data=null;try{data=JSON.parse(piece)}catch(e){continue}
+  const good=fit(data);if(good)return good===true?data:good;
+ }
+ return null;
+}
+function readPlan(text){
+ const data=readJson(text,data=>{
   if(Array.isArray(data)&&Array.isArray(data[0]?.stops))data={walks:data};
   if(Array.isArray(data)&&data[0]?.name)data={stops:data};
   if(data?.walks?.[0]?.title==='Route name')data=data.walks[0];
   if(Array.isArray(data?.walks)&&data.walks.some(w=>w?.stops?.length))return data;
   if(data?.title==='Route name'&&data.stops?.[0]?.name==='Name')throw Error('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
   if(Array.isArray(data?.stops)&&data.stops.length)return data;
- }
+  return null;
+ });
+ if(data)return data;
+ const tidy=text.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"');
  throw Error(/"stops"/.test(tidy)?'The answer is cut off or damaged. Ask ChatGPT to send the whole JSON again.':'There is no route in this text. In ChatGPT tap Copy on the answer, then come back.');
 }
-function plain(value){return String(value??'').replace(/【[^】]*】/g,'').replace(/\[([^\]]*)\]\(https?:[^)]*\)/g,'$1').replace(/\*\*/g,'').trim()}
+function plain(value){return String(value??'').replace(/【[^】]*】/g,'').replace(/\s*\[\d+\](?!\()/g,'').replace(/\[([^\]]*)\]\(https?:[^)]*\)/g,'$1').replace(/\*\*/g,'').trim()}
 async function findOnMap(query){
  const near=(lat,lon)=>Number.isFinite(lat=Number(lat))&&Number.isFinite(lon=Number(lon))?{lat,lon}:null;
  try{const r=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(query));if(r.ok){const c=(await r.json()).features?.[0]?.geometry?.coordinates;if(c)return near(c[1],c[0]);}}catch(e){}
@@ -1182,6 +1194,144 @@ function showWalkOptions(){
  const used=new Set(options.flatMap(w=>w.ideas)),left=ideaPick().filter(i=>!used.has(i.id));
  if(left.length)root.append(make('div','note','Did not fit: '+left.map(i=>i.title).join(', ')+'. '+(left.length===1?'It stays':'They stay')+' in your ideas.'));
  const done=make('button','link','Done');done.type='button';done.onclick=()=>{if(walkOptions().some(w=>!w.saved)&&!confirm('Close the walks you have not saved?'))return;localStorage.removeItem('lw-walk-options');clearIdeaPick();document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');showWalkOptions();};root.append(done);
+}
+// ---- A guide for one place: a museum, a castle, a cathedral ----
+// ChatGPT writes it, so every line shows where it comes from. Objects of the V&A and the Science Museum
+// are looked up in the museum's own catalogue: what is in store is not worth walking to.
+const GUIDE_PLACE=/museum|musée|museo|галере|музе|замок|дворец|galler(y|ies)|galleria|galerie|castle|château|castello|palace|palazzo|cathedral|abbey|basilica|minster|tower of|\bzoo\b|aquarium|botanic|kew gardens|v&a|\btate\b|colosseum|acropolis|exhibition|science cent/i;
+let guideStop=null,guideBusy=false,guideSaid='',guideAgain=false;
+function allGuides(){try{return JSON.parse(localStorage.getItem('lw-guides')||'{}')||{}}catch(e){return {}}}
+function guideOf(s){return s?allGuides()[placeKey(s)]||null:null}
+function keepGuide(s,guide){const all=allGuides();if(guide)all[placeKey(s)]=guide;else delete all[placeKey(s)];localStorage.setItem('lw-guides',JSON.stringify(all))}
+// Making one is for those who change the walk; reading it is for everybody.
+function mayGuide(s){return !!guideOf(s)||canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&GUIDE_PLACE.test(s.name||'')&&!isMeal(s)}
+function guidePrompt(s,minutes,kids){
+ const date=routeMeta().date||dayKey();
+ return `Write a guide for one place: ${s.name}, ${s.address}.
+We visit on ${date}${clock(s.arrivalTime)?' at about '+clock(s.arrivalTime):''} and have ${stayText(minutes)}.${kids?' Children come with us.':''}
+
+Reply with ONE JSON code block and nothing else: no introduction, no explanation, no pictures, no maps, no tables.
+
+{"place":"Official name","today":[{"text":"What is special on this date: an exhibition, an event, a late opening","source":"https://..."}],"closed":[{"text":"Rooms or parts closed on this date","source":"https://..."}],"rooms":[{"room":"Room name and number","floor":"Level","items":[{"name":"Name as in the museum's catalogue","number":"Museum number","why":"Why look at it, one or two short sentences","kids":"A small task for children","source":"https://..."}]}],"practical":[{"what":"Toilets","text":"Where they are","source":"https://..."}]}
+
+Sources: search the official website of the place and its online catalogue. Give every line the exact page you used in source. If you have no page for it, leave source empty; if you are not sure of a room or a museum number, leave it empty. Never guess and never invent an object, a room or an event.
+Write in your own words and do not copy sentences from the website.
+Choose 5 to 8 things worth the time we have, in the order of walking through the rooms, starting at the main entrance, without going back. ${kids?'Pick things children enjoy and give each a small task: find, count, compare.':'Leave kids empty.'}
+In practical give toilets, a café, tickets and anything to book.`;
+}
+function guideLink(url){try{const u=new URL(String(url||'').replace(/^\[[^\]]*\]\((.*)\)$/,'$1'));return u.protocol==='https:'?u:null}catch(e){return null}}
+// Whatever comes in, from ChatGPT or from the family's copy, gets the same plain shape.
+function shapeGuide(data,name){
+ const line=x=>({text:plain(x?.text??x).slice(0,400),source:guideLink(x?.source)?.href||''}),lines=list=>(Array.isArray(list)?list:[]).map(line).filter(x=>x.text).slice(0,8),day=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d:dayKey();
+ return {id:String(data.id||'').slice(0,20),at:Number(data.at)||0,made:day(data.made),visit:day(data.visit),place:plain(data.place).slice(0,160)||name,today:lines(data.today),closed:lines(data.closed),
+  rooms:(Array.isArray(data.rooms)?data.rooms:[]).slice(0,20).map(r=>({room:plain(r?.room).slice(0,120),floor:plain(r?.floor).slice(0,60),items:(Array.isArray(r?.items)?r.items:[]).slice(0,12).map(i=>({name:plain(i?.name).slice(0,160),number:plain(i?.number).slice(0,60),why:plain(i?.why).slice(0,500),kids:plain(i?.kids).slice(0,300),source:guideLink(i?.source)?.href||'',seen:false})).filter(i=>i.name)})).filter(r=>r.items.length),
+  practical:(Array.isArray(data.practical)?data.practical:[]).slice(0,8).map(p=>({what:plain(p?.what).slice(0,60),...line(p)})).filter(p=>p.text)};
+}
+function readGuide(text,s){
+ const data=readJson(text,d=>Array.isArray(d?.rooms)&&d.rooms.some(r=>r?.items?.length));
+ if(!data)throw Error(/"rooms"/.test(text)?'The answer is cut off or damaged. Ask ChatGPT to send the whole JSON again.':'There is no guide in this text. In ChatGPT tap Copy on the answer, then come back.');
+ if(data.place==='Official name')throw Error('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
+ return {...shapeGuide(data,s.name),id:Math.random().toString(36).slice(2,10),at:Date.now(),made:dayKey(),visit:routeMeta().date||dayKey()};
+}
+// ---- Looking objects up in the catalogue ----
+function catalogueOf(s,guide){
+ const name=(s.name||'')+' '+(guide?.place||'');
+ if(/young v&a|childhood/i.test(name))return {name:'V&A',look:lookVam,site:'YVA'};
+ if(/v&a|victoria (and|&) albert/i.test(name)&&!/dundee|storehouse|wedgwood|east museum/i.test(name))return {name:'V&A',look:lookVam,site:'VA'};
+ const smg=['Science and Industry Museum','National Railway Museum','National Science and Media Museum','Locomotion','Science Museum'].find(m=>new RegExp('(^|\\b)'+m,'i').test(name));
+ return smg?{name:'Science Museum Group',look:lookScience,site:smg}:null;
+}
+const plainWords=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g,'').split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1&&!/^(the|of|and|an|in|by|with|from|for)$/.test(w));
+// The same object: nearly the same words, and not a picture, a sample or a copy of it. A museum has many of those.
+const COPIES=/\b(models?|replicas?|cop(y|ies)|photographs?|postcards?|prints?|engravings?|drawings?|stud(y|ies)|sketch(es)?|medals?|souvenirs?|toys?|samples?|posters?|books?)\b/i;
+function sameThing(record,wanted,type=''){
+ const x=new Set(plainWords(record)),y=new Set(plainWords(wanted)),both=[...x].filter(w=>y.has(w)).length,most=Math.max(x.size,y.size);
+ return both>0&&both===Math.min(x.size,y.size)&&both/most>=.6&&COPIES.test(record+' '+type)===COPIES.test(wanted);
+}
+const sameNumber=(a,b)=>{const c=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');return !!c(a)&&c(a)===c(b)};
+async function lookVam(item,site){
+ const ask=async q=>{const r=await fetch('https://api.vam.ac.uk/v2/objects/search?page_size=15&q='+encodeURIComponent(q));if(!r.ok)throw Error('HTTP '+r.status);return (await r.json()).records||[]};
+ let found=item.number?(await ask('"'+item.number+'"')).filter(r=>sameNumber(r.accessionNumber,item.number)):[];
+ if(!found.length)found=(await ask(item.name)).filter(r=>sameThing(r._primaryTitle||'',item.name,r.objectType));
+ if(!found.length)return null;
+ const here=found.find(r=>r._currentLocation?.onDisplay&&r._currentLocation.site===site),best=here||found[0],at=best._currentLocation||{};
+ return {on:!!here,where:here?at.displayName||'':at.onDisplay?'At another V&A site':'In store or on loan',url:'https://collections.vam.ac.uk/item/'+encodeURIComponent(best.systemNumber)+'/'};
+}
+async function lookScience(item,site){
+ const ask=async q=>{const r=await fetch('https://collection.sciencemuseumgroup.org.uk/search/objects?page[size]=50&q='+encodeURIComponent(q),{headers:{Accept:'application/vnd.api+json'}});if(!r.ok)throw Error('HTTP '+r.status);return (await r.json()).data||[]};
+ const names=r=>[r.attributes?.summary?.title,...(r.attributes?.title||[]).map(t=>t.value)].filter(Boolean),shown=r=>(Array.isArray(r.attributes?.ondisplay)?r.attributes.ondisplay:[]);
+ let found=item.number?(await ask(item.number)).filter(r=>(r.attributes?.identifier||[]).some(i=>sameNumber(i.value,item.number))):[];
+ if(!found.length)found=(await ask(item.name)).filter(r=>names(r).some(n=>sameThing(n,item.name)));
+ if(!found.length)return null;
+ const isHere=r=>shown(r).some(x=>x.type==='museum'&&x.value===site),here=found.find(isHere),best=here||found[0],room=shown(best).find(x=>x.type==='gallery')?.value||'',other=shown(best).find(x=>x.type==='museum')?.value;
+ return {on:!!here,where:here?room:other?'At the '+other:'Not listed as on display',url:guideLink(best.links?.self)?.href||''};
+}
+async function checkGuide(s,force=false){
+ const guide=guideOf(s),book=catalogueOf(s,guide);if(!guide||!book||guideBusy||(!force&&Date.now()-(guide.checked||0)<12*3600000))return;
+ guideBusy=true;let answered=false;
+ try{
+  for(const room of guide.rooms)for(const item of room.items){
+   try{item.look=await book.look(item,book.site);answered=true;}catch(e){if(!answered)break;}
+  }
+  const now=guideOf(s);if(!now||now.made!==guide.made)return;
+  // Ticks made meanwhile are kept.
+  guide.rooms.forEach((r,i)=>r.items.forEach((x,j)=>{x.seen=!!now.rooms[i]?.items[j]?.seen}));if(answered)guide.checked=Date.now();keepGuide(s,guide);
+ }finally{guideBusy=false;if(guideStop===s)showGuide();}
+}
+// ChatGPT may put a thing in one room while the catalogue names another. The catalogue is right.
+const roomNumber=v=>(String(v||'').match(/\brooms? (\d+[a-z]?)\b/i)||[])[1]?.toLowerCase()||'';
+const otherRoom=(room,look)=>!!look?.on&&!!roomNumber(room)&&!!roomNumber(look.where)&&roomNumber(room)!==roomNumber(look.where);
+// ---- The guide on the screen ----
+function openGuide(s){guideStop=s;guideSaid='';guideAgain=false;document.body.classList.add('guiding');showGuide();window.scrollTo(0,0);void checkGuide(s);if(!document.body.classList.contains('simple'))void window.lwSyncGuides?.()}
+function closeGuide(){
+ const s=guideStop;guideStop=null;guideAgain=false;localStorage.removeItem('lw-guide-ask');document.body.classList.remove('guiding');if(document.body.classList.contains('simple')){window.scrollTo(0,0);return}
+ render();setTimeout(()=>{map.invalidateSize();if(onWalkScreen()){window.scrollTo(0,0);return}const row=[...document.querySelectorAll('.stop .name')].find(x=>x.textContent===s?.name);row?.scrollIntoView({block:'center'})},60);
+}
+// The phone may close the app while ChatGPT is open: back to the same question.
+function resumeGuide(){let ask=null;try{ask=JSON.parse(localStorage.getItem('lw-guide-ask')||'null')}catch(e){}if(!ask)return;const s=Date.now()-ask.at<3*3600000&&stops.find(x=>placeKey(x)===ask.key);if(!s){localStorage.removeItem('lw-guide-ask');return}openGuide(s);guideAgain=!!guideOf(s);showGuide()}
+function showGuide(){
+ const s=guideStop,root=document.getElementById('guideBody');if(!s)return;root.innerHTML='';
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},guide=guideOf(s);
+ const source=(url,date)=>{const u=guideLink(url),e=make(u?'a':'span','guide-source',u?u.hostname.replace(/^www\./,'')+' ↗':'No source. Check on site');if(u)externalLink(e,u.href);return e};
+ document.getElementById('guideTitle').textContent=guide?.place||s.name;
+ if(!guide||guideAgain){root.append(guideForm(s,make));return}
+ const items=guide.rooms.flatMap(r=>r.items),seen=items.filter(i=>i.seen).length,book=catalogueOf(s,guide),away=items.filter(i=>i.look&&!i.look.on).length;
+ const here=onTheWalk()&&walkOn()&&!document.body.classList.contains('simple')?whereNow():null,until=here?.current&&placeKey(here.current)===placeKey(s)?here.free:0;
+ root.append(make('div','guide-count',seen+' of '+items.length+' seen'+(until-Date.now()>5*MIN?' · here until about '+about(until):'')));
+ if(guideBusy)root.append(make('div','note','Asking the '+(book?.name||'museum')+' catalogue what is on display…'));
+ else if(book&&!guide.checked)root.append(make('div','note','The '+book.name+' catalogue did not answer, so rooms are not confirmed.'));
+ else if(away)root.append(make('div','guide-warn',away===1?'1 thing may not be on display now. It is marked below.':away+' things may not be on display now. They are marked below.'));
+ const block=(title,list,cls='')=>{if(!list.length)return;const box=make('section','guide-block '+cls);box.append(make('h3','',title));list.forEach(x=>{const p=make('p');p.append(x.what?make('b','',x.what+': '):'',document.createTextNode(x.text+' '),source(x.source));box.append(p)});root.append(box)};
+ block(guide.visit===dayKey()?'Special today':'Special on this day',guide.today,'today');block('Closed',guide.closed,'closed');
+ guide.rooms.forEach((r,ri)=>{
+  const box=make('section','guide-room');box.append(make('h3','',r.room||'Ask where it is'),...(r.floor?[make('div','note',r.floor)]:[]));
+  r.items.forEach((item,ii)=>{
+   const row=make('div','guide-item'+(item.seen?' seen':'')+(item.look&&!item.look.on?' away':'')),label=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.checked=item.seen;
+   tick.onchange=()=>{const now=guideOf(s);now.rooms[ri].items[ii].seen=tick.checked;keepGuide(s,now);const y=window.scrollY;showGuide();window.scrollTo(0,y)};
+   label.append(tick,make('strong','',item.name));row.append(label);
+   if(item.look){const badge=make('div','guide-look '+(item.look.on?'on':'off'),item.look.on?'On display'+(item.look.where?' · '+item.look.where:''):'Not on display here now · '+item.look.where),u=guideLink(item.look.url);if(u){const a=externalLink(make('a','guide-source','catalogue ↗'),u.href);badge.append(' ',a);}row.append(badge);}
+   if(otherRoom(r.room,item.look))row.append(make('div','guide-warn','Go to Room '+roomNumber(item.look.where)+', not Room '+roomNumber(r.room)+'.'));
+   if(item.seen||item.look&&!item.look.on){box.append(row);return}
+   if(item.why)row.append(make('div','',item.why));if(item.kids)row.append(make('div','guide-kids',item.kids));
+   if(!item.look?.url)row.append(source(item.source));else if(guideLink(item.source))row.append(source(item.source));
+   box.append(row);
+  });root.append(box);
+ });
+ block('Good to know',guide.practical);
+ root.append(make('div','note','ChatGPT wrote this on '+new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'. It can be wrong. Rooms, events and prices change, so check the links.'+(guide.checked?' Display checked with the '+(book?.name||'museum')+' catalogue '+(new Date(guide.checked).toDateString()===new Date().toDateString()?'today':'on '+new Date(guide.checked).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'')));
+ const again=make('button','link','Make a new guide');again.type='button';again.onclick=()=>{guideAgain=true;showGuide();window.scrollTo(0,0)};if(canPlan()&&!document.body.classList.contains('simple')){if(window.lwUnsavedWalk?.())root.append(make('div','note','Save the walk, and your family will see this guide too.'));root.append(again)}
+}
+function guideForm(s,make){
+ const form=make('div','trip-form'),row=make('div','guide-time'),label=make('label'),time=make('select'),kids=make('label','idea-tick'),tick=make('input'),ask=make('a','button','1. Copy and open ChatGPT'),paste=make('button','','2. Paste the answer'),said=make('div','note',guideSaid),hand=make('div'),field=make('textarea'),use=make('button','','Make the guide');
+ label.innerHTML='<b>How long do you have?</b>';label.htmlFor=time.id='guideTime';const near=[30,60,90,120,180].reduce((a,b)=>Math.abs(b-stayMinutes(s))<Math.abs(a-stayMinutes(s))?b:a);[30,60,90,120,180].forEach(m=>time.append(new Option(stayText(m),m,m===near,m===near)));row.append(label,time);
+ tick.type='checkbox';tick.id='guideKids';tick.checked=localStorage.getItem('lw-guide-kids')!=='0';tick.onchange=()=>localStorage.setItem('lw-guide-kids',tick.checked?'1':'0');kids.append(tick,make('span','','Children come with us'));
+ paste.type=use.type='button';hand.hidden=true;field.id='guideAnswer';field.rows=4;field.placeholder='Paste the answer here';field.setAttribute('aria-label','Answer from ChatGPT');hand.className='guide-hand';hand.append(field,use);said.setAttribute('role','status');said.id='guideSaid';
+ externalLink(ask,'https://chatgpt.com/');ask.id='guideAsk';ask.onclick=event=>{const text=guidePrompt(s,Number(time.value),tick.checked),done='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-guide-ask',JSON.stringify({key:placeKey(s),at:Date.now()}));ask.classList.add('secondary');paste.classList.remove('secondary');if(copyNow(text)){said.textContent=done;return}if(!navigator.clipboard?.writeText){event.preventDefault();said.textContent='This browser does not let the app copy.';return}navigator.clipboard.writeText(text).then(()=>{said.textContent=done}).catch(()=>{said.textContent='Could not copy the question. Tap the button again.'})};
+ const take=text=>{try{keepGuide(s,readGuide(text,s));guideSaid='';guideAgain=false;localStorage.removeItem('lw-guide-ask');void window.lwSyncGuides?.();showGuide();window.scrollTo(0,0);void checkGuide(s,true)}catch(e){hand.hidden=false;said.textContent=e.message}};
+ paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){hand.hidden=false;said.textContent='Paste the answer into the field.';field.focus({preventScroll:true});return}if(!text.trim()){said.textContent='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';return}take(text)};use.onclick=()=>take(field.value);
+ form.append(make('div','','What to see here, in which order, and what is special that day.'),row,kids,ask,paste,said,hand,make('div','note','ChatGPT searches the website of the place. It can be wrong, so every line shows its source.'+(catalogueOf(s)?' What is on display is checked with the '+catalogueOf(s).name+' catalogue.':'')));
+ const asked=!!localStorage.getItem('lw-guide-ask');(asked?ask:paste).classList.add('secondary');
+ if(guideOf(s)){const keep=make('button','link','Keep the guide I have');keep.type='button';keep.onclick=()=>{guideAgain=false;localStorage.removeItem('lw-guide-ask');showGuide();window.scrollTo(0,0)};form.append(keep)}return form;
 }
 async function importRoute(){
  try{
@@ -1458,6 +1608,7 @@ function stopMenu(s,i){
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
+ if(mayGuide(s))add(guideOf(s)?'Open the guide':'Make a guide',()=>openGuide(s));
  add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
  if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;planOpen=false;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});
  add('↑ Up',()=>move(i,-1),{disabled:neighbour(i,-1)<0});add('↓ Down',()=>move(i,1),{disabled:neighbour(i,1)<0});add('Time & details',()=>editStop(i));
@@ -1559,7 +1710,9 @@ function showProgress(){
    const pick=carLeaves(),toCar=!here&&pick?.after===next;
    if(toCar){facts.textContent='First back to '+pick.car.name+', then drive.';facts.removeAttribute('id');}
    const drive=()=>{const a=externalLink(make('a','button walk-done','Drive to the next stop'),directionsUrl([next],'driving'));a.style.cssText=quiet;return a};
-   if(here)finish.classList.add('main');card.append(...(here?[finish]:toCar?[way('Show the way to the car',pick.car),drive(),finish]:[way('Show the way',next),finish]));
+   const guided=guideOf(next)?make('button',here?'walk-done main':'link','Open the guide'):null;if(guided)guided.onclick=()=>openGuide(next);
+   if(here&&!guided)finish.classList.add('main');card.append(...(here?[...(guided?[guided]:[]),finish]:toCar?[way('Show the way to the car',pick.car),drive(),finish]:[way('Show the way',next),finish]));
+   if(guided&&!here)row.append(guided);else if(!guided&&here&&mayGuide(next))link('Make a guide',()=>openGuide(next));
    if(!baseKind(next))link('Skip this stop',()=>skipStop(nextIndex));if(!walkBegun()&&canPlan())link('Plans changed?',()=>{showPlan(true);openHow({step:'how'})});progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);if(window.lwCanMeet?.())link('Meet here',()=>window.lwMeetForm());card.append(row);
   }else if(back){card.append(make('div','','No stops left. We go back to'),make('strong','',back.name),way('Show the way',back));
    if(later){const go=externalLink(make('a','button walk-done','Then to '+later.name),directionsUrl([later],drives(back,back)?'driving':'transit'));go.style.cssText=quiet;card.append(go)}
@@ -1849,7 +2002,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=79;
+const APP_VERSION=80;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3163,7 +3316,7 @@ async function loadKid(){
   const plan={id,title:walkName(route),date:String(route.travel_date||'').slice(0,10),days:rows.map((d,i)=>({n:i+1,date:String(d.travel_date||'').slice(0,10)})),
    stops:(places.data||[]).map(s=>({name:s.name,address:s.address,lat:s.latitude,lon:s.longitude,time:clock(s.arrival_time),fixed:!!s.time_fixed,minutes:s.visit_minutes,notes:s.notes||'',visited:!!s.visited,skip:s.skip_status||'',day:rows.length?Math.max(0,rows.findIndex(d=>d.id===links.find(l=>l.stop_id===s.id)?.day_id))+1:0}))};
   if(id!==ideaRoute)return;
-  kidPlan=plan;localStorage.setItem('lw-kid',JSON.stringify(plan));showKid();await lwLoadSuggestions();
+  kidPlan=plan;localStorage.setItem('lw-kid',JSON.stringify(plan));await syncGuides(id,plan.stops);showKid();await lwLoadSuggestions();
  }catch(e){console.warn('The walk was not loaded:',e);showKid('No connection. This is the walk as you last saw it.');}
  finally{kidLoading=false;if(kidPlan&&ideaRoute&&kidPlan.id!==ideaRoute)void loadKid();}
 }
@@ -3187,6 +3340,7 @@ function showKid(trouble=''){
   if(facts)card.append(make('div','',facts));
   const note=noteBlock(next.notes);if(note)card.append(note);
   if(next.lat!=null&&next.lon!=null){const way=externalLink(make('a','button','Show the way'),directionsUrl([next]));card.append(way);}
+  if(guideOf(next)){const look=make('button','walk-done','What to see here');look.type='button';look.onclick=()=>openGuide(next);card.append(look)}
   root.append(card);
  }else if(list.length)root.append(make('div','kid-next','All done. What a walk!'));
  if(lwCanMeet()){const meet=make('button','secondary','Meet here');meet.type='button';meet.style.cssText='width:100%;margin-top:10px';meet.onclick=()=>lwMeetForm();root.append(meet)}
@@ -4182,10 +4336,29 @@ window.lwSaveCloud=async(quiet=false)=>{
   let daysNote='';
   if(hasDays()||localStorage.getItem('lw-days-cleared')===routeId){try{await window.lwPersistDayPlan(daysForCloud());localStorage.removeItem('lw-days-cleared');}catch(e){daysNote=' The split into days was not saved: '+(e?.message||e)+'.';}}
   localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),title}));markSaved(sign);
-  await refreshCloud('Saved: '+title+'.'+daysNote);
+  void syncGuides();await refreshCloud('Saved: '+title+'.'+daysNote);
  }catch(err){const message='Could not save: '+(err?.message||String(err))+'.';status(message);feedback.textContent=message;}
  finally{saving=false;button.disabled=false;showSaveState();}
 };
+// ---- Guides go with the walk: made by one, read by the whole family. Ticks stay on each phone ----
+let guidesBusy=false;
+window.lwUnsavedWalk=()=>!!familyId&&!cloudRouteId;
+async function syncGuides(routeId=cloudRouteId,list=stops){
+ if(!user||offline||!routeId||guidesBusy)return;guidesBusy=true;
+ try{
+  const {data,error}=await db.from('route_guides').select('place,guide').eq('route_id',routeId);if(error||!Array.isArray(data))return;
+  const all=allGuides(),there=new Map();let fresh=false;
+  data.forEach(row=>{const g=row?.guide&&shapeGuide(row.guide,String(row.place).split('|')[0]);if(!g?.rooms.length||!g.id)return;there.set(row.place,g);const mine=all[row.place];if(mine&&(mine.id===g.id||(mine.at||0)>g.at))return;all[row.place]=g;fresh=true});
+  if(fresh){localStorage.setItem('lw-guides',JSON.stringify(all));if(guideStop&&!guideAgain){showGuide();void checkGuide(guideStop)}else if(!guideStop&&!document.body.classList.contains('simple'))render()}
+  if(!mayEdit())return;
+  for(const key of new Set(list.map(placeKey))){
+   const mine=all[key],theirs=there.get(key);if(!mine?.id||theirs&&theirs.at>=mine.at)continue;
+   const {seen,checked,...rest}=mine,guide={...rest,rooms:mine.rooms.map(r=>({...r,items:r.items.map(({look,seen,...i})=>i)}))};
+   const saved=await db.rpc('save_route_guide',{p_route_id:routeId,p_place:key,p_guide:guide});if(saved.error)throw saved.error;
+  }
+ }catch(e){console.warn('The guide was not shared:',e)}finally{guidesBusy=false}
+}
+window.lwSyncGuides=()=>syncGuides();
 window.lwLoadCloud=async()=>{
  const id=el('cloudRouteSelect').value;
  if(!id){status('Select a route from the list.');return}
@@ -4277,7 +4450,7 @@ async function applySession(session){
    if(cloudRouteId&&typeof window.lwRestoreActiveWalk==='function')await window.lwRestoreActiveWalk();
    loginStatus('Signed in.');
    if(inviteError)alert(inviteError);
-   await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();
+   await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();if(!document.body.classList.contains('simple')){resumeGuide();void syncGuides()}
   }else{
    familyId=null;
    authUI();
