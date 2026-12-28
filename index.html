@@ -94,6 +94,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
 .trip-plan{display:grid;gap:10px}.trip-plan>.note:empty,.fit>.note:empty{display:none}.plan-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.plan-days button{flex:none;min-width:74px;min-height:52px;padding:6px 12px}.plan-days small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}.plan-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-list{display:grid}.plan-row{display:grid;grid-template-columns:50px 1fr;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:11px 2px;font-size:16px;font-weight:400;width:100%;min-height:48px;align-items:start}.plan-row time{color:#5c6761;font-variant-numeric:tabular-nums}.plan-row strong{display:block;font-weight:600;overflow-wrap:anywhere}.plan-row small{display:block;color:#5c6761;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}.plan-row.skip strong,.plan-row.skip time{color:#7a827d}.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c;padding-left:12px}.plan-row.new{background:#e4f0ea;border-radius:10px;border-bottom:0;padding:9px;margin:3px -9px;width:auto}.plan-more{padding:10px 2px 12px 58px;display:grid;gap:6px;justify-items:start;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.plan-more .link{padding-left:0}.wish-in{font-size:14px;font-weight:600;color:var(--accent);margin-top:8px}
 .own-time{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.own-time input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;background:#fff}
+.chat-help{border-top:1px solid var(--line);margin-top:4px}.chat-help summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:15px;cursor:pointer;list-style:none}.chat-help summary::-webkit-details-marker{display:none}.chat-help summary:after{content:'›';font-size:22px;color:var(--muted);transform:rotate(90deg)}.chat-help[open] summary:after{transform:rotate(-90deg)}.chat-help ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat-help li{display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:center;font-size:14.5px;line-height:1.38}.chat-help li b{display:block;font-size:16px;margin-bottom:2px}.chat-help svg{width:122px;display:block}.chat-help .note{margin:10px 0 4px;font-size:13px}.planner #plannerStatus:empty{display:none}
 #whenCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;line-height:1.35}#whenCard[hidden],.member #whenCard{display:none}.when-words{flex:1 1 180px;min-width:0}.when-hours{width:100%;display:grid;gap:5px}.when-warn{color:#a33a1c;font-size:15px}#whenCard .note{margin:2px 0 0;font-size:14px}.when-fill{width:100%}.when-form{display:grid;gap:11px;width:100%}.when-days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.when-days button{min-height:46px;padding:6px;font-size:14px}.when-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.when-form>input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:#fff;width:100%;box-sizing:border-box}.when-form .own-time span{white-space:nowrap}.when-notes{margin:0;padding-left:20px;font-size:15px;color:#8a3a1c;line-height:1.45}.stop-closed{color:#a33a1c;font-size:14px;font-weight:600;margin-top:2px}.stop-closed:empty{display:none}
 #tripBar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#tripBar[hidden],.simple #tripBar{display:none}
 /* wishes of a trip */
@@ -310,11 +311,12 @@ button.route-card-delete:disabled{opacity:.5}
  <div id="tripDaysRow"><label for="tripDays"><b>How many days?</b></label><select id="tripDays" onchange="localStorage.setItem('lw-trip-days',this.value)"><option value="">As I wrote above</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option></select></div>
  <a class="button" id="askButton" onclick="askChatGPT(event)">1. Copy and open ChatGPT</a>
  <button type="button" id="pasteButton" onclick="pasteAnswer()">2. Paste the answer</button>
- <div id="plannerStatus" class="note" aria-live="polite">ChatGPT answers with one block. Tap Copy on it and come back here.</div>
+ <div id="plannerStatus" class="note" aria-live="polite"></div>
  <div id="pasteBox" hidden>
   <textarea id="routeJson" rows="4" aria-label="Answer from ChatGPT" placeholder="Paste the answer here"></textarea>
   <button type="button" onclick="importRoute()" style="width:100%">Create the walk</button>
  </div>
+ <div id="planHelp"></div>
 </div>
 <div id="walkOptions"></div>
 <div id="tripSection" hidden><div class="section"><h2>Trips with friends</h2><button type="button" class="secondary" id="newTripButton" onclick="lwNewTrip()">＋ New trip</button></div><div id="tripList"></div></div>
@@ -529,7 +531,7 @@ function showHours(root,list,date,make){
  cancel.onclick=()=>{hoursSaid='';writeCheck(null);showWhen()};
  box.append(make('b','','What is open '+(dayWords(date)==='Today'||dayWords(date)==='Tomorrow'?dayWords(date).toLowerCase():'on '+dayWords(date))+'?'),make('div','note','ChatGPT looks at all '+list.length+' stops, with holidays and one-off closures. Your plan stays as it is.'),ask,paste);
  if(hoursByHand){const field=make('textarea'),use=make('button','','Use this answer');field.id='hoursText';field.rows=4;field.placeholder='Paste the answer here';field.setAttribute('aria-label','Answer from ChatGPT');use.onclick=()=>takeHours(field.value);box.append(field,use)}
- box.append(said,cancel);root.append(box);
+ box.append(said,chatHelp(),cancel);root.append(box);
 }
 function showWhen(){
  // What is being typed or pasted by hand is not thrown away by a redraw.
@@ -1015,10 +1017,28 @@ function copyNow(text){
  const box=document.createElement('textarea');box.value=text;box.readOnly=true;box.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(box);
  box.select();box.setSelectionRange(0,text.length);let done=false;try{done=document.execCommand('copy')}catch(e){}box.remove();return done;
 }
+// ---- What to do in ChatGPT, in pictures: open until the first answer has been taken, one line after that ----
+// Our own simple drawings, not its real screen: that one changes and looks different on every phone.
+let chatHelpOpen=null;
+const HELP_FRAME='<svg viewBox="0 0 132 104" aria-hidden="true"><rect x="1" y="1" width="130" height="102" rx="14" fill="#fff" stroke="#d9d9d2"/>',HELP_PICTURES=[
+ HELP_FRAME+'<rect x="14" y="14" width="62" height="7" rx="3.5" fill="#ececE6"/><rect x="14" y="27" width="44" height="7" rx="3.5" fill="#ececE6"/><rect x="18" y="42" width="48" height="20" rx="7" fill="#24292c"/><path d="M36 62h12l-6 6z" fill="#24292c"/><text x="42" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Paste</text><rect x="10" y="71" width="112" height="24" rx="12" fill="#f4f4f0" stroke="#d9d9d2"/><rect x="20" y="80" width="56" height="6" rx="3" fill="#c9c9c1"/><circle cx="109" cy="83" r="9" fill="#24292c"/><path d="M109 88v-9m-4 4 4-4 4 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="109" cy="83" r="14" fill="none" stroke="#c2571f" stroke-width="3"/></svg>',
+ HELP_FRAME+'<rect x="12" y="11" width="108" height="56" rx="8" fill="#f1f1ec"/><g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#4c5358"><text x="19" y="25">{"title":"…",</text><text x="19" y="37"> "stops":[{</text><text x="19" y="49"> "name":"…",</text><text x="19" y="61"> …}]}</text></g><g fill="none" stroke="#24292c" stroke-width="1.8"><rect x="22" y="80" width="9" height="11" rx="2.5"/><path d="M26 80v-1.5a2.5 2.5 0 0 1 2.5-2.5h4a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H31"/></g><circle cx="28.500" cy="83.500" r="13.500" fill="none" stroke="#c2571f" stroke-width="3"/><circle cx="58" cy="84" r="4" fill="#d9d9d2"/><circle cx="76" cy="84" r="4" fill="#d9d9d2"/><circle cx="94" cy="84" r="4" fill="#d9d9d2"/></svg>',
+ HELP_FRAME+'<rect x="12" y="17" width="108" height="26" rx="9" fill="#1d5c4b"/><text x="66" y="34" text-anchor="middle" font-size="10.500" font-weight="600" fill="#fff">2. Paste the answer</text><path d="M60 58h12l-6-7z" fill="#24292c"/><rect x="38" y="58" width="56" height="24" rx="8" fill="#24292c"/><text x="66" y="74" text-anchor="middle" font-size="11.500" font-weight="600" fill="#fff">Paste</text><rect x="32" y="52.5" width="68" height="35" rx="14" fill="none" stroke="#c2571f" stroke-width="3"/></svg>'].map(x=>x.replace(/ececE6/g,'ecece6'));
+function chatHelp(){
+ const box=document.createElement('details'),title=document.createElement('summary'),list=document.createElement('ol');box.className='chat-help';title.textContent='What to do in ChatGPT';box.open=chatHelpOpen??localStorage.getItem('lw-chat-known')!=='1';
+ title.onclick=()=>{chatHelpOpen=!box.open};
+ [['Paste and send','Button 1 has copied the question. Hold your finger on the message field, tap Paste, then the arrow.'],['Copy the answer','Wait until it stops writing, a minute or two. It looks like code, and that is right. Tap the copy sign under it, or hold the answer and choose Copy.'],['Come back here','Tap “2. Paste the answer”. If the phone asks, tap Paste.']].forEach(([head,text],i)=>{
+  const row=document.createElement('li'),words=document.createElement('div'),b=document.createElement('b');row.innerHTML=HELP_PICTURES[i];b.textContent=head;words.append(b,document.createTextNode(text));row.append(words);list.append(row)});
+ const note=document.createElement('div');note.className='note';note.textContent='These are drawings. ChatGPT may look a little different on your phone.';box.append(title,list,note);return box;
+}
+// The next step is the green one, also when the phone has closed the app in between.
+function showAskSteps(){
+ const asked=Date.now()-Number(localStorage.getItem('lw-plan-asked')||0)<3*3600000;document.getElementById('askButton').classList.toggle('secondary',asked);document.getElementById('pasteButton').classList.toggle('secondary',!asked);document.getElementById('planHelp').replaceChildren(chatHelp());
+}
 function askChatGPT(event){
  const field=document.getElementById('tripRequest'),brief=field.value.trim();
  if(!brief){event?.preventDefault();plannerMessage('First write where, when and what you like.');field.focus();return}
- const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief,Number(document.getElementById('tripDays').value)||0);localStorage.setItem('lw-trip-request',brief);
+ const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief,Number(document.getElementById('tripDays').value)||0);localStorage.setItem('lw-trip-request',brief);localStorage.setItem('lw-plan-asked',Date.now());setTimeout(showAskSteps,300);
  if(copyNow(text)){plannerMessage('The question is copied. Paste it in ChatGPT and send it.');return}
  if(!navigator.clipboard?.writeText){event?.preventDefault();plannerMessage('This browser does not let the app copy.');return}
  navigator.clipboard.writeText(text).then(()=>plannerMessage('The question is copied. Paste it in ChatGPT and send it.')).catch(()=>plannerMessage('Could not copy the question. Tap the button again.'));
@@ -1041,7 +1061,7 @@ function readJson(text,fit){
  const tidy=text.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"').replace(/\u00a0/g,' ').replace(/,\s*([}\]])/g,'$1');
  for(const source of [text,text.replace(/,\s*([}\]])/g,'$1'),tidy])for(const piece of pieces(source)){
   let data=null;try{data=JSON.parse(piece)}catch(e){continue}
-  const good=fit(data);if(good)return good===true?data:good;
+  const good=fit(data);if(good){localStorage.setItem('lw-chat-known','1');return good===true?data:good}
  }
  return null;
 }
@@ -1329,13 +1349,13 @@ function guideForm(s,make){
  externalLink(ask,'https://chatgpt.com/');ask.id='guideAsk';ask.onclick=event=>{const text=guidePrompt(s,Number(time.value),tick.checked),done='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-guide-ask',JSON.stringify({key:placeKey(s),at:Date.now()}));ask.classList.add('secondary');paste.classList.remove('secondary');if(copyNow(text)){said.textContent=done;return}if(!navigator.clipboard?.writeText){event.preventDefault();said.textContent='This browser does not let the app copy.';return}navigator.clipboard.writeText(text).then(()=>{said.textContent=done}).catch(()=>{said.textContent='Could not copy the question. Tap the button again.'})};
  const take=text=>{try{keepGuide(s,readGuide(text,s));guideSaid='';guideAgain=false;localStorage.removeItem('lw-guide-ask');void window.lwSyncGuides?.();showGuide();window.scrollTo(0,0);void checkGuide(s,true)}catch(e){hand.hidden=false;said.textContent=e.message}};
  paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){hand.hidden=false;said.textContent='Paste the answer into the field.';field.focus({preventScroll:true});return}if(!text.trim()){said.textContent='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';return}take(text)};use.onclick=()=>take(field.value);
- form.append(make('div','','What to see here, in which order, and what is special that day.'),row,kids,ask,paste,said,hand,make('div','note','ChatGPT searches the website of the place. It can be wrong, so every line shows its source.'+(catalogueOf(s)?' What is on display is checked with the '+catalogueOf(s).name+' catalogue.':'')));
+ form.append(make('div','','What to see here, in which order, and what is special that day.'),row,kids,ask,paste,said,hand,chatHelp(),make('div','note','ChatGPT searches the website of the place. It can be wrong, so every line shows its source.'+(catalogueOf(s)?' What is on display is checked with the '+catalogueOf(s).name+' catalogue.':'')));
  const asked=!!localStorage.getItem('lw-guide-ask');(asked?ask:paste).classList.add('secondary');
  if(guideOf(s)){const keep=make('button','link','Keep the guide I have');keep.type='button';keep.onclick=()=>{guideAgain=false;localStorage.removeItem('lw-guide-ask');showGuide();window.scrollTo(0,0)};form.append(keep)}return form;
 }
 async function importRoute(){
  try{
-  const data=readPlan(document.getElementById('routeJson').value);
+  const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');chatHelpOpen=null;showAskSteps();
   if(data.walks||ideaPick().length){await offerWalks(data.walks||[data]);return}
   const {ready,lost}=await placesFrom(data.stops,plain(data.city));
   if(!ready.length)throw Error('None of the places could be found on the map.');
@@ -1491,7 +1511,6 @@ let routeMessageTimer=null;
 function routeActionMessage(message){
  const el=document.getElementById('routeActionStatus');
  if(el){el.textContent=message;el.classList.add('show');clearTimeout(routeMessageTimer);routeMessageTimer=setTimeout(()=>el.classList.remove('show'),Math.max(4000,message.length*70));}
- plannerMessage(message);
 }
 async function recalculateRoute(){routeActionMessage('Recalculating walking route…');const ok=await route();if(ok===null)return;routeActionMessage(ok?'Route recalculated using the current stop order. '+finishText():'Could not calculate the walking route. Please try again.');}
 function routeExtraMessage(msg){const el=document.getElementById('routeExtraResults');if(el)el.textContent=msg;}
@@ -2002,7 +2021,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=80;
+const APP_VERSION=81;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2907,7 +2926,7 @@ window.lwActivateApp=()=>{
  chooseDay();sortIntoDays();
  showMapsApp();render();route();void startPassedWatch();
  if(localStorage.getItem('lw-compare'))void comparePlaces(); // it was cut short last time
- externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';document.getElementById('tripDays').value=localStorage.getItem('lw-trip-days')||'';showIdeaPick();showWalkOptions();
+ externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';document.getElementById('tripDays').value=localStorage.getItem('lw-trip-days')||'';showIdeaPick();showWalkOptions();showAskSteps();
  // The page may get its size after the first route is drawn; then the whole world would be shown.
  setTimeout(()=>{if(onWalkScreen())map.invalidateSize();else fitMap()},150);
 };
@@ -3779,7 +3798,7 @@ function askBox(t,ask){
    if(!text.trim()){planSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showTrips();return}await takeTripPlan(t,text)};
   box.append(tripMake('b','',common.length?'New wishes into the plan':'One plan for all crews'),tripMake('div','note',(common.length?'The '+common.length+(common.length===1?' stop':' stops')+' of the plan stay. ':'')+'You see it before the others do.'+(silent.length?' Not everybody has answered yet: '+silent.map(c=>c.name).join(', ')+'.':'')),go,paste);
   if(planByHand){const field=tripMake('textarea'),use=tripMake('button','','Use this answer');field.id='tripPlanText';field.rows=4;field.value=old;field.setAttribute('aria-label','Answer from ChatGPT');field.placeholder='Paste the answer here';use.type='button';use.disabled=planBusy;use.onclick=()=>void takeTripPlan(t,field.value);box.append(field,use);}
-  box.append(said,cancel);return box;
+  box.append(said,chatHelp(),cancel);return box;
  }
  const list=newTripPlan(t,ask),fresh=list.filter(x=>x.isNew),title=n=>ask.wishes[n]?.title||'';
  box.append(tripMake('b','',fresh.length===1?'1 new place':fresh.length?fresh.length+' new places':'No new places'));if(common.length)box.append(tripMake('div','note','All '+common.length+' stops of the plan stay.'));
@@ -4090,7 +4109,7 @@ function showFit(){
    if(!text.trim()){fitSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showFit();return}await takeFit(text)};
   box.append(make('b','',openIdeas.length>1?(openIdeas.length===2?'Both':'All '+openIdeas.length)+' ideas into “'+openName()+'”':'Ideas into “'+openName()+'”'),make('div','note','Your '+fitStops().length+' stops stay. You see the new plan before anything changes.'),ask,paste);
   if(fitByHand){const field=make('textarea'),use=make('button','','Use this answer');field.id='fitText';field.rows=4;field.value=old;field.setAttribute('aria-label','Answer from ChatGPT');field.placeholder='Paste the answer here';use.disabled=fitBusy;use.onclick=()=>void takeFit(field.value);box.append(field,use);}
-  box.append(said,cancel);root.append(box);return;
+  box.append(said,chatHelp(),cancel);root.append(box);return;
  }
  const plan=fitPlan(mine),title=n=>mine.ideas[n]?.title||'',fresh=plan.list.filter(x=>x.wishes),names=x=>x.wishes.map(title).filter(Boolean).join(', ');
  box.append(make('b','',fresh.length?fresh.length===1?'1 new place':fresh.length+' new places':'No new places'),make('div','note','All your '+(plan.list.length-fresh.length)+' stops stay.'));

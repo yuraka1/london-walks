@@ -1,4 +1,4 @@
-const CACHE='london-walks-v80';
+const CACHE='london-walks-v81';
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   // The libraries live with the app: signing in and the map do not depend on another site. Map tiles are not stored.
   './lib/supabase.js','./lib/leaflet.js','./lib/leaflet.css','./lib/images/marker-icon.png','./lib/images/marker-icon-2x.png','./lib/images/marker-shadow.png'];

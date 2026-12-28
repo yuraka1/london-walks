@@ -1,0 +1,10 @@
+{
+  "name": "london-walks-tests",
+  "private": true,
+  "description": "Browser and database tests of London Walks",
+  "scripts": { "test": "node all.mjs" },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "playwright-core": "1.63.0"
+  }
+}
