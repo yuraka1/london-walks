@@ -31,4 +31,5 @@ After raising the version, change it in `t9.js` and `t22.js` too.
 | t49 | the weather of the day, kinds of places |
 | t50 | the walk screen: the sign, at the place, plans changed |
 | t51 | the map and its spare one, what is kept of a place found through Google |
+| t52 | before the walk: when to leave, checks, what to take, the reminder; the whole map by a swipe |
 | t42, t43 | the day of the walk, times on the way, what may be closed |

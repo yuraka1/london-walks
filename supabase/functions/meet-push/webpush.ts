@@ -53,7 +53,7 @@ export async function encrypt(device: Device, message: string) {
 }
 
 // true: accepted, false: this phone is gone, null: it did not work this time
-export async function send(device: Device, message: string, keys: Keys, subject: string): Promise<boolean | null> {
+export async function send(device: Device, message: string, keys: Keys, subject: string, topic = "meet"): Promise<boolean | null> {
   try {
     const answer = await fetch(device.endpoint, {
       method: "POST",
@@ -65,7 +65,7 @@ export async function send(device: Device, message: string, keys: Keys, subject:
         "Content-Type": "application/octet-stream",
         "TTL": "1800",
         "Urgency": "high",
-        "Topic": "meet",
+        "Topic": topic,
       },
       body: await encrypt(device, message),
     });

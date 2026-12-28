@@ -1,4 +1,4 @@
-const CACHE='london-walks-v87';
+const CACHE='london-walks-v88';
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   // The libraries live with the app. The part that draws the map is large, so it is stored when it is first used. The map itself is not stored.
   './lib/supabase.js','./lib/leaflet.js','./lib/leaflet.css','./lib/images/marker-icon.png','./lib/images/marker-icon-2x.png','./lib/images/marker-shadow.png','./lib/fonts/overpass-latin.woff2'];
@@ -55,13 +55,13 @@ self.addEventListener('fetch', event => {
   }
 });
 
-// Somebody calls: the message is always shown, and an open app reads the meeting point at once.
+// Somebody calls, or it is time to go: the message is always shown, and an open app reads the meeting point at once.
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {}
   event.waitUntil(Promise.all([
     self.registration.showNotification(String(data.title || 'Meet here'), {
-      body: String(data.body || ''), tag: 'meet', renotify: true, icon: './icon-192.png', badge: './icon-192.png'
+      body: String(data.body || ''), tag: data.tag === 'leave' ? 'leave' : 'meet', renotify: true, icon: './icon-192.png', badge: './icon-192.png'
     }),
     self.clients.matchAll({ type: 'window' }).then(list => list.forEach(client => client.postMessage('meet')))
   ]));

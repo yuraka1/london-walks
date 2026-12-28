@@ -49,7 +49,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}.leaflet-gl-layer{po
 .lw-screen{display:none;max-width:900px;margin:0 auto}
 .lw-screen.active{display:block}
 .lw-screen .section:first-child{margin-top:8px}
-.lw-bottom-nav{position:fixed;z-index:1500;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.lw-bottom-nav{position:fixed;z-index:1500;left:0;right:0;bottom:0;padding:8px 8px calc(8px + max(0px,env(safe-area-inset-bottom) - var(--below,0px)));background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .lw-tab{background:transparent;color:#68736c;border-radius:12px;padding:8px 3px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600}
 .lw-tab .lw-tab-icon{font-size:19px;line-height:1.1}
 .lw-tab.active{background:#e8f0ec;color:var(--accent)}
@@ -184,7 +184,31 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .on-walk .flip-bar{margin:0 20px;min-height:46px}.on-walk .flip-bar button{color:#12262b}.on-walk .flip-dots i{background:#a9b7b4}.on-walk .flip-dots i.on{background:#12262b}
 .walk-then{margin:14px 20px 0;border-top:1px solid #cbd5d3;padding-top:6px}.on-walk #visitProgress .walk-then button{display:grid;grid-template-columns:66px minmax(0,1fr);width:100%;background:none;border:0;border-radius:0;color:#12262b;text-align:left;font-size:17px;line-height:1.3;font-weight:400;padding:8px 0 3px;min-height:40px}.walk-then b{font-weight:700;font-variant-numeric:tabular-nums}.walk-then span{overflow-wrap:anywhere}.on-walk #visitProgress .walk-shut{grid-column:2;font-size:15.5px;line-height:1.35;font-weight:600;color:#a93a24}.walk-shut:empty{display:none}.on-walk #visitProgress .walk-then b:empty{display:none}.on-walk #visitProgress .walk-then b:empty~*{grid-column:1/-1}.on-walk #visitProgress .kid-next .walk-shut{color:#ffc72e;font-size:17px}
 .on-walk .walk-head{margin:6px 20px 0;font-size:15.5px;line-height:1.4;color:#4f6165}
-.walk-foot{position:fixed;z-index:1500;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #cbd5d3;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.walk-foot .walk-two{max-width:560px;margin:0 auto;padding:0 20px}
+.walk-foot,.ready-foot{position:fixed;z-index:1500;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #cbd5d3;padding:10px 0 calc(10px + max(0px,env(safe-area-inset-bottom) - var(--below,0px)))}
+/* On some iPhones the page ends above the edge of the screen. What stands at the bottom is painted on down to the edge. */
+.walk-foot::after,.ready-foot::after,.map-panel::after,.lw-bottom-nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:var(--below,0px);background:inherit}
+/* Down with a finger: the whole map, with the next place in one line below it. Up again: the sign. */
+.on-walk .kid-next,.on-walk .here-head{position:relative}.walk-grab{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:120px;height:44px;padding:0;background:none!important;border:0;border-radius:0}.walk-grab::before{content:'';position:absolute;left:39px;top:22px;width:42px;height:5px;border-radius:3px;background:currentColor;opacity:.42}.here-head .walk-grab{top:calc(env(safe-area-inset-top) - 14px)}
+.on-walk.map-drag #visitProgress{z-index:860;background:linear-gradient(transparent 58px,var(--ground) 58px);box-shadow:0 400px 0 0 var(--ground)}.map-back-in #visitProgress{transition:top .2s}
+.map-open:not(.simple):has(#screen-route.active) #screen-route #map{position:fixed;z-index:800;left:0;right:0;top:0;width:100%;height:calc(100dvh + var(--below,0px))!important}.map-open:not(.simple):has(#screen-route.active) .walk-whole{z-index:850}.map-open #tripBar,.map-open #pushCard{display:none}.map-open #meetBar{position:relative;z-index:1200}
+.map-open:not(.simple):has(#screen-route.active) #notice{display:none}
+.on-walk #visitProgress .map-panel{position:fixed;z-index:1500;left:0;right:0;bottom:0;width:100%;max-width:600px;margin:0 auto;display:grid;gap:2px;text-align:left;border:0;border-radius:18px 18px 0 0;background:#12262b;color:#fff;padding:26px 20px calc(14px + max(0px,env(safe-area-inset-bottom) - var(--below,0px)));box-shadow:0 -4px 22px #12262b40;font-size:17px;line-height:1.36;font-weight:400;touch-action:none;animation:panel-up .22s ease-out}.map-panel::before{content:'';position:absolute;left:50%;top:10px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:#fff;opacity:.42}.map-panel strong{font-size:25px;line-height:1.12;font-weight:800;letter-spacing:-.3px;overflow-wrap:anywhere}.map-panel span:empty{display:none}
+@keyframes panel-up{from{transform:translateY(60%)}}@media(prefers-reduced-motion:reduce){.on-walk #visitProgress .map-panel{animation:none}.map-back-in #visitProgress{transition:none}}
+/* Before the walk: when to leave, what is checked, what to take. */
+#readyCard{display:none}.getting-ready:not(.simple):has(#screen-route.active){background:#edf1f0}
+.getting-ready:not(.simple):has(#screen-route.active) #appShell>header,.getting-ready:not(.simple):has(#screen-route.active) .lw-bottom-nav,.getting-ready:not(.simple):has(#screen-route.active) #screen-route>*,.getting-ready:not(.simple):has(#screen-route.active) #pushCard,.getting-ready:not(.simple):has(#screen-route.active) #notice{display:none!important}
+.getting-ready:not(.simple):has(#screen-route.active) #screen-route>#readyCard{display:block!important}.getting-ready:not(.simple):has(#screen-route.active) main{padding:0;max-width:none}.getting-ready:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(100px + env(safe-area-inset-bottom))}.getting-ready:not(.simple):has(#screen-route.active) #meetBar{margin:calc(12px + env(safe-area-inset-top)) 14px 14px}
+.getting-ready:not(.simple):has(#screen-route.active)::before{content:'';position:fixed;z-index:1400;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#12262b}
+#readyCard{max-width:600px;margin:0 auto;font-family:Overpass,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#12262b;font-size:17px;line-height:1.36}#readyCard button{font-family:inherit}
+.ready-head{background:#ffc72e;padding:calc(22px + env(safe-area-inset-top)) 20px 16px;font-size:18px;font-weight:600}.ready-head h1{margin:4px 0 0;font-size:96px;line-height:.95;font-weight:800;letter-spacing:-4px;font-variant-numeric:tabular-nums}.ready-head p{margin:0;overflow-wrap:anywhere}
+#readyCard h2{margin:20px 20px 4px;font-size:20px;line-height:1.3;font-weight:700}
+.ready-list{list-style:none;margin:0 20px;padding:0}.ready-list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:10px 0 8px;border-bottom:1px solid #cbd5d3}.ready-list li:last-child{border-bottom:0}.ready-list li>span{overflow-wrap:anywhere;padding-top:2px}.ready-list b{font-weight:700}
+.ready-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#14684e;color:#fff;font-style:normal;font-weight:800;font-size:16px;line-height:1}.ready-mark svg{width:15px;height:15px}.ready-mark.look{background:#a93a24;padding-top:2px}.ready-mark.wait{background:#d5dfdc;color:#12262b}
+#readyCard .ready-act{background:none;border:0;color:#14684e;font-size:16px;font-weight:700;min-height:44px;margin:-8px 0;padding:3px 0 0 8px}
+.ready-times li{grid-template-columns:66px minmax(0,1fr)}.ready-times b{font-variant-numeric:tabular-nums;padding-top:2px}
+.ready-take label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center;min-height:48px;border-bottom:1px solid #cbd5d3;font-weight:600;padding:3px 0 0}.ready-take label:last-child{border-bottom:0}.ready-take{margin:0 20px}.ready-take input{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:-3px 0 0;padding:0;border:2px solid #4f6165;border-radius:5px;background:#fff}.ready-take input:checked{border-color:#14684e;background:#14684e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L20 7'/%3E%3C/svg%3E") center/17px no-repeat}
+.ready-remind{margin:0 20px}.ready-remind div:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}#readyCard .ready-remind button{min-height:48px;border-radius:14px;background:#d5dfdc;color:#12262b;font-size:17px;font-weight:700;padding:4px 6px 0}#readyCard .ready-remind button[aria-pressed=true]{background:#14684e;color:#fff}.ready-remind p{margin:8px 0 0;font-size:16px;color:#4f6165}
+.ready-foot>div{max-width:560px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}.ready-foot>div>:only-child{grid-column:1/-1}#readyCard .ready-foot button{min-height:54px;border-radius:14px;background:#e6ecea;color:#12262b;font-size:17px;font-weight:700;padding:4px 10px 0}#readyCard .ready-foot .main{background:#14684e;color:#fff;font-size:18px}#readyCard :focus-visible{outline:3px solid #2f66a8;outline-offset:2px}.walk-foot .walk-two{max-width:560px;margin:0 auto;padding:0 20px}
 /* At the place: how long we stay and what there is to see. */
 .here-head{background:#ffc72e;color:#12262b;padding:calc(18px + env(safe-area-inset-top)) 20px 16px;margin-bottom:12px}.here-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.here-head h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.5px;overflow-wrap:anywhere;padding-top:6px}.here-head .walk-whole{position:static;flex:none;box-shadow:none}.here-head p{margin:6px 0 0;font-size:18px;line-height:1.36;font-weight:600}.here-head p:empty{display:none}
 .here-bar{height:8px;margin-top:12px;background:#fff;border-radius:4px;overflow:hidden}.here-bar i{display:block;height:100%;background:#12262b}
@@ -263,7 +287,7 @@ button.route-card-delete:disabled{opacity:.5}
 <section id="pushCard" hidden aria-label="Messages"></section>
 <section id="kidScreen" aria-label="Our walk"><div id="kidWalk" aria-live="polite"></div><div id="kidChoose" hidden></div><div id="kidIdeas"></div></section>
 <div class="lw-screens" id="lwScreens">
- <section class="lw-screen active" id="screen-route" aria-label="My route"></section>
+ <section class="lw-screen active" id="screen-route" aria-label="My route"><div id="readyCard"></div></section>
  <section class="lw-screen" id="screen-library" aria-label="Library"></section>
  <section class="lw-screen" id="screen-create" aria-label="Create route"></section>
  <section class="lw-screen" id="screen-ideas" aria-label="Ideas"></section>
@@ -431,7 +455,10 @@ async function drawMap(target){
  try{
   const canvas=document.createElement('canvas');if(!canvas.getContext('webgl2')&&!canvas.getContext('webgl'))throw Error('no WebGL');
   await mapParts();layer=L.maplibreGL({style:MAP_STYLE,attributionControl:{customAttribution:MAP_CREDIT}});layer.addTo(target);const gl=layer.getMaplibreMap();let ready=false;
-  gl.once('styledata',()=>{ready=true});
+  gl.once('styledata',()=>{ready=true;
+   // Close by, the name of the whole city only covers the street one is looking for.
+   try{gl.getStyle().layers.filter(l=>/^label_(city|town)/.test(l.id)).forEach(l=>gl.setLayerZoomRange(l.id,l.minzoom||0,13))}catch(e){}
+  });
   // Only a map that never came is replaced: a lost connection on the way leaves what is already drawn.
   gl.on('error',()=>{if(!ready&&layer)spare()});setTimeout(()=>{if(!ready&&layer)spare()},12000);
  }catch(e){spare()}
@@ -1799,7 +1826,7 @@ function walkOn(){return !manyDays()&&dayStops().length>0&&!walkEnded()&&(walkBe
 // The marks stay, so the walk can be started again where it was left.
 function endWalk(){
  const {started,...rest}=savedMeta();localStorage.setItem('lw-route-meta',JSON.stringify({...rest,ended:{at:Date.now(),day:hasDays()?dayView:0,date:routeMeta().date||''}}));
- planOpen=false;peek=null;openStop=null;closeSheet();window.lwShowScreen?.('route');render();window.scrollTo(0,0);routeActionMessage('The walk is over. Your marks stay. “Start the walk” goes on from here.');
+ planOpen=false;mapOpen=false;peek=null;openStop=null;closeSheet();window.lwShowScreen?.('route');render();window.scrollTo(0,0);routeActionMessage('The walk is over. Your marks stay. “Start the walk” goes on from here.');
 }
 function onWalkScreen(){return walkOn()&&!planOpen}
 function startWalk(){
@@ -1809,15 +1836,15 @@ function startWalk(){
  const planned=routeMeta().date||'',today=dayKey();if(planned&&planned!==today&&!walkBegun()){if(planned>today&&!confirm('This walk is planned for '+dayWords(planned,true).replace(/^T/,'t')+'. Start it now?'))return;// Late in the evening too: a walk that would end after midnight is still started.
   let now=timeText(Math.ceil(Date.now()/(5*MIN))*5*MIN);if(clockMs(now)<Date.now()-MIN)now='23:55';setWhen(today,now,planTimes(now).over?'It would end after midnight, so some stops may not fit.':'Times are counted from now.')}
  localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),ended:undefined,started:{at:Date.now(),day:hasDays()?dayView:0}}));
- planOpen=false;openStop=null;render();void startPassedWatch();window.scrollTo(0,0);
+ planOpen=false;mapOpen=false;openStop=null;render();void startPassedWatch();window.scrollTo(0,0);
 }
-function showPlan(open){planOpen=open;openStop=null;editForm=null;render();window.lwTripBar?.();window.scrollTo(0,0)}
+function showPlan(open){planOpen=open;mapOpen=false;openStop=null;editForm=null;render();window.lwTripBar?.();window.scrollTo(0,0)}
 function fitMap(){map.invalidateSize();const all=[...markers,...(line?[line]:[])];if(all.length)map.fitBounds(L.featureGroup(all).getBounds().pad(.12))}
 // At the stop: somebody tapped "We are here", or the phone knows it.
 let notHere=null; // the stop the phone was wrong about
 const saidHere=s=>{const at=Date.parse(s?.actualArrivalAt||'');return !s?.visited&&Number.isFinite(at)&&Date.now()-at<18*3600000};
 function isHere(s){return !!s&&(saidHere(s)||notHere!==s&&nearSince?.stop===s&&!!herePoint&&Date.now()-herePoint.at<5*MIN)}
-function weAreHere(s){notHere=null;s.actualArrivalAt=new Date().toISOString();save();passedBefore(s);window.scrollTo(0,0)}
+function weAreHere(s){notHere=null;mapOpen=false;s.actualArrivalAt=new Date().toISOString();save();passedBefore(s);window.scrollTo(0,0)}
 function notHereYet(s){notHere=s;s.actualArrivalAt='';save();window.scrollTo(0,0)}
 // Everything about the next stop that helps right now. A set time has a line of its own.
 const rideAhead=s=>rideOf(lastMark()?.stop,s); // the bus or train chosen earlier for this stretch
@@ -1840,6 +1867,36 @@ function noteBlock(text){
  if(short!==full){const more=document.createElement('button');more.type='button';more.className='link';more.textContent='More';more.onclick=()=>{box.textContent=full};box.append(' ',more);}
  return box;
 }
+// ---- The whole map: the sign is pulled down with a finger, or its handle is tapped. Up again, or a tap, brings the sign back. ----
+let mapOpen=false;
+function openMap(on){if(mapOpen===on||on&&!onWalkScreen())return;mapOpen=on;walkMapKey='';map.closePopup();window.scrollTo(0,0);showProgress();refreshTimes()}
+function grabHandle(){const b=document.createElement('button');b.type='button';b.className='walk-grab';b.setAttribute('aria-label','Show the whole map');b.onclick=()=>openMap(true);return b}
+function mapPanel(s,text){
+ const b=document.createElement('button'),name=document.createElement('strong'),facts=document.createElement('span');b.type='button';b.className='map-panel';b.setAttribute('aria-label','Back to '+s.name);name.textContent=s.name;facts.textContent=text||'';if(text===null)facts.id='walkFacts';b.append(name,facts);b.onclick=()=>openMap(false);return b;
+}
+{
+ const zone=document.getElementById('visitProgress'),box=map.getContainer(),body=document.body.classList;let x=0,y=0,dy=0,at=0,side=null,base=0,room=0;
+ // While the sign is pulled, the map already has its full height underneath and keeps its place.
+ const begin=()=>{side=true;at=performance.now();if(mapOpen||!box.offsetHeight){base=0;return}base=box.offsetHeight;room=Math.max(0,innerHeight-base-90);body.remove('map-back-in');body.add('map-drag');box.style.height=innerHeight+'px';box.style.marginBottom=base-innerHeight+'px';map.invalidateSize({animate:false,pan:false})};
+ const clean=()=>{body.remove('map-drag','map-back-in');zone.style.top='';box.style.height=box.style.marginBottom=''};
+ zone.addEventListener('touchstart',e=>{const t=e.touches[0];side=e.touches.length>1||!onWalkScreen()||!mapOpen&&(scrollY>0||t.target.closest('.walk-foot'))?false:null;x=t.clientX;y=t.clientY;dy=0},{passive:true});
+ zone.addEventListener('touchmove',e=>{
+  if(side===false)return;const t=e.touches[0],dx=t.clientX-x;dy=t.clientY-y;const wanted=mapOpen?-dy:dy;
+  if(side===null){if(wanted<=0||wanted<Math.abs(dx)){if(Math.abs(dx)>=10||Math.abs(dy)>=10)side=false;return}if(wanted>3&&e.cancelable)e.preventDefault();if(wanted<10)return;begin()} // stopped from the first step, or the phone would pull the whole page
+  if(e.cancelable)e.preventDefault();
+  if(mapOpen){const panel=zone.querySelector('.map-panel');if(panel)panel.style.transform='translateY('+Math.max(-40,Math.min(0,dy*.4))+'px)'}else if(base)zone.style.top=Math.max(0,Math.min(room,dy))+'px';
+ },{passive:false});
+ const end=ok=>{
+  if(side!==true)return;side=false;const far=ok&&(mapOpen?-dy:dy)>(performance.now()-at<250?30:80);
+  if(mapOpen){if(far)return openMap(false);const panel=zone.querySelector('.map-panel');if(panel)panel.style.transform='';return}
+  if(far){clean();return openMap(true)}
+  if(!base)return;body.add('map-back-in');zone.style.top='0px';setTimeout(()=>{if(side===true)return;clean();if(!mapOpen&&box.offsetHeight)map.invalidateSize({animate:false,pan:false})},210);
+ };
+ zone.addEventListener('touchend',()=>end(true));zone.addEventListener('touchcancel',()=>end(false));
+}
+// On some iPhones an app from the Home Screen gets a page that is shorter than the screen by the row of the clock.
+function measureBelow(){const n=navigator.standalone&&innerHeight>innerWidth?screen.height-innerHeight:0;document.body.style.setProperty('--below',(n>=30&&n<=80?n:0)+'px')}
+measureBelow();window.addEventListener('resize',measureBelow);
 // ---- Looking ahead: the card is swiped to see the stops after the next one. Nothing is marked by a swipe. ----
 let peek=null,flipped='',hereSee=null;
 function flip(step){
@@ -1863,7 +1920,7 @@ function flipBar(){
  if(list.length<=10)list.forEach((_,i)=>{const d=document.createElement('i');if(i===at)d.className='on';dots.append(d)});else dots.textContent=(at+1)+' of '+list.length;
  bar.append(arrow('‹','Previous stop',-1,!at),dots,arrow('›','Next stop',1,at===list.length-1));return bar;
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&peek){peek=null;showProgress();refreshTimes()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(peek||mapOpen)){peek=null;mapOpen=false;walkMapKey='';showProgress();refreshTimes()}});
 // How far it is and when we are there. The clock is always "about": the app does not know the crowds and the lights.
 function signText(s){
  if(isHere(s))return 'You are here.';
@@ -1900,6 +1957,7 @@ function drawYou(){if(!herePoint)return;if(!youDot)youDot=L.circleMarker([0,0],{
 function walkRoom(box=map.getContainer()){
  if(!onWalkScreen()||!box.offsetHeight)return 0;
  const clockRow=box.getBoundingClientRect().top+scrollY<5?parseFloat(getComputedStyle(document.body,'::before').height)||0:0; // the strip under the clock of the phone
+ if(mapOpen)return clockRow;
  const screen=document.getElementById('lwScreens').getBoundingClientRect(),room=Math.round(Math.min(470+clockRow,Math.max(188+clockRow,box.offsetHeight+innerHeight-screen.bottom-scrollY)));if(room<box.offsetHeight-1||!peek&&room>box.offsetHeight+1)document.body.style.setProperty('--walk-map',room+'px');
  return clockRow;
 }
@@ -1909,6 +1967,13 @@ function walkMap(){
  // Nothing above the map: the button keeps its place when the page is scrolled, and the card slides over it.
  if(whole&&whole.parentNode.id==='visitProgress'){const high=box.getBoundingClientRect().top+scrollY<5;whole.style.position=high?'fixed':'';whole.style.left=high?Math.max(16,box.getBoundingClientRect().left+16)+'px':'';whole.style.top='calc('+(high?14:72-box.offsetHeight)+'px + env(safe-area-inset-top))'}
  drawYou();const ahead=activeStopsNow(),at=ahead.indexOf(peek),to=at>0?peek:ahead[0]||dayEnds()[0]||walkStart();if(!to)return;const last=lastPlace(),from=at>0?ahead[at-1]:last&&last!==to?last:dayStart();
+ if(mapOpen){
+  // The whole day fits between the clock and the line at the bottom. After that the map belongs to the finger.
+  const panel=document.querySelector('.map-panel')?.offsetHeight||110,all=dayStops(),key=['all',all.length,stops.indexOf(to),box.offsetWidth,box.offsetHeight].join('|');if(key===walkMapKey)return;walkMapKey=key;walkMapTo=null;map.invalidateSize({animate:false,pan:false});
+  all.forEach((s,i)=>{if(markers[i]?.pinText)markers[i].setIcon(walkPin(s,markers[i].pinText)).setZIndexOffset(s===to?1000:0)});
+  const points=[...all,...(herePoint&&Date.now()-herePoint.at<5*MIN&&!tooFar(to)?[herePoint]:[]),...(all.length?[]:[to])].map(p=>[Number(p.lat),Number(p.lon)]).filter(p=>p.every(Number.isFinite));
+  if(points.length)map.fitBounds(points,{paddingTopLeft:[36,clockRow+74],paddingBottomRight:[36,panel+30+(box.offsetHeight-innerHeight)],maxZoom:16,animate:false});return;
+ }
  const spot=p=>p?Number(p.lat).toFixed(3)+','+Number(p.lon).toFixed(3):'',key=[spot(from),spot(to),stops.indexOf(to),box.offsetWidth,box.offsetHeight].join('|');if(key===walkMapKey&&to===walkMapTo||to===walkMapTo&&walkMapKey&&Date.now()-walkPanned<MIN)return;walkMapKey=key;walkMapTo=to;map.invalidateSize({animate:false,pan:false});
  dayStops().forEach((s,i)=>{if(markers[i]?.pinText)markers[i].setIcon(walkPin(s,markers[i].pinText)).setZIndexOffset(s===to?1000:0)});
  // The card covers the lower edge of the map, so the middle of what is free lies higher.
@@ -1992,7 +2057,8 @@ function showProgress(){
  showWalkBar();if(walkOn()&&planOpen)return;
  const setTime=make('div','stop-time');setTime.id='setTimeLine';setTime.style.display='none';
  const way=(text,to)=>{const a=externalLink(make('a','button',text),directionsUrl([to],to===next&&baseKind(to)==='car'?'driving':to===next&&(rideAhead(to)||baseKind(to)==='station')||tooFar(to)?'transit':'walking'));a.id='navigateNext';return a};
- document.body.classList.toggle('at-place',plain&&!peek&&isHere(next)&&!baseKind(next));document.body.classList.toggle('no-map',plain&&!next&&!back);
+ if(!plain||!next&&!back)mapOpen=false;document.body.classList.toggle('map-open',mapOpen);
+ document.body.classList.toggle('at-place',plain&&!mapOpen&&!peek&&isHere(next)&&!baseKind(next));document.body.classList.toggle('no-map',plain&&!next&&!back);
  if(plain){
   const day=dayInfo(),ahead=activeStopsNow(),here=isHere(next)&&!baseKind(next),card=make('div','kid-next'),two=(...list)=>{const box=make('div','walk-two');box.append(...list.filter(Boolean));return box};
   const act=(text,click,cls='')=>{const b=make('button',cls,text);b.onclick=click;return b},row=make('div','walk-links'),link=(text,click)=>row.append(act(text,click,'link'));
@@ -2000,6 +2066,7 @@ function showProgress(){
   const sign=(over,name,...lines)=>{const big=make('strong','',name);big.style.setProperty('--name',name.length>34?'25px':name.length>22?'30px':'38px');card.append(...(over?[make('div','',over)]:[]),big,...lines.filter(Boolean))};
   const main=a=>{a.classList.add('main');return a};
   if(peek&&(!ahead.includes(peek)||peek===next))peek=null;
+  if(mapOpen){const s=peek||next||back,time=peek?clock(peek.arrivalTime):'';progress.append(whole,mapPanel(s,peek?(time?(hasSetTime(peek)?'Be there by ':'Planned for ')+time+'.':''):next?null:'No stops left. We go back.'));walkTimes();requestAnimationFrame(walkMap);return}
   const atPlace=here&&!peek;if(!atPlace){const box=document.getElementById('map');whole.style.top=(18-(document.body.classList.contains('no-map')?0:box?.offsetHeight||0))+'px'}
   if(next&&peek){
    const at=ahead.indexOf(peek),before=ahead[at-1],time=clock(peek.arrivalTime),stay=stayText(peek.visitMinutes),gap=isGap(before,peek);card.classList.add('peek');
@@ -2009,7 +2076,7 @@ function showProgress(){
    const kind=baseKind(next),finish=act(kind==='car'?'Parked, next':kind==='station'?'Arrived, next':remaining>1?'Done, next '+(ahead[1].name.length>26?'stop':ahead[1].name):'Done here',()=>{notHere=null;toggleVisited(nextIndex);window.scrollTo(0,0)}),guide=guideOf(next);finish.classList.add('walk-done');
    if(here){
     const head=make('div','here-head'),top=make('div','here-top'),line=make('p'),bar=make('div','here-bar'),fill=make('i');line.id='hereTime';bar.id='hereBar';bar.setAttribute('role','img');bar.append(fill);
-    top.append(make('h1','',next.name),whole);head.append(top,line,bar);progress.append(head);
+    top.append(make('h1','',next.name),whole);head.append(top,line,bar,grabHandle());progress.append(head);
     const things=guide?guide.rooms.flatMap((r,ri)=>r.items.map((item,ii)=>({r,ri,item,ii}))).filter(x=>!x.item.look||x.item.look.on):[],note=noteBlock(next.notes);
     if(note){note.className='here-text';progress.append(note)}
     if(things.length){
@@ -2038,6 +2105,7 @@ function showProgress(){
    const start=ends.length?null:pointOf('startAt')||walkStart(),home=start&&shown.length>1&&lastMark()?.stop!==start&&!isHere(start);
    sign('',over,home?make('div','','We started at '+start.name+'.'):null);progress.append(whole,card);if(home)progress.append(make('div','flip-bar'),two(main(way('Back to the start',start))));
   }
+  if(!atPlace&&(next||back))card.append(grabHandle());
   if(next){card.classList.add('flip');if(flipped)card.classList.add(flipped);if(!atPlace)swipeable(card)}
   // What comes after: the next stop, the next set time and a place that will be closed by then. A tap shows it on the sign.
   if(next&&!peek){const then=make('div','walk-then'),set=ahead.slice(1).find(hasSetTime),times=liveTimes(),closed=ahead.slice(1).find(s=>shutText(s,times)),rows=[...new Set([ahead[1],set,closed].filter(Boolean))].sort((a,b)=>ahead.indexOf(a)-ahead.indexOf(b));progress.dataset.shut=closed?.name||'';
@@ -2048,7 +2116,7 @@ function showProgress(){
  }else{
   const head=make('div','now-head'),info=make('div','now-next',next?'Next: '+next.name:back?'No stops left. Head back to '+back.name+'.':shown.length?over:'Add your first stop to plan a walk.');
   head.append(info,make('span','now-count',shown.length?done+' of '+places.length+(skipped?' · '+skipped+' skipped':''):''));setTime.style.margin='0 0 10px';progress.append(head,setTime);
-  if(next){const start=make('button','','Start the walk');start.id='startWalk';start.style.width='100%';start.onclick=startWalk;progress.append(start)}
+  if(next){const start=make('button','','Start the walk');start.id='startWalk';start.style.width='100%';start.onclick=startWalk;progress.append(start);if(readyPlan()){const look=make('button','secondary','Before you go');look.id='openReady';look.style.cssText='width:100%;margin-top:8px';look.onclick=()=>openReady(true);progress.append(look)}}
   else if(back)progress.append(way('Navigate back to start',back));
  }
  if(transport)progress.append(transport.node);
@@ -2062,7 +2130,7 @@ function render(){
  const shown=dayStops();renderDays();document.getElementById('groupNearby').hidden=!hasDays();showHow();showComparing();
  // On the way there is a screen of its own: the next stop, then the rest. The map and the tools are one tap away.
  const body=document.body.classList,plain=onWalkScreen(),changed=body.contains('on-walk')!==plain;body.toggle('walking',walkOn()&&!plain);body.toggle('on-walk',plain);if(changed){walkMapKey='';map.attributionControl.setPosition(plain?'topright':'bottomright');if(!plain){youDot?.remove();setTimeout(fitMap,60)}}
- const remaining=activeStopsNow().length,unsure=unsureStops().length;showProgress();
+ const remaining=activeStopsNow().length,unsure=unsureStops().length;showProgress();showReady();
  markers.forEach(m=>map.removeLayer(m));markers=[];
  let number=0,heading=null,before=null;legRows=[];startRow=null;timeRows=[];
  stops.forEach((s,i)=>{
@@ -2326,7 +2394,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=87;
+const APP_VERSION=88;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2681,7 +2749,7 @@ function refreshTimes(){
  if(line&&line.textContent!==text){line.textContent=text;line.style.display=text?'':'none';}
  const facts=document.getElementById('walkFacts'),ahead=stops.find(isAhead);if(facts&&ahead){if(document.getElementById('visitProgress').dataset.far!==String(farAhead(ahead))){showProgress();return refreshTimes()}}
  if(onWalkScreen()){const box=document.getElementById('visitProgress'),times=liveTimes(),shut=ahead&&!peek?activeStopsNow().slice(1).find(s=>shutText(s,times))?.name||'':null;if(shut!==null&&(box.dataset.shut||'')!==shut)showProgress();else walkTimes()}
- showRowTimes();
+ showRowTimes();showReady();void keepReminder();
  showLate();
  // Before the walk food is planned first; on the way rain comes first.
  if(walkBegun()&&!mealAsked){showRain();showMeal();}else{showMeal();showRain();}
@@ -2689,7 +2757,100 @@ function refreshTimes(){
  void loadForecast();
 }
 setInterval(()=>{if(document.visibilityState==='visible')refreshTimes()},30000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshTimes()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){readyByItself();refreshTimes()}});
+
+// ---- Before the walk: when to leave, what is checked, what to take. It opens by itself when the time comes close. ----
+let readyOpen=false,readyWhere='',remindSaid='',remindBusy=false;
+const LEAVE={hotel:'Leave the hotel at',car:'Be at the car park at',station:'Be at the station at'};
+// The day of this plan as it stands: only for today and tomorrow, and only before the walk.
+function readyPlan(){
+ const list=activeStopsNow(),date=routeMeta().date||'',today=dayKey();if(manyDays()||walkOn()||walkBegun()||walkEnded()||date!==today&&date!==addDays(today,1))return null;
+ const first=list.find(s=>!baseKind(s));if(!first)return null;const base=dayStart()||(baseKind(list[0])?list[0]:null),start=startOfDay(),plan=planTimes(start,list),offset=date===today?0:86400000,row=plan.rows.find(r=>r.s===first);
+ return {date,today:date===today,list,first,base,plan,offset,there:row.time+offset,leave:(base?clockMs(start):row.time)+offset};
+}
+const readyHead=r=>r.base?LEAVE[baseKind(r.base)]||'Leave '+r.base.name+' at':'Be at the first stop at';
+function readyByItself(){const r=readyPlan();if(r?.today&&localStorage.getItem('lw-ready-left')!==r.date&&readCheck()?.date!==r.date&&Date.now()>r.leave-4*HOUR&&Date.now()<r.leave+2*HOUR&&!sheetOpen&&!whenForm&&!editForm&&(!how||how.auto))readyOpen=true}
+function openReady(on){
+ readyOpen=on;if(!on)localStorage.setItem('lw-ready-left',dayKey()); // the phone may close the app while something is looked up: the plan is not covered then
+ remindSaid='';showReady();window.scrollTo(0,0);if(!on){walkMapKey='';setTimeout(fitMap,60)}
+}
+// What can go wrong, one line each: a tick, or a sign with one thing to do about it.
+function readyChecks(r){
+ const rows=[],add=(state,name,text,action)=>rows.push({state,name,text,action}),places=r.list.filter(s=>!baseKind(s)),plan=canPlan(),toPlan=()=>{openReady(false);setTimeout(()=>document.getElementById('whenCard').scrollIntoView({block:'center'}),90)};
+ const w=dayWeather();if(!w)add('wait','Weather','No forecast yet.');else add(w.bad?'look':'ok','Weather',w.text+(w.outside.length?' Outside then: '+names(w.outside)+'.':''),w.bad&&plan?['Options',()=>{openReady(false);if(w.rain&&w.near)void checkRain();else openPlanB(w.outside[0]||null)}]:null);
+ const shut=r.plan.rows.filter(x=>!baseKind(x.s)).map(x=>[x.s,hoursTrouble(x.s,x.time,r.date)]).filter(x=>x[1]),left=places.filter(s=>!checkedFor(s,r.date)),unsure=places.filter(s=>checkedFor(s,r.date)?.text==='not confirmed'),holiday=left.length?holidayText(r.date,places):'';
+ if(shut.length)add('look','Opening hours',shut.slice(0,2).map(([s,why])=>s.name+': '+why.replace(/^[COL]/,x=>x.toLowerCase())+'.').join(' ')+(shut.length>2?' And '+(shut.length-2)+' more.':''),plan?['Change',toPlan]:null);
+ else if(left.length)add('look','Opening hours',(holiday||'Not checked for this day.'),plan?['Check',()=>{hoursSaid='';if(readCheck()?.date!==r.date)writeCheck({date:r.date});toPlan();showWhen()}]:null);
+ else if(unsure.length)add('look','Opening hours','Not confirmed: '+names(unsure)+'.');else add('ok','Opening hours','All places are open when you get there.');
+ const late=r.plan.rows.filter(x=>x.late),set=places.filter(hasSetTime);
+ if(late.length)add('look','Set times','You would get to '+late[0].s.name+' at about '+timeText(late[0].time)+', '+long5(late[0].late)+' late.',plan?['Change',toPlan]:null);else if(set.length)add('ok','Set times','There is enough time to get to '+names(set)+'.');
+ if(r.plan.over)add('look','The end of the day','The last stop would be after midnight.',plan?['Change',toPlan]:null);
+ if(readyWhere==='granted')add('ok','Location','On. The app sees when you arrive.');
+ else if(readyWhere==='denied')add('look','Location','Off for this app. Turn it on in the settings of the phone, or tap “We are here” yourself.');
+ else if(readyWhere==='prompt')add('look','Location','With it the app sees when you arrive.',['Allow',()=>navigator.geolocation.getCurrentPosition(()=>{readyWhere='granted';showReady()},()=>{askWhere()},{timeout:15000,maximumAge:60000})]);
+ if(navigator.serviceWorker?.controller)add('ok','Without a connection','The plan opens. The map needs a connection.');
+ return rows;
+}
+function askWhere(){if(!navigator.geolocation||!navigator.permissions?.query)return;navigator.permissions.query({name:'geolocation'}).then(p=>{const put=()=>{if(readyWhere!==p.state){readyWhere=p.state;showReady()}};p.onchange=put;put()}).catch(()=>{})}
+function readyThings(r){
+ const w=dayWeather(),out=[];if(w?.snow)out.push(['snow','Warm, dry shoes']);else if(w?.rain)out.push(['rain','Umbrellas']);
+ r.list.filter(s=>hasSetTime(s)&&['show','museum','castle','fun'].includes(kindOf(s))).slice(0,3).forEach(s=>out.push(['t|'+s.name,'Tickets: '+s.name+', '+clock(s.arrivalTime)]));
+ if(Number.isFinite(w?.low)&&w.low<=6)out.push(['cold','Warm hats and gloves, down to '+w.low+'°C']);if(Number.isFinite(w?.high)&&w.high>=24)out.push(['hot','Water and sun cream, up to '+w.high+'°C']);
+ out.push(['phone',r.plan.end-clockMs(startOfDay())>=5*HOUR?'Charged phone and a power bank':'Charged phone']);return out;
+}
+function readTaken(date){try{const x=JSON.parse(localStorage.getItem('lw-take')||'{}');return x.date===date?x.on:[]}catch(e){return []}}
+const inTime=n=>n<60?n+' min':Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
+function showReady(){
+ const root=document.getElementById('readyCard'),r=readyOpen?readyPlan():null,body=document.body.classList,on=!!r;if(readyOpen&&!r)readyOpen=false;
+ if(body.contains('getting-ready')!==on){body.toggle('getting-ready',on);if(on)askWhere()}if(!on){root.replaceChildren();return}
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},page=make('div'),city=savedMeta().city||'';
+ const head=make('div','ready-head'),wait=Math.round((r.leave-Date.now())/MIN),way=r.base?Math.max(1,Math.round(wayTime(r.base,r.first))):0,day=r.today?'today':'tomorrow',title=readyHead(r);
+ head.append(make('span','',(city?city+', '+day:day[0].toUpperCase()+day.slice(1))+'. '+title),make('h1','',timeText(r.leave)),
+  make('p','',[r.today?wait>0?'In '+inTime(wait)+'.':wait>-2?'That is now.':inTime(-wait)+' ago. The times are counted again when you start.':'',r.base?'First '+r.first.name+', '+(isGap(r.base,r.first)?'a ride of about ':'about ')+way+' min'+(isGap(r.base,r.first)?'':' on foot')+'.':r.first.name+'.'].filter(Boolean).join(' ')));page.append(head);
+ // Where to be and when: what is only worked out says "about", a set time does not.
+ const times=make('ul','ready-list ready-times'),line=(time,text)=>{const li=make('li');li.append(make('b','',time),make('span','',text));times.append(li)};
+ if(r.base&&!hasSetTime(r.first))line('~'+about(r.there),r.first.name);r.list.filter(s=>hasSetTime(s)&&!baseKind(s)).slice(0,4).forEach(s=>line(clock(s.arrivalTime),s.name+', be there by then'));if(!r.plan.over)line('~'+about(r.plan.end),'Finish');page.append(make('h2','','Where to be'),times);
+ const remind=remindBlock(r,make),putRemind=()=>{if(remind)page.append(make('h2','','Remind us before '+timeText(r.leave)),remind)};if(!r.today)putRemind();
+ const checks=readyChecks(r),look=checks.filter(c=>c.state==='look').length,list=make('ul','ready-list');
+ checks.forEach(c=>{const li=make('li'),mark=make('i','ready-mark'+(c.state==='ok'?'':' '+c.state),c.state==='ok'?'':c.state==='look'?'!':'…'),words=make('span');mark.setAttribute('role','img');mark.setAttribute('aria-label',c.state==='ok'?'Fine':c.state==='look'?'Look at this':'Not known yet');if(c.state==='ok')mark.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L20 7"/></svg>';words.append(make('b','',c.name+'. '),c.text);li.append(mark,words);if(c.action){const b=make('button','ready-act',c.action[0]);b.id='ready-'+c.name.replace(/\W+/g,'-');b.onclick=c.action[1];li.append(b)}list.append(li)});
+ page.append(make('h2','',look?look===1?'Checked: 1 thing to look at':'Checked: '+look+' things to look at':'Checked: ready to go'),list);
+ const taken=readTaken(r.date),take=make('div','ready-take');readyThings(r).forEach(([key,text],i)=>{const label=make('label'),tick=make('input');tick.type='checkbox';tick.id='take'+i;tick.checked=taken.includes(key);tick.onchange=()=>{const now=readTaken(r.date).filter(k=>k!==key);if(tick.checked)now.push(key);localStorage.setItem('lw-take',JSON.stringify({date:r.date,on:now}));showReady()};label.append(tick,make('span','',text));take.append(label)});page.append(make('h2','','Take with you'),take);
+ if(r.today)putRemind();
+ const foot=make('div','ready-foot'),two=make('div'),leave=make('button','main','We are leaving'),plan=make('button',r.today?'':'main','Open the plan');leave.id='weLeave';leave.onclick=()=>{readyOpen=false;void clearReminder();startWalk()};plan.id='readyPlan';plan.onclick=()=>openReady(false);if(r.today)two.append(leave);two.append(plan);foot.append(two);page.append(foot);
+ // Drawn again only when something is different, so nothing moves under a finger.
+ const sign=page.innerHTML+[...page.querySelectorAll('input')].map(x=>+x.checked);if(root.dataset.sign===sign&&root.firstChild)return;const focused=document.activeElement?.closest?.('#readyCard')&&document.activeElement.id;root.dataset.sign=sign;root.replaceChildren(page);if(focused)document.getElementById(focused)?.focus({preventScroll:true});
+}
+// ---- "Time to go": a message before leaving, also when the app is closed. One for each person. ----
+const readReminder=()=>{try{return JSON.parse(localStorage.getItem('lw-remind')||'null')}catch(e){return null}};
+const reminderFor=(r,before)=>({at:r.leave-before*MIN,before,n:dayN(),date:r.date,route:savedMeta().title||'',title:readyHead(r).replace('the first stop',r.first.name)+' '+timeText(r.leave),body:r.base?'First '+r.first.name+', there at about '+about(r.there)+'.':'Open to see what is checked and what to take.'});
+function remindBlock(r,make){
+ const can=window.lwRemind?.state()||'';if(!can)return null;const box=make('div','ready-remind'),row=make('div'),on=readReminder(),mine=on&&on.date===r.date&&on.n===dayN()&&on.route===(savedMeta().title||'')?on:null,choices=[[15,'15 min'],[30,'30 min'],[60,'1 hour']].filter(([n])=>r.leave-n*MIN>Date.now()+MIN);
+ if(can==='home'){box.append(row,make('p','','On an iPhone it works from the Home Screen: tap Share, then “Add to Home Screen”.'));return box}
+ if(!choices.length&&!remindSaid)return null;
+ choices.forEach(([n,text])=>{const b=make('button','',text),same=mine?.before===n;b.id='remind'+n;b.disabled=remindBusy;b.setAttribute('aria-pressed',String(same));b.setAttribute('aria-label',text+' before');b.onclick=()=>void(same?clearReminder(true):setReminder(n));row.append(b)});
+ const said=make('p','',remindSaid||(mine?'A message comes at '+timeText(mine.at)+', even when the app is closed.':can==='blocked'?'Messages are blocked for this app. Allow them in the settings of the phone.':'A message comes even when the app is closed.'));said.setAttribute('role','status');box.append(row,said);return box;
+}
+async function setReminder(before){
+ const r=readyPlan();if(!r||remindBusy)return;const x=reminderFor(r,before);remindBusy=true;remindSaid='';
+ try{const saving=window.lwRemind.set(x);showReady();await saving;localStorage.setItem('lw-remind',JSON.stringify(x))}catch(e){remindSaid='The reminder is not on. '+(e?.message||e)} // the question of the phone has to come right after the tap
+ remindBusy=false;showReady();
+}
+async function clearReminder(told){
+ if(!readReminder()||remindBusy)return;remindBusy=true;remindSaid='';
+ try{await window.lwRemind.clear();localStorage.removeItem('lw-remind')}catch(e){if(told)remindSaid='Could not turn it off. Try again when there is a connection.'}
+ remindBusy=false;showReady();
+}
+// The plan was changed: the message moves with it. Another route or another day on the screen leaves it alone.
+let remindTry=0;
+async function keepReminder(){
+ const on=readReminder();if(!on||remindBusy||Date.now()<remindTry)return;if(on.at<=Date.now()){localStorage.removeItem('lw-remind');return}
+ if(!window.lwRemind?.state()||on.route!==(savedMeta().title||'')||(on.n?!hasDays():hasDays()))return;
+ const date=on.n?dayPlan.find(d=>d.n===on.n)?.date||'':savedMeta().date||'';let want=null;
+ if(on.n===dayN()&&!manyDays()){if(walkOn()||walkBegun()||walkEnded()||!activeStopsNow().length||!date)return void clearReminder();const r=readyPlan();if(r)want=reminderFor(r,on.before)}
+ if(!want){if(date===on.date)return;if(!date)return void clearReminder();want={...on,date,at:on.at+Date.parse(date)-Date.parse(on.date)}}
+ if(want.at===on.at&&want.title===on.title&&want.body===on.body)return;if(want.at<=Date.now()+MIN)return void clearReminder();
+ remindBusy=true;try{await window.lwRemind.set(want);localStorage.setItem('lw-remind',JSON.stringify(want))}catch(e){remindTry=Date.now()+2*MIN}remindBusy=false;showReady();
+}
 
 // The form for one stop. The same node is kept while the list is redrawn, so typed text is not lost.
 function stopForm(s){
@@ -2890,7 +3051,7 @@ async function loadForecast(){
   forecast={key,at:Date.now(),hours,later};localStorage.setItem('lw-forecast',JSON.stringify(forecast));
  }catch(e){forecastRetry=Date.now()+10*MIN;if(forecast?.key!==key)forecast=null;}
  finally{forecastBusy=false;}
- showRain();showMeal();updateNotice();if(!whenForm)showWhen();
+ showRain();showMeal();updateNotice();if(!whenForm)showWhen();showReady();
 }
 function wetHours(){return (forecast?.hours||[]).filter(h=>h.mm>=.2)}
 function forecastWet(a,b,offset=0){return wetHours().reduce((n,h)=>n+Math.max(0,Math.min(b+offset,h.t+60*MIN)-Math.max(a+offset,h.t)),0)/MIN}
@@ -2946,7 +3107,7 @@ function dayWeather(){
  if(winds.length)words.push((wind>=STORMY?'Very windy':'Windy')+(exact&&winds[0].t>begin?' from about '+timeText(winds[0].t):'')+', up to '+kmh(wind)+' km/h');
  const bad=words.length>0,low=Math.round(Math.min(...temps)),high=Math.round(Math.max(...temps));if(!bad)words.push('Dry');if(temps.length)words.push(low===high?low+'°C':low+' to '+high+'°C');
  const hit=(h,r)=>h.t+(exact?60*MIN:6*HOUR)>r.time+offset&&h.t<r.time+offset+stayMinutes(r.s)*MIN,outside=bad?rows.filter(r=>isOutdoors(r.s)&&[...wet,...winds].some(h=>hit(h,r))).map(r=>r.s):[];
- return {text:words.join('. ').replace(/\. (?=-?\d)/,', ')+'.',bad,rain:wet.length>0,outside,early:!exact,near:offset<=2*86400000};
+ return {text:words.join('. ').replace(/\. (?=-?\d)/,', ')+'.',bad,low,high,snow:wet.some(h=>/snow|sleet/.test(h.sky)),rain:wet.length>0,outside,early:!exact,near:offset<=2*86400000};
 }
 function showWeather(root,make){
  const w=dayWeather();if(!w)return;const box=make('div','when-weather'),line=make('div',w.bad?'when-warn':'note',w.text);box.append(line);
@@ -3300,7 +3461,7 @@ window.lwActivateApp=()=>{
  lwAppActivated=true;
  // Any card that appears or goes away updates the line at the bottom.
  const watch=new MutationObserver(updateNotice);Object.values(SHEET_CARDS).forEach(id=>watch.observe(document.getElementById(id),{childList:true}));
- chooseDay();sortIntoDays();
+ chooseDay();sortIntoDays();readyByItself();
  showMapsApp();render();route();void startPassedWatch();
  if(localStorage.getItem('lw-compare'))void comparePlaces(); // it was cut short last time
  externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';document.getElementById('tripDays').value=localStorage.getItem('lw-trip-days')||'';showIdeaPick();showWalkOptions();showAskSteps();if(readGuidesAsk()?.copied)setTimeout(()=>document.getElementById('guidesCard').scrollIntoView({block:'center'}),400);
@@ -4261,7 +4422,7 @@ async function keepDevice(){
 async function startPush(){
  if(!user||offline||meets===null||pushKey)return;try{pushKey=(await askPush({ask:'key'})).key||null}catch(e){return} // the function may not be there yet
  if(pushKey&&canPush()&&Notification.permission==='granted'&&localStorage.getItem('lw-push')==='on')try{await keepDevice()}catch(e){}
- showPush();
+ showPush();refreshTimes();
 }
 async function turnOnPush(){
  if(pushBusy)return;pushBusy=true;pushSaid='';
@@ -4273,9 +4434,19 @@ async function turnOnPush(){
  pushBusy=false;showPush();
 }
 async function dropDevice(){
- pushOn=false;localStorage.removeItem('lw-push');if(!canPush())return;
+ localStorage.removeItem('lw-remind');void db.rpc('drop_leave_reminder',{}).then(()=>{},()=>{});pushOn=false;localStorage.removeItem('lw-push');if(!canPush())return;
  try{const sub=await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(sub){await db.rpc('drop_push_device',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch(e){}
 }
+// The reminder before the walk goes to the same phones. The time and the words are kept only until it is sent.
+window.lwRemind={
+ state:()=>!user||offline||!pushKey?'':!canPush()?needsHome()?'home':'':Notification.permission==='denied'?'blocked':'ready',
+ async set(x){
+  if(Notification.permission!=='granted'){const answer=await Notification.requestPermission();if(answer!=='granted')throw Error(answer==='denied'?'Messages are blocked for this app. Allow them in the settings of the phone.':'The phone did not allow messages.')}
+  if(!pushOn){await keepDevice();showPush()}
+  await callTrip('save_leave_reminder',{p_at:new Date(x.at).toISOString(),p_title:x.title,p_body:x.body});
+ },
+ async clear(){await callTrip('drop_leave_reminder',{})}
+};
 function showPush(){
  const card=el('pushCard'),button=el('pushButton'),ready=!!user&&!offline&&!!pushKey,calling=!!meetForm||!!meets?.[0]?.mine,blocked=canPush()&&Notification.permission==='denied',on=pushOn&&!blocked;
  button.style.display=ready&&(canPush()||needsHome())?'block':'none';button.textContent=on?'Turn off messages about meeting':'Messages about meeting';
