@@ -39,7 +39,7 @@ const S=[['A',-.1],['B',-.105],['C',-.11],['D',-.12],['E',-.125],['F',-.13]].map
   await pg.reload();await W(2600);s=await st();ok('open day survives reload',s.bar[1].endsWith('*'),s);
   await pg.evaluate(()=>move(3,-1));s=await st();ok('a stop does not slip into another day',s.all==='A1 B1 C1 D2 E2 F2',s.all);await pg.evaluate(()=>move(3,1));s=await st();ok('order changes inside the day',s.all==='A1 B1 C1 E2 D2 F2',s.all);
   await pg.evaluate(()=>{stops.push({name:'N',address:'n',lat:51.5,lon:-.1});save()});s=await st();ok('a new stop joins the open day',s.all.endsWith('N2'),s.all);
-  await pg.evaluate(()=>editStop(stops.findIndex(s=>s.name==='N')));await W();await pg.selectOption('.stop-edit select','1');await pg.click('.stop-edit button[type=submit]');await W();s=await st();ok('a stop can be moved to another day',s.all==='A1 B1 C1 N1 E2 D2 F2'&&!s.list.includes('N'),s);
+  await pg.evaluate(()=>editStop(stops.findIndex(s=>s.name==='N')));await W();await pg.selectOption('.stop-edit label:has-text("Day") select','1');await pg.click('.stop-edit button[type=submit]');await W();s=await st();ok('a stop can be moved to another day',s.all==='A1 B1 C1 N1 E2 D2 F2'&&!s.list.includes('N'),s);
   await btn('Day 1');await btn('Start the walk');for(let i=0;i<4;i++)await btn('Done here');s=await st();ok('day finished: offers the next one',s.bar[0].includes('done')&&s.prog.includes('Go to Day 2'),s);await pg.evaluate(()=>closePassed());await btn('Go to Day 2');s=await st();ok('and opens it',s.bar[1].endsWith('*')&&s.prog.includes('0 of 3'),s);
   await pg.evaluate(()=>{stops=stops.filter(s=>s.name!=='N');save()});
   // cloud
