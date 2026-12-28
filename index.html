@@ -167,7 +167,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .on-walk:not(.simple):has(#screen-route.active){--ground:#edf1f0;--sign:#12262b;--go:#14684e;--here:#ffc72e;--soft:#cbd5d3;--quiet:#4f6165;background:var(--ground)}
 .on-walk:not(.simple):has(#screen-route.active) #appShell>header{display:none}
 .on-walk:not(.simple):has(#screen-route.active)::before{content:'';position:fixed;z-index:1400;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--sign,#12262b)}
-.on-walk:not(.simple):has(#screen-route.active) main{padding:0;max-width:none}.on-walk:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 70px)}.on-walk.has-notice:not(.simple):has(#screen-route.active) .lw-screens{padding-bottom:calc(var(--tabs) + 146px)}
+.on-walk:not(.simple):has(#screen-route.active) #appShell>main{padding:0;max-width:none}.on-walk:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 70px)}.on-walk.has-notice:not(.simple):has(#screen-route.active) .lw-screens{padding-bottom:calc(var(--tabs) + 146px)}
 .on-walk:not(.simple):has(#screen-route.active) #meetBar,.on-walk:not(.simple):has(#screen-route.active) #pushCard{margin:calc(12px + env(safe-area-inset-top)) 14px 14px}
 .on-walk #screen-route{max-width:600px;margin:0 auto}.on-walk #screen-route>.section,.on-walk #screen-route>.more,.on-walk #addPanel,.on-walk #saveNote,.on-walk #dayBar,.on-walk #stops,.on-walk #guidesCard,.on-walk #routeFacts{display:none!important}.on-walk.recording #routeFacts{display:flex!important;margin:8px 20px 0}.on-walk #routeFacts>:not(#recordingNow){display:none!important}
 .on-walk #screen-route #map{height:var(--walk-map,clamp(190px,calc(100dvh - 534px),470px));min-height:0;border-radius:0;box-shadow:none}.on-walk.at-place #screen-route #map,.on-walk.no-map #screen-route #map{display:none}.on-walk .leaflet-control-attribution{font-size:10px}.on-walk .leaflet-top{top:env(safe-area-inset-top)}.on-walk .leaflet-control-zoom{display:none}
@@ -199,7 +199,7 @@ body{--tabs:calc(70px + env(safe-area-inset-bottom))}.walk-foot,.ready-foot{posi
 /* Before the walk: when to leave, what is checked, what to take. */
 #readyCard{display:none}.getting-ready:not(.simple):has(#screen-route.active){background:#edf1f0}
 .getting-ready:not(.simple):has(#screen-route.active) #appShell>header,.getting-ready:not(.simple):has(#screen-route.active) #screen-route>*,.getting-ready:not(.simple):has(#screen-route.active) #pushCard,.getting-ready:not(.simple):has(#screen-route.active) #notice{display:none!important}
-.getting-ready:not(.simple):has(#screen-route.active) #screen-route>#readyCard{display:block!important}.getting-ready:not(.simple):has(#screen-route.active) main{padding:0;max-width:none}.getting-ready:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 90px)}.getting-ready:not(.simple):has(#screen-route.active) #meetBar{margin:calc(12px + env(safe-area-inset-top)) 14px 14px}
+.getting-ready:not(.simple):has(#screen-route.active) #screen-route>#readyCard{display:block!important}.getting-ready:not(.simple):has(#screen-route.active) #appShell>main{padding:0;max-width:none}.getting-ready:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 90px)}.getting-ready:not(.simple):has(#screen-route.active) #meetBar{margin:calc(12px + env(safe-area-inset-top)) 14px 14px}
 .getting-ready:not(.simple):has(#screen-route.active)::before{content:'';position:fixed;z-index:1400;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#12262b}
 #readyCard{max-width:600px;margin:0 auto;font-family:Overpass,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#12262b;font-size:17px;line-height:1.36}#readyCard button{font-family:inherit}
 .ready-head{background:#ffc72e;padding:calc(22px + env(safe-area-inset-top)) 20px 16px;font-size:18px;font-weight:600}.ready-head h1{margin:4px 0 0;font-size:96px;line-height:.95;font-weight:800;letter-spacing:-4px;font-variant-numeric:tabular-nums}.ready-head p{margin:0;overflow-wrap:anywhere}
@@ -1360,7 +1360,6 @@ function showWalkOptions(){
 // ---- A guide for one place: a museum, a castle, a cathedral ----
 // ChatGPT writes it, so every line shows where it comes from. Objects of the V&A and the Science Museum
 // are looked up in the museum's own catalogue: what is in store is not worth walking to.
-const GUIDE_PLACE=/museum|musée|museo|галере|музе|замок|дворец|galler(y|ies)|galleria|galerie|castle|château|castello|palace|palazzo|cathedral|собор|ратуш|cathédrale|katedr|kathedrale|duomo|abbey|basilica|minster|tower of|\bzoo\b|aquarium|botanic|kew gardens|v&a|\btate\b|colosseum|acropolis|exhibition|science cent/i;
 let guideStop=null,guideBusy=false,guideSaid='',guideAgain=false;
 function allGuides(){try{return JSON.parse(localStorage.getItem('lw-guides')||'{}')||{}}catch(e){return {}}}
 function guideOf(s){return s?allGuides()[placeKey(s)]||null:null}
@@ -2064,6 +2063,8 @@ function showProgress(){
  if(plain){
   const day=dayInfo(),ahead=activeStopsNow(),here=isHere(next)&&!baseKind(next),card=make('div','kid-next'),two=(...list)=>{const box=make('div','walk-two');box.append(...list.filter(Boolean));return box};
   const act=(text,click,cls='')=>{const b=make('button',cls,text);b.onclick=click;return b},row=make('div','walk-links'),link=(text,click)=>row.append(act(text,click,'link'));
+  // Every card leads to the guide of its place, also long before we are there.
+  const guideLinkFor=s=>{if(mayGuide(s))link(guideOf(s)?'Open the guide':'Make a guide',()=>openGuide(s))};
   const whole=act('Whole day',openDay,'walk-whole');whole.id='openPlan';
   const sign=(over,name,...lines)=>{const big=make('strong','',name);big.style.setProperty('--name',name.length>34?'25px':name.length>22?'30px':'38px');card.append(...(over?[make('div','',over)]:[]),big,...lines.filter(Boolean))};
   const main=a=>{a.classList.add('main');return a};
@@ -2073,7 +2074,7 @@ function showProgress(){
   if(next&&peek){
    const at=ahead.indexOf(peek),before=ahead[at-1],time=clock(peek.arrivalTime),stay=stayText(peek.visitMinutes),gap=isGap(before,peek);card.classList.add('peek');
    sign(at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,peek.name,make('div','',[time?(hasSetTime(peek)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,gap?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,peek)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),noteBlock(peek.notes));
-   progress.append(whole,card,flipBar(),two(main(way('Show the way',peek)),canPlan()?act('Go here now',()=>goNow(peek)):null));link('Back to the next stop',()=>flip(-at));progress.append(row);
+   progress.append(whole,card,flipBar(),two(main(way('Show the way',peek)),canPlan()?act('Go here now',()=>goNow(peek)):null));guideLinkFor(peek);link('Back to the next stop',()=>flip(-at));progress.append(row);
   }else if(next){
    const kind=baseKind(next),finish=act(kind==='car'?'Parked, next':kind==='station'?'Arrived, next':remaining>1?'Done, next '+(ahead[1].name.length>26?'stop':ahead[1].name):'Done here',()=>{notHere=null;toggleVisited(nextIndex);window.scrollTo(0,0)}),guide=guideOf(next);finish.classList.add('walk-done');
    if(here){
@@ -2088,15 +2089,14 @@ function showProgress(){
       const li=make('li'),label=make('label'),tick=make('input');tick.type='checkbox';tick.checked=item.seen;tick.onchange=()=>{const now=guideOf(next),one=now?.rooms[ri]?.items[ii];if(!one)return;one.seen=tick.checked;keepGuide(next,now);const n=[...document.querySelectorAll('.here-see input')].indexOf(tick);showProgress();refreshTimes();document.querySelectorAll('.here-see input')[n]?.focus({preventScroll:true})};
       label.append(tick,make('b','',item.name));if(!item.seen){const where=item.look?.where||r.room;if(item.why||where)label.append(make('small','',[where,item.why].filter(Boolean).join('. ')));if(item.kids)label.append(make('small','kids',item.kids))}li.append(label);list.append(li)});
      progress.append(list);const seen=things.filter(x=>x.item.seen).length;link(seen+' of '+things.length+' seen. Open the guide',()=>{hereSee=null;openGuide(next)});
-    }else if(guide)link('Open the guide',()=>openGuide(next));
-    else if(mayGuide(next)&&GUIDE_PLACE.test(next.name||''))link('Make a guide',()=>openGuide(next));
+    }else guideLinkFor(next);
     link('Not here yet',()=>notHereYet(next));progress.append(two(main(finish)),row);
    }else{
     const facts=make('div'),pick=carLeaves(),toCar=pick?.after===next;const shut=make('div','walk-shut');facts.id='walkFacts';shut.dataset.shut=nextIndex;
     sign(done?'':'First stop',next.name,facts,shut,noteBlock(next.notes));if(toCar){facts.removeAttribute('id');facts.textContent='First back to '+pick.car.name+', then drive.'}
     const drive=()=>externalLink(make('a','button','Drive to the next stop'),directionsUrl([next],'driving')),arrive=kind?finish:act('We are here',()=>weAreHere(next));arrive.id='weAreHere';
     progress.append(whole,card,flipBar(),...(toCar?[two(main(way('Show the way to the car',pick.car)),drive()),two(arrive)]:[two(main(way('Show the way',next)),arrive)]));
-    if(guide)link('Open the guide',()=>openGuide(next));
+    guideLinkFor(next);
     progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);if(!canPlan()&&!kind)link('Skip this stop',()=>skipStop(nextIndex));if(row.firstChild)progress.append(row);
    }
   }else if(back){
@@ -2396,7 +2396,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=88;
+const APP_VERSION=89;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
