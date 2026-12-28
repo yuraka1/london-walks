@@ -101,7 +101,11 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}.leaflet-gl-layer{po
 .wishes{display:grid;gap:9px}.wishes .how-field{margin:0}.wish{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}#suggestionList .wish{margin:8px 0}.wish strong{display:block;font-size:16px;overflow-wrap:anywhere}.wish small{display:block;font-size:13.5px;color:#5c6761;margin-top:2px}.wish-answers{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:7px;margin-top:10px}.wish-answers button{min-height:46px;padding:6px;font-size:14px}.wish-answers button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.wish-votes{font-size:14px;line-height:1.5;color:#46524b;margin-top:9px;overflow-wrap:anywhere}.wish>.link{padding-left:0;margin-bottom:-10px}
 .trip-crews{border-top:1px solid var(--line);margin-top:4px}.trip-crews>summary{min-height:48px;display:flex;align-items:center;font-weight:650;cursor:pointer;color:var(--accent)}.trip-crews>summary::-webkit-details-marker{display:none}.trip-crews>summary:after{content:"›";margin-left:auto;font-size:20px;color:var(--muted)}.trip-crews[open]>summary:after{content:"⌄"}
 .trip-crew{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}.trip-crew>div:first-child{flex:1 1 150px;min-width:0}.trip-name{font-weight:650;overflow-wrap:anywhere}.trip-crew .row{margin:0;flex:0 1 auto}.trip-crew .row button{min-height:44px;min-width:64px}button.link.quiet{color:var(--muted);min-height:44px}#sharedWalk .trip-form{margin-top:16px}#sharedWalk .trip-form>button:not(.link){min-height:50px;font-size:16px}
-#newWalk{display:grid;gap:10px}#tripDaysRow{display:flex;align-items:center;justify-content:space-between;gap:12px}#tripDaysRow[hidden]{display:none}#tripDays{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}.extra-place{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}.extra-place>div{min-width:0;overflow-wrap:anywhere}.extra-place small{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}.extra-place button{flex:none;min-height:44px}#morePlacesCount{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}.stop-about{flex-basis:100%;font-size:14px;line-height:1.5}#newWalk textarea,#newWalk .note{margin:0}#newWalk .button,#newWalk>button{width:100%;min-height:50px;font-size:16px;box-sizing:border-box}#pasteBox:not([hidden]){display:grid;gap:8px}
+#newWalk{display:grid;gap:10px}#walkAsk{display:grid;gap:16px;margin-bottom:6px}#walkAsk[hidden],#walkAsk [hidden]{display:none}.ask-row{display:grid;gap:8px}.ask-where{display:flex;gap:8px}.ask-where input{flex:1;min-width:0;margin:0}.ask-where button{flex:none;min-height:48px}#newWalk input{min-height:48px;box-sizing:border-box;font-size:16px;margin:0}
+.ask-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ask-chips.three{grid-template-columns:repeat(3,minmax(0,1fr))}.ask-chips button{min-height:48px;padding:4px;font-size:15px;line-height:1.15;background:#fff;color:var(--ink);border:1px solid var(--line)}.ask-chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.ask-line{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}.ask-line input{width:auto;min-width:112px}
+/* No walk yet: the questions instead of an empty map. */
+#startHost{display:none}.no-walk:not(.member):not(.simple) #startHost{display:block}.no-walk:not(.member):not(.simple) #screen-route>:not(#startHost){display:none!important}#startOther{display:grid;gap:8px;margin-top:18px}#startOther button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;text-align:left;font-size:16px;background:#fff;border:1px solid var(--line);color:var(--ink)}#startOther i{font-style:normal}
+#tripDays{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}.extra-place{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}.extra-place>div{min-width:0;overflow-wrap:anywhere}.extra-place small{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}.extra-place button{flex:none;min-height:44px}#morePlacesCount{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}.stop-about{flex-basis:100%;font-size:14px;line-height:1.5}#newWalk textarea,#newWalk .note{margin:0}#newWalk .button,#newWalk>button{width:100%;min-height:50px;font-size:16px;box-sizing:border-box}#pasteBox:not([hidden]){display:grid;gap:8px}
 .person-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}.person-line span{min-width:0;overflow-wrap:anywhere}.person-line .link{flex:none;min-height:44px}#familyWaiting{margin-top:14px}#familyWaiting:empty{display:none}
 button.link,a.link{background:none;border:0;color:var(--accent);padding:8px 0;min-height:40px;font-size:13px;font-weight:600}
 a.link{display:inline-flex;align-items:center;text-decoration:none}
@@ -290,7 +294,7 @@ button.route-card-delete:disabled{opacity:.5}
 <section id="pushCard" hidden aria-label="Messages"></section>
 <section id="kidScreen" aria-label="Our walk"><div id="kidWalk" aria-live="polite"></div><div id="kidChoose" hidden></div><div id="kidIdeas"></div></section>
 <div class="lw-screens" id="lwScreens">
- <section class="lw-screen active" id="screen-route" aria-label="My route"><div id="readyCard"></div></section>
+ <section class="lw-screen active" id="screen-route" aria-label="My route"><div id="readyCard"></div><div id="startHost"><div class="section"><h2>New walk</h2></div><div id="startForm"></div><div id="startOther"><button type="button" class="secondary" onclick="lwShowScreen('library')">Open a saved walk<i>›</i></button><button type="button" class="secondary" onclick="startMyself()">Add places myself<i>›</i></button><button type="button" class="secondary" onclick="startMyself(true)">Record as we walk<i>›</i></button></div></div></section>
  <section class="lw-screen" id="screen-library" aria-label="Library"></section>
  <section class="lw-screen" id="screen-create" aria-label="Create route"></section>
  <section class="lw-screen" id="screen-ideas" aria-label="Ideas"></section>
@@ -369,9 +373,16 @@ button.route-card-delete:disabled{opacity:.5}
 <div class="section"><h2>Plan a new walk</h2></div>
 <div class="planner" id="newWalk">
  <div id="ideaPick" hidden><span id="ideaPickText"></span> <button type="button" class="link" onclick="clearIdeaPick()">Clear</button></div>
- <label for="tripRequest"><b>Where, when and what do you like?</b></label>
- <textarea id="tripRequest" rows="3" placeholder="e.g. Rome from Friday to Sunday, 10:00 to 18:00, history, great views and good lunches"></textarea>
- <div id="tripDaysRow"><label for="tripDays"><b>How many days?</b></label><select id="tripDays" onchange="localStorage.setItem('lw-trip-days',this.value)"><option value="">As I wrote above</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option></select></div>
+ <div id="walkAsk">
+  <div class="ask-row"><label for="askPlace"><b>Where?</b></label><div class="ask-where"><input id="askPlace" placeholder="City or area" autocomplete="off" maxlength="120"><button type="button" class="secondary" id="askNear">Near me</button></div></div>
+  <div class="ask-row" role="group" aria-label="When?"><b>When?</b><div class="ask-chips three" id="askWhen"></div><input type="date" id="askDate" aria-label="Date" hidden></div>
+  <div class="ask-row" role="group" aria-label="How long?"><b>How long?</b><div class="ask-chips" id="askLong"></div></div>
+  <div class="ask-line" id="tripDaysRow" hidden><label for="tripDays">How many days?</label><select id="tripDays"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+  <div class="ask-line"><label for="askStart">Start at</label><input type="time" id="askStart"></div>
+ </div>
+ <label for="tripRequest"><b>What do you like?</b></label>
+ <textarea id="tripRequest" rows="2"></textarea>
+ <div id="askSum" class="note" role="status"></div>
  <a class="button" id="askButton" onclick="askChatGPT(event)">1. Copy and open ChatGPT</a>
  <button type="button" id="pasteButton" onclick="pasteAnswer()">2. Paste the answer</button>
  <div id="plannerStatus" class="note" aria-live="polite"></div>
@@ -1163,10 +1174,52 @@ function chatHelp(){
 function showAskSteps(){
  const asked=Date.now()-Number(localStorage.getItem('lw-plan-asked')||0)<3*3600000;document.getElementById('askButton').classList.toggle('secondary',asked);document.getElementById('pasteButton').classList.toggle('secondary',!asked);document.getElementById('planHelp').replaceChildren(chatHelp());
 }
+// ---- A new walk in four questions: where, when, how long, what do you like. The same form stands on Create and on an empty Route. ----
+const ASK_LONG=[['2','2 hours'],['4','4 hours'],['day','Whole day'],['days','A few days']];
+let startOwn=false;
+function readAsk(){try{return JSON.parse(localStorage.getItem('lw-new-walk')||'{}')||{}}catch(e){return {}}}
+// What is not chosen yet: today while there is time left for a walk, tomorrow at ten in the evening.
+function walkAsk(){
+ const a=readAsk(),today=dayKey(),late=new Date().getHours()>=17,when=a.when==='date'&&!(a.date>=today)?'':a.when||'',chosen=when||(late?'tomorrow':'today'),date=chosen==='date'?a.date:chosen==='tomorrow'?addDays(today,1):today;
+ const now=new Date(),half=Math.ceil((now.getHours()*60+now.getMinutes()+10)/30)*30,soon=half<9*60?'10:00':half>=24*60?'23:30':String(Math.floor(half/60)).padStart(2,'0')+':'+String(half%60).padStart(2,'0');
+ return {where:String(a.where||''),near:a.near||null,when:chosen,date,long:a.long||'4',days:Math.min(7,Math.max(2,Number(a.days)||2)),start:clock(a.start)||(date===today?soon:'10:00')};
+}
+function askEnd(a){const at=Number(a.start.slice(0,2))*60+Number(a.start.slice(3)),end=a.long==='day'||a.long==='days'?Math.max(18*60,Math.min(22*60,at+4*60)):at+Number(a.long)*60;return String(Math.floor(end/60)%24).padStart(2,'0')+':'+String(end%60).padStart(2,'0')}
+const askTimes=a=>a.long==='days'?dayWords(a.date,true)+' to '+dayWords(addDays(a.date,a.days-1),true)+', '+a.start+' to about '+askEnd(a)+' each day.':dayWords(a.date,true)+', '+a.start+' to about '+askEnd(a)+'.';
+// Without a place the text says it all, as before.
+function askBrief(){
+ const text=document.getElementById('tripRequest').value.trim(),a=walkAsk(),where=a.near?`Start near ${a.near.lat}, ${a.near.lon}, that is where I am`:a.where.trim();if(ideaPick().length||!where)return {brief:text,days:0};
+ const day=new Date(a.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),end=askEnd(a);
+ const time=a.long==='days'?`${a.days} days from ${day} (${a.date}), each day from ${a.start} to about ${end}`:`On ${day} (${a.date}), start at ${a.start}, finish at about ${end}${a.long==='day'?'':', '+a.long+' hours in all with walking and visits, not longer'}`;
+ return {brief:where.replace(/[.\s]+$/,'')+'. '+time+'.'+(text?' We like: '+text:''),days:a.long==='days'?a.days:1};
+}
+function setAsk(change){localStorage.setItem('lw-new-walk',JSON.stringify({...readAsk(),...change}));showAsk()}
+function showAsk(){
+ const a=walkAsk(),ideas=!!ideaPick().length,at=id=>document.getElementById(id),chips=(id,list,on,pick)=>at(id).replaceChildren(...list.map(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',key===on);b.onclick=()=>{pick(key);[...at(id).children].find(x=>x.textContent===text)?.focus({preventScroll:true})};return b}));
+ at('walkAsk').hidden=ideas;at('askSum').textContent=ideas||!a.where.trim()&&!a.near?'':askTimes(a);
+ if(document.activeElement!==at('askPlace'))at('askPlace').value=a.near?'Near me':a.where;
+ chips('askWhen',[['today','Today'],['tomorrow','Tomorrow'],['date',a.when==='date'?dayWords(a.date):'Another day']],a.when,key=>{setAsk(key==='date'?{when:key,date:a.date,start:''}:{when:key,start:''})});
+ at('askDate').hidden=a.when!=='date';at('askDate').min=dayKey();at('askDate').value=a.date;
+ chips('askLong',ASK_LONG,a.long,key=>setAsk({long:key}));at('tripDaysRow').hidden=a.long!=='days';at('tripDays').value=a.days;if(document.activeElement!==at('askStart'))at('askStart').value=a.start;
+}
+{
+ const at=id=>document.getElementById(id);
+ at('askPlace').oninput=e=>setAsk({where:e.target.value,near:null});at('askPlace').onfocus=e=>{if(readAsk().near)e.target.select()};
+ at('askDate').onchange=e=>{if(e.target.value>=dayKey())setAsk({when:'date',date:e.target.value})};at('askStart').onchange=e=>setAsk({start:e.target.value});at('tripDays').onchange=e=>setAsk({days:Number(e.target.value)});
+ at('askNear').onclick=()=>{if(!navigator.geolocation)return plannerMessage('This phone does not give its place. Write the city.');plannerMessage('Looking for you…');navigator.geolocation.getCurrentPosition(p=>{at('askPlace').blur();setAsk({where:'',near:{lat:p.coords.latitude.toFixed(3),lon:p.coords.longitude.toFixed(3)}});plannerMessage('')},()=>plannerMessage('The phone did not give its place. Write the city.'),{timeout:12000,maximumAge:120000})};
+}
+// The form goes where it is needed: on Route while there is no walk, otherwise on Create.
+function placeAsk(){
+ const empty=!stops.length&&canPlan()&&!startOwn&&!document.body.classList.contains('recording'),route=document.getElementById('screen-route').classList.contains('active'),form=document.getElementById('newWalk'),home=document.getElementById('screen-create');
+ if(stops.length)startOwn=false;if(document.body.classList.contains('no-walk')!==empty){document.body.classList.toggle('no-walk',empty);if(!empty)setTimeout(()=>{map.invalidateSize();if(!onWalkScreen())fitMap()},60)}
+ const to=empty&&route?document.getElementById('startForm'):home;if(form.parentNode===to||!home.dataset.form&&form.parentNode!==home)return;
+ if(to===home)home.querySelector('.section').after(form);else to.append(form);showAsk();
+}
+function startMyself(record){startOwn=true;render();if(record){const box=document.getElementById('walkRecorder');box.open=true;box.scrollIntoView({block:'center'})}else toggleAdd()}
 function askChatGPT(event){
- const field=document.getElementById('tripRequest'),brief=field.value.trim();
- if(!brief){event?.preventDefault();plannerMessage('First write where, when and what you like.');field.focus();return}
- const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief,Number(document.getElementById('tripDays').value)||0);localStorage.setItem('lw-trip-request',brief);localStorage.setItem('lw-plan-asked',Date.now());setTimeout(showAskSteps,300);
+ const field=document.getElementById('tripRequest'),{brief,days}=askBrief();
+ if(!brief){event?.preventDefault();plannerMessage(ideaPick().length?'First write from where, when and for how long.':'First write where.');(ideaPick().length?field:document.getElementById('askPlace')).focus();return}
+ const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief,days);localStorage.setItem('lw-trip-request',field.value.trim());localStorage.setItem('lw-plan-asked',Date.now());setTimeout(showAskSteps,300);
  if(copyNow(text)){plannerMessage('The question is copied. Paste it in ChatGPT and send it.');return}
  if(!navigator.clipboard?.writeText){event?.preventDefault();plannerMessage('This browser does not let the app copy.');return}
  navigator.clipboard.writeText(text).then(()=>plannerMessage('The question is copied. Paste it in ChatGPT and send it.')).catch(()=>plannerMessage('Could not copy the question. Tap the button again.'));
@@ -1309,8 +1362,8 @@ function walkOptions(){try{return JSON.parse(localStorage.getItem('lw-walk-optio
 function showIdeaPick(){
  const picked=ideaPick(),box=document.getElementById('ideaPick');box.hidden=!picked.length;
  document.getElementById('ideaPickText').textContent=picked.length?'From your ideas: '+picked.map(i=>i.title).join(', '):'';
- document.querySelector('label[for=tripRequest]').innerHTML=picked.length?'<b>From where, when and for how long?</b>':'<b>Where, when and what do you like?</b>';
- document.getElementById('tripDaysRow').hidden=!!picked.length;document.getElementById('tripRequest').placeholder=picked.length?'e.g. From Harpenden by train, one of the next Saturdays, 10:00 to 17:00':'e.g. Rome from Friday to Sunday, 10:00 to 18:00, history, great views and good lunches';
+ document.querySelector('label[for=tripRequest]').innerHTML=picked.length?'<b>From where, when and for how long?</b>':'<b>What do you like?</b>';
+ document.getElementById('tripRequest').placeholder=picked.length?'e.g. From Harpenden by train, one of the next Saturdays, 10:00 to 17:00':'e.g. history, great views, a good lunch';showAsk();
 }
 // An address typed by hand is looked for around the route first, then anywhere.
 async function findNearRoute(query){
@@ -1540,7 +1593,7 @@ function guideForm(s,make){
 async function importRoute(){
  try{
   const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');chatHelpOpen=null;showAskSteps();
-  if(data.walks||ideaPick().length){await offerWalks(data.walks||[data]);return}
+  if(data.walks||ideaPick().length){if(document.body.classList.contains('no-walk'))window.lwShowScreen?.('create');await offerWalks(data.walks||[data]);return}
   const {ready,lost}=await placesFrom(data.stops,plain(data.city));
   if(!ready.length)throw Error('None of the places could be found on the map.');
   plannerMessage('Checking the places on the map…');const later=await exactPlaces(ready.map(x=>x.stop),plain(data.city));
@@ -2158,6 +2211,7 @@ function showProgress(){
  if(unsure){const ask=make('button','link',unsure===1?'1 stop to confirm':unsure+' stops to confirm');ask.style.width='100%';ask.onclick=()=>showPassed({scroll:true});progress.append(ask)}
 }
 function render(){
+ placeAsk();
  document.getElementById('stops').innerHTML='';
  const shown=dayStops();renderDays();document.getElementById('groupNearby').hidden=!hasDays();showHow();showComparing();
  // On the way there is a screen of its own: the next stop, then the rest. The map and the tools are one tap away.
@@ -2426,7 +2480,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=90;
+const APP_VERSION=91;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3496,7 +3550,7 @@ window.lwActivateApp=()=>{
  chooseDay();sortIntoDays();readyByItself();
  showMapsApp();render();route();void startPassedWatch();
  if(localStorage.getItem('lw-compare'))void comparePlaces(); // it was cut short last time
- externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';document.getElementById('tripDays').value=localStorage.getItem('lw-trip-days')||'';showIdeaPick();showWalkOptions();showAskSteps();if(readGuidesAsk()?.copied)setTimeout(()=>document.getElementById('guidesCard').scrollIntoView({block:'center'}),400);
+ externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';showIdeaPick();showWalkOptions();showAskSteps();if(readGuidesAsk()?.copied)setTimeout(()=>document.getElementById('guidesCard').scrollIntoView({block:'center'}),400);
  // The page may get its size after the first route is drawn; then the whole world would be shown.
  setTimeout(()=>{if(onWalkScreen())map.invalidateSize();else fitMap()},150);
 };
@@ -5048,7 +5102,7 @@ window.lwNewRoute=()=>{
  if(hasUnsaved()&&!confirm('“'+openName()+'” has changes that are not saved. Start a new route and lose them?'))return;
  localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',JSON.stringify(stops));localStorage.setItem('lw-route-meta','{}');
  stops=[];setDays([]);window.lwDetachCloudRoute();save();el('cloudActionFeedback').textContent='';
- window.lwShowScreen('route');routeActionMessage('New route. Tap “＋ Add” for the first stop, or plan it on the Create screen.');
+ startOwn=false;window.lwShowScreen('route');
 };
 window.lwCopyRoute=async()=>{
  const id=cloudRouteId,title=openName();if(!id||lwWalkSession)return;
@@ -5254,7 +5308,7 @@ setTimeout(()=>{
    const createHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Plan a new walk'));
    const createPlanner=createHeading&&createHeading.nextElementSibling;
    if(createHeading)screens.create.appendChild(createHeading);
-   if(createPlanner)screens.create.appendChild(createPlanner);
+   if(createPlanner){screens.create.appendChild(createPlanner);screens.create.dataset.form='1'}
    const together=right.querySelector('#tripSection');if(together)screens.library.appendChild(together);
    const offered=right.querySelector('#walkOptions');if(offered)screens.create.appendChild(offered);
    const savedHeading=children.find(x=>x.classList.contains('section')&&x.textContent.includes('Family saved routes'));
@@ -5277,7 +5331,7 @@ setTimeout(()=>{
   }
   layout.style.display='block';
   layout.style.maxWidth='none';
-  layout.style.margin='0';
+  layout.style.margin='0';placeAsk();
   window.dispatchEvent(new Event('resize'));
  }
  window.lwShowScreen=function(name){
@@ -5286,6 +5340,7 @@ setTimeout(()=>{
   if(name==='ideas'&&document.getElementById('suggestionTools').style.display==='none')name='family';
   document.querySelectorAll('.lw-screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));
   document.querySelectorAll('.lw-tab').forEach(b=>{const active=b.dataset.screen===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});
+  placeAsk();
   if(name==='route')setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
   if(name==='ideas')void window.lwLoadSuggestions?.();
   if(name==='library')void window.lwLoadTrips?.();
