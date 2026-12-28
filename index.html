@@ -1835,17 +1835,21 @@ function walkTimes(){
   put(here,left<=0?(call?'Time to go to '+call.name+'. ':'Time to go on. ')+'We planned to leave at about '+about(until)+'.':(call?'Leave at about '+about(until)+' for '+call.name+'.':'Here until about '+about(until)+'.')+' '+long5(left)+' left.');bar.hidden=!(until>since);bar.firstChild.style.width=Math.round(part*100)+'%';bar.setAttribute('aria-label',Math.round(part*100)+'% of the time here is gone')}
  const live=liveTimes();document.querySelectorAll('#visitProgress [data-shut]').forEach(node=>{const s=stops[Number(node.dataset.shut)];put(node,s?shutText(s,live):'')});document.querySelectorAll('.walk-then [data-at]').forEach(node=>{const s=stops[Number(node.dataset.at)],eta=live?.get(s);put(node,!s?'':hasSetTime(s)?clock(s.arrivalTime):Number.isFinite(eta)?'~'+about(eta):clock(s.arrivalTime))});
 }
-// The map shows the stretch we walk now. It stays where a finger moved it for a minute.
-let walkMapKey='',walkPanned=0,youDot=null;
-map.on('dragstart',()=>{walkPanned=Date.now()});
+// The map shows the stretch we walk now, or the place on the card. A new card always moves the map;
+// for the same card it stays for a minute where a finger left it.
+let walkMapKey='',walkMapTo=null,walkPanned=0,youDot=null;
+map.getContainer().addEventListener('pointerdown',()=>{walkPanned=Date.now()});
 function drawYou(){if(!herePoint)return;if(!youDot)youDot=L.circleMarker([0,0],{radius:10,color:'#fff',weight:4,fillColor:'#2F66A8',fillOpacity:1,interactive:false});youDot.setLatLng([herePoint.lat,herePoint.lon]);if(onWalkScreen()&&Date.now()-herePoint.at<5*MIN){if(!map.hasLayer(youDot))youDot.addTo(map);youDot.bringToFront()}else youDot.remove()}
 function walkMap(){
  const box=map.getContainer();if(!onWalkScreen()||!box.offsetHeight)return;const whole=document.querySelector('.walk-whole');if(whole&&whole.parentNode.id==='visitProgress')whole.style.top='calc('+(14-box.offsetHeight)+'px + env(safe-area-inset-top))';
  drawYou();const ahead=activeStopsNow(),at=ahead.indexOf(peek),to=at>0?peek:ahead[0]||dayEnds()[0]||walkStart();if(!to)return;const last=lastPlace(),from=at>0?ahead[at-1]:last&&last!==to?last:dayStart();
- const spot=p=>p?Number(p.lat).toFixed(3)+','+Number(p.lon).toFixed(3):'',key=[spot(from),spot(to),box.offsetWidth,box.offsetHeight].join('|');if(key===walkMapKey||Date.now()-walkPanned<MIN)return;walkMapKey=key;map.invalidateSize({animate:false,pan:false});
+ const spot=p=>p?Number(p.lat).toFixed(3)+','+Number(p.lon).toFixed(3):'',key=[spot(from),spot(to),stops.indexOf(to),box.offsetWidth,box.offsetHeight].join('|');if(key===walkMapKey&&to===walkMapTo||to===walkMapTo&&walkMapKey&&Date.now()-walkPanned<MIN)return;walkMapKey=key;walkMapTo=to;map.invalidateSize({animate:false,pan:false});
  dayStops().forEach((s,i)=>{if(markers[i]?.pinText)markers[i].setIcon(walkPin(s,markers[i].pinText)).setZIndexOffset(s===to?1000:0)});
- const far=from?haversine(Number(from.lat),Number(from.lon),Number(to.lat),Number(to.lon)):0;
- if(from&&far>30&&far<60000)map.fitBounds([[from.lat,from.lon],[to.lat,to.lon]],{paddingTopLeft:[44,box.offsetHeight>260?84:44],paddingBottomRight:[44,box.offsetHeight>260?92:76],maxZoom:17,animate:false});else map.setView([to.lat,to.lon],16,{animate:false});
+ // The card covers the lower edge of the map, so the middle of what is free lies higher.
+ const cover=Math.max(0,box.getBoundingClientRect().bottom-(document.querySelector('.kid-next')?.getBoundingClientRect().top??Infinity)),far=from?haversine(Number(from.lat),Number(from.lon),Number(to.lat),Number(to.lon)):0;
+ // Looking ahead: the place itself in the middle. On the way: from here to the place.
+ if(at<=0&&from&&far>30&&far<60000)map.fitBounds([[from.lat,from.lon],[to.lat,to.lon]],{paddingTopLeft:[44,box.offsetHeight>260?84:44],paddingBottomRight:[44,cover+30],maxZoom:17,animate:false});
+ else{map.setView([to.lat,to.lon],16,{animate:false});map.panBy([0,Math.round(cover/2)-(box.offsetHeight>260?14:0)],{animate:false})}
 }
 function walkPin(s,text){const now=(peek||stops.find(isAhead))===s;return L.divIcon({className:'walk-pin'+(now?' now':''),html:String(text),iconSize:now?[36,36]:[26,26]})}
 // ---- Plans changed ----
@@ -2232,7 +2236,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=84;
+const APP_VERSION=85;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
