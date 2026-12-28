@@ -31,7 +31,7 @@ button.danger{background:#f8e9e6;color:#963b2b}
 textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:5px 0 9px;resize:vertical} .planner{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:14px} input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:5px 0 9px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 3px 25px}
-a{color:var(--accent)}.leaflet-popup-content{font-size:14px}
+a{color:var(--accent)}.leaflet-popup-content{font-size:14px}.leaflet-gl-layer{position:absolute;left:0;top:0;overflow:hidden}.leaflet-gl-layer canvas{position:absolute;left:0;top:0}
 @media(min-width:700px){#map{height:480px}main{padding:20px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.right{min-width:0}}
 #appShell{display:none}.authenticated #appShell{display:block}
 #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;background:#111827;color:#fff}
@@ -412,7 +412,31 @@ let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||[];
 // Persist the starter route too: cloud saving reads the same localStorage key.
 if(!localStorage.getItem("lw-stops"))localStorage.setItem("lw-stops",JSON.stringify(stops));
 const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+// The picture of the map comes from OpenFreeMap. Its addresses stand only here. The part that draws it is large, so it is loaded
+// after the app has opened. Where it cannot draw, or OpenFreeMap does not answer, the plain OpenStreetMap picture takes its place.
+const MAP_STYLE='https://tiles.openfreemap.org/styles/bright',MAP_SPARE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const MAP_CREDIT='<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+let mapPartsAsked=null;
+function mapParts(){
+ const script=src=>new Promise((done,fail)=>{const e=document.createElement('script');e.src=src;e.onload=done;e.onerror=()=>{e.remove();fail(Error('no '+src))};document.head.append(e)});
+ return mapPartsAsked||=script('lib/maplibre-gl.js').then(()=>script('lib/leaflet-maplibre-gl.js')).catch(e=>{mapPartsAsked=null;throw e});
+}
+async function drawMap(target){
+ target.setMaxZoom(19);let layer=null;
+ const spare=()=>{
+  const old=layer;layer=null;L.tileLayer(MAP_SPARE,{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(target);
+  // It stops following the map at once and leaves a little later, when nothing it began is still running.
+  if(old){target.off(old.getEvents(),old);setTimeout(()=>{old._glMap||={remove(){}};target.removeLayer(old)},300)}
+ };
+ try{
+  const canvas=document.createElement('canvas');if(!canvas.getContext('webgl2')&&!canvas.getContext('webgl'))throw Error('no WebGL');
+  await mapParts();layer=L.maplibreGL({style:MAP_STYLE,attributionControl:{customAttribution:MAP_CREDIT}});layer.addTo(target);const gl=layer.getMaplibreMap();let ready=false;
+  gl.once('styledata',()=>{ready=true});
+  // Only a map that never came is replaced: a lost connection on the way leaves what is already drawn.
+  gl.on('error',()=>{if(!ready&&layer)spare()});setTimeout(()=>{if(!ready&&layer)spare()},12000);
+ }catch(e){spare()}
+}
+void drawMap(map);
 let markers=[],line;
 // Finish mode is an explicit setting: 'last' ends at the last stop, 'loop' returns to the start.
 let finishMode=localStorage.getItem('lw-finish-mode')==='loop'?'loop':'last';
@@ -881,7 +905,7 @@ function showHow(){
   add(make('b','','How do you get there?'),row);
   if(now.step==='place'){
    add(make('div','',now.kind==='car'?'Where do you park?':'Where do you arrive?'),...now.options.map(p=>option(p,p===now.chosen,()=>{now.chosen=p;showHow()})),field('Another place',p=>{p.note=sights()[0]?upper(awayText(p,sights()[0]))+' to '+sights()[0].name:'';now.options=[p,...now.options];now.chosen=p;now.note='';how=now;showHow()}));
-   if(now.chosen)add(button('Plan it this way','',()=>void planChange(dayChange(now.kind,now.chosen))));
+   if(now.chosen)add(button('Plan it this way','',async e=>{const b=e.currentTarget;b.disabled=true;const place=await ownPlace(now.chosen);if(how===now||now.auto&&b.isConnected)void planChange(dayChange(now.kind,place))}));
   }
   if(now.note)add(make('div','note',now.note));
   add(close(now.auto?'Not sure yet':'Close',()=>{if(now.auto)setOfDay('how','later');render()}));
@@ -905,7 +929,7 @@ function showHow(){
 async function findBases(kind){
  const first=sights()[0],now={step:'place',kind,options:[],note:'Looking around…'};openHow(now);if(!first)return;
  const key=[kind,Number(first.lat).toFixed(3),Number(first.lon).toFixed(3)].join(),at=[{latitude:Number(first.lat),longitude:Number(first.lon)}];
- const read=data=>(data.places||[]).map(p=>({name:p.displayName?.text||'',address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude)})).filter(p=>p.name&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({...p,away:metres(p,first)})).sort((a,b)=>a.away-b.away);
+ const read=data=>(data.places||[]).map(p=>({name:p.displayName?.text||'',address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true})).filter(p=>p.name&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({...p,away:metres(p,first)})).sort((a,b)=>a.away-b.away);
  const near=list=>list.filter((p,i)=>list.findIndex(x=>x.name===p.name)===i);
  try{
   if(!foundPlaces.has(key)){
@@ -963,8 +987,8 @@ async function stationAtEnd(last){
  try{
   const ask=body=>window.lwSearchPlaces({points:[{latitude:Number(last.lat),longitude:Number(last.lon)}],radius:2000,includedTypes:[],customQuery:'',...body});
   let places=(await ask({includedTypes:['train_station','subway_station','light_rail_station']})).places||[];if(!places.length)places=(await ask({customQuery:'railway station'})).places||[];
-  const best=places.map(p=>({name:p.displayName?.text,address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude)})).filter(p=>p.name&&Number.isFinite(p.lat)).sort((a,b)=>metres(a,last)-metres(b,last))[0];
-  if(!best)throw Error('No station found nearby.');best.name=baseTitle('station',best.name);await planChange(finishChange(best));
+  const best=places.map(p=>({name:p.displayName?.text,address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true})).filter(p=>p.name&&Number.isFinite(p.lat)).sort((a,b)=>metres(a,last)-metres(b,last))[0];
+  if(!best)throw Error('No station found nearby.');best.name=baseTitle('station',best.name);await planChange(finishChange(await ownPlace(best)));
  }catch(e){openHow({step:'finish',note:(e.message||String(e)).replace(/\.?$/,'.')+' You can write the place yourself.'})}
 }
 // Tries a change and puts everything back, so that the new day can be shown before it is used.
@@ -1201,11 +1225,26 @@ async function exactPlaces(list,city){
  }};
  await Promise.all([worker(),worker(),worker()]);return left;
 }
+// A place found through Google is only shown from there. The route keeps its name, for the person, and a point from OpenStreetMap,
+// so that the app knows when they are there. No address, hours, rating or number from Google is stored.
+async function ownPlace(p){
+ const {google,...own}=p;if(!google)return p;own.address=own.name;
+ const lat=Number(p.lat),lon=Number(p.lon),away=x=>haversine(lat,lon,x.lat,x.lon),{w,e,n,s}=boxAround(p,.004),name=p.name.replace(/^(hotel|home|parking|car|station)\s*:\s*/i,''),q=encodeURIComponent(name);
+ const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(3500)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()},sorted=list=>list.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).sort((a,b)=>away(a)-away(b));
+ const photon=async path=>sorted(((await get('https://photon.komoot.io/'+path)).features||[]).map(f=>({name:f.properties?.name,group:f.properties?.osm_key,type:f.properties?.osm_value,lat:Number(f.geometry?.coordinates?.[1]),lon:Number(f.geometry?.coordinates?.[0])})));
+ const nominatim=async path=>sorted([await get('https://nominatim.openstreetmap.org/'+path)].flat().map(x=>({name:x.name,group:x.category,type:x.type,lat:Number(x.lat),lon:Number(x.lon)})));
+ // By name first. Not known by this name: the nearest thing on the map is just as good to see that somebody has arrived.
+ for(const [ask,byName,byPoint] of [[photon,'api/?limit=10&bbox='+[w,s,e,n].join()+'&q='+q,'reverse?limit=1&lat='+lat+'&lon='+lon],[nominatim,'search?format=jsonv2&limit=10&bounded=1&viewbox='+[w,n,e,s].join()+'&q='+q,'reverse?format=jsonv2&lat='+lat+'&lon='+lon]])try{
+  const found=(await ask(byName)).find(x=>away(x)<=300&&samePlace(x,name))||(await ask(byPoint)).find(x=>away(x)<=80);
+  if(found){own.lat=found.lat;own.lon=found.lon;rememberExact(own);return own}
+ }catch(e){}
+ localStorage.setItem('lw-compare','1');return own; // the point is looked up again the next time the app opens
+}
 // Places that were compared with the map once are not asked about again.
 const exactKey=s=>placeKey(s)+'|'+Number(s.lat).toFixed(4)+','+Number(s.lon).toFixed(4);
 function exactKnown(){try{return JSON.parse(localStorage.getItem('lw-exact')||'[]')||[]}catch(e){return []}}
 function rememberExact(s){const key=exactKey(s),all=exactKnown();if(!all.includes(key))localStorage.setItem('lw-exact',JSON.stringify([...all,key].slice(-400)))}
-const notCompared=()=>{const known=new Set(exactKnown());return stops.filter(s=>!s.visited&&!s.googlePlaceId&&Number.isFinite(Number(s.lat))&&!known.has(exactKey(s)))};
+const notCompared=()=>{const known=new Set(exactKnown());return stops.filter(s=>!s.visited&&Number.isFinite(Number(s.lat))&&!known.has(exactKey(s)))};
 // The second search takes one question a second, so it works in the background and changes the route once, at the end.
 let comparing=null;
 async function comparePlaces(byHand=false){
@@ -1685,11 +1724,11 @@ async function searchAlongRoute(){
    const rating=document.createElement('div');rating.className='note';rating.style.margin='4px 0';rating.textContent=p.rating?'★ '+p.rating.toFixed(1)+(p.userRatingCount?' · '+p.userRatingCount.toLocaleString('en-GB')+' reviews':''):'Google rating not available';
    const hours=document.createElement('div');hours.className='note';hours.style.margin='4px 0';const openingAt=lwPlaceOpenAt(p,arrival);hours.textContent=openingAt===true?'Open at '+when:openingAt===false?'Closed at '+when:(p.regularOpeningHours?.weekdayDescriptions?.length?'Opening hours are listed in Google Maps, but the exact time is unconfirmed':'Opening hours not listed');
    const why=document.createElement('div');why.className='note';why.style.margin='4px 0';why.textContent=(labels[type]||'Place of interest')+' along your route. '+(p.priceLevel?'Price level: '+p.priceLevel.replace('PRICE_LEVEL_','').toLowerCase()+'.':'');
-   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Add to route';add.onclick=()=>{const bestPos=cheapestInsertIndex(p,activeStopsNow(),(x,y)=>haversine(Number(x.lat),Number(x.lon),Number(y.lat),Number(y.lon)));stops.splice(bestPos,0,{name:p.displayName.text,address:p.formattedAddress||p.displayName.text,lat:p.lat,lon:p.lon,googlePlaceId:p.id,openingHours:p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visited:false});save();add.textContent='Added · route updated';add.disabled=true;routeActionMessage('Added “'+p.displayName.text+'” at a suitable point in your route and recalculating the walk.');};
+   const add=document.createElement('button');add.className='secondary';add.textContent='＋ Add to route';add.onclick=async()=>{add.disabled=true;add.textContent='Adding…';const own=await ownPlace({name:p.displayName.text,lat:p.lat,lon:p.lon,google:true}),bestPos=cheapestInsertIndex(own,activeStopsNow(),(x,y)=>haversine(Number(x.lat),Number(x.lon),Number(y.lat),Number(y.lon)));stops.splice(bestPos,0,{...own,openingHours:'',visited:false});save();add.textContent='Added · route updated';routeActionMessage('Added “'+p.displayName.text+'” at a suitable point in your route and recalculating the walk.');};
    const maps=externalLink(document.createElement('a'),p.googleMapsUri||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.displayName.text)));maps.textContent='Open in Google Maps ↗';maps.style.display='inline-block';maps.style.margin='10px 0 0 12px';
    card.append(title,meta,rating,hours,why,add,maps);results.appendChild(card);
   });
-  root.appendChild(results);status.textContent='Places found: '+unique.length+'. Source: Google Places.';
+  root.appendChild(results);status.textContent='Places found: '+unique.length+'. Search by Google. Only the name and the place on the map go into your route.';
  }catch(e){status.textContent='Search failed: '+(e.message||e)+'. Please try again.';}
  finally{button.disabled=false;button.textContent='Search along route';}
 }
@@ -1733,7 +1772,7 @@ function showExtras(){
 function addExtra(p){
  const day=hasDays()?p.day||dayView||1:0,own=stops.filter(s=>!hasDays()||s.day===day),last=own.reduce((n,s,i)=>s.visited?i:n,-1),far=(a,b)=>a&&b?haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon)):0;let best=own.length,cost=Infinity;
  for(let i=Math.max(1,last+1);i<=own.length;i++){const more=far(own[i-1],p)+far(p,own[i])-far(own[i-1],own[i]);if(more<cost-1){cost=more;best=i;}}
- const stop={name:p.name,address:p.address,lat:p.lat,lon:p.lon,arrivalTime:'',visitMinutes:p.visitMinutes||'',openingHours:'',hoursSource:'',notes:p.why||'',fixed:false,slack:10,...(p.googlePlaceId?{googlePlaceId:p.googlePlaceId}:{}),...(day?{day}:{})};
+ const stop={name:p.name,address:p.address,lat:p.lat,lon:p.lon,arrivalTime:'',visitMinutes:p.visitMinutes||'',openingHours:'',hoursSource:'',notes:p.why||'',fixed:false,slack:10,...(day?{day}:{})};
  changeWithUndo(()=>{const before=own[best],at=before?stops.indexOf(before):own.length?stops.indexOf(own[own.length-1])+1:stops.length;stops=[...stops.slice(0,at),stop,...stops.slice(at)];retimeDay(day)},p.name+' is added',finishText());
 }
 function stopMenu(s,i){
@@ -2287,7 +2326,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=86;
+const APP_VERSION=87;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3081,13 +3120,13 @@ function planResults(name,places,count){
   const row=document.createElement('div'),info=document.createElement('div'),title=document.createElement('div'),meta=document.createElement('div'),go=document.createElement('button');
   row.className='plan-row';info.className='info';title.className='name';title.textContent=x.name;meta.className='addr';
   meta.textContent=['about '+Math.max(1,Math.round(x.walk))+' min on foot',x.p.rating?'★ '+x.p.rating.toFixed(1):'',x.open?'open at '+when:'check opening hours'].filter(Boolean).join(' · ');
-  go.type='button';go.className='secondary';go.textContent=plan.meal?'Add':plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.meal?'Add '+x.name+' to the route':plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=()=>{planB=plan;plan.meal?takeMeal(x):takePlanB(x)};
+  go.type='button';go.className='secondary';go.textContent=plan.meal?'Add':plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.meal?'Add '+x.name+' to the route':plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=async()=>{planB=plan;go.disabled=true;go.textContent='Adding…';const own=await ownPlace({name:x.name,lat:x.lat,lon:x.lon,google:true});if(!go.isConnected)return;planB=plan;plan.meal?takeMeal({...x,...own}):takePlanB({...x,...own})};
   info.append(title,meta);row.append(info,go);card.appendChild(row);
  });
  const links=[['Something else',()=>planBack(plan)],...(plan.added?[['Close',closePlanB]]:[])];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
  planLinks(card,...links);
 }
-function planPlace(x,minutes){return {name:x.name,address:x.p.formattedAddress||x.name,lat:x.lat,lon:x.lon,googlePlaceId:x.p.id,openingHours:x.p.regularOpeningHours?.weekdayDescriptions?.join('; ')||'',visitMinutes:minutes,visited:false}}
+function planPlace(x,minutes){return {name:x.name,address:x.name,lat:x.lat,lon:x.lon,openingHours:'',visitMinutes:minutes,visited:false}}
 function takePlanB(x){
  const {stop,next}=planB,place=planPlace(x,stop?.visitMinutes||45);
  rememberPlace(place,true);
@@ -3181,7 +3220,7 @@ function bookMeal(plan,place,x,undo){
  const link=(text,url,same)=>{const a=document.createElement('a');a.className='button';a.textContent=text;a.href=url;if(!same){a.target='_blank';a.rel='noopener';}row.appendChild(a)};
  const web=/^https?:\/\//i.test(x.p.websiteUri||'')?x.p.websiteUri:'',phone=String(x.p.internationalPhoneNumber||'').replace(/[^+\d]/g,'');
  if(web)link('Website ↗',web);if(phone)link('Call','tel:'+phone,true);
- if(!web&&!phone)link('Open in Google Maps ↗',/^https:\/\//.test(x.p.googleMapsUri||'')?x.p.googleMapsUri:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place.name+' '+place.address));
+ if(!web&&!phone)link('Open in Google Maps ↗',/^https:\/\//.test(x.p.googleMapsUri||'')?x.p.googleMapsUri:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place.name));
  card.appendChild(row);
  const note=document.createElement('div');note.className='note';note.style.marginTop='12px';note.textContent='Booked? Tap the time and the app will help you be there.';card.appendChild(note);
  const times=document.createElement('div');times.className='row finish-mode';const first=Math.round(plan.meal.at/(15*MIN))*15*MIN;
@@ -3810,7 +3849,7 @@ async function openShared(){
 }
 async function drawShared(points,token){
  const holder=el('sharedMap');holder.hidden=false;
- if(!sharedMap){sharedMap=L.map(holder,{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(sharedMap);sharedLayer=L.layerGroup().addTo(sharedMap);}
+ if(!sharedMap){sharedMap=L.map(holder,{scrollWheelZoom:false});void drawMap(sharedMap);sharedLayer=L.layerGroup().addTo(sharedMap);}
  sharedMap.invalidateSize();sharedLayer.clearLayers();
  points.forEach((s,i)=>L.marker([s.lat,s.lon],{icon:L.divIcon({className:'shared-pin',html:String(i+1),iconSize:[30,30]}),title:s.name}).addTo(sharedLayer));
  const bounds=L.latLngBounds(points.map(s=>[s.lat,s.lon])).pad(.18);points.length>1?sharedMap.fitBounds(bounds):sharedMap.setView([points[0].lat,points[0].lon],15);
@@ -4589,7 +4628,7 @@ window.lwLoadSuggestions=async()=>{
 // "Yes" means a place in the route: it is looked for near the walk, put on the nearest day and saved for the family.
 async function searchIdea(text,near,city){
  const at=near.find(s=>!s.visited)||near[0],away=p=>Math.min(...near.map(s=>haversine(s.latitude,s.longitude,p.lat,p.lon)));let list=[],trouble='';
- if(at)try{const data=await lwSearchPlaces({points:[{latitude:at.latitude,longitude:at.longitude}],radius:2000,includedTypes:[],customQuery:text});list=(data.places||[]).map(p=>({name:p.displayName?.text||'',address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),googlePlaceId:p.id}))}catch(e){trouble=e.message||String(e)}
+ if(at)try{const data=await lwSearchPlaces({points:[{latitude:at.latitude,longitude:at.longitude}],radius:2000,includedTypes:[],customQuery:text});list=(data.places||[]).map(p=>({name:p.displayName?.text||'',address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true}))}catch(e){trouble=e.message||String(e)}
  if(!list.length)try{const p=await findOnMap(text+(city?', '+city:''));if(p)list=[{name:text,address:text,...p}]}catch(e){}
  return {trouble,list:list.filter(p=>p.name&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({...p,away:near.length?away(p):0})).filter(p=>p.away<40000).sort((a,b)=>a.away-b.away).slice(0,4)};
 }
@@ -4627,6 +4666,7 @@ async function choosePlace(item,from,actions){
  const put=async p=>{
   box.querySelectorAll('button').forEach(b=>b.disabled=true);said.textContent='Adding it to the route…';
   try{
+   p=await ownPlace(p);
    const other=cloudRouteId!==routeId;
    if(other&&!lwMayReplace('Open “'+walkName(route)+'” to add the idea')){box.querySelectorAll('button').forEach(b=>b.disabled=false);said.textContent='Not added. Save the route that is open first.';return}
    // Another walk, or an older copy of this one, is opened first. Opening restarts the app, so the choice waits for it.
