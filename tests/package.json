@@ -1,7 +1,7 @@
 {
   "name": "london-walks-tests",
   "private": true,
-  "description": "Browser and database tests of Anywalks",
+  "description": "Browser and database tests of Any Walks",
   "scripts": { "test": "node all.mjs" },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",

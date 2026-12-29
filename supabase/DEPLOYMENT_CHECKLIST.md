@@ -1,4 +1,4 @@
-# Anywalks deployment checklist
+# Any Walks deployment checklist
 
 ## Database
 
