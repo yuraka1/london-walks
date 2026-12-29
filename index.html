@@ -175,6 +175,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .plan-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}.plan-hint .link{flex:none}.plan-hint+.plan-hint{border-top:1px solid var(--line)}#planHints:empty{display:none}
 #orderHint:empty,.on-walk #orderHint{display:none}.order-hint,#orderHint>.order-card{background:#fff;border:1px solid #f0b27a;border-radius:16px;padding:14px 16px;margin:12px 0 0;display:grid;gap:8px;font-size:15px;line-height:1.4}.order-hint b{font-size:17px}.order-hint .note{margin:0;padding:0}
 .sheet-back+#sheetBox #orderCard .order-card{border:0;padding:0}.sheet-back+#sheetBox #orderCard b{font-size:19px;padding-right:44px}
+.stop-later{display:block;min-height:44px;padding:8px 0;text-align:left}.on-walk .sign-best{color:#ffc72e;font-size:17px}.start-list.start-list{list-style:none;padding:0;display:grid;gap:8px}.start-list li{display:grid;grid-template-columns:52px minmax(0,1fr);line-height:1.35}.start-list li b,#sheetBox #orderCard .start-list b{font-size:inherit;padding:0;font-variant-numeric:tabular-nums}.start-list small{display:block;font-size:13px;line-height:1.4;margin-top:2px}
 #planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
 .lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}.walking #visitProgress{background:none;border:0;padding:0}.walking #visitProgress:empty{display:none}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -578,7 +579,7 @@ function placeByTime(s,start){
  stops.splice(stops.indexOf(s),1);const next=rest[best.k],previous=rest[best.k-1];stops.splice(next?stops.indexOf(next):stops.indexOf(previous)+1,0,s);return {after:previous?.name||''};
 }
 // Saves a time given by hand. If the stop has to move for it, that is said, and one tap takes both back.
-function settleTime(s,change){
+function settleTime(s,change,title=''){
  const n0=startOfDay();let moved=null;
  changeWithUndo(()=>{
   change();const fixed=s.fixed,n=hasDays()?s.day||0:0,seen=!manyDays()&&(!n||n===dayView),start=seen?n0:clock(dayPlan.find(d=>d.n===n)?.startTime)||'10:00';
@@ -587,15 +588,15 @@ function settleTime(s,change){
   if(moved&&seen&&!walkBegun()&&list.some(x=>x!==s&&clock(x.arrivalTime))){const plan=planTimes(list[0]===s&&clockMs(s.arrivalTime)<clockMs(start)?clock(s.arrivalTime):start);if(plan.over)tidyTimes([n]);else useTimes(plan)}else tidyTimes([n]);
   s.fixed=fixed;
  },'','');
- if(moved){lateDone.title=s.name+(moved.after?' is now after '+moved.after:' is now the first stop');lateDone.note='So that you are there '+(s.fixed?'by ':'at about ')+clock(s.arrivalTime)+'.';lateDone.after=JSON.stringify(stops)}else lateDone=null;
+ if(moved){lateDone.title=s.name+(moved.after?' is now after '+moved.after:' is now the first stop');lateDone.note='So that you are there '+(s.fixed?'by ':'at about ')+clock(s.arrivalTime)+'.';lateDone.after=JSON.stringify(stops)}else if(title){lateDone.title=title;lateDone.after=JSON.stringify(stops)}else lateDone=null;
  refreshTimes();return moved;
 }
 const oldMarks=()=>{const date=routeMeta().date;return date?dayStops().filter(s=>(s.visited||s.skip)&&(!s.markedAt||dayKey(new Date(s.markedAt))<date)):[]};
 // The day, the start and all times change together and can be undone together. The other days of a trip move along.
-function setWhen(date,start,note=''){
+function setWhen(date,start,note='',first=null){
  const day=dayInfo(),was=routeMeta().date||'',plan0=JSON.stringify(dayPlan);
  changeWithUndo(()=>{
-  if(day){const move=was&&date?Math.round((Date.parse(date)-Date.parse(was))/86400000):0;if(move)dayPlan.forEach(d=>{if(d.date)d.date=addDays(d.date,move)});day.date=date;day.startTime=start;localStorage.setItem('lw-days',JSON.stringify(dayPlan));if(dayPlan[0]?.date)setMeta({date:dayPlan[0].date})}
+  first?.();if(day){const move=was&&date?Math.round((Date.parse(date)-Date.parse(was))/86400000):0;if(move)dayPlan.forEach(d=>{if(d.date)d.date=addDays(d.date,move)});day.date=date;day.startTime=start;localStorage.setItem('lw-days',JSON.stringify(dayPlan));if(dayPlan[0]?.date)setMeta({date:dayPlan[0].date})}
   else setMeta({date,startTime:start});
   setMeta({started:undefined});
   if(date!==was)dayStops().forEach(s=>{if(s.markedAt&&dayKey(new Date(s.markedAt))>=date)return;if(s.visited||s.skip){s.visited=false;s.skip='';s.markedAt='';s.actualArrivalAt='';s.actualDepartureAt=''}s.lateOff='';s.lateAccepted=null});
@@ -1657,8 +1658,8 @@ async function importRoute(){
  }catch(e){pasteByHand(e.message)}
 }
 // What has to be put in order: the stops ahead, with where the day starts and ends.
-function orderTask(chosen=null){
- const active=activeStopsNow(),end=dayEnds()[0]||loopEnd(),morning=dayStart(),marked=walkBegun()||!!active[0]?.actualArrivalAt,begun=marked||walkOn(),from=begun?whereNow():null,mark=marked?lastMark():null,planned=clockMs(routeMeta().startTime);
+function orderTask(chosen=null,fresh=false){
+ const active=activeStopsNow(),end=dayEnds()[0]||loopEnd(),morning=dayStart(),marked=!fresh&&(walkBegun()||!!active[0]?.actualArrivalAt),begun=marked||!fresh&&walkOn(),from=begun?whereNow():null,mark=marked?lastMark():null,planned=clockMs(routeMeta().startTime);
  const start=from?.current?null:begun?from?.point||mark?.stop||(marked?null:morning):morning;
  // The stop the person is at stays first. A round walk that has not begun can start anywhere on its circle.
  // The car is left before anything else, and so are the bags at the hotel.
@@ -1705,16 +1706,23 @@ async function footTimes(nodes){
  if(way.some(row=>row.some(Number.isNaN)))throw Error('Some of these stops cannot be reached on foot from each other.');
  way.rough=rough;return way;
 }
+const dayMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()};
+function mealHour(s,at){
+ const planned=clockMs(s.arrivalTime);if(!Number.isFinite(planned))return NaN;const own=dayMin(planned);if(own>=(MORNING_MEAL.test(s.name)?420:660)&&own<=1320)return own;
+ return MORNING_MEAL.test(s.name)?540:Math.abs(at-795)<=Math.abs(at-1155)?795:1155;
+}
+const MORNING_MEAL=/breakfast|brunch|coffee|caf[eé]|bakery|завтрак|кофе|кафе|сніданок|кав/i;
 function solveOrder(task,way){
  const {active,end,from,start,first,free,round}=task,nodes=orderNodes(task),n=active.length,startAt=start?n:-1,endAt=end?nodes.indexOf(end):-1,pinned=first?active.indexOf(first):-1;
  // One more stop at the end of a partial walk. A minute late counts as much as 500 min of walking, a closed door as 45.
  const date=(hasDays()?dayPlan.find(d=>d.n===active[0].day)?.date:savedMeta().date)||'',opened=new Date(free),since=opened.getHours()*60+opened.getMinutes(),prime=active.map(s=>hasSetTime(s)?null:bestTime(s,date));
+ const doors=new Map(),shutAt=(i,min)=>{const m=Math.round(min),key=i*10000+m;if(!doors.has(key))doors.set(key,hoursTrouble(active[i],free+m*MIN,date)?1:0);return doors.get(key)};
  const step=(w,i)=>{
   const s=active[i],leg=w.at<0?0:way[w.at][i],eta=w.time+leg,set=hasSetTime(s)&&s.lateOff!==dayKey()?(clockMs(s.arrivalTime)-free)/MIN:null,begin=set===null?eta:Math.max(eta,set);
   const stay=from?.current===s?0:stayMinutes(s);
   // A meal more than 45 min away from its hour counts a little, so that lunch is not at ten.
-  const meal=set===null&&isMeal(s)?(clockMs(s.arrivalTime)-free)/MIN:NaN,missed=prime[i]?Math.max(0,prime[i].from-since-begin,since+begin-prime[i].to):0,off=(Number.isFinite(meal)?Math.max(0,Math.abs(begin-meal)-45):0)+Math.min(missed,180);
-  return {at:i,off:w.off+off,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s))),shut:w.shut+(hoursTrouble(s,free+begin*MIN,date)?1:0),good:w.good+(prime[i]&&!missed?1:0)};
+  const meal=set===null&&isMeal(s)?mealHour(s,since+begin)-since:NaN,missed=prime[i]?Math.max(0,prime[i].from-since-begin,since+begin-prime[i].to):0,off=(Number.isFinite(meal)?Math.max(0,Math.abs(begin-meal)-45):0)+Math.min(missed,180);
+  return {at:i,off:w.off+off,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s))),shut:w.shut+shutAt(i,begin),good:w.good+(prime[i]&&!missed?1:0)};
  };
  const close=(w,home)=>home<0?w:{...w,walk:w.walk+way[w.at][home]},cost=w=>w.walk*2+w.wait+w.off*.5+w.shut*90+w.late*1000,begin={at:startAt,off:0,time:0,walk:0,wait:0,late:0,shut:0,good:0};
  const score=order=>close(order.reduce(step,begin),round?order[0]:endAt),now=active.map((_,i)=>i),current=score(now);
@@ -1778,6 +1786,44 @@ async function findBestOrder(chosen=null,root=document.getElementById('smartStar
   root.appendChild(card);
  }catch(e){say(e instanceof TypeError?'No connection. Try again when you are online.':e.message||String(e))}
 }
+// ---- A place that is better later: one tap gives it that hour. It moves to where the hour fits, and what is left over is free time, said in words. ----
+function betterHour(s){
+ if(!isAhead(s)||hasSetTime(s)||baseKind(s)||manyDays()||s.actualArrivalAt||!canPlan()||document.body.classList.contains('simple'))return null;
+ const date=routeMeta().date||'',best=bestTime(s,date),live=liveTimes(),eta=live?.get(s)??clockMs(s.arrivalTime);if(!best||!Number.isFinite(eta))return null;
+ const at=dayMin(eta),from=Math.ceil(best.from/5)*5,late=eta>=clockMs('00:00')+86400000;if(!late&&at>=best.from-10&&at<=best.to)return null;
+ const ms=clockMs('00:00')+from*MIN;return onTheWalk()&&ms<Date.now()+5*MIN?null:timeText(ms);
+}
+function comeAt(s,time){settleTime(s,()=>{s.arrivalTime=time;s.fixed=true;s.slack=30;if(peek===s)peek=null},'You come to '+s.name+' at '+time)}
+// Minutes with nothing to do before a stop with a set time, for all of them at once.
+function freeBefore(){
+ const live=walkOn()&&onTheWalk()?whereNow():null,free=new Map();if(manyDays())return free;
+ if(live?.free){timeline(live).forEach(x=>free.set(x.stop,(x.begin-x.eta)/MIN));return free}
+ let time=NaN,before=null;activeStopsNow().forEach(s=>{const set=clockMs(s.arrivalTime);if(before&&Number.isFinite(time)&&hasSetTime(s))free.set(s,(set-time-wayTime(before,s)*MIN)/MIN);time=Number.isFinite(set)?set+stayMinutes(s)*MIN:NaN;before=s});return free;
+}
+const longText=m=>long5(Math.round(m/5)*5);
+// ---- When to start: the order can only do so much. If places are closed or not at their best at that hour, other starts are tried, each with its own best order. ----
+// strict: right after "Start the walk" only a walk that is mostly closed now is worth a word.
+async function startGain(active,strict=false){
+ if(walkBegun()||manyDays()||active.some(s=>!Number.isFinite(Number(s.lat))))return null;
+ const date=routeMeta().date||'',today=!date||date<=dayKey(),planned=walkOn()?Date.now():clockMs(startOfDay()),task=orderTask(null,true),way=await footTimes(orderNodes(task));if(way.rough)return null;
+ const at=free=>{const {best,cost}=solveOrder({...task,free},way),end=dayMin(free)+best.time;return {...best,free,value:cost(best)+Math.max(0,end-1320)+Math.max(0,540-dayMin(free))*.3+Math.abs(free-planned)/MIN/30}};
+ const now=at(planned),primes=active.filter(s=>!hasSetTime(s)&&bestTime(s,date)).length;if(!now.shut&&now.good>=primes||strict&&now.shut<Math.max(2,active.length/2))return null;
+ // Every hour first, then the half hours around the best one. The phone draws in between.
+ const from=today?Date.now():0,tried=new Map([[planned,now]]),look=async list=>{for(const t of list){const free=clockMs('00:00')+t*MIN;if(t<480||t>1200||free<from||tried.has(free))continue;await pause(0);tried.set(free,at(free))}},top=()=>[...tried.values()].reduce((a,b)=>b.value<a.value-.01?b:a);
+ await look(Array.from({length:13},(_,i)=>480+i*60));const mid=dayMin(top().free);await look([mid-30,mid+30]);const best=top();
+ const open=now.shut-best.shut,good=best.good-now.good;if(best===now||Math.abs(best.free-planned)<25*MIN||open<0||!(open>0||good>0&&now.value-best.value>=20)||strict&&best.shut>now.shut/2)return null;
+ const start=timeText(best.free),order=best.order.map(i=>active[i]),rows=planTimes(start,order).rows,isGood=({s,time})=>{const b=!hasSetTime(s)&&bestTime(s,date),m=dayMin(time);return b&&m>=b.from-10&&m<=b.to?b:null},better=rows.filter(isGood).length-planTimes(timeText(planned),active).rows.filter(isGood).length;
+ return {start,date:today?dayKey():date,order,rows,isGood,why:[open>0?open+(open===1?' more place is':' more places are')+' open when you come.':'',better>0?(better===1?'One more place is':better+' more places are')+' at '+(better===1?'its':'their')+' best time.':''].filter(Boolean).join(' ')};
+}
+// The card with the times, so that it is clear what is taken.
+function startPlan(gain,keep){
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},card=make('div','order-card'),list=make('ol','start-list'),active=activeStopsNow();
+ card.append(make('b','','Start at about '+gain.start),make('div','note',gain.why));
+ gain.rows.forEach(row=>{const li=make('li'),text=make('span','',row.s.name),best=gain.isGood(row),shut=hoursTrouble(row.s,row.time,gain.date);if(best)text.append(make('small','stop-best',best.words));else if(shut)text.append(make('small','stop-closed',shut));li.append(make('b','',timeText(row.time)),text);list.append(li)});
+ const use=make('button','','Use this plan');use.onclick=()=>{if(!sameActiveStops(active)){routeActionMessage('The stops have changed. Try again.');return}endStartAsk();sheetOpen=false;setWhen(gain.date,gain.start,gain.why,()=>{stops=[...stops.filter(s=>!isAhead(s)),...gain.order];sortIntoDays()})};
+ card.append(list,use);planLinks(card,['Keep my time',()=>{localStorage.setItem('lw-start-kept',startKey(active));keep()}]);return card;
+}
+const startKey=list=>hintPlaces(list)+'|'+(routeMeta().date||'')+'|'+startOfDay();
 // Is another order worth a word? Gives the title and what moves, or null.
 function orderGain(active,{best,current,cost}){
  const less=Math.round(current.walk-best.walk),late=best.late<current.late-1,open=best.shut<current.shut,good=best.good>current.good&&cost(current)-cost(best)>=15,worth=less>=10||less>=5&&less>=current.walk*.15;if(!late&&!open&&!good&&!worth)return null;
@@ -1790,13 +1836,16 @@ let hintKey='',hintTimer=null;
 const hintPlaces=list=>list.map(s=>s.name+'|'+Number(s.lat).toFixed(4)+'|'+Number(s.lon).toFixed(4)).sort().join(';');
 function askOrderHint(){
  const box=document.getElementById('orderHint'),active=activeStopsNow(),body=document.body.classList,key=active.map(s=>[s.name,s.lat,s.lon,s.arrivalTime,s.fixed,s.visitMinutes,s.openingHours].join()).join(';')+JSON.stringify([savedMeta().date,routeMeta().startTime,dayView]);
- if(active.length<3||manyDays()||walkOn()||body.contains('member')||body.contains('simple')){box.replaceChildren();hintKey='';return}
- if(key===hintKey)return;hintKey=key;box.replaceChildren();clearTimeout(hintTimer);if(localStorage.getItem('lw-order-kept')===hintPlaces(active))return;
+ if(active.length<2||manyDays()||walkBegun()||walkOn()&&!planOpen||body.contains('member')||body.contains('simple')){box.replaceChildren();hintKey='';return}
+ if(key===hintKey)return;hintKey=key;box.replaceChildren();clearTimeout(hintTimer);const keptOrder=localStorage.getItem('lw-order-kept')===hintPlaces(active),keptStart=localStorage.getItem('lw-start-kept')===startKey(active);if(keptOrder&&keptStart)return;
  hintTimer=setTimeout(async()=>{try{
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},card=make('div','order-hint'),two=make('div','plan-grid');
+  const when=keptStart?null:await startGain(active);if(key!==hintKey||!sameActiveStops(active))return;
+  if(when){const see=make('button','secondary','Show the plan'),keep=make('button','secondary','Keep my time'),stay=()=>{box.replaceChildren();routeActionMessage('Your time stays. “Change” by the day sets another one.')};card.append(make('b','','Better to start at about '+when.start),make('div','note',when.why),two);two.append(see,keep);see.onclick=()=>box.replaceChildren(startPlan(when,stay));keep.onclick=()=>{localStorage.setItem('lw-start-kept',startKey(active));stay()};box.replaceChildren(card);return}
+  if(keptOrder||walkOn()||active.length<3)return;
   const task=orderTask(),way=await footTimes(orderNodes(task));if(way.rough||key!==hintKey||walkOn()||!sameActiveStops(active))return;
   const gain=orderGain(active,solveOrder(task,way));if(!gain)return;
-  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
-  const card=make('div','order-hint'),two=make('div','plan-grid'),see=make('button','secondary','Show the order'),keep=make('button','secondary','Keep my order');
+  const see=make('button','secondary','Show the order'),keep=make('button','secondary','Keep my order');
   card.append(make('b','',gain.title),make('div','note',gain.move),two);two.append(see,keep);
   see.onclick=()=>void findBestOrder(null,box);keep.onclick=()=>{localStorage.setItem('lw-order-kept',hintPlaces(active));box.replaceChildren();routeActionMessage('Your order stays. You can still ask under “Change the plan”.')};box.replaceChildren(card);
  }catch(e){/* offline or a stop without a place: no advice then */}},1200);
@@ -1814,6 +1863,8 @@ const startAskOver=ask=>startAsk!==ask||Date.now()-ask.at>15*MIN||!walkOn()||wal
 async function lookAtStart(seen){
  const ask=startAsk;if(!ask||ask.state!=='wait')return;clearTimeout(ask.timer);ask.state='busy';const box=document.getElementById('orderCard');
  try{
+  const when=await startGain(ask.active,true);if(startAskOver(ask)){if(startAsk===ask)endStartAsk();return}
+  if(when){box.replaceChildren(startPlan(when,()=>{endStartAsk();closeSheet();updateNotice()}));ask.state='show';ask.title='Most places are closed now';updateNotice();return}
   const from=whereNow(),here=!!(from?.gps||from?.current&&isHere(from.current));if(seen&&!here){endStartAsk();return}
   const task=orderTask(),way=await footTimes(orderNodes(task));if(startAskOver(ask)){if(startAsk===ask)endStartAsk();return}
   const gain=way.rough?null:orderGain(ask.active,solveOrder(task,way));if(!gain||!gain.must&&(!here||localStorage.getItem('lw-order-kept')===hintPlaces(ask.active))){endStartAsk();return}
@@ -2089,7 +2140,7 @@ function signText(s){
  if(isHere(s))return 'You are here.';
  const ride=rideAhead(s),foot=walkToNext(s),plan=clock(s.arrivalTime),eta=liveTimes()?.get(s),off=Number.isFinite(eta)&&plan?Math.round((eta-clockMs(plan))/(5*MIN))*5:0;
  const way=ride?ride.name+', about '+Math.round(ride.minutes)+' min.':tooFar(s)?'About '+kmText(metres(lastPlace(),s)*1.2)+' away.':foot?'About '+Math.max(1,Math.round(foot))+' min on foot.':'';
- if(hasSetTime(s))return [way,Number.isFinite(eta)&&eta>=clockMs(plan)-60*MIN?'There at about '+about(eta)+'.':'','Be there by '+plan+'.'].filter(Boolean).join(' ');
+ if(hasSetTime(s))return [way,Number.isFinite(eta)&&eta>=clockMs(plan)-60*MIN?'There at about '+about(eta)+'.':'','Be there by '+plan+'.',eta<=clockMs(plan)-20*MIN?'About '+longText((clockMs(plan)-eta)/MIN)+' free before it.':''].filter(Boolean).join(' ');
  if(!Number.isFinite(eta))return [way,plan?'Planned for '+plan+'.':''].filter(Boolean).join(' ');
  return [way,'There at about '+about(eta)+(!plan?'':off>=10?', '+long5(off)+' later than planned':off<=-10?', '+long5(-off)+' earlier than planned':', on time')+'.'].filter(Boolean).join(' ');
 }
@@ -2218,7 +2269,7 @@ function signInto(card,over,name,...lines){
 }
 function stopSign(s){
  const ahead=activeStopsNow(),at=ahead.indexOf(s),card=document.createElement('div'),line=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;return e};card.className='kid-next';
- if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),noteBlock(noteParts(s.notes).note,150,110));return card}
+ if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),betterHour(s)?line('sign-best',bestTime(s,routeMeta().date||'').words+'.'):null,noteBlock(noteParts(s.notes).note,150,110));return card}
  const before=ahead[at-1],time=clock(s.arrivalTime),stay=stayText(s.visitMinutes);card.classList.add('peek');
  signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),noteBlock(noteParts(s.notes).note,150,110));return card;
 }
@@ -2267,7 +2318,7 @@ function showProgress(){
     const pick=carLeaves(),toCar=pick?.after===next;card=stopSign(next);const facts=card.querySelector('.sign-facts');if(!toCar)facts.id='walkFacts';card.querySelector('.walk-shut').dataset.shut=nextIndex;
     const drive=()=>externalLink(make('a','button','Drive to the next stop'),directionsUrl([next],'driving')),arrive=kind?finish:act('We are here',()=>weAreHere(next));arrive.id='weAreHere';
     progress.append(whole,card,flipBar(),...(toCar?[two(main(way('Show the way to the car',pick.car)),drive()),two(arrive)]:[two(main(way('Show the way',next)),arrive)]));
-    guideLinkFor(next);
+    guideLinkFor(next);{const hour=betterHour(next);if(hour)link('Come at '+hour,()=>comeAt(next,hour))}
     progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);if(!canPlan()&&!kind)link('Skip this stop',()=>skipStop(nextIndex));if(row.firstChild)progress.append(row);
    }
   }else if(back){
@@ -2306,7 +2357,7 @@ function render(){
  const body=document.body.classList,plain=onWalkScreen(),changed=body.contains('on-walk')!==plain;body.toggle('walking',walkOn()&&!plain);body.toggle('on-walk',plain);if(changed){walkMapKey='';map.attributionControl.setPosition(plain?'topright':'bottomright');if(!plain){youDot?.remove();setTimeout(fitMap,60)}}
  const remaining=activeStopsNow().length,unsure=unsureStops().length;showProgress();showReady();
  markers.forEach(m=>map.removeLayer(m));markers=[];
- let number=0,heading=null,before=null;legRows=[];startRow=null;timeRows=[];
+ const freeTime=freeBefore();let number=0,heading=null,before=null;legRows=[];startRow=null;timeRows=[];
  stops.forEach((s,i)=>{
   if(!inDay(s))return;
   if(hasDays()&&!dayView&&s.day!==heading){heading=s.day;number=0;const title=document.createElement('h3');title.className='day-head';title.textContent=dayName(dayPlan.find(d=>d.n===s.day)||{n:s.day},true);document.getElementById('stops').appendChild(title);const edges=dayEdges(s.day);if(edges){const p=document.createElement('div');p.className='note day-edges';p.textContent=edges;document.getElementById('stops').appendChild(p)}}
@@ -2318,8 +2369,8 @@ function render(){
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';if(guideOf(s)){const look=document.createElement('button');look.type='button';look.className='link stop-guide';look.textContent='What to see ›';look.setAttribute('aria-label','What to see at '+s.name);look.onclick=()=>openGuide(s);el.querySelector('.info').append(look)}
   {const warn=document.createElement('div');warn.className='stop-closed';el.querySelector('.info').append(warn);timeRows.push({s,node:el.querySelector('.addr'),warn,address:openStop===s?s.address:''});}
-  if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);el.querySelector('.addr').after(time);}
-  if(isAhead(s)){const best=bestTime(s,(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'');if(best){const line=document.createElement('div');line.className='stop-best';line.textContent=best.words+(best.why?': '+best.why:'');el.querySelector('.info').append(line)}}
+  if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);if(freeTime.get(s)>=20)time.textContent+='. Free time before it: about '+longText(freeTime.get(s));el.querySelector('.addr').after(time);}
+  if(isAhead(s)){const best=bestTime(s,(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'');if(best){const line=document.createElement('div');line.className='stop-best';line.textContent=best.words+(best.why?': '+best.why:'');el.querySelector('.info').append(line);const hour=betterHour(s);if(hour){const b=document.createElement('button');b.type='button';b.className='link stop-later';b.textContent='Come at '+hour;b.setAttribute('aria-label','Come to '+s.name+' at '+hour);b.onclick=()=>comeAt(s,hour);el.querySelector('.info').append(b)}}}
   const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;el.querySelector('.name').onclick=open;
   if(openStop===s)el.append(...stopMenu(s,i));
   // The day begins at a car park, a station or the hotel: that row says so and can be changed.
@@ -2569,7 +2620,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=96;
+const APP_VERSION=97;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
