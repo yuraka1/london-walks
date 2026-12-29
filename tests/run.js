@@ -7,7 +7,9 @@ const exp=Math.floor(Date.now()/1000)+48*3600;
 const jwt=b({alg:'HS256',typ:'JWT'})+'.'+b({sub:uid,exp,email:u.email,role:'authenticated'})+'.'+Buffer.from('test').toString('base64url');
 module.exports=async(file,fn,{signedIn='hash',stops=[],query=''}={})=>{
  const br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
- const cx=await br.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});const errs=[],reqs=[];
+ // No service worker here: in Chrome 159 a reload under Playwright now and then hangs with one (13 of 60 runs of t15 with it, 0 of 60 without).
+ // The real one is tested in t9 and t22, over https.
+ const cx=await br.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const errs=[],reqs=[];
  await cx.addInitScript(s=>{if(!localStorage.getItem('lw-stops'))localStorage.setItem('lw-stops',JSON.stringify(s))},stops);
  await cx.route('**/*',async r=>{const q=r.request(),url=q.url();
   if(url.startsWith(B)){const p=new URL(url).pathname.replace('/london-walks/','');if(p===''||p==='index.html')return r.fulfill({contentType:'text/html',body:global.realGap?fs.readFileSync(file):fs.readFileSync(file,'utf8').replace('walkAsked+1100','walkAsked+0').replace('pause(1500*','pause(30*')});
