@@ -541,12 +541,21 @@ function startOfDay(){
  const list=activeStopsNow(),first=list.find(s=>!baseKind(s)),known=clock(first?.arrivalTime),start=clock(routeMeta().startTime);
  return dayStart()||baseKind(list[0])?start||known||'10:00':known||start||'10:00';
 }
+// Free time before a later set time goes to a place that is better later: you come to it at its best hour, when all still fits.
+const BEST_WAIT=150;
+function bestBegin(list,i,time,date){
+ const s=list[i],best=!hasSetTime(s)&&!baseKind(s)&&bestTime(s,date),wait=best?best.from-dayMin(time):0;if(!(wait>0&&wait<=BEST_WAIT)||hoursTrouble(s,time+wait*MIN,date))return time;
+ let t=time+(wait+stayMinutes(s))*MIN,before=s;
+ for(const next of list.slice(i+1)){t+=wayTime(before,next)*MIN;if(hasSetTime(next))return t<=clockMs(next.arrivalTime)?time+wait*MIN:time;if(hoursTrouble(next,t,date))return time;t+=stayMinutes(next)*MIN;before=next}
+ return time;
+}
 // Works out every stop from the start: the way there, the stay, set times as they are, a meal at its hour when it is near.
 function planTimes(start,list=activeStopsNow()){
  let time=clockMs(start),before=dayStart(),end=0;const rows=[],midnight=clockMs('00:00')+86400000;
- for(const s of list){
+ const date=(hasDays()?dayPlan.find(d=>d.n===list[0]?.day)?.date:savedMeta().date)||'';
+ for(const [i,s] of list.entries()){
   if(before)time+=wayTime(before,s)*MIN;const set=clockMs(s.arrivalTime),fixed=hasSetTime(s),late=fixed?Math.round((time-set)/MIN)-slackOf(s):0;
-  if(fixed)time=Math.max(time,set);else{if(isMeal(s)&&set>time&&set-time<=60*MIN)time=set;time=Math.ceil(time/(5*MIN))*5*MIN}
+  if(fixed)time=Math.max(time,set);else{if(isMeal(s)&&set>time&&set-time<=60*MIN)time=set;time=bestBegin(list,i,time,date);time=Math.ceil(time/(5*MIN))*5*MIN}
   rows.push({s,time,late:late>0?late+slackOf(s):0});time+=stayMinutes(s)*MIN;before=s;
  }
  const homes=manyDays()?[]:backTo();homes.forEach(h=>{if(before){time+=wayTime(before,h)*MIN;before=h}});end=time;return {rows,end,over:rows.some(x=>x.time>=midnight)};
@@ -743,11 +752,11 @@ function tidyTimes(days=[]){
  (hasDays()?days:[0]).forEach(n=>{
   const list=stops.filter(s=>(!n||s.day===n)&&!s.visited&&!s.skip),known=list.map(s=>clockMs(s.arrivalTime)).filter(Number.isFinite),way=(a,b)=>isGap(a,b)?rideGuess(a,b):walkMinutes(a,b);
   if(!known.length||list.every((s,i)=>{const a=list[i-1],from=clockMs(a?.arrivalTime),to=clockMs(s.arrivalTime);return !Number.isFinite(from)||!Number.isFinite(to)||to>=from+(stayMinutes(a)+way(a,s)-10)*MIN})&&known.every((t,i)=>!i||t>=known[i-1]))return;
-  const plan=[];let time=Math.min(...known),before=null;
-  for(const s of list){
+  const plan=[],date=(n?dayPlan.find(d=>d.n===n)?.date:savedMeta().date)||'';let time=Math.min(...known),before=null;
+  for(const [i,s] of list.entries()){
    const set=clockMs(s.arrivalTime);if(before&&!(baseKind(before)&&plan.every(([x])=>baseKind(x))))time+=way(before,s)*MIN;
    if(Number.isFinite(set)&&(hasSetTime(s)||isMeal(s)))time=Math.max(time,set);
-   if(!hasSetTime(s))time=Math.ceil(time/(5*MIN))*5*MIN;
+   if(!hasSetTime(s))time=Math.ceil(bestBegin(list,i,time,date)/(5*MIN))*5*MIN;
    plan.push([s,time]);time+=stayMinutes(s)*MIN;before=s;
   }
   if(time>=clockMs('23:59'))return;
@@ -1715,16 +1724,22 @@ const MORNING_MEAL=/breakfast|brunch|coffee|caf[eé]|bakery|завтрак|ко�
 function solveOrder(task,way){
  const {active,end,from,start,first,free,round}=task,nodes=orderNodes(task),n=active.length,startAt=start?n:-1,endAt=end?nodes.indexOf(end):-1,pinned=first?active.indexOf(first):-1;
  // One more stop at the end of a partial walk. A minute late counts as much as 500 min of walking, a closed door as 45.
+ // More than an hour of waiting in one piece counts half as much again: nobody wants an empty afternoon.
  const date=(hasDays()?dayPlan.find(d=>d.n===active[0].day)?.date:savedMeta().date)||'',opened=new Date(free),since=opened.getHours()*60+opened.getMinutes(),prime=active.map(s=>hasSetTime(s)?null:bestTime(s,date));
  const doors=new Map(),shutAt=(i,min)=>{const m=Math.round(min),key=i*10000+m;if(!doors.has(key))doors.set(key,hoursTrouble(active[i],free+m*MIN,date)?1:0);return doors.get(key)};
+ // The set times still ahead: free time before one of them can be spent on waiting for the best hour of a place.
+ const setMin=active.map(s=>hasSetTime(s)&&s.lateOff!==dayKey()?(clockMs(s.arrivalTime)-free)/MIN:null);
+ const waits=(w,i,eta,stay)=>{
+  const wait=prime[i]?prime[i].from-since-eta:0;if(!(wait>0&&wait<=BEST_WAIT))return 0;let next=-1;setMin.forEach((t,k)=>{if(t!==null&&!(w.seen&2**k)&&(next<0||t<setMin[next]))next=k});
+  return next>=0&&eta+wait+stay+way[i][next]<=setMin[next]&&!shutAt(i,eta+wait)?wait:0;
+ };
  const step=(w,i)=>{
-  const s=active[i],leg=w.at<0?0:way[w.at][i],eta=w.time+leg,set=hasSetTime(s)&&s.lateOff!==dayKey()?(clockMs(s.arrivalTime)-free)/MIN:null,begin=set===null?eta:Math.max(eta,set);
-  const stay=from?.current===s?0:stayMinutes(s);
+  const s=active[i],leg=w.at<0?0:way[w.at][i],eta=w.time+leg,set=setMin[i],stay=from?.current===s?0:stayMinutes(s),begin=set===null?eta+(from?.current===s?0:waits(w,i,eta,stay)):Math.max(eta,set);
   // A meal more than 45 min away from its hour counts a little, so that lunch is not at ten.
   const meal=set===null&&isMeal(s)?mealHour(s,since+begin)-since:NaN,missed=prime[i]?Math.max(0,prime[i].from-since-begin,since+begin-prime[i].to):0,off=(Number.isFinite(meal)?Math.max(0,Math.abs(begin-meal)-45):0)+Math.min(missed,180);
-  return {at:i,off:w.off+off,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s))),shut:w.shut+shutAt(i,begin),good:w.good+(prime[i]&&!missed?1:0)};
+  return {at:i,off:w.off+off,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,hole:w.hole+Math.max(0,begin-eta-60)*.5,seen:w.seen|2**i,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s))),shut:w.shut+shutAt(i,begin),good:w.good+(prime[i]&&!missed?1:0)};
  };
- const close=(w,home)=>home<0?w:{...w,walk:w.walk+way[w.at][home]},cost=w=>w.walk*2+w.wait+w.off*.5+w.shut*90+w.late*1000,begin={at:startAt,off:0,time:0,walk:0,wait:0,late:0,shut:0,good:0};
+ const close=(w,home)=>home<0?w:{...w,walk:w.walk+way[w.at][home]},cost=w=>w.walk*2+w.wait+w.off*.5+w.shut*90+w.late*1000+w.hole,begin={at:startAt,hole:0,seen:0,off:0,time:0,walk:0,wait:0,late:0,shut:0,good:0};
  const score=order=>close(order.reduce(step,begin),round?order[0]:endAt),now=active.map((_,i)=>i),current=score(now);
  const base=pinned>0?[pinned,...now.filter(i=>i!==pinned)]:now;
  let best={order:base,...score(base)};
@@ -1769,7 +1784,7 @@ async function findBestOrder(chosen=null,root=document.getElementById('smartStar
   if(best.order[0]===0&&best.late>current.late-1&&cost(best)-best.late*1000>cost(current)-current.late*1000-2){const before=active.map(s=>s.arrivalTime);const tidied=tidyTimes([dayView]);if(tidied){const after=active.map(s=>s.arrivalTime);active.forEach((s,i)=>{s.arrivalTime=before[i]});changeWithUndo(()=>active.forEach((s,i)=>{s.arrivalTime=after[i]}),'The planned times now follow the order','The order itself is already the best.')}say((start&&start!==morning||from?.current||parked?'':'“'+startName+'” is the best '+(start?'first stop':'start')+'. ')+'Your order is already the best: '+foot(current.walk)+' on the way.'+(tidied?' Planned times now follow it.':'')+lateWords);if(way.rough)root.append(guessed());root.append(...startChoice(active[0]));return}
   const order=best.order.map(i=>active[i]);root.innerHTML='';
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},card=make('div','order-card');
-  const less=Math.round(current.walk-best.walk),title=best.late<current.late-1?'This order fits your set times':best.shut<current.shut?'More places are open when you come':best.good>current.good?'More places at their best time':less>=1?'About '+less+' min less on the way':less<=-1?'About '+-less+' min more on the way than now':best.off<current.off-1?'Meals are closer to their time':best.wait<current.wait-1?'Less waiting on the way':'About the same way, another start';
+  const less=Math.round(current.walk-best.walk),title=best.late<current.late-1?'This order fits your set times':best.shut<current.shut?'More places are open when you come':best.good>current.good?'More places at their best time':best.hole<current.hole-15?'Less empty time in the day':less>=1?'About '+less+' min less on the way':less<=-1?'About '+-less+' min more on the way than now':best.off<current.off-1?'Meals are closer to their time':best.wait<current.wait-1?'Less waiting on the way':'About the same way, another start';
   card.append(...startChoice(order[0]));
   card.append(make('b','',title),make('div','note','On the way '+foot(best.walk)+(Math.abs(less)>=1?', now '+foot(current.walk):'')+'.'+(end?' You come back to “'+(round?order[0]:end).name+'”.':'')+lateWords));
   const list=make('ol');order.forEach(s=>list.appendChild(make('li','',s.name+(hasSetTime(s)?' · be there by '+clock(s.arrivalTime):''))));card.appendChild(list);
@@ -1798,7 +1813,7 @@ function comeAt(s,time){settleTime(s,()=>{s.arrivalTime=time;s.fixed=true;s.slac
 function freeBefore(){
  const live=walkOn()&&onTheWalk()?whereNow():null,free=new Map();if(manyDays())return free;
  if(live?.free){timeline(live).forEach(x=>free.set(x.stop,(x.begin-x.eta)/MIN));return free}
- let time=NaN,before=null;activeStopsNow().forEach(s=>{const set=clockMs(s.arrivalTime);if(before&&Number.isFinite(time)&&hasSetTime(s))free.set(s,(set-time-wayTime(before,s)*MIN)/MIN);time=Number.isFinite(set)?set+stayMinutes(s)*MIN:NaN;before=s});return free;
+ let time=NaN,before=null;activeStopsNow().forEach(s=>{const set=clockMs(s.arrivalTime);if(before&&Number.isFinite(time))free.set(s,(set-time-wayTime(before,s)*MIN)/MIN);time=Number.isFinite(set)?set+stayMinutes(s)*MIN:NaN;before=s});return free;
 }
 const longText=m=>long5(Math.round(m/5)*5);
 // ---- When to start: the order can only do so much. If places are closed or not at their best at that hour, other starts are tried, each with its own best order. ----
@@ -1826,9 +1841,9 @@ function startPlan(gain,keep){
 const startKey=list=>hintPlaces(list)+'|'+(routeMeta().date||'')+'|'+startOfDay();
 // Is another order worth a word? Gives the title and what moves, or null.
 function orderGain(active,{best,current,cost}){
- const less=Math.round(current.walk-best.walk),late=best.late<current.late-1,open=best.shut<current.shut,good=best.good>current.good&&cost(current)-cost(best)>=15,worth=less>=10||less>=5&&less>=current.walk*.15;if(!late&&!open&&!good&&!worth)return null;
+ const less=Math.round(current.walk-best.walk),late=best.late<current.late-1,open=best.shut<current.shut,good=best.good>current.good&&cost(current)-cost(best)>=15,empty=current.hole-best.hole>=15&&cost(current)-cost(best)>=15,worth=less>=10||less>=5&&less>=current.walk*.15;if(!late&&!open&&!good&&!empty&&!worth)return null;
  const order=best.order.map(i=>active[i]),shift=s=>Math.abs(order.indexOf(s)-active.indexOf(s)),moved=active.reduce((a,b)=>shift(b)>shift(a)?b:a),before=order[order.indexOf(moved)-1];
- return {must:late||open,title:late?'Another order fits your set times':open?'In another order more places are open':worth?'Another order saves about '+less+' min':'In another order more places are at their best time',move:'“'+moved.name+'” would come '+(before?'after “'+before.name+'”.':'first.')};
+ return {must:late||open,title:late?'Another order fits your set times':open?'In another order more places are open':empty&&!good?'Another order leaves less empty time':worth?'Another order saves about '+less+' min':'In another order more places are at their best time',move:'“'+moved.name+'” would come '+(before?'after “'+before.name+'”.':'first.')};
 }
 // When a place was added, or the walk was put together in a roundabout way, a better order is offered under the next stop.
 // Nothing moves by itself. "Keep my order" is remembered until the places change.
@@ -2370,7 +2385,7 @@ function render(){
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';if(guideOf(s)){const look=document.createElement('button');look.type='button';look.className='link stop-guide';look.textContent='What to see ›';look.setAttribute('aria-label','What to see at '+s.name);look.onclick=()=>openGuide(s);el.querySelector('.info').append(look)}
   {const warn=document.createElement('div');warn.className='stop-closed';el.querySelector('.info').append(warn);timeRows.push({s,node:el.querySelector('.addr'),warn,address:openStop===s?s.address:''});}
   if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);if(freeTime.get(s)>=20)time.textContent+='. Free time before it: about '+longText(freeTime.get(s));el.querySelector('.addr').after(time);}
-  if(isAhead(s)){const best=bestTime(s,(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'');if(best){const line=document.createElement('div');line.className='stop-best';line.textContent=best.words+(best.why?': '+best.why:'');el.querySelector('.info').append(line);const hour=betterHour(s);if(hour){const b=document.createElement('button');b.type='button';b.className='link stop-later';b.textContent='Come at '+hour;b.setAttribute('aria-label','Come to '+s.name+' at '+hour);b.onclick=()=>comeAt(s,hour);el.querySelector('.info').append(b)}}}
+  if(isAhead(s)){const best=bestTime(s,(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'');if(best){const line=document.createElement('div');line.className='stop-best';line.textContent=best.words+(best.why?': '+best.why:'')+(!hasSetTime(s)&&freeTime.get(s)>=20?'. Free time before it: about '+longText(freeTime.get(s)):'');el.querySelector('.info').append(line);const hour=betterHour(s);if(hour){const b=document.createElement('button');b.type='button';b.className='link stop-later';b.textContent='Come at '+hour;b.setAttribute('aria-label','Come to '+s.name+' at '+hour);b.onclick=()=>comeAt(s,hour);el.querySelector('.info').append(b)}}}
   const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;el.querySelector('.name').onclick=open;
   if(openStop===s)el.append(...stopMenu(s,i));
   // The day begins at a car park, a station or the hotel: that row says so and can be changed.
@@ -2620,7 +2635,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=97;
+const APP_VERSION=98;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
