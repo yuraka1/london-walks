@@ -187,7 +187,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .on-walk:not(.simple):has(#screen-route.active) #appShell>main{padding:0;max-width:none}.on-walk:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 70px)}.on-walk.has-notice:not(.simple):has(#screen-route.active) .lw-screens{padding-bottom:calc(var(--tabs) + 146px)}
 .on-walk:not(.simple):has(#screen-route.active) #meetBar,.on-walk:not(.simple):has(#screen-route.active) #pushCard{margin:calc(12px + env(safe-area-inset-top)) 14px 14px}
 .on-walk #screen-route{max-width:600px;margin:0 auto}.on-walk #screen-route>.section,.on-walk #screen-route>.more,.on-walk #addPanel,.on-walk #saveNote,.on-walk #dayBar,.on-walk #stops,.on-walk #guidesCard,.on-walk #routeFacts{display:none!important}.on-walk.recording #routeFacts{display:flex!important;margin:8px 20px 0}.on-walk #routeFacts>:not(#recordingNow){display:none!important}
-.on-walk #screen-route #map{height:var(--walk-map,clamp(190px,calc(100dvh - 534px),470px));min-height:0;border-radius:0;box-shadow:none}.on-walk.at-place #screen-route #map,.on-walk.no-map #screen-route #map{display:none}.on-walk .leaflet-control-attribution{font-size:10px}.on-walk .leaflet-top{top:env(safe-area-inset-top)}.on-walk .leaflet-control-zoom{display:none}
+.on-walk #screen-route #map{height:var(--walk-map,clamp(190px,calc(100dvh - 534px),470px));min-height:0;border-radius:0;box-shadow:none}.on-walk.at-place #screen-route #map,.on-walk.no-map #screen-route #map{display:none}#map .leaflet-control-attribution{font-size:10px;line-height:1.5;padding:1px 8px;background:#ffffffb8;border-radius:8px 0 0 0;color:#4b5563;white-space:nowrap}#map .leaflet-control-attribution a{color:inherit}.on-walk #map .leaflet-control-attribution{border-radius:0 0 0 8px}.on-walk .leaflet-top{top:env(safe-area-inset-top)}.on-walk .leaflet-control-zoom{display:none}
 .on-walk #tripBar{margin:16px 20px 0}
 .on-walk #visitProgress{position:relative;background:none;border:0;border-radius:0;padding:0;margin:0;font-family:Overpass,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--sign,#12262b);font-size:17px;line-height:1.35}
 .on-walk #visitProgress button,.on-walk #visitProgress .button{font-family:inherit}
@@ -466,7 +466,9 @@ const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);
 // The picture of the map comes from OpenFreeMap. Its addresses stand only here. The part that draws it is large, so it is loaded
 // after the app has opened. Where it cannot draw, or OpenFreeMap does not answer, the plain OpenStreetMap picture takes its place.
 const MAP_STYLE='https://tiles.openfreemap.org/styles/bright',MAP_SPARE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const MAP_CREDIT='<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+// Both names are asked for by the licences of the map; the names of the server and of the library may be left out.
+L.Control.Attribution.mergeOptions({prefix:false});
+const MAP_CREDIT='© <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 let mapPartsAsked=null;
 function mapParts(){
  const script=src=>new Promise((done,fail)=>{const e=document.createElement('script');e.src=src;e.onload=done;e.onerror=()=>{e.remove();fail(Error('no '+src))};document.head.append(e)});
