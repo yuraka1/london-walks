@@ -2157,7 +2157,7 @@ function addExtra(p){
 }
 function stopMenu(s,i){
  if(editForm?.stop===s)return [stopForm(s)];
- const parts=[],{from,note}=noteParts(s.notes),facts=[stayText(s.visitMinutes)&&'Plan about '+stayText(s.visitMinutes)+' here.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
+ const parts=[],{from,note}=noteParts(s.notes),usual=s.visited?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'People usually stay about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
  if(facts.length){const text=document.createElement('div');text.className='stop-about';text.append(...facts.map(t=>{const line=document.createElement('div');line.textContent=t;return line}));parts.push(text);}
  if(told){told.className='stop-note';parts.push(told)}
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
@@ -2165,6 +2165,7 @@ function stopMenu(s,i){
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
  if(mayGuide(s))add(guideOf(s)?'Open the guide':'Make a guide',()=>openGuide(s));
  add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
+ if(own&&usual&&Math.abs(usual-own)>=15&&isAhead(s))add('Plan '+stayText(usual),()=>changeWithUndo(()=>{s.visitMinutes=usual;retimeDay(s.day||0)},s.name+': '+stayText(usual),finishText()));
  if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;planOpen=false;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});
  add('↑ Up',()=>move(i,-1),{disabled:neighbour(i,-1)<0});add('↓ Down',()=>move(i,1),{disabled:neighbour(i,1)<0});add('Time & details',()=>editStop(i));
  if(hasDays()&&!s.visited)dayPlan.filter(d=>d.n!==s.day).forEach(d=>add('To Day '+d.n,()=>moveToDay([s],d.n)));
@@ -2710,7 +2711,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=112;
+const APP_VERSION=113;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2879,7 +2880,7 @@ function noteStay(point,before){
 // Hours that were not seen are not made up: they stay empty.
 function visitTimes(s,leaving){
  const seen=stay?.key===stayKey(s)?stay:null;if(!s.actualArrivalAt&&seen?.came)s.actualArrivalAt=new Date(seen.at).toISOString();
- s.actualDepartureAt=leaving?new Date(leaving).toISOString():'';
+ s.actualDepartureAt=leaving?new Date(leaving).toISOString():'';if(leaving)noteVisit(s);
 }
 // Places closer to each other than the phone can tell apart are asked about; any other is marked, with Undo.
 function leftStop(s){
@@ -2913,7 +2914,7 @@ function routeMeta(){const meta=savedMeta(),day=dayInfo();return day?{...meta,da
 // All days at once cannot be timed as one walk.
 function manyDays(){return hasDays()&&!dayView}
 function hasSetTime(s){return !!s.fixed&&!!clock(s.arrivalTime)}
-function stayMinutes(s){if(baseKind(s)&&!Number(s.visitMinutes))return 0;const n=Number(s.visitMinutes);return s.visitMinutes!==''&&s.visitMinutes!=null&&Number.isFinite(n)&&n>=0?n:DEFAULT_STAY}
+function stayMinutes(s){if(baseKind(s)&&!Number(s.visitMinutes))return 0;const n=Number(s.visitMinutes);return s.visitMinutes!==''&&s.visitMinutes!=null&&Number.isFinite(n)&&n>=0?n:usualOf(s)||DEFAULT_STAY}
 function slackOf(s){const n=Number(s.slack);return s.slack!==''&&s.slack!=null&&Number.isFinite(n)?n:10}
 function legKey(a,b){return [a.lat,a.lon,b.lat,b.lon].map(v=>Number(v).toFixed(5)).join()}
 function walkMinutes(a,b){return rideOf(a,b)?.minutes??footMinutes(a,b)}
@@ -3223,7 +3224,7 @@ function stopForm(s){
  const field=(label,type,value,props={})=>{const l=document.createElement('label'),input=document.createElement('input');l.textContent=label;input.type=type;input.value=value??'';Object.assign(input,props);l.appendChild(input);l.input=input;return l};
  const name=field('Name','text',s.name),address=field('Address','text',s.address);
  const toggle=document.createElement('label'),fixed=document.createElement('input');toggle.className='set-time';toggle.append('Be here at a set time',fixed);fixed.type='checkbox';fixed.checked=!!s.fixed;
- const time=field('','time',clock(s.arrivalTime)),stay=field('Stay for, min','number',s.visitMinutes,{min:0,max:1440,inputMode:'numeric',placeholder:String(DEFAULT_STAY)});
+ const time=field('','time',clock(s.arrivalTime)),stay=field('Stay for, min','number',s.visitMinutes,{min:0,max:1440,inputMode:'numeric',placeholder:String(usualOf(s)||DEFAULT_STAY)});
  const caption=document.createTextNode('');time.prepend(caption);
  const row=document.createElement('div');row.className='row';row.append(time,stay);
  let slack=slackOf(s);
@@ -3452,10 +3453,13 @@ const VIEW_TYPES=['tourism=viewpoint','natural=peak','natural=cliff','natural=ca
 // ---- Places everybody's walks have already found on the map. Only what the map says goes there: not who, not when, no hotels and homes ----
 const KNOWN_TYPES=new Set([...Object.keys(MAP_KINDS),'tourism=attraction','tourism=artwork','historic=city_gate']);
 const osmId=p=>/^(n|w|r)/i.test(p?.osm_type||'')&&p.osm_id?p.osm_type[0].toUpperCase()+p.osm_id:'';
+function storedMap(key){try{const map=JSON.parse(localStorage.getItem(key)||'{}');return map&&typeof map==='object'&&!Array.isArray(map)?map:{}}catch(e){return {}}}
+const keepIn=(key,name,value)=>localStorage.setItem(key,JSON.stringify(Object.fromEntries([...Object.entries(storedMap(key)).filter(([k])=>k!==name).slice(-399),[name,value]])));
 function storedList(key){try{const list=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(list)?list:[]}catch(e){return []}}
 let shareTimer=null;
 function sharePlace(found,stop){
- const type=found.group+'='+found.type,name=String(found.name||'').trim().slice(0,120);if(!found.osm||name.length<2||!KNOWN_TYPES.has(type)||stop&&baseKind(stop)||storedList('lw-shared').includes(found.osm))return;
+ const type=found.group+'='+found.type,name=String(found.name||'').trim().slice(0,120);if(!found.osm||name.length<2||!KNOWN_TYPES.has(type)||stop&&baseKind(stop))return;
+ if(stop)keepIn('lw-osm',placeKey(stop),found.osm);if(storedList('lw-shared').includes(found.osm))return;
  const wait=storedList('lw-to-share');if(!wait.some(p=>p.osm===found.osm))localStorage.setItem('lw-to-share',JSON.stringify([...wait,{osm:found.osm,name,lat:Number(found.lat),lon:Number(found.lon),type}].slice(-60)));
  clearTimeout(shareTimer);shareTimer=setTimeout(()=>void window.lwSendPlaces?.(),3000);
 }
@@ -3463,11 +3467,23 @@ function sharePlace(found,stop){
 let learning=false;
 async function learnStops(){
  if(learning||!window.lwMayShare?.())return;learning=true;const city=savedMeta().city||'';
- try{for(const stop of stops.filter(s=>!baseKind(s)&&Number.isFinite(Number(s.lat))&&!storedList('lw-learned').includes(exactKey(s))).slice(0,25)){
-  await exactPoint(stop,city,q=>photonNear(stop,q));localStorage.setItem('lw-learned',JSON.stringify([...storedList('lw-learned'),exactKey(stop)].slice(-400)));await new Promise(done=>setTimeout(done,1500));
- }}catch(e){/* the map does not answer now: next time */}finally{learning=false}
+ try{for(const stop of stops.filter(s=>!baseKind(s)&&Number.isFinite(Number(s.lat))&&!storedList('lw-learned-2').includes(exactKey(s))).slice(0,25)){
+  await exactPoint(stop,city,q=>photonNear(stop,q));localStorage.setItem('lw-learned-2',JSON.stringify([...storedList('lw-learned-2'),exactKey(stop)].slice(-400)));await new Promise(done=>setTimeout(done,1500));
+ }}catch(e){/* the map does not answer now: next time */}finally{learning=false;window.lwUsualTimes?.()}
 }
 const learnSoon=()=>setTimeout(()=>void learnStops(),8000);
+// ---- How long people usually stay. Counted only when this phone saw both the coming and the leaving ----
+function usualOf(s){return Number(storedMap('lw-usual')[storedMap('lw-osm')[placeKey(s)]])||0}
+function noteVisit(s){
+ const came=Date.parse(s.actualArrivalAt||''),gone=Date.parse(s.actualDepartureAt||''),minutes=Math.round((gone-came)/MIN);if(baseKind(s)||!(minutes>=5&&minutes<=360))return;
+ localStorage.setItem('lw-visits',JSON.stringify([...storedList('lw-visits').filter(v=>v.key!==placeKey(s)||v.came!==s.actualArrivalAt),{key:placeKey(s),came:s.actualArrivalAt,gone:s.actualDepartureAt,minutes}].slice(-30)));setTimeout(()=>void window.lwSendVisits?.(),150000);
+}
+// Two minutes are left for Undo. A mark that was taken off or changed is not counted.
+function readyVisits(){
+ const osm=storedMap('lw-osm'),keep=[],send=[];
+ storedList('lw-visits').forEach(v=>{const age=Date.now()-Date.parse(v.gone),s=stops.find(s=>placeKey(s)===v.key);if(age<2*MIN){keep.push(v);return}if(s&&!(s.visited&&s.actualArrivalAt===v.came&&s.actualDepartureAt===v.gone)||age>7*86400000)return;(osm[v.key]?send:keep).push({...v,osm:osm[v.key]})});
+ return {keep,send};
+}
 // A place looked for by hand counts when the map calls it the same.
 function shareAsked(query,f){const p=f?.properties,found={name:p?.name,group:p?.osm_key,type:p?.osm_value,osm:osmId(p),lat:f?.geometry?.coordinates?.[1],lon:f?.geometry?.coordinates?.[0]};if(samePlace(found,query))sharePlace(found)}
 // Up to 25 points along the walk that is left.
@@ -3486,9 +3502,9 @@ async function showKnown(box,title,radius){
   const head=document.createElement('b');head.textContent=title;box.append(head);
   list.slice(0,open?60:4).forEach(p=>{
    const row=document.createElement('div'),text=document.createElement('div'),name=document.createElement('div'),about=document.createElement('small'),add=document.createElement('button'),kind=kindRow(MAP_KINDS[p.type]||guessKind(p)),by=stops.filter(inDay).reduce((a,s)=>!a||metres(s,p)<metres(a,p)?s:a,null);
-   row.className='extra-place';name.className='name';name.textContent=p.name;about.textContent=[kind&&kind[0]!=='sight'?kind[1]+' '+kind[2]:'📍 Sight',by?(d=>d<1000?Math.max(50,Math.round(d/50)*50)+' m':(d/1000).toFixed(1)+' km')(metres(by,p))+' from '+by.name:''].filter(Boolean).join(' · ');text.append(name,about);
+   row.className='extra-place';name.className='name';name.textContent=p.name;about.textContent=[kind&&kind[0]!=='sight'?kind[1]+' '+kind[2]:'📍 Sight',by?(d=>d<1000?Math.max(50,Math.round(d/50)*50)+' m':(d/1000).toFixed(1)+' km')(metres(by,p))+' from '+by.name:'',p.stay?'about '+stayText(p.stay):''].filter(Boolean).join(' · ');text.append(name,about);
    add.type='button';add.className='secondary';add.textContent='Add';add.setAttribute('aria-label','Add '+p.name);
-   add.onclick=()=>{const [group,type]=p.type.split('='),stop={name:p.name,address:p.name,lat:p.lat,lon:p.lon,...(hasDays()&&!dayView&&by?.day?{day:by.day}:{})};rememberType(stop,group,type);rememberExact(stop);addExtra(stop);box.added?.();draw()};
+   add.onclick=()=>{const [group,type]=p.type.split('='),stop={name:p.name,address:p.name,lat:p.lat,lon:p.lon,...(p.stay?{visitMinutes:p.stay}:{}),...(hasDays()&&!dayView&&by?.day?{day:by.day}:{})};rememberType(stop,group,type);rememberExact(stop);keepIn('lw-osm',placeKey(stop),p.osm);addExtra(stop);box.added?.();draw()};
    row.append(text,add);box.append(row);
   });
   if(!open&&list.length>4){const more=document.createElement('button');more.type='button';more.className='link';more.textContent='Show all '+list.length;more.onclick=()=>{open=true;draw()};box.append(more)}
@@ -3688,7 +3704,21 @@ function planChoices(){
  const card=planBox('Plan B: what do you feel like?',(planB.stop?'Instead of '+planB.stop.name+', ':'')+(planB.stop?'close to it':'Close to '+planB.near)+' and under a roof.');
  const grid=document.createElement('div');grid.className='plan-grid';
  PLAN_B.forEach(([name,types])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.onclick=()=>void planSearch(name,types);grid.appendChild(b)});
- card.appendChild(grid);
+ const known=document.createElement('div');known.className='known';card.append(known,grid);void planKnown(planB,known);
+}
+// No request to Google for these. Hours are not known, so it says to check them.
+async function planKnown(plan,box){
+ if(!plan.known)try{plan.known=await window.lwKnownPlaces?.([plan.point],1100)||[]}catch(e){plan.known=[]}
+ if(planB!==plan||!box.isConnected)return;const list=plan.known.filter(p=>p?.name&&kindRow(MAP_KINDS[p.type])?.[3]&&notInRoute(p)).slice(0,3);if(!list.length)return;
+ const head=document.createElement('b'),more=document.createElement('div');head.textContent='Known places close by';more.className='note';more.textContent='Or search Google for';more.style.margin='14px 0 8px';box.append(head);
+ list.forEach(p=>{
+  const row=document.createElement('div'),text=document.createElement('div'),name=document.createElement('div'),about=document.createElement('small'),go=document.createElement('button'),kind=kindRow(MAP_KINDS[p.type]);row.className='extra-place';name.className='name';name.textContent=p.name;
+  about.textContent=[kind[1]+' '+kind[2],'about '+Math.max(1,Math.round(metres(plan.point,p)*1.3/75))+' min on foot','check opening hours'].join(' · ');text.append(name,about);
+  go.type='button';go.className='secondary';go.textContent=plan.stop?'Swap':'Go';go.setAttribute('aria-label',plan.stop?'Go to '+p.name+' instead of '+plan.stop.name:'Go to '+p.name+' first');
+  go.onclick=()=>{if(plan.stop&&!stops.includes(plan.stop)){closePlanB();return}const place=planPlace(p,0),[group,type]=p.type.split('=');rememberType(place,group,type);rememberExact(place);keepIn('lw-osm',placeKey(place),p.osm);planB=plan;takePlanB(p)};
+  row.append(text,go);box.append(row);
+ });
+ box.append(more);
 }
 async function planSearch(name,types){
  const plan=planB;let places=plan.found.get(name);
@@ -3729,7 +3759,7 @@ function planResults(name,places,count){
 }
 function planPlace(x,minutes){return {name:x.name,address:x.name,lat:x.lat,lon:x.lon,openingHours:'',visitMinutes:minutes,visited:false}}
 function takePlanB(x){
- const {stop,next}=planB,place=planPlace(x,stop?.visitMinutes||45);
+ const {stop,next}=planB,place=planPlace(x,x.stay||stop?.visitMinutes||45);
  rememberPlace(place,true);
  const before=stops.includes(stop)?stop:stops.includes(next)?next:null;
  planB=null;document.getElementById('planCard').innerHTML='';
@@ -4001,6 +4031,18 @@ window.lwSendPlaces=async()=>{
  const list=storedList('lw-to-share');if(!list.length||!user||offline)return;const {error}=await db.rpc('remember_places',{p_places:list});if(error)return;
  const sent=list.map(p=>p.osm);localStorage.setItem('lw-shared',JSON.stringify([...storedList('lw-shared').filter(id=>!sent.includes(id)),...sent].slice(-400)));localStorage.setItem('lw-to-share',JSON.stringify(storedList('lw-to-share').filter(p=>!sent.includes(p.osm))));
 };
+let visitsBusy=false;
+window.lwSendVisits=async()=>{
+ if(!user||offline||visitsBusy)return;const {keep,send}=readyVisits();if(!send.length)return;
+ visitsBusy=true;let error=null;try{({error}=await db.rpc('record_visits',{p_visits:send.map(v=>({osm:v.osm,minutes:v.minutes}))}))}finally{visitsBusy=false}if(error)return;
+ const gone=new Set(send.map(v=>v.key+v.came));localStorage.setItem('lw-visits',JSON.stringify(storedList('lw-visits').filter(v=>!gone.has(v.key+v.came))));
+};
+window.lwUsualTimes=async()=>{
+ const osm=storedMap('lw-osm'),ids=[...new Set(stops.map(s=>osm[placeKey(s)]).filter(Boolean))].slice(0,200);if(!ids.length||!user||offline)return;
+ const {data,error}=await db.rpc('usual_times',{p_osm:ids});if(error||!data||typeof data!=='object')return;
+ const was=JSON.stringify(ids.map(id=>storedMap('lw-usual')[id]||0)),all={...storedMap('lw-usual')};ids.forEach(id=>{delete all[id];if(Number(data[id])>0)all[id]=Number(data[id])});localStorage.setItem('lw-usual',JSON.stringify(Object.fromEntries(Object.entries(all).slice(-400))));
+ if(JSON.stringify(ids.map(id=>all[id]||0))!==was&&!editForm)render();
+};
 window.lwSearchPlaces=async(body)=>{
  const {data,error}=await db.auth.getSession();
  if(error)throw error;
@@ -4081,7 +4123,7 @@ async function loadFamily(){
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
- await loadTrips();void loadMeets();void lwSendPlaces();learnSoon();
+ await loadTrips();void loadMeets();void lwSendPlaces().then(lwSendVisits).then(lwUsualTimes).catch(()=>{});learnSoon();
  if(!familyId)window.lwShowScreen?.(trips.length?'library':'family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
 }

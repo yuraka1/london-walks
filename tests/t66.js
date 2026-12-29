@@ -1,0 +1,50 @@
+// The usual time at a place, and known places under a roof in Plan B.
+const {join}=require('path'),fs=require('fs');const F=process.argv[2]||join(__dirname,'..','index.html');
+const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+const src=fs.readFileSync(__dirname+'/run.js','utf8').replace("if(url.includes('supabase.co')){","if(url.includes('supabase.co')){if(global.dbHook){const z=await global.dbHook(q,url);if(z!==undefined)return r.fulfill({status:z.status||200,headers:h,contentType:'application/json',body:JSON.stringify(z.body)})}");
+const m={exports:{}};new Function('require','module','__dirname',src)(require,m,__dirname);const run=m.exports;
+global.valhalla=()=>({});
+const P=(name,lat,lon,visitMinutes=30)=>({name,address:name,lat,lon,visitMinutes,arrivalTime:'',openingHours:'',notes:'',fixed:false});
+const S=[P('Alpha',50.086,14.4237),P('Beta',50.088,14.4206,''),P('Gamma',50.087,14.4208)];
+const K=(osm,name,lat,lon,type)=>({osm,name,lat,lon,type});
+(async()=>{
+ const D=await require('./db.js')(),call=async(f,...a)=>{try{return (await D.q(`select ${f} v`,a.map(x=>typeof x==='object'?JSON.stringify(x):x)))[0].v}catch(e){return 'ERR '+e.message}};
+ await call('remember_places($1::jsonb)',[K('W1','Dry Museum',50.0882,14.4230,'tourism=museum'),K('N2','Wet Garden',50.0881,14.4215,'leisure=garden'),K('W3','Alpha',50.086,14.4237,'tourism=museum'),K('W4','Beta',50.088,14.4206,'amenity=theatre'),K('N5','Warm Cafe',50.0872,14.4222,'amenity=cafe')]);
+ const rec=(osm,...list)=>call('record_visits($1::jsonb)',list.map(minutes=>({osm,minutes}))),usual=(...ids)=>call('usual_times($1::jsonb)',ids);
+ let v=await rec('W1',50,40);ok('two visits are counted',v===2,v);v=await usual('W1');ok('two visits say nothing yet',JSON.stringify(v)==='{}',v);
+ v=await rec('W1',2,600,'x',null,-5);ok('a minute, ten hours and nonsense are not counted',v===0,v);
+ await rec('W1',62);v=await usual('W1','W9');ok('three visits: the middle, to five minutes',v.W1===50&&Object.keys(v).length===1,v);
+ ok('an unknown place is not counted',await rec('W99',30)===0);
+ v=await call('known_places($1::jsonb,1000)',[{lat:50.088,lon:14.4206}]);ok('the list says it only where it is known',v.find(p=>p.osm==='W1').stay===50&&!('stay' in v.find(p=>p.osm==='N5')),v);
+ ok('usual_stay is not open to the app',String(await call('usual_stay(3,90)')).includes('permission denied'));
+ await rec('W3',55,60,65);await rec('W4',90,90,90);
+ const sent=[];let fail=false;global.dbHook=async(q,url)=>{const t=new URL(url).pathname.split('/').pop();if(q.method()==='OPTIONS'||!['known_places','remember_places','record_visits','usual_times'].includes(t))return;const b=JSON.parse(q.postData()||'{}');if(fail)return{status:500,body:{message:'down'}};if(t==='record_visits')sent.push(b.p_visits);
+  const r=t==='known_places'?await call('known_places($1::jsonb,$2)',b.p_points,b.p_radius):await call(t+'($1::jsonb)',Object.values(b)[0]);return String(r).startsWith('ERR')?{status:400,body:{message:r}}:{body:r}};
+ await run(F,async(pg,{errs})=>{const W=(ms=400)=>pg.waitForTimeout(ms),T=s=>pg.evaluate(s=>document.querySelector(s)?.innerText.replace(/\s+/g,' ').trim()||'',s),names=()=>pg.evaluate(()=>stops.map(s=>s.name+(s.skip?'-':'')).join());
+  await pg.evaluate(async()=>{keepIn('lw-osm',placeKey(stops[0]),'W3');keepIn('lw-osm',placeKey(stops[1]),'W4');await lwUsualTimes()});
+  ok('no time planned: the usual one is counted',await pg.evaluate(()=>stayMinutes(stops[1])===90&&stayMinutes(stops[0])===30&&stayMinutes(stops[2])===30));
+  const menu=i=>pg.evaluate(i=>stopMenu(stops[i],i).map(e=>e.innerText||e.textContent).join(' '),i);let s=await menu(0);
+  ok('another time planned: said in the menu, with one button',s.includes('Plan about 30 min here.')&&s.includes('People usually stay about 1 h.')&&s.includes('Plan 1 h'),s);
+  s=await menu(2);ok('nothing is known: nothing is said',!s.includes('usually'),s);
+  await pg.evaluate(()=>{const b=stopMenu(stops[0],0).flatMap(e=>[...e.querySelectorAll('button')]).find(b=>b.textContent==='Plan 1 h');b.click()});ok('the button changes the plan',await pg.evaluate(()=>stops[0].visitMinutes)===60);ok('then it is quiet',!(await menu(0)).includes('usually'));
+  await pg.evaluate(()=>undoLate());ok('Undo puts it back',await pg.evaluate(()=>stops[0].visitMinutes)===30);
+  // counting
+  const visit=(i,from,to)=>pg.evaluate(([i,from,to])=>{const s=stops[i],t=Date.now();s.actualArrivalAt=new Date(t-from*MIN).toISOString();visitTimes(s,t-to*MIN);s.visited=true;s.markedAt=s.actualDepartureAt},[i,from,to]);
+  await visit(0,60,1);await pg.evaluate(()=>lwSendVisits());ok('a fresh mark waits: Undo is still there',!sent.length&&await pg.evaluate(()=>storedList('lw-visits').length)===1);
+  await visit(0,60,10);fail=true;await pg.evaluate(()=>lwSendVisits());ok('no connection: it waits',!sent.length);fail=false;
+  await pg.evaluate(()=>Promise.all([lwSendVisits(),lwSendVisits()]));await pg.evaluate(()=>lwSendVisits());ok('sent once, only the place and the minutes',JSON.stringify(sent)==='[[{"osm":"W3","minutes":50}]]',sent);
+  await visit(1,40,10);await pg.evaluate(()=>{stops[1].visited=false;stops[1].actualArrivalAt='';stops[1].actualDepartureAt='';return lwSendVisits()});ok('a mark taken off is not counted',sent.length===1&&!await pg.evaluate(()=>storedList('lw-visits').some(v=>v.key.startsWith('Beta'))),sent);
+  await visit(2,40,10);await pg.evaluate(()=>lwSendVisits());ok('a place the map does not know is not sent',sent.length===1);
+  await pg.evaluate(()=>{stops.forEach(s=>{s.visited=false;s.actualArrivalAt='';s.actualDepartureAt=''});localStorage.removeItem('lw-visits');render()});
+  // Plan B
+  await pg.evaluate(()=>{window.__g=0;window.lwSearchPlaces=async()=>{__g++;return{places:[]}};openPlanB(stops[2])});await W();s=await T('#planCard');
+  ok('Plan B: known places under a roof, no garden, no Google',s.includes('Known places close by')&&s.includes('Dry Museum 🏛️ Museum · about')&&s.includes('Warm Cafe')&&!s.includes('Wet Garden')&&s.includes('Or search Google for')&&await pg.evaluate(()=>__g)===0,s);await pg.screenshot({path:__dirname+'/out/dry.png'});
+  await pg.click('#planCard >> text=Shopping');await W();await pg.click('#planCard >> text=Something else');await W(100);ok('back: they are still there',(await T('#planCard')).includes('Dry Museum'));
+  await pg.click('[aria-label="Go to Dry Museum instead of Gamma"]');await W();ok('one tap swaps',(await names()).replace(/\s/g,'')==='Alpha,Beta,DryMuseum,Gamma-',await names());
+  ok('with its usual time and kind',await pg.evaluate(()=>{const s=stops.find(s=>s.name==='Dry Museum');return s.visitMinutes===50&&kindOf(s)==='museum'&&!isOutdoors(s)}));
+  await pg.evaluate(()=>undoLate());ok('Undo takes it back',await names()==='Alpha,Beta,Gamma',await names());
+  await pg.evaluate(()=>toggleAdd());await W();ok('the usual time is in the list of ＋ Add',(await T('#addKnown')).includes('about 50 min'),await T('#addKnown'));await pg.evaluate(()=>toggleAdd());
+  fail=true;await pg.evaluate(()=>openPlanB(stops[2]));await W();s=await T('#planCard');ok('nothing known: Plan B as before',!s.includes('Known')&&!s.includes('Or search')&&s.includes('Museum or gallery'),s);
+  ok('no page errors',!errs.length,errs);
+ },{stops:S});
+})().catch(e=>{console.error(e);process.exit(1)});
