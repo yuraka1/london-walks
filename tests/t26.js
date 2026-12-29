@@ -5,7 +5,7 @@ const dlg=global.dlg=[];const m={exports:{}};new Function('require','module','__
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const S=[['Start',0,30],['City Museum',-.004,60],['Regent Park',-.010,60],['Art Gallery',-.016,60],['Tower Bridge',-.022,30]].map(([n,lon,v])=>({name:n,address:n.toLowerCase()+' street',lat:51.5138,lon,visitMinutes:v}));
 const enc=pts=>{let o='',pa=0,pb=0;const e=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}return s+String.fromCharCode(v+63)};for(const [a,b] of pts){const x=Math.round(a*1e6),y=Math.round(b*1e6);o+=e(x-pa)+e(y-pb);pa=x;pb=y}return o};
-global.valhalla=(u,b)=>{const L=b.locations;return{trip:{legs:L.slice(1).map((p,i)=>({shape:enc([[L[i].lat,L[i].lon],[p.lat,p.lon]]),summary:{time:600}})),summary:{length:2.4,time:1800}}}};
+global.valhalla=(u,b)=>{const L=b.locations;if(!L)return{};return{trip:{legs:L.slice(1).map((p,i)=>({shape:enc([[L[i].lat,L[i].lon],[p.lat,p.lon]]),summary:{time:600}})),summary:{length:2.4,time:1800}}}};
 (async()=>{const D=await require('./db.js')();const errsDb=[];const id=await D.mk('Camden day');
  await D.rep(id,[{position:0,name:'Home',address:'1 Secret Rd',latitude:51.52,longitude:-.12,notes:'key'},{position:1,name:'Anime <b>House</b>',address:'Camden High St',latitude:51.54,longitude:-.14,visit_minutes:60},{position:2,name:'Gelato',address:'Lock Pl',latitude:51.541,longitude:-.147}]);
  const root=async q=>{await D.db.exec('reset role');const x=await D.db.query(q);await D.db.exec('set role authenticated');return x.rows};
