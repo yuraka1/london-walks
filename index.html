@@ -198,9 +198,10 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .on-walk .kid-next.peek{background:#fff;color:#12262b}.on-walk .kid-next.peek .card-note{color:#4f6165}
 .walk-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin:0 20px}.walk-two>:only-child{grid-column:1/-1}.walk-two+.walk-two{margin-top:10px}
 .on-walk #visitProgress .walk-two .button,.on-walk #visitProgress .walk-two button{display:grid;place-items:center;text-align:center;min-height:54px;margin:0;padding:4px 10px 0;border-radius:14px;font-size:17px;line-height:1.15;font-weight:700;background:#d5dfdc;color:#12262b;border:0;text-decoration:none}.on-walk #visitProgress .walk-two .main{background:#14684e;color:#fff;font-size:18px}.on-walk #visitProgress .walk-foot button{background:#e6ecea}
+.on-walk #visitProgress .walk-guide{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;gap:0 10px;width:calc(100% - 40px);min-height:54px;margin:0 20px 8px;padding:4px 14px 1px;border:2px solid #ffc72e;border-radius:14px;background:#ffc72e;color:#12262b;font-size:19px;line-height:1.2}.on-walk #visitProgress .walk-guide b{font-weight:800}.on-walk #visitProgress .walk-guide small{font-size:15px;font-weight:600}.on-walk #visitProgress .walk-guide.to-make{background:#fff}.on-walk #visitProgress .here-head+.walk-guide{margin-bottom:14px}.on-walk #visitProgress .here-head+.walk-guide:not(.to-make){background:#12262b;border-color:#12262b;color:#fff}
 .walk-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:2px 20px 0}.on-walk .walk-links .link{color:#14684e;font-size:16px;font-weight:600;min-height:44px;padding:3px 0 0}
 .on-walk .flip-bar{margin:0 20px;min-height:46px}.on-walk .flip-bar button{color:#12262b}.on-walk .flip-dots i{background:#a9b7b4}.on-walk .flip-dots i.on{background:#12262b}
-.walk-then{margin:14px 20px 0;border-top:1px solid #cbd5d3;padding-top:6px}.on-walk #visitProgress .walk-then button{display:grid;grid-template-columns:66px minmax(0,1fr);width:100%;background:none;border:0;border-radius:0;color:#12262b;text-align:left;font-size:17px;line-height:1.3;font-weight:400;padding:8px 0 3px;min-height:40px}.walk-then b{font-weight:700;font-variant-numeric:tabular-nums}.walk-then span{overflow-wrap:anywhere}.on-walk #visitProgress .walk-shut{grid-column:2;font-size:15.5px;line-height:1.35;font-weight:600;color:#a93a24}.walk-shut:empty{display:none}.on-walk #visitProgress .walk-then b:empty{display:none}.on-walk #visitProgress .walk-then b:empty~*{grid-column:1/-1}.on-walk #visitProgress .kid-next .walk-shut{grid-column:auto;color:#ffc72e;font-size:17px}
+.walk-then{margin:8px 20px 0;border-top:1px solid #cbd5d3;padding-top:6px}.on-walk #visitProgress .walk-then button{display:grid;grid-template-columns:66px minmax(0,1fr);width:100%;background:none;border:0;border-radius:0;color:#12262b;text-align:left;font-size:17px;line-height:1.3;font-weight:400;padding:8px 0 3px;min-height:40px}.walk-then b{font-weight:700;font-variant-numeric:tabular-nums}.walk-then span{overflow-wrap:anywhere}.on-walk #visitProgress .walk-shut{grid-column:2;font-size:15.5px;line-height:1.35;font-weight:600;color:#a93a24}.walk-shut:empty{display:none}.on-walk #visitProgress .walk-then b:empty{display:none}.on-walk #visitProgress .walk-then b:empty~*{grid-column:1/-1}.on-walk #visitProgress .kid-next .walk-shut{grid-column:auto;color:#ffc72e;font-size:17px}
 .on-walk .walk-head{margin:6px 20px 0;font-size:15.5px;line-height:1.4;color:#4f6165}
 /* The tabs stay in reach on the walk and before it; the two buttons stand right above them. */
 body{--tabs:calc(70px + env(safe-area-inset-bottom))}.walk-foot,.ready-foot{position:fixed;z-index:1490;left:0;right:0;bottom:var(--tabs);background:#fff;border-top:1px solid #cbd5d3;padding:8px 0}.on-walk #visitProgress .walk-foot button,#readyCard .ready-foot button{min-height:48px}
@@ -2061,18 +2062,19 @@ const tooFar=s=>{const from=lastPlace();return !!from&&!isHere(s)&&footMinutes(f
 const farAhead=s=>!isHere(s)&&!rideAhead(s)&&!tooFar(s)&&walkToNext(s)>LONG_WALK;
 // A note is cut only between sentences and only when it is really long. A sentence that warns always stays.
 const WARNS=/(^|[^а-яё])(не |нельзя|осторож|опасн|берегит|запрещ|прилив|высокой вод|скольз|закрыт)|\b(do not|don['’]t|never|danger|careful|caution|warning|avoid|beware|tides?|slippery|closed|steep|allerg)/i;
-function shortNote(text,most=320,part=220){
+// brief: beside the button of the guide only a warning is needed, or else the first sentence.
+function shortNote(text,most=320,part=220,brief=false){
  const note=String(text||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();if(note.length<=most)return {short:note,full:note};
- const parts=note.match(/[^.!?…]+[.!?…]*\s*/g)||[note];let used=0;
- const short=parts.filter((p,i)=>{const keep=!i||WARNS.test(p)||used+p.length<=part;if(keep)used+=p.length;return keep}).join('').trim();
+ const parts=note.match(/[^.!?…]+[.!?…]*\s*/g)||[note],warned=brief&&parts.some(p=>WARNS.test(p));let used=0;
+ const short=parts.filter((p,i)=>{const keep=WARNS.test(p)||!warned&&(!i||used+p.length<=part);if(keep)used+=p.length;return keep}).join('').trim();
  return {short,full:note};
 }
 const ONLY_IDEA=/^(Idea from [^:]{1,60}(: [^.]{1,120})?(\. )?)+\.?$/;
 // Whose idea a place was stands at the start of its note.
 function noteParts(text){const all=String(text||'').trim(),from=all.match(/^(Idea from [^:.]{1,60}(: [^.]{1,120})?(\. ?|$))+/)?.[0]||'';return {from:from.trim().replace(/\.$/,''),note:all.slice(from.length).trim()}}
-function noteBlock(text,most,part){
+function noteBlock(text,most,part,brief){
  if(ONLY_IDEA.test(String(text||'').trim()))return null;
- const {short,full}=shortNote(text,most,part),box=document.createElement('div');if(!full)return null;box.className='card-note';box.textContent=short;
+ const {short,full}=shortNote(text,most,part,brief),box=document.createElement('div');if(!full)return null;box.className='card-note';box.textContent=short;
  if(short!==full){const more=document.createElement('button');more.type='button';more.className='link';more.textContent='More';more.onclick=()=>{box.textContent=full};box.append(' ',more);}
  return box;
 }
@@ -2187,7 +2189,7 @@ function walkRoom(box=map.getContainer()){
  if(!onWalkScreen()||!box.offsetHeight)return 0;
  const clockRow=box.getBoundingClientRect().top+scrollY<5?parseFloat(getComputedStyle(document.body,'::before').height)||0:0; // the strip under the clock of the phone
  if(mapOpen)return clockRow;
- const screen=document.getElementById('lwScreens').getBoundingClientRect(),room=Math.round(Math.min(470+clockRow,Math.max(184+clockRow,box.offsetHeight+innerHeight-screen.bottom-scrollY)));if(room<box.offsetHeight-1||!peek&&room>box.offsetHeight+1)document.body.style.setProperty('--walk-map',room+'px');
+ const screen=document.getElementById('lwScreens').getBoundingClientRect(),room=Math.round(Math.min(470+clockRow,Math.max(176+clockRow,box.offsetHeight+innerHeight-screen.bottom-scrollY)));if(room<box.offsetHeight-1||!peek&&room>box.offsetHeight+1)document.body.style.setProperty('--walk-map',room+'px');
  return clockRow;
 }
 const cardTop=()=>{const card=document.querySelector('#visitProgress>.kid-next');return card?card.getBoundingClientRect().top-(new DOMMatrix(getComputedStyle(card).transform)).m42:Infinity};
@@ -2284,7 +2286,7 @@ function signInto(card,over,name,...lines){
 }
 function stopSign(s){
  const ahead=activeStopsNow(),at=ahead.indexOf(s),card=document.createElement('div'),line=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;return e};card.className='kid-next';
- if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),betterHour(s)?line('sign-best',bestTime(s,routeMeta().date||'').words+'.'):null,noteBlock(noteParts(s.notes).note,150,110));return card}
+ if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),betterHour(s)?line('sign-best',bestTime(s,routeMeta().date||'').words+'.'):null,noteBlock(noteParts(s.notes).note,...(mayGuide(s)?[90,70,true]:[150,110])));return card}
  const before=ahead[at-1],time=clock(s.arrivalTime),stay=stayText(s.visitMinutes);card.classList.add('peek');
  signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),noteBlock(noteParts(s.notes).note,150,110));return card;
 }
@@ -2302,8 +2304,11 @@ function showProgress(){
  if(plain){
   let card=make('div','kid-next');const day=dayInfo(),ahead=activeStopsNow(),here=isHere(next)&&!baseKind(next),two=(...list)=>{const box=make('div','walk-two');box.append(...list.filter(Boolean));return box};
   const act=(text,click,cls='')=>{const b=make('button',cls,text);b.onclick=click;return b},row=make('div','walk-links'),link=(text,click)=>row.append(act(text,click,'link'));
-  // Every card leads to the guide of its place, also long before we are there.
-  const guideLinkFor=s=>{if(mayGuide(s))link(guideOf(s)?'Open the guide':'Make a guide',()=>openGuide(s))};
+  // The guide is what we come for: every card has it as a button of its own, also long before we are there.
+  const guideButton=s=>{
+   if(!mayGuide(s))return[];const guide=guideOf(s),items=guide?guide.rooms.flatMap(r=>r.items).filter(x=>!x.look||x.look.on):[],seen=items.filter(x=>x.seen).length,b=act('',()=>{hereSee=null;openGuide(s)},'walk-guide'+(guide?'':' to-make'));
+   b.append(make('b','',guide?'Open the guide':'Make a guide'));if(items.length)b.append(' ',make('small','',seen?seen+' of '+items.length+' seen':items.length===1?'1 thing to see':items.length+' things to see'));return[b];
+  };
   const whole=act('Whole day',openDay,'walk-whole');whole.id='openPlan';
   const sign=(...lines)=>signInto(card,...lines);
   const main=a=>{a.classList.add('main');return a};
@@ -2312,12 +2317,12 @@ function showProgress(){
   const atPlace=here&&!peek;if(!atPlace){const box=document.getElementById('map');whole.style.top=(18-(document.body.classList.contains('no-map')?0:box?.offsetHeight||0))+'px'}
   if(next&&peek){
    const at=ahead.indexOf(peek);card=stopSign(peek);
-   progress.append(whole,card,flipBar(),two(main(way('Show the way',peek)),canPlan()?act('Go here now',()=>goNow(peek)):null));guideLinkFor(peek);link('Back to the next stop',()=>flip(-at));progress.append(row);
+   progress.append(whole,card,flipBar(),...guideButton(peek),two(main(way('Show the way',peek)),canPlan()?act('Go here now',()=>goNow(peek)):null));link('Back to the next stop',()=>flip(-at));progress.append(row);
   }else if(next){
    const kind=baseKind(next),finish=act(kind==='car'?'Parked, next':kind==='station'?'Arrived, next':remaining>1?'Done, next '+(ahead[1].name.length>26?'stop':ahead[1].name):'Done here',()=>{notHere=null;toggleVisited(nextIndex);window.scrollTo(0,0)}),guide=guideOf(next);finish.classList.add('walk-done');
    if(here){
     const head=make('div','here-head'),top=make('div','here-top'),line=make('p'),bar=make('div','here-bar'),fill=make('i');line.id='hereTime';bar.id='hereBar';bar.setAttribute('role','img');bar.append(fill);
-    top.append(make('h1','',next.name),whole);head.append(top,line,bar,grabHandle());progress.append(head);
+    top.append(make('h1','',next.name),whole);head.append(top,line,bar,grabHandle());progress.append(head,...guideButton(next));
     const things=guide?guide.rooms.flatMap((r,ri)=>r.items.map((item,ii)=>({r,ri,item,ii}))).filter(x=>!x.item.look||x.item.look.on):[],note=noteBlock(next.notes);
     if(note){note.className='here-text';progress.append(note)}
     if(things.length){
@@ -2326,14 +2331,14 @@ function showProgress(){
      const list=make('ul','here-see');things.filter(x=>hereSee.keys.includes(x.ri+'.'+x.ii)).forEach(({r,ri,item,ii})=>{
       const li=make('li'),label=make('label'),tick=make('input');tick.type='checkbox';tick.checked=item.seen;tick.onchange=()=>{const now=guideOf(next),one=now?.rooms[ri]?.items[ii];if(!one)return;one.seen=tick.checked;keepGuide(next,now);const n=[...document.querySelectorAll('.here-see input')].indexOf(tick);showProgress();refreshTimes();document.querySelectorAll('.here-see input')[n]?.focus({preventScroll:true})};
       label.append(tick,make('b','',item.name));if(!item.seen){const where=item.look?.where||r.room;if(item.why||where)label.append(make('small','',[where,item.why].filter(Boolean).join('. ')));if(item.kids)label.append(make('small','kids',item.kids))}li.append(label);list.append(li)});
-     progress.append(list);const seen=things.filter(x=>x.item.seen).length;link(seen+' of '+things.length+' seen. Open the guide',()=>{hereSee=null;openGuide(next)});
-    }else guideLinkFor(next);
+     progress.append(list);
+    }
     link('Not here yet',()=>notHereYet(next));progress.append(two(main(finish)),row);
    }else{
     const pick=carLeaves(),toCar=pick?.after===next;card=stopSign(next);const facts=card.querySelector('.sign-facts');if(!toCar)facts.id='walkFacts';card.querySelector('.walk-shut').dataset.shut=nextIndex;
     const drive=()=>externalLink(make('a','button','Drive to the next stop'),directionsUrl([next],'driving')),arrive=kind?finish:act('We are here',()=>weAreHere(next));arrive.id='weAreHere';
-    progress.append(whole,card,flipBar(),...(toCar?[two(main(way('Show the way to the car',pick.car)),drive()),two(arrive)]:[two(main(way('Show the way',next)),arrive)]));
-    guideLinkFor(next);{const hour=betterHour(next);if(hour)link('Come at '+hour,()=>comeAt(next,hour))}
+    progress.append(whole,card,flipBar(),...guideButton(next),...(toCar?[two(main(way('Show the way to the car',pick.car)),drive()),two(arrive)]:[two(main(way('Show the way',next)),arrive)]));
+    {const hour=betterHour(next);if(hour)link('Come at '+hour,()=>comeAt(next,hour))}
     progress.dataset.far=farAhead(next);if(farAhead(next))link('Go by transport?',checkTransport);if(!canPlan()&&!kind)link('Skip this stop',()=>skipStop(nextIndex));if(row.firstChild)progress.append(row);
    }
   }else if(back){
@@ -2635,7 +2640,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=98;
+const APP_VERSION=99;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
