@@ -2674,7 +2674,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=103;
+const APP_VERSION=104;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3610,7 +3610,8 @@ function sunsetSky(s,best,date){
 }
 // Places people come to for the view. Only these are warned about: a street or a square is fine in light rain.
 const VIEW=/\bviews?\b|viewpoint|panoram|look-?out|observation|skyline|sunset|sunrise|belvedere|\bhill\b|rooftop|\bcliffs?\b|\bpeak\b|\bsummit\b|vyhl[ií]dk|(?<![а-яёіїєґ])вид(ы|ом|ами|а|ов)?(?![а-яёіїєґ])|панорам|смотров|обзорн|закат|рассвет|утёс|утес|оглядов|краєвид|захід сонця|світанок/i;
-function isView(s){const best=knownBest()[placeKey(s)];return !baseKind(s)&&!isMeal(s)&&(best?.sun==='sunset'||VIEW.test([s.name,best?.why,noteParts(s.notes).note].filter(Boolean).join(' ')))}
+// A gallery with a view in its note stays a gallery: under a roof only the name or a sunset makes it a view.
+function isView(s){const best=knownBest()[placeKey(s)],roof=knownPlaces()[placeKey(s)]==='in'||!isOutdoors(s)&&['museum','church','show','shop'].includes(kindOf(s));return !baseKind(s)&&!isMeal(s)&&(best?.sun==='sunset'||VIEW.test([s.name,...(roof?[]:[best?.why,noteParts(s.notes).note])].filter(Boolean).join(' ')))}
 // What the weather does to a view at the hour we come, in a few words.
 function viewTrouble(s,ms,date){
  if(!forecast||!isView(s)||!Number.isFinite(ms))return '';const [lat,lon]=forecast.key.split(',').map(Number),offset=date?Date.parse(date)-Date.parse(dayKey()):0;if(offset<0&&!onTheWalk()||haversine(lat,lon,Number(s.lat),Number(s.lon))>30000)return '';
