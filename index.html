@@ -251,7 +251,7 @@ body{box-sizing:border-box;min-height:var(--screen,0px)}
 .walking .lw-screens,.on-walk:has(.lw-screen.active:not(#screen-route)) .lw-screens{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.walking #notice,.on-walk:has(.lw-screen.active:not(#screen-route)) #notice{bottom:calc(76px + env(safe-area-inset-bottom))}.walking #routeActionStatus{bottom:calc(80px + env(safe-area-inset-bottom))}.walking.has-notice .lw-screens{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 .changed-why{display:grid;gap:8px;margin-top:12px}.changed-why button{display:block;width:100%;min-height:56px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16.5px;line-height:1.3}.changed-why small{display:block;font-weight:400;font-size:14px;color:#56605a;margin-top:2px}
 #howCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#howCard[hidden],.member #howCard,.on-walk #howCard{display:none}#howCard>b{font-size:18px}#howCard .note{margin:0;font-size:13.5px}.how-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.how-three button{min-height:58px;padding:8px 4px;font-size:14px;line-height:1.25;background:#fff;color:var(--ink);border:1px solid var(--line)}.how-three button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
-.how-edge{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px}.how-edge>span{color:#4b5852}.how-edge>div{font-weight:650;overflow-wrap:anywhere}.how-edge .link{margin:0;min-height:44px}.how-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600}.how-option span{min-width:0;overflow-wrap:anywhere}.how-option small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.how-option[aria-pressed=true]{border:2px solid var(--accent);background:#eef5f1}.how-option[aria-pressed=true]::after{content:'✓';color:var(--accent)}.how-field{display:flex;gap:8px;margin:0}.how-field input{flex:1;min-width:0;margin:0;font-size:16px}.how-field button{flex:none}.how-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.how-grid span{color:var(--muted)}.how-grid div{min-width:0;overflow-wrap:anywhere}#howCard>button:not(.link):not(.how-option){min-height:50px;font-size:16px;width:100%}
+.go-back{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.go-back>b{font-size:17px}.on-walk .go-back{margin:16px 20px 12px}.go-back .note{margin:0}.go-back .note:empty{display:none}.how-edge{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px}.how-edge>span{color:#4b5852}.how-edge>div{font-weight:650;overflow-wrap:anywhere}.how-edge .link{margin:0;min-height:44px}.how-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600}.how-option span{min-width:0;overflow-wrap:anywhere}.how-option small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.how-option[aria-pressed=true]{border:2px solid var(--accent);background:#eef5f1}.how-option[aria-pressed=true]::after{content:'✓';color:var(--accent)}.how-field{display:flex;gap:8px;margin:0}.how-field input{flex:1;min-width:0;margin:0;font-size:16px}.how-field button{flex:none}.how-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.how-grid span{color:var(--muted)}.how-grid div{min-width:0;overflow-wrap:anywhere}#howCard>button:not(.link):not(.how-option){min-height:50px;font-size:16px;width:100%}
 .edge,.stop.edge-stop{display:flex;align-items:center;gap:11px;background:#eef5f1;border:1px solid #cfe0d7;border-radius:15px;padding:12px;margin:8px 0}.edge .info{min-width:0;flex:1}.edge-name,.edge-stop .name{font-weight:650;font-size:15px;overflow-wrap:anywhere}.edge .num,.edge-stop .num{background:var(--accent);color:#fff}.edge.none{background:none;border-style:dashed}.edge.none .num{background:none;color:var(--accent)}.edge-change{flex:none;min-height:44px;font-size:13.5px}.edge .link{font-size:13px}.day-edges{margin:-4px 3px 8px}.edge-stop{flex-wrap:wrap}.choosing #notice,.choosing #routeActionStatus{display:none}
 .kid-next.flip{touch-action:pan-y;transition:transform .2s}.card-note .link{color:inherit;text-decoration:underline;min-height:0;padding:4px;font-size:inherit}
 .on-walk #visitProgress>.kid-next.beside{position:fixed;margin:0;box-sizing:border-box;pointer-events:none}
@@ -950,8 +950,8 @@ const sights=()=>activeStopsNow().filter(s=>!baseKind(s));
 const moving=s=>['car','station'].includes(baseKind(s))&&inDay(s)&&!s.visited;
 function howStep(){
  if(how)return how;
- if(walkOn()||!sights().length||document.body.classList.contains('member'))return null;
- if(hasDays()&&!stops.some(s=>baseKind(s)==='hotel')&&!savedMeta().sleep)return {step:'sleep',auto:true};
+ if(walkOn()||halfWalked()||!sights().length||document.body.classList.contains('member'))return null;
+ if(manyDays()&&!stops.some(s=>baseKind(s)==='hotel')&&!savedMeta().sleep)return {step:'ends',auto:true};
  if(manyDays()||ofDay('how')||dayStart()||dayStops().some(s=>['car','station'].includes(baseKind(s)))||baseKind(activeStopsNow()[0])==='hotel')return null;
  return {step:'how',auto:true};
 }
@@ -967,12 +967,14 @@ function showHow(){
   box.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text){input.focus();return}go.disabled=true;go.textContent='Looking…';const p=await findNearRoute(text).catch(()=>null);go.disabled=false;go.textContent='Find';if(how!==now&&!now.auto)return;if(!p){now.note='Not found. Write the street and the town, or the postcode.';how=now;showHow();document.getElementById('howField').value=text;return}done({name:text,address:text,...p})};
   box.append(input,go);return box};
  const edge=(word,text,change)=>{const line=make('div','how-edge');line.append(make('span','',word),make('div','',text));if(change){const b=button('Change','link',change);b.setAttribute('aria-label','Change the '+word.toLowerCase());line.append(b)}return line};
- if(now.step==='sleep'){
+ if(now.step==='ends'){
+  // Nobody knows on the plan yet where the evening ends: it is asked on a pause and after the last stop.
+  add(make('b','','Start and finish'),edge('Start',sights()[0].name,()=>{showDay(dayPlan[0].n);openHow({step:'how'})}),edge('Finish','We will ask on the way',()=>openHow({step:'sleep'})));
+ }else if(now.step==='sleep'){
   // The answer is for every day of the trip; a day by car or by train goes back to the car or the station by itself.
   const row=make('div','how-three'),every=mode=>()=>{how=null;setMeta({sleep:mode,noBase:[],endAt:{},finish:Object.fromEntries(dayPlan.map(d=>[d.n,mode]))});render();route()};
   row.append(button('Back at the start','',every('loop')),button('A hotel or flat','',()=>openHow({step:'hotel'})),button('The last stop','',every('last')));
-  // The start is known already, so only the finish is asked.
-  add(make('b','','Start and finish'),edge('Start',sights()[0].name,()=>{if(manyDays())showDay(dayPlan[0].n);openHow({step:'how'})}),edge('Finish','Where does each day end?'),row,close('Not sure yet',()=>setMeta({sleep:'later'})));
+  add(make('b','','Where does each day end?'),row,close('Not sure yet'));
  }else if(now.step==='hotel'){
   const save=p=>{how=null;setHotel(p)};
   add(make('b','','Which hotel or flat?'),...savedExtras().filter(p=>baseKind(p)==='hotel'||/sleep|stay|hotel|отел|прожив/i.test(p.why||'')&&!Number(p.visitMinutes)).slice(0,4).map(p=>option({name:p.name,note:p.why},false,()=>save(p))),field('Name or address',save));
@@ -1061,14 +1063,17 @@ function finishChoices(){
  list.push({name:'At the last stop',note:last?.name||'',on:!end&&(off||!base)&&mode==='last',pick:pick('last')});
  return list;
 }
+async function stationNear(last){
+ if(!window.lwSearchPlaces)throw Error('Search is not ready yet');
+ const ask=body=>window.lwSearchPlaces({points:[{latitude:Number(last.lat),longitude:Number(last.lon)}],radius:2000,includedTypes:[],customQuery:'',...body});
+ let places=(await ask({includedTypes:['train_station','subway_station','light_rail_station']})).places||[];if(!places.length)places=(await ask({customQuery:'railway station'})).places||[];
+ const best=places.map(p=>({name:p.displayName?.text,address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true})).filter(p=>p.name&&Number.isFinite(p.lat)).sort((a,b)=>metres(a,last)-metres(b,last))[0];
+ if(!best)throw Error('No station found nearby.');return best;
+}
 async function stationAtEnd(last){
  openHow({step:'wait',text:'Looking for a station…'});
- try{
-  const ask=body=>window.lwSearchPlaces({points:[{latitude:Number(last.lat),longitude:Number(last.lon)}],radius:2000,includedTypes:[],customQuery:'',...body});
-  let places=(await ask({includedTypes:['train_station','subway_station','light_rail_station']})).places||[];if(!places.length)places=(await ask({customQuery:'railway station'})).places||[];
-  const best=places.map(p=>({name:p.displayName?.text,address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true})).filter(p=>p.name&&Number.isFinite(p.lat)).sort((a,b)=>metres(a,last)-metres(b,last))[0];
-  if(!best)throw Error('No station found nearby.');best.name=baseTitle('station',best.name);await planChange(finishChange(await ownPlace(best)));
- }catch(e){openHow({step:'finish',note:(e.message||String(e)).replace(/\.?$/,'.')+' You can write the place yourself.'})}
+ try{const best=await stationNear(last);best.name=baseTitle('station',best.name);await planChange(finishChange(await ownPlace(best)))}
+ catch(e){openHow({step:'finish',note:(e.message||String(e)).replace(/\.?$/,'.')+' You can write the place yourself.'})}
 }
 // Tries a change and puts everything back, so that the new day can be shown before it is used.
 function attempt(change,read){
@@ -2110,12 +2115,13 @@ function startOver(){changeWithUndo(()=>{dayStops().forEach(s=>{s.visited=false;
 // The marks stay, so the walk can be continued where it was left.
 function endWalk(){
  const {started,...rest}=savedMeta();localStorage.setItem('lw-route-meta',JSON.stringify({...rest,ended:{at:Date.now(),day:hasDays()?dayView:0,date:routeMeta().date||''}}));
- planOpen=false;mapOpen=false;peek=null;openStop=null;closeSheet();window.lwShowScreen?.('route');render();window.scrollTo(0,0);routeActionMessage(stops.some(isAhead)?'The walk is paused. “'+(halfWalked()?'Continue':'Start')+' the walk” goes on from here.':'The walk is over. Your marks stay.');
+ planOpen=false;mapOpen=false;peek=null;openStop=null;goAsk=null;closeSheet();window.lwShowScreen?.('route');render();window.scrollTo(0,0);
+ if(walkPaused())setTimeout(()=>document.getElementById('visitProgress').scrollIntoView({block:'center'}),420);routeActionMessage(stops.some(isAhead)?'The walk is paused. “'+(halfWalked()?'Continue':'Start')+' the walk” goes on from here.':'The walk is over. Your marks stay.');
 }
 function onWalkScreen(){return walkOn()&&!planOpen}
 const nowText=()=>{const now=timeText(Math.ceil(Date.now()/(5*MIN))*5*MIN);return clockMs(now)<Date.now()-MIN?'23:55':now};
 function startWalk(){
- const next=stops.find(isAhead);if(!next)return;
+ const next=stops.find(isAhead);if(!next)return;goAsk=null;
  if(manyDays())showDay(next.day);
  // Started on another day than planned: the plan moves to today and is counted from now.
  const planned=routeMeta().date||'',today=dayKey(),half=halfWalked(),left=savedMeta().ended?.at||lastMark()?.time||0,first=activeStopsNow()[0];
@@ -2372,6 +2378,35 @@ function stopSign(s){
  const before=ahead[at-1],time=clock(s.arrivalTime),stay=stayText(s.visitMinutes);card.classList.add('peek');
  signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),viewLine(s),noteBlock(noteParts(s.notes).note,150,110));return card;
 }
+// ---- Where to now? Asked when it matters: on a pause and after the last stop. ----
+let goAsk=null; // {step:'choose'|'hotel'|'wait'}
+// The place becomes the finish of the day. A hotel or a flat is where the next days begin and end too.
+function goBackTo(place,every){
+ const n=dayN(),p={name:place.name,address:place.address||place.name,lat:Number(place.lat),lon:Number(place.lon)};goAsk=null;
+ changeWithUndo(()=>{
+  const meta=savedMeta(),endAt={...meta.endAt,[n]:p},startAt={...meta.startAt};
+  if(every&&hasDays())dayPlan.filter(d=>d.n>n&&!stops.some(s=>s.day===d.n&&['car','station'].includes(baseKind(s)))).forEach(d=>{endAt[d.n]||=p;startAt[d.n]||=p});
+  setMeta({endAt,startAt,noBase:(meta.noBase||[]).filter(x=>x!==n),...(every&&hasDays()?{sleep:'hotel'}:{})});
+ },'Finish: '+p.name,every&&hasDays()?'The next days begin and end there too.':'');
+}
+async function goToStation(){
+ const from=lastPlace()||lastMark()?.stop||dayStops()[0];goAsk={step:'wait'};showProgress();
+ try{const best=await stationNear(from);best.name=baseTitle('station',best.name);goBackTo(await ownPlace(best))}
+ catch(e){goAsk={step:'choose',note:(e.message||String(e)).replace(/\.?$/,'.')};showProgress()}
+}
+function goBackCard(home,title){
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},box=make('div','go-back'),step=goAsk?.step,button=(text,cls,click)=>{const b=make('button',cls,text);b.onclick=click;return b},go=next=>()=>{goAsk=next;showProgress()};
+ if(step==='wait'){box.append(make('div','','Looking for a station…'));return box}
+ if(step==='hotel'){
+  const form=make('form','how-field'),input=make('input'),find=make('button','secondary','Find'),said=make('div','note');find.type='submit';input.id='goField';input.placeholder='Name or address';input.autocomplete='off';input.setAttribute('aria-label','Name or address of the hotel or flat');input.value=goAsk.text||'';input.oninput=()=>{if(goAsk)goAsk.text=input.value};
+  form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text){input.focus();return}find.disabled=true;find.textContent='Looking…';const p=await findNearRoute(text).catch(()=>null);if(goAsk?.step!=='hotel')return;find.disabled=false;find.textContent='Find';if(p)goBackTo({...p,name:text},true);else said.textContent='Not found. Write the street and the town, or the postcode.'};
+  form.append(input,find);const known=savedExtras().filter(p=>Number.isFinite(Number(p.lat))&&p.lat!==''&&(baseKind(p)==='hotel'||/sleep|stay|hotel|отел|прожив/i.test(p.why||'')&&!Number(p.visitMinutes))).slice(0,3);
+  box.append(make('b','','Which hotel or flat?'),...known.map(p=>button(p.name,'how-option',()=>goBackTo(p,true))),form,said,button('Not now','link',go(null)));return box;
+ }
+ const row=make('div','how-three');if(!home)row.style.gridTemplateColumns='1fr 1fr';
+ row.append(...(home?[button('The start','',()=>goBackTo(home))]:[]),button('A hotel or flat','',go({step:'hotel'})),button('The nearest station','',()=>void goToStation()));
+ box.append(make('b','',title),row);if(goAsk?.note)box.append(make('div','note',goAsk.note));return box;
+}
 function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
@@ -2433,7 +2468,7 @@ function showProgress(){
   }else{
    // The walk ended elsewhere: the car or the hotel may still be at the start.
    const start=ends.length?null:pointOf('startAt')||walkStart(),home=start&&shown.length>1&&lastMark()?.stop!==start&&!isHere(start);
-   sign('',over,home?make('div','','We started at '+start.name+'.'):null);progress.append(card);if(home)progress.append(make('div','flip-bar'),two(main(way('Back to the start',start))));
+   sign('',over,home?make('div','','We started at '+start.name+'.'):null);progress.append(card);if(home)progress.append(make('div','flip-bar'),two(main(way('Back to the start',start))));progress.append(goBackCard(null,home?'Or somewhere else?':'Where do you go now?'));
   }
   if(!atPlace&&(next||back))card.append(grabHandle());
   if(next){card.classList.add('flip');if(!atPlace)swipeable(card)}
@@ -2445,13 +2480,15 @@ function showProgress(){
  }else{
   const head=make('div','now-head'),info=make('div','now-next',next?'Next: '+next.name:back?'No stops left. Head back to '+back.name+'.':shown.length?over:'Add your first stop to plan a walk.');
   head.append(info,make('span','now-count',shown.length?done+' of '+places.length+(halfWalked()?' done':'')+(skipped?' · '+skipped+' skipped':''):''));setTime.style.margin='0 0 10px';progress.append(head,setTime);
-  if(next){const start=make('button','',halfWalked()?'Continue the walk':'Start the walk');start.id='startWalk';start.style.width='100%';start.onclick=startWalk;progress.append(start);if(halfWalked()&&canPlan()){const again=make('button','secondary','Start over');again.id='startOver';again.style.cssText='width:100%;margin-top:8px';again.onclick=startOver;progress.append(again)}if(readyPlan()){const look=make('button','secondary','Before you go');look.id='openReady';look.style.cssText='width:100%;margin-top:8px';look.onclick=()=>openReady(true);progress.append(look)}}
+  if(next){const start=make('button','',halfWalked()?'Continue the walk':'Start the walk');start.id='startWalk';start.style.width='100%';start.onclick=startWalk;progress.append(start);
+   if(walkPaused()&&Date.now()-savedMeta().ended.at<3*3600000){const end=dayEnds()[0],start=pointOf('startAt')||walkStart(),home=start&&lastMark()?.stop!==start?start:null;if(end&&!goAsk){const to=way('Show the way to '+end.name,end);to.className='button secondary';to.style.cssText='width:100%;margin-top:8px';const other=make('button','link','Somewhere else');other.style.width='100%';other.onclick=()=>{goAsk={step:'choose'};showProgress()};progress.append(to,other)}else progress.append(goBackCard(home,'Where do you go now?'))}
+   if(halfWalked()&&canPlan()){const again=make('button','secondary','Start over');again.id='startOver';again.style.cssText='width:100%;margin-top:8px';again.onclick=startOver;progress.append(again)}if(readyPlan()){const look=make('button','secondary','Before you go');look.id='openReady';look.style.cssText='width:100%;margin-top:8px';look.onclick=()=>openReady(true);progress.append(look)}}
   else if(back)progress.append(way('Navigate back to start',back));
  }
  if(transport)progress.append(transport.node);
  const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;
  if(!remaining&&!following&&!unsure&&done&&window.lwCanShare?.()){const tell=make('button','secondary','Share this walk');tell.style.cssText='width:100%;margin-top:8px';tell.onclick=()=>{window.lwShowScreen('route');if(onWalkScreen())showPlan(true);if(document.getElementById('sharePanel').hidden)void window.lwShareWalk();document.getElementById('sharePanel').scrollIntoView({block:'center'})};progress.append(tell)}
- if(following){const go=make('button','','Go to '+dayName(following));go.style.cssText='width:100%;margin-top:8px';go.onclick=()=>showDay(following.n);progress.append(go)}
+ if(following){const go=make('button','','Go to '+dayName(following));go.style.cssText=plain?'width:calc(100% - 40px);min-height:50px;margin:10px 20px 0':'width:100%;margin-top:8px';go.onclick=()=>showDay(following.n);progress.append(go)}
  if(unsure){const ask=make('button','link',unsure===1?'1 stop to confirm':unsure+' stops to confirm');ask.style.width='100%';ask.onclick=()=>showPassed({scroll:true});progress.append(ask)}
 }
 function render(){
