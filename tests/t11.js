@@ -52,7 +52,7 @@ await click('Start the walk','#visitProgress');await click('We are here','#visit
   // walking past
   await at(0);await base({0:{visited:true,markedAt:ago(200)}});await W(300);await at(-.1200);await W(1500);s=await st();ok('walking past does not ask',!s.card,s);await pg.evaluate(()=>{passedNear.since-=130000});await at(-.12001);await W(600);s=await st();ok('two minutes nearby asks',s.card.includes('You seem to be at C'),s);
   // skip button and loop
-  await at(0);await base({0:{visited:true,markedAt:ago(9)}});await click('Plans changed','#visitProgress');await click('It is closed, or too busy','#planCard');await click('Go on to C','#planCard');s=await st();ok('skip the next stop',s.s==='A✓ B- C D E'&&s.next==='C',s);
+  await at(0);await base({0:{visited:true,markedAt:ago(9)}});await pg.click('#menuToggle');await pg.click('#plansChanged');await pg.waitForTimeout(300);await click('It is closed, or too busy','#planCard');await click('Go on to C','#planCard');s=await st();ok('skip the next stop',s.s==='A✓ B- C D E'&&s.next==='C',s);
   await pg.evaluate(()=>setFinishMode('loop'));ok('loop still returns to the start',await pg.evaluate(()=>loopEnd()?.name)==='A');
   // cloud round trip, copies and older app versions
   await pg.evaluate(()=>{stops[2].skip='unsure';save()});await pg.evaluate(()=>lwSaveCloud());await W();let db=async()=>(await D.q('select name,visited,skip_status k from route_stops where route_id=$1 order by position',[id])).map(x=>x.name+(x.visited?'✓':x.k==='unsure'?'?':x.k?'-':'')).join(' ');ok('statuses saved to the cloud',await db()==='A✓ B- C? D E',await db());
