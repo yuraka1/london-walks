@@ -105,7 +105,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}.leaflet-gl-layer{po
 .trip-plan{display:grid;gap:10px}.trip-plan>.note:empty,.fit>.note:empty{display:none}.plan-days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}.plan-days button{flex:none;min-width:74px;min-height:52px;padding:6px 12px}.plan-days small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}.plan-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .plan-list{display:grid}.plan-row{display:grid;grid-template-columns:50px 1fr;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:11px 2px;font-size:16px;font-weight:400;width:100%;min-height:48px;align-items:start}.plan-row time{color:#5c6761;font-variant-numeric:tabular-nums}.plan-row strong{display:block;font-weight:600;overflow-wrap:anywhere}.plan-row small{display:block;color:#5c6761;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}.plan-row.skip strong,.plan-row.skip time{color:#7a827d}.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c;padding-left:12px}.plan-row.new{background:#e4f0ea;border-radius:10px;border-bottom:0;padding:9px;margin:3px -9px;width:auto}.plan-more{padding:10px 2px 12px 58px;display:grid;gap:6px;justify-items:start;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.plan-more .link{padding-left:0}.wish-in{font-size:14px;font-weight:600;color:var(--accent);margin-top:8px}
 .own-time{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.own-time input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;background:#fff}
-.chat-help{border-top:1px solid var(--line);margin-top:4px}.chat-help summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:15px;cursor:pointer;list-style:none}.chat-help summary::-webkit-details-marker{display:none}.chat-help summary:after{content:'›';font-size:22px;color:var(--muted);transform:rotate(90deg)}.chat-help[open] summary:after{transform:rotate(-90deg)}.chat-help ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat-help li{display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:center;font-size:14.5px;line-height:1.38}.chat-help li b{display:block;font-size:16px;margin-bottom:2px}.chat-help svg{width:122px;display:block}.chat-help[open]{padding-bottom:8px}.planner #plannerStatus:empty{display:none}
+.chat-help{border-top:1px solid var(--line);margin-top:4px}.chat-help h3{margin:12px 0 10px;font-weight:650;font-size:15px}.chat-help ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}.chat-help li{display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:center;font-size:14.5px;line-height:1.38}.chat-help li b{display:block;font-size:16px;margin-bottom:2px}.chat-help svg{width:122px;display:block}.chat-help{padding-bottom:8px}.planner #plannerStatus:empty{display:none}
 #whenCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;line-height:1.35}#whenCard[hidden],.member #whenCard{display:none}.when-words{flex:1 1 180px;min-width:0}.when-weather{width:100%;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px}.when-weather-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.when-weather-row a.note{margin:0!important;font-size:12.5px!important;color:var(--muted)}.when-hours{width:100%;display:grid;gap:5px}.when-warn{color:#a33a1c;font-size:15px}#whenCard .note{margin:2px 0 0;font-size:14px}.when-fill{width:100%}.when-form{display:grid;gap:11px;width:100%}.when-days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.when-days button{min-height:46px;padding:6px;font-size:14px}.when-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.when-form>input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:#fff;width:100%;box-sizing:border-box}.when-form .own-time span{white-space:nowrap}.when-notes{margin:0;padding-left:20px;font-size:15px;color:#8a3a1c;line-height:1.45}.stop-closed{color:#a33a1c;font-size:14px;font-weight:600;margin-top:2px}.stop-closed:empty{display:none}#guidesCard{margin:12px 0}#guidesCard[hidden]{display:none}#guidesCard>button{width:100%;min-height:48px}.stop .stop-guide{display:block;min-height:36px;padding:4px 12px 4px 0;font-size:14.5px;text-align:left}
 #tripBar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}#tripBar[hidden],.simple #tripBar{display:none}
 /* wishes of a trip */
@@ -137,7 +137,7 @@ details.more>summary::after{content:'›';font-size:20px;line-height:1;color:var
 details.more[open]>summary::after{transform:rotate(90deg)}
 .more-body{padding:0 14px 14px;display:grid;gap:8px}
 .more-body>.planner{border:0;padding:0;margin:0}
-.stop{flex-wrap:wrap}.stop .actions button{min-width:44px;min-height:44px}
+.stop{flex-wrap:wrap}.stop .actions button{min-width:44px;min-height:44px}.stop .actions button[aria-expanded]{background:none;border-color:transparent;color:var(--muted);margin-right:-12px}.stop-chevron{display:inline-block;font-size:24px;line-height:1;font-weight:400;transition:transform .15s}[aria-expanded=true]>.stop-chevron{transform:rotate(90deg)}
 .stop-menu{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .stop-menu button{flex:1 1 30%;padding:10px 8px}
 .stop-time{font-size:13px;font-weight:650;color:var(--accent);margin-top:4px}
@@ -1188,16 +1188,14 @@ function copyNow(text){
  const box=document.createElement('textarea');box.value=text;box.readOnly=true;box.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(box);
  box.select();box.setSelectionRange(0,text.length);let done=false;try{done=document.execCommand('copy')}catch(e){}box.remove();return done;
 }
-// ---- What to do in ChatGPT, in pictures: open until the first answer has been taken, one line after that ----
+// ---- What to do in ChatGPT, in pictures: always there, it is not hidden after the first answer ----
 // Our own simple drawings, not its real screen: that one changes and looks different on every phone.
-let chatHelpOpen=null;
 const HELP_FRAME='<svg viewBox="0 0 132 104" aria-hidden="true"><rect x="1" y="1" width="130" height="102" rx="14" fill="#fff" stroke="#d9d9d2"/>',HELP_PICTURES=[
  HELP_FRAME+'<rect x="14" y="14" width="62" height="7" rx="3.5" fill="#ececE6"/><rect x="14" y="27" width="44" height="7" rx="3.5" fill="#ececE6"/><rect x="18" y="42" width="48" height="20" rx="7" fill="#24292c"/><path d="M36 62h12l-6 6z" fill="#24292c"/><text x="42" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Paste</text><rect x="10" y="71" width="112" height="24" rx="12" fill="#f4f4f0" stroke="#d9d9d2"/><rect x="20" y="80" width="56" height="6" rx="3" fill="#c9c9c1"/><circle cx="109" cy="83" r="9" fill="#24292c"/><path d="M109 88v-9m-4 4 4-4 4 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="109" cy="83" r="14" fill="none" stroke="#c2571f" stroke-width="3"/></svg>',
  HELP_FRAME+'<rect x="12" y="11" width="108" height="56" rx="8" fill="#f1f1ec"/><g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#4c5358"><text x="19" y="25">{"title":"…",</text><text x="19" y="37"> "stops":[{</text><text x="19" y="49"> "name":"…",</text><text x="19" y="61"> …}]}</text></g><g fill="none" stroke="#24292c" stroke-width="1.8"><rect x="22" y="80" width="9" height="11" rx="2.5"/><path d="M26 80v-1.5a2.5 2.5 0 0 1 2.5-2.5h4a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H31"/></g><circle cx="28.500" cy="83.500" r="13.500" fill="none" stroke="#c2571f" stroke-width="3"/><circle cx="58" cy="84" r="4" fill="#d9d9d2"/><circle cx="76" cy="84" r="4" fill="#d9d9d2"/><circle cx="94" cy="84" r="4" fill="#d9d9d2"/></svg>',
  HELP_FRAME+'<rect x="12" y="17" width="108" height="26" rx="9" fill="#1d5c4b"/><text x="66" y="34" text-anchor="middle" font-size="10.500" font-weight="600" fill="#fff">2. Paste the answer</text><path d="M60 58h12l-6-7z" fill="#24292c"/><rect x="38" y="58" width="56" height="24" rx="8" fill="#24292c"/><text x="66" y="74" text-anchor="middle" font-size="11.500" font-weight="600" fill="#fff">Paste</text><rect x="32" y="52.5" width="68" height="35" rx="14" fill="none" stroke="#c2571f" stroke-width="3"/></svg>'].map(x=>x.replace(/ececE6/g,'ecece6'));
 function chatHelp(){
- const box=document.createElement('details'),title=document.createElement('summary'),list=document.createElement('ol');box.className='chat-help';title.textContent='What to do in ChatGPT';box.open=chatHelpOpen??localStorage.getItem('lw-chat-known')!=='1';
- title.onclick=()=>{chatHelpOpen=!box.open};
+ const box=document.createElement('section'),title=document.createElement('h3'),list=document.createElement('ol');box.className='chat-help';title.textContent='What to do in ChatGPT';
  [['Paste and send','Button 1 has copied the question. Hold your finger on the message field, tap Paste, then the arrow.'],['Copy the answer','Wait until it stops writing, a minute or two. It looks like code, and that is right. Tap the copy sign under it, or hold the answer and choose Copy.'],['Come back here','Tap “2. Paste the answer”. If the phone asks, tap Paste.']].forEach(([head,text],i)=>{
   const row=document.createElement('li'),words=document.createElement('div'),b=document.createElement('b');row.innerHTML=HELP_PICTURES[i];b.textContent=head;words.append(b,document.createTextNode(text));row.append(words);list.append(row)});
  box.append(title,list);return box;
@@ -1301,7 +1299,7 @@ function readJson(text,fit){
  const tidy=text.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g,'"').replace(/\u00a0/g,' ').replace(/,\s*([}\]])/g,'$1');
  for(const source of [text,text.replace(/,\s*([}\]])/g,'$1'),tidy])for(const piece of pieces(source)){
   let data=null;try{data=JSON.parse(piece)}catch(e){continue}
-  const good=fit(data);if(good){localStorage.setItem('lw-chat-known','1');return good===true?data:good}
+  const good=fit(data);if(good)return good===true?data:good;
  }
  return null;
 }
@@ -1654,7 +1652,7 @@ function guideForm(s,make){
 function askAway(list){const {near,where}=readAsk(),first=list.find(s=>!baseKind(s))||list[0];if(!near||where||!first||Date.now()-near.at>12*HOUR)return '';const m=metres({lat:Number(near.lat),lon:Number(near.lon)},first);return m<15000?'':' It is far: about '+kmText(m)+' from you in a straight line.'}
 async function importRoute(){
  try{
-  const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');chatHelpOpen=null;showAskSteps();
+  const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');showAskSteps();
   if(data.walks||ideaPick().length){if(document.body.classList.contains('no-walk'))window.lwShowScreen?.('create');await offerWalks(data.walks||[data]);return}
   const {ready,lost}=await placesFrom(data.stops,plain(data.city));
   if(!ready.length)throw Error('None of the places could be found on the map.');
@@ -2420,14 +2418,14 @@ function render(){
   const kind=baseKind(s),letter={car:'P',station:'T',hotel:'H'}[kind];if(!kind)number++;
   const m=L.marker([s.lat,s.lon],plain?{icon:walkPin(s,letter||number)}:{}).addTo(map).bindPopup(stopPopup(s,number-1));if(plain)m.pinText=letter||number;markers.push(m);
   const el=document.createElement('div');el.className='stop';if(onWalkScreen()&&stops.find(isAhead)===s)el.classList.add('now');
-  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':letter||number}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Open" aria-expanded="${openStop===s}">⋯</button></div>`;
+  el.innerHTML=`<div class="num">${s.visited?'✓':s.skip==='unsure'?'?':s.skip?'–':letter||number}</div><div class="info"><div class="name"></div><div class="addr"></div></div><div class="actions"><button class="secondary" aria-label="Open" aria-expanded="${openStop===s}"><span class="stop-chevron" aria-hidden="true">›</span></button></div>`;
   if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';if(guideOf(s)){const look=document.createElement('button');look.type='button';look.className='link stop-guide';look.textContent='What to see ›';look.setAttribute('aria-label','What to see at '+s.name);look.onclick=()=>openGuide(s);el.querySelector('.info').append(look)}
   {const warn=document.createElement('div');warn.className='stop-closed';el.querySelector('.info').append(warn);const view=document.createElement('div');view.className='stop-view';el.querySelector('.info').append(view);timeRows.push({s,node:el.querySelector('.addr'),warn,view,address:openStop===s?s.address:''});}
   if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);if(freeTime.get(s)>=20)time.textContent+='. Free time before it: about '+longText(freeTime.get(s));el.querySelector('.addr').after(time);}
   if(isAhead(s)){const date=(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'',best=bestHours(s,date),sky=sunsetSky(s,best,date);if(best){const line=document.createElement('div');line.className='stop-best';line.classList.toggle('no-sun',sky==='hidden');line.textContent=(sky==='hidden'?'Clouds will hide the sunset, no need to wait for it':best.words+(best.why?': '+best.why:'')+(sky==='maybe'?'. Clouds may hide it':sky?'. It may be cloudy, look again a day before':''))+(!hasSetTime(s)&&freeTime.get(s)>=20?'. Free time before it: about '+longText(freeTime.get(s)):'');el.querySelector('.info').append(line);const hour=betterHour(s);if(hour){const b=document.createElement('button');b.type='button';b.className='link stop-later';b.textContent='Come at '+hour;b.setAttribute('aria-label','Come to '+s.name+' at '+hour);b.onclick=()=>comeAt(s,hour);el.querySelector('.info').append(b)}}}
-  const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;el.querySelector('.name').onclick=open;
+  const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;for(const part of ['.name','.addr','.num'])el.querySelector(part).onclick=open;
   if(openStop===s)el.append(...stopMenu(s,i));
   // The day begins at a car park, a station or the hotel: that row says so and can be changed.
   const lead=isAhead(s)&&!before&&!manyDays()&&!dayStart()&&!walkBegun();
@@ -2676,7 +2674,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=102;
+const APP_VERSION=103;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
