@@ -27,7 +27,7 @@ const S=[['A',-.1],['B',-.105],['C',-.11],['D',-.12],['E',-.125],['F',-.13]].map
   const DAYS=[{n:1,date:'',startTime:'10:00',budget:420},{n:2,date:'',startTime:'09:30',budget:420}],split=Object.fromEntries(S.map((_,i)=>[i,{day:i<3?1:2}]));
   await load();let s=await st();ok('one day: no day bar',s.bar.length===0&&s.list==='1A 2B 3C 4D 5E 6F',s);
   ok('confusing button is gone, the new one is there',!s.prog.includes('further along')&&s.prog.includes('Start the walk'),s.prog);
-  await btn('Start the walk');await btn('We are here');await btn('Done, next');s=await st();ok('marks the stop and moves on',s.list.startsWith('✓A')&&/^(Whole day )?B /.test(s.prog)&&s.toast.includes('Marked as visited: A. Next: B'),s);
+  await btn('Start the walk');await btn('We are here');await btn('Done, next');s=await st();ok('marks the stop and moves on',s.list.startsWith('✓A')&&/^B /.test(s.prog)&&s.toast.includes('Marked as visited: A. Next: B'),s);
   // from Create to the Route screen
   await load();await pg.evaluate(d=>{lwShowScreen('create');lwTripDayCount.value=2;lwTripDate.value=d;lwMakeDays.click();lwUseDays.click()},key(0));await W(700);s=await st();
   ok('plan is shown on the Route screen, today is open',s.bar.length===3&&s.bar[0].endsWith('*')&&s.bar[2].startsWith('All days')&&s.list.split(' ').length===3&&s.pins===3&&s.prog.startsWith('Next: A')&&s.prog.includes('0 of 3'),s);ok('no stop is lost',s.all.split(' ').length===6&&/1 .*1 .*1 .*2 .*2 .*2$/.test(s.all),s.all);
