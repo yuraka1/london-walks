@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free validation for the single-file London Walks PWA."""
+"""Dependency-free validation for the single-file Anywalks PWA."""
 import json
 import re
 import subprocess

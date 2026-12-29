@@ -1,4 +1,4 @@
-name: Validate London Walks
+name: Validate Anywalks
 
 on:
   push:

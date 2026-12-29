@@ -1,4 +1,4 @@
-# London Walks deployment checklist
+# Anywalks deployment checklist
 
 ## Database
 
