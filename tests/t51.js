@@ -16,7 +16,7 @@ const STYLE={version:8,sources:{},layers:[{id:'ground',type:'background',paint:{
   let s=await look();ok('the map is drawn by OpenFreeMap, with its credit',s.gl===1&&!s.plain&&s.credit==='© OpenMapTiles © OpenStreetMap'&&await pg.evaluate(()=>{const c=document.querySelector('#map .leaflet-control-attribution');return c.offsetHeight<22&&c.querySelectorAll('a').length===2})&&s.zoom===19,s);
   ok('it fills the whole map and follows it',await pg.evaluate(async()=>{map.setView([51.52,-.12],15,{animate:false});await new Promise(r=>setTimeout(r,200));let gl;map.eachLayer(l=>{if(l.getMaplibreMap)gl=l.getMaplibreMap()});const c=gl.getCenter(),a=gl.getContainer().getBoundingClientRect(),b=map.getContainer().getBoundingClientRect();return Math.abs(c.lat-51.52)<1e-4&&Math.abs(c.lng+.12)<1e-4&&Math.abs(gl.getZoom()-14)<1e-6&&a.width>=b.width&&a.height>=b.height}));
   // along the route
-  const search=async list=>{await pg.evaluate(l=>{window.lwSearchPlaces=async()=>({places:l});findNearbyPlaces()},list);await pg.click('#nearbySearchButton');await W();await pg.click('#nearbyResults button:has-text("Add to route")');await W(700)};
+  const search=async list=>{await pg.evaluate(l=>{openTools();window.lwSearchPlaces=async()=>({places:l});findNearbyPlaces()},list);await pg.click('#nearbySearchButton');await W();await pg.click('#nearbyResults button:has-text("Add to route")');await W(700)};
   const added=()=>pg.evaluate(()=>stops.find(s=>!['Start','Finish'].includes(s.name))),all=()=>pg.evaluate(()=>JSON.stringify({...localStorage}));
   await pg.evaluate(()=>{document.getElementById('routeOptions').open=true});
   photon=url=>url.includes('/reverse')?null:{features:[osm('Tea Room Hotel',51.5051,-.1001),osm('Tea Room',51.5080,-.1),osm('Tea Room',51.5052,-.1002)]};
