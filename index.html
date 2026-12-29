@@ -175,7 +175,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .plan-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}.plan-hint .link{flex:none}.plan-hint+.plan-hint{border-top:1px solid var(--line)}#planHints:empty{display:none}
 #orderHint:empty,.on-walk #orderHint{display:none}.order-hint,#orderHint>.order-card{background:#fff;border:1px solid #f0b27a;border-radius:16px;padding:14px 16px;margin:12px 0 0;display:grid;gap:8px;font-size:15px;line-height:1.4}.order-hint b{font-size:17px}.order-hint .note{margin:0;padding:0}
 .sheet-back+#sheetBox #orderCard .order-card{border:0;padding:0}.sheet-back+#sheetBox #orderCard b{font-size:19px;padding-right:44px}
-.stop-later{display:block;min-height:44px;padding:8px 0;text-align:left}.on-walk .sign-best{color:#ffc72e;font-size:17px}.start-list.start-list{list-style:none;padding:0;display:grid;gap:8px}.start-list li{display:grid;grid-template-columns:52px minmax(0,1fr);line-height:1.35}.start-list li b,#sheetBox #orderCard .start-list b{font-size:inherit;padding:0;font-variant-numeric:tabular-nums}.start-list small{display:block;font-size:13px;line-height:1.4;margin-top:2px}
+.stop-best.no-sun{color:var(--muted)}.stop-view{color:#2f5f94;font-size:14px;font-weight:600;margin-top:2px}.stop-view:empty,.walk-view:empty{display:none}.on-walk .walk-view{color:#a9d0ff;font-size:17px;font-weight:600}.on-walk .peek .walk-view{color:#2f5f94}.stop-later{display:block;min-height:44px;padding:8px 0;text-align:left}.on-walk .sign-best{color:#ffc72e;font-size:17px}.start-list.start-list{list-style:none;padding:0;display:grid;gap:8px}.start-list li{display:grid;grid-template-columns:52px minmax(0,1fr);line-height:1.35}.start-list li b,#sheetBox #orderCard .start-list b{font-size:inherit;padding:0;font-variant-numeric:tabular-nums}.start-list small{display:block;font-size:13px;line-height:1.4;margin-top:2px}
 #planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
 .lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}.walking #visitProgress{background:none;border:0;padding:0}.walking #visitProgress:empty{display:none}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -744,8 +744,8 @@ function paceText(){
 function showRowTimes(){
  const pace=document.getElementById('paceLine');if(pace){let text=paceText();if(document.getElementById('walkFacts'))text=text.replace(/^About [^.]*? the plan\. /,''); // the sign says it already
   if(pace.textContent!==text)pace.textContent=text}
- const live=liveTimes();timeRows.forEach(({s,node,warn,address})=>{const eta=live?.get(s),now=isAhead(s)?liveText(s,eta):'',plan=s.arrivalTime&&!hasSetTime(s)?clock(s.arrivalTime)||s.arrivalTime:'',text=[now&&!hasSetTime(s)?now:plan,kindText(s),address].filter(Boolean).join(' · ');if(node.textContent!==text)node.textContent=text;
-  const day=hasDays()?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date,why=isAhead(s)?hoursTrouble(s,Number.isFinite(eta)?eta:clockMs(s.arrivalTime),day||''):'';if(warn.textContent!==why)warn.textContent=why});
+ const live=liveTimes();timeRows.forEach(({s,node,warn,view,address})=>{const eta=live?.get(s),now=isAhead(s)?liveText(s,eta):'',plan=s.arrivalTime&&!hasSetTime(s)?clock(s.arrivalTime)||s.arrivalTime:'',text=[now&&!hasSetTime(s)?now:plan,kindText(s),address].filter(Boolean).join(' · ');if(node.textContent!==text)node.textContent=text;
+  const day=hasDays()?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date,why=isAhead(s)?hoursTrouble(s,Number.isFinite(eta)?eta:clockMs(s.arrivalTime),day||''):'';if(warn.textContent!==why)warn.textContent=why;const seen=why?'':viewWords(s,live);if(view.textContent!==seen)view.textContent=seen});
 }
 // After stops change places the planned times of those days follow, but only when they no longer fit one after another.
 // Set times never move, and a meal is not moved to an earlier hour.
@@ -1852,7 +1852,7 @@ function orderGain(active,{best,current,cost}){
 let hintKey='',hintTimer=null;
 const hintPlaces=list=>list.map(s=>s.name+'|'+Number(s.lat).toFixed(4)+'|'+Number(s.lon).toFixed(4)).sort().join(';');
 function askOrderHint(){
- const box=document.getElementById('orderHint'),active=activeStopsNow(),body=document.body.classList,key=active.map(s=>[s.name,s.lat,s.lon,s.arrivalTime,s.fixed,s.visitMinutes,s.openingHours].join()).join(';')+JSON.stringify([savedMeta().date,routeMeta().startTime,dayView]);
+ const box=document.getElementById('orderHint'),active=activeStopsNow(),body=document.body.classList,key=active.map(s=>[s.name,s.lat,s.lon,s.arrivalTime,s.fixed,s.visitMinutes,s.openingHours].join()).join(';')+JSON.stringify([savedMeta().date,routeMeta().startTime,dayView,sunsetNews()]);
  if(active.length<2||manyDays()||walkBegun()||walkOn()&&!planOpen||body.contains('member')||body.contains('simple')){box.replaceChildren();hintKey='';return}
  if(key===hintKey)return;hintKey=key;box.replaceChildren();clearTimeout(hintTimer);const keptOrder=localStorage.getItem('lw-order-kept')===hintPlaces(active),keptStart=localStorage.getItem('lw-start-kept')===startKey(active);if(keptOrder&&keptStart)return;
  hintTimer=setTimeout(async()=>{try{
@@ -2197,7 +2197,7 @@ function walkTimes(){
  put(facts,signText(next));
  if(here){const {since,until,call}=hereUntil(next),left=Math.round((until-Date.now())/MIN),bar=document.getElementById('hereBar'),part=Math.min(1,Math.max(0,(Date.now()-since)/Math.max(MIN,until-since)));
   put(here,left<=0?(call?'Time to go to '+call.name+'. ':'Time to go on. ')+'We planned to leave at about '+about(until)+'.':(call?'Leave at about '+about(until)+' for '+call.name+'.':'Here until about '+about(until)+'.')+' '+long5(left)+' left.');bar.hidden=!(until>since);bar.firstChild.style.width=Math.round(part*100)+'%';bar.setAttribute('aria-label',Math.round(part*100)+'% of the time here is gone')}
- const live=liveTimes();document.querySelectorAll('#visitProgress [data-shut]').forEach(node=>{const s=stops[Number(node.dataset.shut)];put(node,s?shutText(s,live):'')});document.querySelectorAll('.walk-then [data-at]').forEach(node=>{const s=stops[Number(node.dataset.at)],eta=live?.get(s);put(node,!s?'':hasSetTime(s)?clock(s.arrivalTime):Number.isFinite(eta)?'~'+about(eta):clock(s.arrivalTime))});
+ const live=liveTimes();document.querySelectorAll('#visitProgress [data-shut]').forEach(node=>{const s=stops[Number(node.dataset.shut)];put(node,s?shutText(s,live):'')});document.querySelectorAll('#visitProgress [data-view]').forEach(node=>{const s=stops[Number(node.dataset.view)];put(node,s?viewWords(s,live):'')});document.querySelectorAll('.walk-then [data-at]').forEach(node=>{const s=stops[Number(node.dataset.at)],eta=live?.get(s);put(node,!s?'':hasSetTime(s)?clock(s.arrivalTime):Number.isFinite(eta)?'~'+about(eta):clock(s.arrivalTime))});
 }
 // The map shows the stretch we walk now, or the place on the card. A new card always moves the map;
 // for the same card it stays for a minute where a finger left it.
@@ -2306,10 +2306,10 @@ function signInto(card,over,name,...lines){
  const put=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e},big=put('strong',name);big.style.setProperty('--name',name.length>34?'25px':name.length>22?'30px':'38px');card.append(...(over?[put('div',over)]:[]),big,...lines.filter(Boolean));
 }
 function stopSign(s){
- const ahead=activeStopsNow(),at=ahead.indexOf(s),card=document.createElement('div'),line=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;return e};card.className='kid-next';
- if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),betterHour(s)?line('sign-best',bestTime(s,routeMeta().date||'').words+'.'):null,noteBlock(noteParts(s.notes).note,...(mayGuide(s)?[90,70,true]:[150,110])));return card}
+ const ahead=activeStopsNow(),at=ahead.indexOf(s),card=document.createElement('div'),line=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;return e},viewLine=x=>{const e=line('walk-view',viewWords(x,liveTimes()));e.dataset.view=stops.indexOf(x);return e};card.className='kid-next';
+ if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),viewLine(s),betterHour(s)?line('sign-best',bestTime(s,routeMeta().date||'').words+'.'):null,noteBlock(noteParts(s.notes).note,...(mayGuide(s)?[90,70,true]:[150,110])));return card}
  const before=ahead[at-1],time=clock(s.arrivalTime),stay=stayText(s.visitMinutes);card.classList.add('peek');
- signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),noteBlock(noteParts(s.notes).note,150,110));return card;
+ signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),viewLine(s),noteBlock(noteParts(s.notes).note,150,110));return card;
 }
 function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
@@ -2398,7 +2398,7 @@ function render(){
  const body=document.body.classList,plain=onWalkScreen(),changed=body.contains('on-walk')!==plain;body.toggle('walking',walkOn()&&!plain);body.toggle('on-walk',plain);if(changed){walkMapKey='';map.attributionControl.setPosition(plain?'topright':'bottomright');if(!plain){youDot?.remove();setTimeout(fitMap,60)}}
  const remaining=activeStopsNow().length,unsure=unsureStops().length;showProgress();showReady();
  markers.forEach(m=>map.removeLayer(m));markers=[];
- const freeTime=freeBefore();let number=0,heading=null,before=null;legRows=[];startRow=null;timeRows=[];
+ sunsetSaid=sunsetNews();const freeTime=freeBefore();let number=0,heading=null,before=null;legRows=[];startRow=null;timeRows=[];
  stops.forEach((s,i)=>{
   if(!inDay(s))return;
   if(hasDays()&&!dayView&&s.day!==heading){heading=s.day;number=0;const title=document.createElement('h3');title.className='day-head';title.textContent=dayName(dayPlan.find(d=>d.n===s.day)||{n:s.day},true);document.getElementById('stops').appendChild(title);const edges=dayEdges(s.day);if(edges){const p=document.createElement('div');p.className='note day-edges';p.textContent=edges;document.getElementById('stops').appendChild(p)}}
@@ -2409,9 +2409,9 @@ function render(){
   if(!isAhead(s)){el.classList.add('off');m.setOpacity(.45);}
   if(!s.visited&&s.skip){const state=document.createElement('div');state.className='stop-state';state.textContent=s.skip==='unsure'?'Did you visit this? ':'Skipped ';const back=document.createElement('button');back.type='button';back.className='link';back.textContent='Put back in route';back.onclick=()=>putBack(i);state.appendChild(back);el.querySelector('.info').appendChild(state);}
   el.querySelector('.name').textContent=s.name;el.querySelector('.name').style.textDecoration=s.visited?'line-through':'none';if(guideOf(s)){const look=document.createElement('button');look.type='button';look.className='link stop-guide';look.textContent='What to see ›';look.setAttribute('aria-label','What to see at '+s.name);look.onclick=()=>openGuide(s);el.querySelector('.info').append(look)}
-  {const warn=document.createElement('div');warn.className='stop-closed';el.querySelector('.info').append(warn);timeRows.push({s,node:el.querySelector('.addr'),warn,address:openStop===s?s.address:''});}
+  {const warn=document.createElement('div');warn.className='stop-closed';el.querySelector('.info').append(warn);const view=document.createElement('div');view.className='stop-view';el.querySelector('.info').append(view);timeRows.push({s,node:el.querySelector('.addr'),warn,view,address:openStop===s?s.address:''});}
   if(hasSetTime(s)&&!s.visited){const time=document.createElement('div');time.className='stop-time';time.textContent='Be here by '+clock(s.arrivalTime);if(freeTime.get(s)>=20)time.textContent+='. Free time before it: about '+longText(freeTime.get(s));el.querySelector('.addr').after(time);}
-  if(isAhead(s)){const best=bestTime(s,(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'');if(best){const line=document.createElement('div');line.className='stop-best';line.textContent=best.words+(best.why?': '+best.why:'')+(!hasSetTime(s)&&freeTime.get(s)>=20?'. Free time before it: about '+longText(freeTime.get(s)):'');el.querySelector('.info').append(line);const hour=betterHour(s);if(hour){const b=document.createElement('button');b.type='button';b.className='link stop-later';b.textContent='Come at '+hour;b.setAttribute('aria-label','Come to '+s.name+' at '+hour);b.onclick=()=>comeAt(s,hour);el.querySelector('.info').append(b)}}}
+  if(isAhead(s)){const date=(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'',best=bestHours(s,date),sky=sunsetSky(s,best,date);if(best){const line=document.createElement('div');line.className='stop-best';line.classList.toggle('no-sun',sky==='hidden');line.textContent=(sky==='hidden'?'Clouds will hide the sunset, no need to wait for it':best.words+(best.why?': '+best.why:'')+(sky==='maybe'?'. Clouds may hide it':sky?'. It may be cloudy, look again a day before':''))+(!hasSetTime(s)&&freeTime.get(s)>=20?'. Free time before it: about '+longText(freeTime.get(s)):'');el.querySelector('.info').append(line);const hour=betterHour(s);if(hour){const b=document.createElement('button');b.type='button';b.className='link stop-later';b.textContent='Come at '+hour;b.setAttribute('aria-label','Come to '+s.name+' at '+hour);b.onclick=()=>comeAt(s,hour);el.querySelector('.info').append(b)}}}
   const more=el.querySelector('.actions button'),open=()=>{openStop=openStop===s?null:s;editForm=null;render();};more.setAttribute('aria-label','Options for '+s.name);more.onclick=open;el.querySelector('.name').onclick=open;
   if(openStop===s)el.append(...stopMenu(s,i));
   // The day begins at a car park, a station or the hotel: that row says so and can be changed.
@@ -2661,7 +2661,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=100;
+const APP_VERSION=101;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3315,12 +3315,12 @@ async function loadForecast(){
  forecastBusy=true;
  try{
   const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+place.lat+'&lon='+place.lon);if(!r.ok)throw Error('HTTP '+r.status);
-  const series=(await r.json()).properties.timeseries,one=(x,next)=>({t:Date.parse(x.time),mm:Number(next.details?.precipitation_amount)||0,sky:next.summary?.symbol_code||'',temp:x.data.instant?.details?.air_temperature,wind:x.data.instant?.details?.wind_speed});
+  const series=(await r.json()).properties.timeseries,one=(x,next)=>({t:Date.parse(x.time),mm:Number(next.details?.precipitation_amount)||0,sky:next.summary?.symbol_code||'',temp:x.data.instant?.details?.air_temperature,wind:x.data.instant?.details?.wind_speed,cloud:x.data.instant?.details?.cloud_area_fraction});
   const hours=series.filter(x=>x.data.next_1_hours).map(x=>one(x,x.data.next_1_hours)),later=series.filter(x=>!x.data.next_1_hours&&x.data.next_6_hours).map(x=>one(x,x.data.next_6_hours));
   forecast={key,at:Date.now(),hours,later};localStorage.setItem('lw-forecast',JSON.stringify(forecast));
  }catch(e){forecastRetry=Date.now()+10*MIN;if(forecast?.key!==key)forecast=null;}
  finally{forecastBusy=false;}
- showRain();showMeal();updateNotice();if(!whenForm)showWhen();showReady();
+ showRain();showMeal();updateNotice();if(!whenForm)showWhen();showReady();showRowTimes();walkTimes();if(sunsetSaid!==sunsetNews()&&!editForm)render();
 }
 function wetHours(){return (forecast?.hours||[]).filter(h=>h.mm>=.2)}
 function forecastWet(a,b,offset=0){return wetHours().reduce((n,h)=>n+Math.max(0,Math.min(b+offset,h.t+60*MIN)-Math.max(a+offset,h.t)),0)/MIN}
@@ -3588,11 +3588,32 @@ function sunsetUtc(lat,lon,date){
  const h=Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec);return Math.abs(h)>1?null:720-4*(lon-Math.acos(h)/rad)-eq;
 }
 // The clock there may differ from the clock of this phone, so the hour comes from the hours in the plan and the minutes from the sun.
-function bestTime(s,date){
+// A sunset behind clouds is not worth waiting for. Up to two days ahead the forecast decides; further ahead it is only a doubt.
+function sunsetSky(s,best,date){
+ if(!best?.down||!date||!forecast)return '';const [lat,lon]=forecast.key.split(',').map(Number),offset=Date.parse(date)-Date.parse(dayKey()),at=clockMs('00:00')+offset+(best.down-10)*MIN;if(offset<0||haversine(lat,lon,Number(s.lat),Number(s.lon))>30000)return '';
+ const hour=(forecast.hours||[]).find(h=>h.t<=at&&h.t+HOUR>at),part=hour||(forecast.later||[]).find(h=>h.t<=at&&h.t+6*HOUR>at);if(!part)return '';
+ const wet=/rain|sleet|snow|fog|thunder/.test(part.sky),gaps=/showers/.test(part.sky),hidden=wet&&!gaps||(Number.isFinite(part.cloud)?part.cloud>=90:/^cloudy/.test(part.sky)),near=hour&&offset<=2*86400000;
+ return hidden?near?'hidden':'doubt':wet||part.cloud>=65?near?'maybe':'':'';
+}
+// Places people come to for the view. Only these are warned about: a street or a square is fine in light rain.
+const VIEW=/\bviews?\b|viewpoint|panoram|look-?out|observation|skyline|sunset|sunrise|belvedere|\bhill\b|rooftop|\bcliffs?\b|\bpeak\b|\bsummit\b|vyhl[ií]dk|(?<![а-яёіїєґ])вид(ы|ом|ами|а|ов)?(?![а-яёіїєґ])|панорам|смотров|обзорн|закат|рассвет|утёс|утес|оглядов|краєвид|захід сонця|світанок/i;
+function isView(s){const best=knownBest()[placeKey(s)];return !baseKind(s)&&!isMeal(s)&&(best?.sun==='sunset'||VIEW.test([s.name,best?.why,noteParts(s.notes).note].filter(Boolean).join(' ')))}
+// What the weather does to a view at the hour we come, in a few words.
+function viewTrouble(s,ms,date){
+ if(!forecast||!isView(s)||!Number.isFinite(ms))return '';const [lat,lon]=forecast.key.split(',').map(Number),offset=date?Date.parse(date)-Date.parse(dayKey()):0;if(offset<0&&!onTheWalk()||haversine(lat,lon,Number(s.lat),Number(s.lon))>30000)return '';
+ const a=ms+Math.max(0,offset),b=a+Math.max(20,stayMinutes(s))*MIN,hours=(forecast.hours||[]).filter(h=>h.t<b&&h.t+HOUR>a),parts=hours.length?hours:(forecast.later||[]).filter(h=>h.t<b&&h.t+6*HOUR>a);if(!parts.length)return '';
+ const sky=parts.map(h=>h.sky).join(),wet=parts.some(h=>h.mm>=(hours.length?.2:.5)),early=!hours.length,what=/thunder/.test(sky)?'Thunder':/fog/.test(sky)?'Fog':wet?/snow/.test(sky)?'Snow':/sleet/.test(sky)?'Sleet':'Rain':parts.some(h=>h.wind>=STORMY)?'Very strong wind':'';
+ return !what?'':what==='Thunder'||what==='Very strong wind'?what+' '+(early?'is possible':'is expected')+' then':what+(early?' could':' may')+' spoil the view then';
+}
+function viewWords(s,live){if(!isAhead(s))return '';const eta=live?.get(s),day=hasDays()?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date;return viewTrouble(s,Number.isFinite(eta)?eta:clockMs(s.arrivalTime),day||'')}
+let sunsetSaid='';
+function sunsetNews(){return stops.filter(isAhead).map(s=>{const date=(s.day?dayPlan.find(d=>d.n===s.day)?.date:savedMeta().date)||'';return sunsetSky(s,bestHours(s,date),date)}).join()}
+function bestTime(s,date){const best=bestHours(s,date);return best&&sunsetSky(s,best,date)==='hidden'?null:best}
+function bestHours(s,date){
  const b=knownBest()[placeKey(s)];if(!b)return null;const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3)),text=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.round(m)%60).padStart(2,'0');
  const from=mins(b.from),to=mins(b.to),sun=b.sun&&date?sunsetUtc(Number(s.lat),Number(s.lon),date):null;
  if(sun!==null){const near=b.sun==='sunset'?(from+to)/2:from-35,zone=Math.round((near-sun)/60)*60,down=Math.round((sun+zone)/5)*5;
-  if(Math.abs(zone/60-Number(s.lon)/15)<=3&&down>0&&down<1440)return b.sun==='sunset'?{from:down-30,to:down+20,words:'Best at sunset, about '+text(down),why:b.why}:{from:down+35,to:1439,words:'Best after dark, from '+text(down+35),why:b.why}}
+  if(Math.abs(zone/60-Number(s.lon)/15)<=3&&down>0&&down<1440)return b.sun==='sunset'?{from:down-30,to:down+20,down,words:'Best at sunset, about '+text(down),why:b.why}:{from:down+35,to:1439,words:'Best after dark, from '+text(down+35),why:b.why}}
  return {from,to,words:'Best from '+b.from+' to '+b.to,why:b.why};
 }
 function rememberMeal(s,yes){localStorage.setItem('lw-meals',JSON.stringify({...knownMeals(),[placeKey(s)]:yes}))}
