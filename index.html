@@ -184,7 +184,10 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .stops-do{display:flex;gap:8px}.day-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 10px;font-size:15.5px;line-height:1.35;color:#46524b}.day-line:empty{display:none}.day-line small{display:block;font-size:14px;color:#8a4a16}.day-line button{flex:none}.day-line .link{min-height:44px;padding-right:0}.day-line-more{width:100%;margin-bottom:8px}
 .list-hint{display:flex;align-items:center;gap:6px 10px;margin:9px 0;padding:10px 4px 10px 14px;border:1.5px dashed #ff8a1f;border-radius:16px;background:#fff8ef;font-size:15.5px;line-height:1.35}.list-hint>span{flex:1;min-width:0;font-weight:650;overflow-wrap:anywhere}.list-hint small{display:block;font-weight:400;font-size:14px;color:#56605a;margin-top:1px}.list-hint button{flex:none;min-height:44px;padding:8px 16px;background:#ff8a1f;color:#12262b;font-weight:700}.list-hint .hint-no{width:44px;padding:0;background:none;color:#56605a;font-size:20px;font-weight:400}.list-hint.quiet{border:1px dashed #b9c4bd;background:none;padding-right:8px}.list-hint.quiet button{background:none;color:var(--accent)}#hoursHint:empty,.on-walk #hoursHint,.no-walk #hoursHint{display:none}
 .sky-pill{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fffffff2;color:#101c2c;box-shadow:0 3px 14px #0b1b3340;font-size:16px;font-weight:700;font-family:inherit}.sky-pill svg{flex:none}.sky-pill.bad{background:#fff1e2}.leaflet-bottom .sky-pill{margin:0 12px 10px 0}.on-walk .sky-pill{display:none}.stop-closed.soft{color:#7a5a2e;font-weight:400}
-#orderHint:empty,.on-walk #orderHint{display:none}#orderHint>.order-card{background:#fff;border:1.5px dashed #ff8a1f;border-radius:16px;padding:14px 16px;margin:12px 0 0;display:grid;gap:8px;font-size:15px;line-height:1.4}
+#orderHint:empty,.on-walk #orderHint{display:none}.try-out{border:1.5px dashed #ff8a1f;border-radius:18px;background:#fff8ef;margin:12px 0 0;padding:14px 10px 0}.try-head{padding:0 6px;outline:none}.try-head b{display:block;font-size:18px;line-height:1.3}.try-head small{display:block;font-size:14px;line-height:1.4;color:#56605a;margin-top:3px}.try-start{display:flex;align-items:center;gap:6px;font-size:15px}.try-start label{flex:none;color:#56605a}.try-start #startPick{flex:1;min-width:0;min-height:44px;padding:8px 0;border:0;background:none;color:var(--accent);font-weight:700;text-overflow:ellipsis}
+.try-row{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;margin:8px 0}.try-row .info{min-width:0;flex:1}.try-row.moved{border-color:#ff8a1f}.try-row.moved .num{background:#ff8a1f;color:#12262b}.try-moved{font-size:14px;font-weight:650;color:#8a4a06;margin-top:3px}
+.try-foot{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin:0 -10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#fff8ef;border-radius:0 0 18px 18px}.try-foot button{min-height:50px;font-size:16px}
+#orderHint:has(.try-out)~#stops,.section:has(~#orderHint .try-out) .stops-do,#hoursHint:has(~#orderHint .try-out),body:has(#screen-route.active .try-out) :is(#notice,#walkBar){display:none}
 .sheet-back+#sheetBox #orderCard .order-card{border:0;padding:0}.sheet-back+#sheetBox #orderCard b{font-size:19px;padding-right:44px}
 .stop-best.no-sun{color:var(--muted)}.stop-view{color:#2f5f94;font-size:14px;font-weight:600;margin-top:2px}.stop-view:empty,.walk-view:empty{display:none}.on-walk .walk-view{color:#a9d0ff;font-size:17px;font-weight:600}.on-walk .peek .walk-view{color:#2f5f94}.stop-later{display:block;min-height:44px;padding:8px 0;text-align:left}.on-walk .sign-best{color:#ffc72e;font-size:17px}.start-list.start-list{list-style:none;padding:0;display:grid;gap:8px}.start-list li{display:grid;grid-template-columns:52px minmax(0,1fr);line-height:1.35}.start-list li b,#sheetBox #orderCard .start-list b{font-size:inherit;padding:0;font-variant-numeric:tabular-nums}.start-list small{display:block;font-size:13px;line-height:1.4;margin-top:2px}
 #planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
@@ -262,7 +265,7 @@ body{box-sizing:border-box;min-height:var(--screen,0px)}
 .on-walk .beside-box{position:fixed;inset:0;overflow:hidden;pointer-events:none}.on-walk #screen-route{overflow-x:clip}.on-walk #visitProgress .kid-next.beside{position:absolute;margin:0;box-sizing:border-box;pointer-events:none}
 .flip-bar{display:flex;justify-content:center;align-items:center;gap:10px;min-height:44px}.flip-bar button{background:none;border:0;color:var(--accent);font-size:26px;line-height:1;min-width:48px;min-height:44px;padding:0}.flip-bar button:disabled{opacity:.25}.flip-dots{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--muted)}.flip-dots i{width:7px;height:7px;border-radius:50%;background:#c4ccc7}.flip-dots i.on{background:var(--accent);width:9px;height:9px}
 .kid-next .stop-time{color:inherit;font-size:16px;margin:0}.walk-done{min-height:52px;font-size:16px;width:100%;background:none;border:1px solid #ffffff80;margin-top:0;display:grid;place-items:center}.walk-done.main{background:#fff;color:var(--accent);margin-top:6px}
-.open-label{display:inline-block;background:#dcebe4;color:#174a3c;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:650}.open-route{display:grid;gap:8px;justify-items:start}.open-route input{margin:0;font-size:17px;font-weight:650}.open-route>button:not(.link){width:100%;min-height:46px}
+.open-label{display:inline-block;background:#dcebe4;color:#174a3c;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:650}
 #cloudEditMode{font-size:14px;line-height:1.45;color:#46524b}#cloudActionFeedback{font-size:14px;line-height:1.45;color:#46524b;margin-top:8px}#cloudActionFeedback:empty{display:none}.saved-head{font-size:15px;margin:20px 0 8px}
 .idea-walk{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);margin:7px 0;font-size:15px}.idea-walk[aria-pressed=true]{border-color:var(--accent);background:#e8f0ec}.idea-walk small{display:block;font-weight:400;font-size:12.5px;line-height:1.4;color:#56605a;margin-top:2px}
 #ideaWalks{margin-bottom:14px}#ideaStatus:empty{display:none}
@@ -278,7 +281,9 @@ body{box-sizing:border-box;min-height:var(--screen,0px)}
 .route-card-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 8px #15231a08}.route-card-wrap.now{border:2px solid #ff8a1f}
 .route-card-wrap .route-card{border:0;background:none;box-shadow:none;min-height:76px;padding:13px 8px 13px 16px}.route-card-go{min-width:64px;min-height:48px;margin-right:12px;padding:8px 14px;border-radius:14px;background:#e6efea;color:#174a3c;font-size:16px;font-weight:700}
 .route-card-title{font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.route-card-meta{font-size:14px;line-height:1.4;color:#4b5852;margin-top:3px;font-weight:450}.route-cards h3{margin:14px 2px 0;font-size:15px;color:#4b5852}.route-cards details>summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:#4b5852;cursor:pointer}.route-cards details{display:grid;gap:10px}.route-cards details[open]>.route-card-wrap+.route-card-wrap{margin-top:10px}
-/* The card below says the same and has its own Save. */#saveNote:has(~#openRoute:not([hidden])){display:none}#cloudPanel{background:none;border:0;padding:0;box-shadow:none}#openRoute{margin-top:18px}#openRoute h2{margin:0;font-size:18px}.link.danger{color:#963b2b}
+#cloudPanel{background:none;border:0;padding:0;box-shadow:none}#openRoute{display:grid;gap:12px}#openRoute[hidden]{display:none}#openRoute h2,#openRoute .note{margin:0}.tool.danger{background:none}#openRoute #cloudRouteTitle{margin:0;width:100%;min-height:50px;font-size:17px;font-weight:650}#saveCloudButton{width:100%;min-height:52px;font-size:16px}.walk-tools .tool.plain{padding-left:0;min-height:54px;font-weight:600}.tool.danger,.link.danger{color:#963b2b}
+#saveNote{display:flex;align-items:center;gap:10px;margin:12px 0;padding:6px 6px 6px 14px;border:1px dashed #b9c4bd;border-radius:16px;font-size:15px;color:var(--ink)}#saveNote[hidden]{display:none}#saveNoteText{flex:1;min-width:0}#saveNote .link{min-height:44px;padding:8px 14px;font-size:15px}
+#walkMore{display:none}.head-named:not(.simple):not(.menu-open):not(.on-walk):not(.no-walk):has(#screen-route.active) #walkMore:not([hidden]){display:grid;place-items:center;position:fixed;z-index:3;right:12px;top:calc(2px + env(safe-area-inset-top));width:44px;height:44px;padding:0;border-radius:22px;color:#101c2c;pointer-events:auto}#walkMore i{font-style:normal;font-size:24px;line-height:1;font-weight:700}#walkMore.unsaved:after{content:'';position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#ff8a1f;border:2px solid #fff}
 body:not(.simple) #suggestionTitle{width:calc(100% - 100px);min-height:48px;margin:5px 0;vertical-align:middle}body:not(.simple) #ideaSend{width:84px!important;min-height:48px;margin:5px 0 5px 8px!important;vertical-align:middle}#makeWalks:disabled{width:auto;padding:4px 2px;background:none;color:#4b5852;opacity:1;font-size:15px;font-weight:450;text-align:left}.page-name{position:absolute!important;width:1px;height:1px;margin:0!important;overflow:hidden;clip-path:inset(50%)}.my-walks #newRouteButton{width:100%;min-height:52px;font-size:16px}/* The one orange button of a page is the way into the walk. */#visitProgress #startWalk{min-height:64px;border-radius:18px;font-size:20px;font-weight:800}#visitProgress #startWalk,.route-card-wrap.now .route-card-go{background:#ff8a1f;color:#12262b}#toWalks{display:none}.head-named:not(.simple):not(.menu-open) #toWalks,body:not(.simple):not(.menu-open):has(:is(#screen-create,#screen-ideas,#screen-family).active) #toWalks{display:block;position:fixed;z-index:3;left:12px;top:calc(2px + env(safe-area-inset-top));min-height:44px;padding:8px 15px 8px 12px;border-radius:22px;color:#101c2c;font-size:15px;font-weight:650;pointer-events:auto}
 .stop-edit{display:grid;gap:7px;padding:12px;background:#f8faf8;border:1px solid var(--line);border-radius:12px;margin:0 0 10px}
 .stop-edit label{font-size:12px;color:var(--muted);font-weight:600}
@@ -293,6 +298,7 @@ body:not(.simple) #suggestionTitle{width:calc(100% - 100px);min-height:48px;marg
  <div class="head-name"><h1 class="app-name" aria-label="Any Walks"><span class="logo"><em>&lt;</em><b>Any</b><em>&gt;</em><i>Walks</i></span></h1><h1 id="headTitle" class="glass" onclick="lwToggleAccountMenu()"><b></b><small></small></h1></div>
  <button type="button" id="menuHint" onclick="event.stopPropagation();lwToggleAccountMenu(true)">Menu and all walks are here</button>
  <button type="button" id="toWalks" class="glass" onclick="goBack()">‹ My walks</button>
+ <button type="button" id="walkMore" class="glass" aria-label="Save, share and more" onclick="openWalkSheet()" hidden><i aria-hidden="true">⋯</i></button>
  <div id="menuBack"></div>
  <div class="menu-place" style="position:relative;flex:none">
   <button class="secondary" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1"><span class="menu-lines">☰</span><svg class="menu-pin" viewBox="70 122 848 1076" aria-hidden="true" focusable="false"><defs><linearGradient id="pinOut" x1=".75" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ffd04a"/><stop offset=".45" stop-color="#ff9f1c"/><stop offset="1" stop-color="#f15a00"/></linearGradient><linearGradient id="pinIn" x1=".3" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f96a00"/><stop offset=".55" stop-color="#b53600"/><stop offset="1" stop-color="#8f1f00"/></linearGradient></defs><path fill="url(#pinOut)" d="M505 135C278 135 83 318 83 545c0 145 67 255 142 360l227 260q36 40 72 0l236-285c90-110 145-200 145-340 0-222-173-405-400-405z"/><path fill="url(#pinIn)" d="M495 243c-165 0-296 132-296 297 0 120 63 225 136 320l127 125q33 28 68 0l130-125c75-95 132-210 132-325 0-160-132-292-297-292z"/><g class="pin-rain" stroke="#bfe6ff" stroke-width="34" stroke-linecap="round"><path d="M-60 330l-36 110M40 760l-36 110M-90 700l-24 74M985 300l-36 110M1080 560l-36 110M960 800l-36 110"/></g><g class="pin-wind" fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round"><path d="M-150 420h190M-190 560h170M-110 700h200M960 430h170M1010 590h170M930 740h160"/></g><g class="pin-sun"><g class="pin-rays" stroke="#ffd23f" stroke-width="30" stroke-linecap="round"><path d="M930 150v-46M930 450v46M780 300h-46M1080 300h46M824 194l-32-32M1036 406l32 32M1036 194l32-32M824 406l-32 32"/></g><circle cx="930" cy="300" r="92" fill="#ffd23f"/></g><path class="pin-moon" fill="#ffe9a8" d="M985 165a150 150 0 1 0 95 215 125 125 0 0 1-95-215z"/><path class="pin-cloud" fill="#e4ebf2" d="M800 420a72 72 0 0 1 8-143 108 108 0 0 1 206-22 84 84 0 0 1 26 165z"/><g class="pin-snow" fill="#fff"><circle cx="-60" cy="380" r="30"/><circle cx="20" cy="620" r="26"/><circle cx="-120" cy="720" r="26"/><circle cx="1000" cy="340" r="30"/><circle cx="1080" cy="600" r="26"/><circle cx="960" cy="800" r="26"/></g><g class="pin-man"><g fill="#fff"><circle cx="561" cy="372" r="55"/><path class="pin-cap" fill="#ffd23f" d="M502 356q4-66 62-66 54 0 60 58l66 20q8 22-20 20l-168-10z"/><g class="pin-wool"><path fill="#ff5a4f" d="M500 366q0-82 62-82t62 82z"/><circle cx="560" cy="272" r="26" fill="#fff"/></g><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="leg-b" stroke-width="58" d="M470 640l-32 100-78 106"/><path class="leg-a" stroke-width="64" d="M480 632l83 104 30 117"/></g><g class="pin-coat"><path d="M468 470q12-31 42-31 36 1 55 39l-41 167-10 25-68-8q-13-18-9-46z"/><path class="arm-b" fill="none" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" d="M485 473l-80 40-32 84"/><path class="arm-a" fill="none" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" d="M538 490l55 83 60 32"/></g></g><path class="pin-scarf" fill="none" stroke="#ffd23f" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" d="M566 446l-62-8-86-46-76 22-66-30"/></g><g class="pin-umbrella"><path fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" d="M632 380v250"/><path fill="#bfe6ff" d="M392 402c6-122 112-196 240-196s234 74 240 196q-40-34-80 0-40-34-80 0-40-34-80 0-40-34-80 0-40-34-80 0-40-34-80 0z"/></g></svg><i class="menu-dot"></i></button>
@@ -347,21 +353,20 @@ body:not(.simple) #suggestionTitle{width:calc(100% - 100px);min-height:48px;marg
  <button class="tool plain" type="button" id="comparePlaces" onclick="comparePlaces(true)" hidden>Check places on the map</button>
 </div></div></dialog>
 <dialog class="drop" id="whenSheet" aria-label="The day of the walk"><div class="drop-back" onclick="closeDrop()"></div><div class="drop-box" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeDrop()">×</button><div id="whenCard" hidden></div></div></dialog>
+<dialog class="drop" id="walkSheet" aria-label="This walk"><div class="drop-back" onclick="closeDrop()"></div><div class="drop-box" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeDrop()">×</button><div id="openRoute" hidden>
+ <h2>This walk</h2>
+ <input id="cloudRouteTitle" aria-label="Name of the walk" placeholder="Name this walk" oninput="window.lwShowSaveState?.()">
+ <div id="cloudEditMode" class="note" role="status"></div>
+ <button id="saveCloudButton" type="button" onclick="window.lwSaveCloud?.()">Save</button>
+ <div class="walk-tools"><button id="shareButton" type="button" class="tool plain" style="display:none" onclick="window.lwShareWalk?.()">Share this walk</button>
+ <div id="sharePanel" class="planner" hidden></div>
+ <button id="copyRouteButton" type="button" class="tool plain" onclick="window.lwCopyRoute?.()">Save as a separate copy</button>
+ <button id="deleteOpenButton" type="button" class="tool plain danger" onclick="window.lwDeleteCloudRoute?.(cloudOpenId(),document.getElementById('cloudRouteTitle').value||'Untitled',this)">Delete this walk</button></div>
+</div></div></dialog>
 <div class="layout"><div class="lw-now"><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="map"></div><div class="stats" id="routeFacts"><span id="distance">Calculating route…</span><span id="duration"></span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
 </div>
-  <div id="openRoute" class="planner" hidden><div class="open-route">
-   <h2>This walk</h2>
-   <input id="cloudRouteTitle" aria-label="Name of the walk" placeholder="Name this walk" oninput="window.lwShowSaveState?.()">
-   <div id="cloudEditMode" role="status"></div>
-   <button id="saveCloudButton" type="button" onclick="window.lwSaveCloud?.()">Save</button>
-   <button id="copyRouteButton" type="button" class="link" onclick="window.lwCopyRoute?.()">Save as a separate copy</button>
-   <button id="shareButton" type="button" class="link" style="display:none" onclick="window.lwShareWalk?.()">Share this walk</button>
-   <button id="deleteOpenButton" type="button" class="link danger" onclick="window.lwDeleteCloudRoute?.(cloudOpenId(),document.getElementById('cloudRouteTitle').value||'Untitled',this)">Delete this walk</button>
-  </div>
-  <div id="sharePanel" class="planner" hidden></div>
-  </div>
 <div class="right"><div class="section my-walks"><h2 class="page-name">My walks</h2><button type="button" class="secondary" id="newRouteButton" onclick="lwShowScreen('create')" style="display:none">＋ New walk</button></div>
 <div class="planner" id="cloudPanel">
  <div id="familySetup" style="display:none;margin-top:12px">
@@ -1852,37 +1857,38 @@ function solveOrder(task,way){
 // startAt: a stop the person chose to start from; without it every stop is tried as the start.
 async function findBestOrder(chosen=null,root=document.getElementById('smartStartResults')){
  if(chosen===true)chosen=activeStopsNow()[0]||null;
- const active=activeStopsNow(),say=t=>{root.textContent=t};
+ // In the list itself the new order stands in place of the stops; only the sheet of a walk has a card of its own.
+ const active=activeStopsNow(),inSheet=root.id==='orderCard',say=t=>{if(!inSheet)endTrial();root.textContent=t};
  if(manyDays()){say('Choose one day first.');return}
  if(active.length<2){say(active.length?'Only one stop left, so there is nothing to reorder.':'Add at least two stops first.');return}
  const task=orderTask(chosen),{end,morning,begun,from,start,parked,free}=task;
  const endNow=()=>dayEnds()[0]||loopEnd(),guessed=()=>{const e=document.createElement('div');e.className='note';e.textContent='The map server is busy, so these walking times are rough. The order can still be used, or try again later.';return e};
- say('Comparing walking times…');
+ const same=inSheet?null:trial;if(same)same.note.textContent='Comparing walking times…';else say('Comparing walking times…');
  try{
-  const way=await footTimes(orderNodes(task));
+  const way=await footTimes(orderNodes(task));if(same&&trial!==same)return;
   if(!sameActiveStops(active)||(end||null)!==(endNow()||null)){say('The stops have changed. Try again.');return}
   const {best,current,round,cost}=solveOrder(task,way);
   const foot=m=>{const v=Math.max(1,Math.round(m));return 'about '+(v>=60?Math.floor(v/60)+' h '+(v%60?v%60+' min':''):v+' min').trim()},lateWords=best.late>0?' You would still be late for a set time.':'';
   const startName=active[best.order[0]].name,startChoice=now=>{
    if(start&&start!==morning||from?.current||parked)return[];
    const label=document.createElement('label'),pick=document.createElement('select');label.textContent=start?'First stop':'Start at';label.htmlFor=pick.id='startPick';
-   active.forEach((s,i)=>pick.add(new Option(s.name,i,false,s===now)));pick.onchange=()=>void findBestOrder(active[Number(pick.value)],root);return [label,pick];
+   active.forEach((s,i)=>pick.add(new Option(s.name,i,false,s===now)));pick.onchange=()=>void findBestOrder(active[Number(pick.value)],inSheet?root:document.getElementById('orderHint'));return [label,pick];
   };
   if(best.order[0]===0&&best.late>current.late-1&&cost(best)-best.late*1000>cost(current)-current.late*1000-2){const before=active.map(s=>s.arrivalTime);const tidied=tidyTimes([dayView]);if(tidied){const after=active.map(s=>s.arrivalTime);active.forEach((s,i)=>{s.arrivalTime=before[i]});changeWithUndo(()=>active.forEach((s,i)=>{s.arrivalTime=after[i]}),'The planned times now follow the order','The order itself is already the best.')}say((start&&start!==morning||from?.current||parked?'':'“'+startName+'” is the best '+(start?'first stop':'start')+'. ')+'Your order is already the best: '+foot(current.walk)+' on the way.'+(tidied?' Planned times now follow it.':'')+lateWords);if(way.rough)root.append(guessed());root.append(...startChoice(active[0]));return}
-  const order=best.order.map(i=>active[i]);root.innerHTML='';
+  const order=best.order.map(i=>active[i]),change=()=>{stops=[...stops.filter(s=>!isAhead(s)),...order];sortIntoDays();tidyTimes([dayView])};
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},card=make('div','order-card');
   const less=Math.round(current.walk-best.walk),title=best.late<current.late-1?'This order fits your set times':best.shut<current.shut?'More places are open when you come':best.good>current.good?'More places at their best time':best.hole<current.hole-15?'Less empty time in the day':less>=1?'About '+less+' min less on the way':less<=-1?'About '+-less+' min more on the way than now':best.off<current.off-1?'Meals are closer to their time':best.wait<current.wait-1?'Less waiting on the way':'About the same way, another start';
-  card.append(...startChoice(order[0]));
-  card.append(make('b','',title),make('div','note','On the way '+foot(best.walk)+(Math.abs(less)>=1?', now '+foot(current.walk):'')+'.'+(end?' You come back to “'+(round?order[0]:end).name+'”.':'')+lateWords));
+  const plan=order.filter(s=>!hasSetTime(s)&&clock(s.arrivalTime)),out=plan.find((s,i)=>i<plan.length-1&&clockMs(s.arrivalTime)>clockMs(plan[i+1].arrivalTime)),about='On the way '+foot(best.walk)+(Math.abs(less)>=1?', now '+foot(current.walk):'')+'.'+(end?' You come back to “'+(round?order[0]:end).name+'”.':'')+lateWords;
+  if(!inSheet){if(root.id!=='orderHint')root.replaceChildren();showTrial({active,order,at:tryOn(change),out,title:'New order: '+(t=>t[0].toLowerCase()+t.slice(1))(title.replace('This order fits','Fits').replace(/ on the way( than now)?$/,'')),about:about+(way.rough?' '+guessed().textContent:''),choice:startChoice(order[0]),use:['Use this order',()=>changeWithUndo(change,'Stops are in the new order',finishText())],keep:['Keep mine',()=>keepOrder(active)]});return}
+  root.innerHTML='';card.append(...startChoice(order[0]),make('b','',title),make('div','note',about));
   const list=make('ol');order.forEach(s=>list.appendChild(make('li','',s.name+(hasSetTime(s)?' · be there by '+clock(s.arrivalTime):''))));card.appendChild(list);
   if(way.rough)card.appendChild(guessed());
   // Times that came with the plan are not promises, but moving one deserves a word.
-  const plan=order.filter(s=>!hasSetTime(s)&&clock(s.arrivalTime)),out=plan.find((s,i)=>i<plan.length-1&&clockMs(s.arrivalTime)>clockMs(plan[i+1].arrivalTime));
   if(out)card.appendChild(make('div','note','“'+out.name+'” was planned for '+clock(out.arrivalTime)+'. If you must be there then, tick “Be here at a set time” first.'));
   const use=make('button','','Use this order');use.type='button';
   use.onclick=()=>{
    if(!sameActiveStops(active)){say('The stops have changed. Try again.');return}
-   root.innerHTML='';changeWithUndo(()=>{stops=[...stops.filter(s=>!isAhead(s)),...order];sortIntoDays();tidyTimes([dayView])},'Stops are in the new order',finishText());
+   root.innerHTML='';changeWithUndo(change,'Stops are in the new order',finishText());
   };
   card.appendChild(use);
   root.appendChild(card);
@@ -1917,12 +1923,51 @@ async function startGain(active,strict=false){
  const start=timeText(best.free),order=best.order.map(i=>active[i]),rows=planTimes(start,order).rows,isGood=({s,time})=>{const b=!hasSetTime(s)&&bestTime(s,date),m=dayMin(time);return b&&m>=b.from-10&&m<=b.to?b:null},better=rows.filter(isGood).length-planTimes(timeText(planned),active).rows.filter(isGood).length;
  return {start,date:today?dayKey():date,order,rows,isGood,why:[open>0?open+(open===1?' more place is':' more places are')+' open when you come.':'',better>0?(better===1?'One more place is':better+' more places are')+' at '+(better===1?'its':'their')+' best time.':''].filter(Boolean).join(' ')};
 }
-// The card with the times, so that it is clear what is taken.
+const useStart=gain=>setWhen(gain.date,gain.start,gain.why,()=>{stops=[...stops.filter(s=>!isAhead(s)),...gain.order];sortIntoDays()});
+const keepOrder=active=>{localStorage.setItem('lw-order-kept',hintPlaces(active));document.getElementById('orderHint').replaceChildren();routeActionMessage('Your order stays. You can still ask with “Change” above the stops.')};
+// ---- Another order, tried on in the list: the stops stand in their new places with their new times. Nothing is saved until "Use". ----
+let trial=null; // {key, note}
+const trialKey=()=>activeStopsNow().map(s=>[s.name,s.lat,s.lon,s.arrivalTime,s.fixed,s.visitMinutes,s.openingHours].join()).join(';')+JSON.stringify([savedMeta().date,routeMeta().startTime,dayView,finishMode,dayStart()?.name]);
+function endTrial(){if(!trial)return;trial=null;document.getElementById('orderHint').replaceChildren()}
+// The hours a change would give, without making it.
+function tryOn(change){
+ const was=stops,kept=was.map(s=>({s,time:s.arrivalTime,day:s.day,had:'day' in s}));
+ try{change();const live=liveTimes();return new Map(activeStopsNow().map(s=>[s,live?.get(s)??clockMs(s.arrivalTime)]))}finally{stops=was;kept.forEach(({s,time,day,had})=>{s.arrivalTime=time;if(had)s.day=day;else delete s.day})}
+}
+// The fewest stops that had to move: the rest keep their order among themselves.
+function movedIn(before,after){
+ const at=after.map(s=>before.indexOf(s)),long=at.map(()=>1),from=at.map(()=>-1);let end=0;
+ at.forEach((v,i)=>{for(let j=0;j<i;j++)if(at[j]<v&&long[j]+1>long[i]){long[i]=long[j]+1;from[i]=j}if(long[i]>long[end])end=i});
+ const stay=new Set();for(let i=end;i>=0;i=from[i])stay.add(after[i]);return new Set(after.filter(s=>!stay.has(s)));
+}
+function showTrial({active,order,at,out,title,about,choice=[],use,keep}){
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},box=document.getElementById('orderHint'),tops=new Map();
+ if(trial)box.querySelectorAll('.try-row').forEach(e=>tops.set(e.stop,e.getBoundingClientRect().top));else timeRows.forEach(({s,node})=>{const top=node.closest('.stop')?.getBoundingClientRect().top;if(Number.isFinite(top))tops.set(s,top)});
+ closeDrop();clearTimeout(hintTimer);
+ const root=make('div','try-out'),head=make('div','try-head'),note=make('small','',about),list=make('div','try-list'),foot=make('div','try-foot'),date=(hasDays()?dayPlan.find(d=>d.n===order[0].day)?.date:savedMeta().date)||'',went=movedIn(active,order);
+ const numbers=list=>{let n=0;return new Map(list.filter(s=>!baseKind(s)).map(s=>[s,++n]))},before=numbers(dayStops()),after=numbers([...dayStops().filter(s=>!isAhead(s)),...order]);
+ const moved=new Set([...went].filter(s=>before.get(s)!==after.get(s)));head.tabIndex=-1;head.append(make('b','',title),note);if(choice.length){const row=make('div','try-start');row.append(...choice);head.append(row)}
+ order.forEach(s=>{
+  const row=make('div','try-row'+(moved.has(s)?' moved':'')),info=make('div','info'),ms=at.get(s),best=!hasSetTime(s)&&bestTime(s,date),m=dayMin(ms),shut=hoursTrouble(s,ms,date);row.stop=s;
+  info.append(make('div','name',s.name),make('div','addr',[hasSetTime(s)?'Be here by '+clock(s.arrivalTime):Number.isFinite(ms)?timeText(ms):'',kindText(s)].filter(Boolean).join(' · ')));
+  if(moved.has(s))info.append(make('div','try-moved','Was '+before.get(s)+', now '+after.get(s)));
+  if(shut)info.append(make('div','stop-closed',shut));else if(best&&m>=best.from-10&&m<=best.to)info.append(make('div','stop-best',best.words));
+  if(s===out)info.append(make('div','stop-closed soft','You planned to be here at '+clock(s.arrivalTime)+'.'));
+  row.append(make('div','num',String(after.get(s)||{car:'P',station:'T',hotel:'H'}[baseKind(s)])),info);list.append(row);
+ });
+ const yes=make('button','',use[0]),no=make('button','secondary',keep[0]);foot.append(no,yes);root.append(head,list,foot);
+ yes.onclick=()=>{if(!sameActiveStops(active)){endTrial();routeActionMessage('The stops have changed. Try again.');return}endTrial();use[1]()};no.onclick=()=>{endTrial();keep[1]()};
+ trial={key:trialKey(),note};box.replaceChildren(root);
+ // The head comes up under the name of the walk, and the stops go from their old places to the new ones.
+ window.scrollBy(0,box.getBoundingClientRect().top-215);head.focus({preventScroll:true});
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)list.childNodes.forEach(row=>{const from=tops.get(row.stop)-row.getBoundingClientRect().top;if(Number.isFinite(from)&&Math.abs(from)>1)row.animate?.([{transform:`translateY(${from}px)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.7,.2,1)'})});
+}
+// The card with the times, for the sheet of a walk that has just begun.
 function startPlan(gain,keep){
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},card=make('div','order-card'),list=make('ol','start-list'),active=activeStopsNow();
  card.append(make('b','','Start at about '+gain.start),make('div','note',gain.why));
  gain.rows.forEach(row=>{const li=make('li'),text=make('span','',row.s.name),best=gain.isGood(row),shut=hoursTrouble(row.s,row.time,gain.date);if(best)text.append(make('small','stop-best',best.words));else if(shut)text.append(make('small','stop-closed',shut));li.append(make('b','',timeText(row.time)),text);list.append(li)});
- const use=make('button','','Use this plan');use.onclick=()=>{if(!sameActiveStops(active)){routeActionMessage('The stops have changed. Try again.');return}endStartAsk();sheetOpen=false;setWhen(gain.date,gain.start,gain.why,()=>{stops=[...stops.filter(s=>!isAhead(s)),...gain.order];sortIntoDays()})};
+ const use=make('button','','Use this plan');use.onclick=()=>{if(!sameActiveStops(active)){routeActionMessage('The stops have changed. Try again.');return}endStartAsk();sheetOpen=false;useStart(gain)};
  card.append(list,use);planLinks(card,['Keep my time',()=>{localStorage.setItem('lw-start-kept',startKey(active));keep()}]);return card;
 }
 const startKey=list=>hintPlaces(list)+'|'+(routeMeta().date||'')+'|'+startOfDay();
@@ -1938,16 +1983,16 @@ let hintKey='',hintTimer=null;
 const hintPlaces=list=>list.map(s=>s.name+'|'+Number(s.lat).toFixed(4)+'|'+Number(s.lon).toFixed(4)).sort().join(';');
 function askOrderHint(){
  const box=document.getElementById('orderHint'),active=activeStopsNow(),body=document.body.classList,key=active.map(s=>[s.name,s.lat,s.lon,s.arrivalTime,s.fixed,s.visitMinutes,s.openingHours].join()).join(';')+JSON.stringify([savedMeta().date,routeMeta().startTime,dayView,sunsetNews()]);
+ if(trial){if(!onWalkScreen()&&canPlan()&&trial.key===trialKey())return;endTrial()}
  if(active.length<2||manyDays()||walkBegun()||walkOn()&&!planOpen||body.contains('member')||body.contains('simple')){box.replaceChildren();hintKey='';return}
  if(key===hintKey)return;hintKey=key;box.replaceChildren();clearTimeout(hintTimer);const keptOrder=localStorage.getItem('lw-order-kept')===hintPlaces(active),keptStart=localStorage.getItem('lw-start-kept')===startKey(active);if(keptOrder&&keptStart)return;
  hintTimer=setTimeout(async()=>{try{
-  const when=keptStart?null:await startGain(active);if(key!==hintKey||!sameActiveStops(active))return;
-  if(when){const stay=()=>{localStorage.setItem('lw-start-kept',startKey(active));box.replaceChildren();routeActionMessage('Your time stays. “Change” by the day sets another one.')};box.replaceChildren(hintRow('Better to start at about '+when.start,when.why,'Show',()=>box.replaceChildren(startPlan(when,stay)),['Keep my time',stay]));return}
+  const when=keptStart?null:await startGain(active);if(trial||key!==hintKey||!sameActiveStops(active))return;
+  if(when){const stay=()=>{localStorage.setItem('lw-start-kept',startKey(active));box.replaceChildren();routeActionMessage('Your time stays. “Change” by the day sets another one.')};box.replaceChildren(hintRow('Better to start at about '+when.start,when.why,'Show',()=>showTrial({active,order:when.order,at:new Map(when.rows.map(r=>[r.s,r.time])),title:'New plan: start at about '+when.start,about:when.why,use:['Use this plan',()=>useStart(when)],keep:['Keep my time',stay]}),['Keep my time',stay]));return}
   if(keptOrder||walkOn()||active.length<3)return;
-  const task=orderTask(),way=await footTimes(orderNodes(task));if(way.rough||key!==hintKey||walkOn()||!sameActiveStops(active))return;
+  const task=orderTask(),way=await footTimes(orderNodes(task));if(trial||way.rough||key!==hintKey||walkOn()||!sameActiveStops(active))return;
   const gain=orderGain(active,solveOrder(task,way));if(!gain)return;
-  const keep=()=>{localStorage.setItem('lw-order-kept',hintPlaces(active));box.replaceChildren();routeActionMessage('Your order stays. You can still ask with “Change” above the stops.')};
-  box.replaceChildren(hintRow(gain.title,gain.move,'Show',async()=>{await findBestOrder(null,box);const card=box.querySelector('.order-card');if(card)planLinks(card,['Keep my order',keep])},['Keep my order',keep]));
+  box.replaceChildren(hintRow(gain.title,gain.move,'Show',()=>void findBestOrder(null,box),['Keep my order',()=>keepOrder(active)]));
  }catch(e){/* offline or a stop without a place: no advice then */}},1200);
 }
 // Just after "Start the walk" the order is looked at once more, from where the person is and the time it is now.
@@ -2505,7 +2550,7 @@ function showProgress(){
  }
  if(transport)progress.append(transport.node);
  const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;
- if(!remaining&&!following&&!unsure&&done&&window.lwCanShare?.()){const tell=make('button','secondary','Share this walk');tell.style.cssText='width:100%;margin-top:8px';tell.onclick=()=>{window.lwShowScreen('route');if(onWalkScreen())showPlan(true);if(document.getElementById('sharePanel').hidden)void window.lwShareWalk();document.getElementById('sharePanel').scrollIntoView({block:'center'})};progress.append(tell)}
+ if(!remaining&&!following&&!unsure&&done&&window.lwCanShare?.()){const tell=make('button','secondary','Share this walk');tell.style.cssText='width:100%;margin-top:8px';tell.onclick=()=>{window.lwShowScreen('route');if(onWalkScreen())showPlan(true);openWalkSheet();if(document.getElementById('sharePanel').hidden)void window.lwShareWalk();document.getElementById('sharePanel').scrollIntoView({block:'center'})};progress.append(tell)}
  if(following){const go=make('button','','Go to '+dayName(following));go.style.cssText=plain?'width:calc(100% - 40px);min-height:50px;margin:10px 20px 0':'width:100%;margin-top:8px';go.onclick=()=>showDay(following.n);progress.append(go)}
  if(unsure){const ask=make('button','link',unsure===1?'1 stop to confirm':unsure+' stops to confirm');ask.style.width='100%';ask.onclick=()=>showPassed({scroll:true});progress.append(ask)}
 }
@@ -2656,7 +2701,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=109;
+const APP_VERSION=110;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -3787,7 +3832,9 @@ function sheetNow(){
 let dropFrom=null,whenPart='day'; // 'day' | 'weather' | 'hours'
 const openedDrop=()=>document.querySelector('.drop[open]');
 function openDrop(id){const drop=document.getElementById(id),was=openedDrop();if(sheetOpen)closeSheet();if(was!==drop){if(was)was.close();else dropFrom=document.activeElement;drop.show()}document.body.classList.add('drop-open');const box=drop.querySelector('.drop-box');box.focus({preventScroll:true});box.scrollTop=0}
-function closeDrop(){const drop=openedDrop();if(!drop)return;drop.close();document.body.classList.remove('drop-open');if(drop.id==='whenSheet'){whenForm=null;hoursSaid='';hoursByHand=false;writeCheck(null);showWhen()}dropFrom?.focus?.({preventScroll:true});dropFrom=null}
+// What the server answers is said where the person is: in the sheet while it is open, under the stops otherwise.
+function openWalkSheet(){document.getElementById('cloudEditMode').after(document.getElementById('cloudActionFeedback'));window.lwShowSaveState?.();openDrop('walkSheet')}
+function closeDrop(){const drop=openedDrop();if(!drop)return;drop.close();document.body.classList.remove('drop-open');if(drop.id==='walkSheet')document.getElementById('saveNote').after(document.getElementById('cloudActionFeedback'));if(drop.id==='whenSheet'){whenForm=null;hoursSaid='';hoursByHand=false;writeCheck(null);showWhen()}dropFrom?.focus?.({preventScroll:true});dropFrom=null}
 function openTools(){['smartStartResults','routeExtraResults'].forEach(id=>document.getElementById(id).replaceChildren());showPlanHints();openDrop('routeOptions')}
 function openWhen(part){
  whenPart=part;hoursSaid='';const date=routeMeta().date||'',past=!!date&&date<dayKey();
@@ -3941,6 +3988,7 @@ function showSaveState(){
  if(familyRole==='member')el('cloudEditMode').textContent='You can look at family walks. The family owner and admins save changes.';
  el('saveNote').hidden=!(unsaved&&familyId&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
  el('openRoute').hidden=!(user&&familyId&&stops.length);el('deleteOpenButton').style.display=cloudRouteId&&mayEdit()?'':'none';
+ {const more=el('walkMore'),news=unsaved&&familyRole!=='member';more.hidden=el('openRoute').hidden;more.classList.toggle('unsaved',news);more.setAttribute('aria-label',(news?'Not saved yet. ':'')+'Save, share and more');if(more.hidden&&openedDrop()?.id==='walkSheet')closeDrop()}
  button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':'Save for the family';
  showShareButton();
  el('copyRouteButton').style.display=cloudRouteId&&stops.length?'':'none';
@@ -5617,7 +5665,7 @@ setTimeout(()=>{
    if(familyTools)screens.family.appendChild(familyTools);
    if(cloudStatus)screens.family.appendChild(cloudStatus);
   }
-  screens.route.appendChild(document.getElementById('openRoute'));screens.create.appendChild(document.getElementById('createOther'));
+  screens.create.appendChild(document.getElementById('createOther'));
   layout.style.display='block';
   layout.style.maxWidth='none';
   layout.style.margin='0';placeAsk();
@@ -5630,7 +5678,7 @@ setTimeout(()=>{
   document.querySelectorAll('.lw-screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));
   document.querySelectorAll('.lw-tab').forEach(b=>{const active=b.dataset.screen===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});
   if(name==='route'||name==='library')localStorage.setItem('lw-screen',name);
-  {const said=document.getElementById('cloudActionFeedback');if(name==='library')document.getElementById('familyRouteCards').before(said);else if(name==='route')document.querySelector('.open-route').after(said)}
+  {const said=document.getElementById('cloudActionFeedback');if(name==='library')document.getElementById('familyRouteCards').before(said);else if(name==='route')document.getElementById('saveNote').after(said)}
   placeAsk();showHead();
   if(name==='route')setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
   if(name==='ideas')void window.lwLoadSuggestions?.();

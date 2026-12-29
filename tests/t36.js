@@ -12,15 +12,15 @@ global.vh=async(url,b)=>{const now=Date.now(),kind=url.split('/').pop();inside++
  return{body:{sources_to_targets:b.sources.map(s=>b.targets.map(t=>({distance:dist(s,t),time:dist(s,t)*720})))}}};
 const P=(name,lat,lon)=>({name,address:name+' st',lat,lon,visitMinutes:20});
 const S=[P('Bargate',50.9025,-1.4042),P('Titanic pub',50.8978,-1.4090),P('SeaCity',50.9080,-1.4080),P('City Wall',50.9005,-1.4060),P('Park',50.9110,-1.4030)];
-(async()=>{await run(F,async(pg,{errs})=>{const W=(ms=400)=>pg.waitForTimeout(ms),txt=()=>pg.evaluate(()=>smartStartResults.textContent.replace(/\s+/g,' '));
+(async()=>{await run(F,async(pg,{errs})=>{const W=(ms=400)=>pg.waitForTimeout(ms),txt=()=>pg.evaluate(()=>(smartStartResults.textContent+orderHint.textContent).replace(/\s+/g,' '));
  await W(3500);log=[];together=0;
  // the map line is being redrawn at the same moment
  await pg.evaluate(()=>{pairTimes.clear();void route();void route();void findBestOrder()});await W(5200);let t=await txt();
- ok('several questions at once: the order is found',/less on the way|order is already|About the same/.test(t)&&!t.includes('did not load')&&!t.includes('rough'),t);
+ ok('several questions at once: the order is found',/min less|order is already|about the same/.test(t)&&!t.includes('did not load')&&!t.includes('rough'),t);
  ok('one question at a time, not more than one a second',together===1&&log.every(x=>!x.refused),log);ok('an outdated line is not asked for',log.filter(x=>x.kind==='route').length===1,log);
  log=[];await pg.evaluate(()=>{const p=document.getElementById('startPick');p.selectedIndex=2;p.onchange()});await W(300);ok('another start: at once, without a question',!log.length&&!(await txt()).includes('Comparing'),[log,await txt()]);
  log=[];busyTimes=2;await pg.evaluate(()=>{pairTimes.clear();void findBestOrder()});await W(6500);t=await txt();ok('busy twice, then answers',log.length===3&&!t.includes('rough')&&!t.includes('Comparing'),[log,t]);
- busyTimes=0;down=true;await pg.evaluate(()=>{pairTimes.clear();void findBestOrder()});await W(7500);t=await txt();ok('busy all the time: a rough order, said plainly',/Use this order|already the best/.test(t)&&t.includes('The map server is busy, so these walking times are rough.'),t);await pg.evaluate(()=>{routeOptions.open=true;smartStartResults.scrollIntoView({block:'center'})});await W(300);await pg.screenshot({path:__dirname+'/out/w1.png'});down=false;
+ busyTimes=0;down=true;await pg.evaluate(()=>{pairTimes.clear();void findBestOrder()});await W(7500);t=await txt();ok('busy all the time: a rough order, said plainly',/Use this order|already the best/.test(t)&&t.includes('The map server is busy, so these walking times are rough.'),t);await pg.evaluate(()=>{routeOptions.open=true;orderHint.scrollIntoView({block:'center'})});await W(300);await pg.screenshot({path:__dirname+'/out/w1.png'});down=false;
  log=[];await pg.evaluate(()=>{stops.push({name:'Marlow',address:'h',lat:51.81,lon:-.36,visitMinutes:20});save();pairTimes.clear();void findBestOrder()});await W(5500);t=await txt();ok('a place 130 km away does not break it',/Use this order|already the best/.test(t)&&!t.includes('did not load')&&log.filter(x=>x.kind==='sources_to_targets').every(x=>x.n===5),[t,log]);
  await pg.context().setOffline(true);await pg.evaluate(()=>{pairTimes.clear();void findBestOrder()});await W(1500);t=await txt();ok('no connection',/No connection|rough|already the best|Use this order/.test(t)&&!t.includes('Comparing'),t);console.log(t.slice(0,160));
  ok('no page errors',!errs.length,errs)},{stops:S})})().catch(e=>{console.error(e);process.exit(1)});
