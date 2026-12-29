@@ -1,7 +1,7 @@
 const fs=require('fs');const F=process.argv[2]||require('path').join(__dirname,'..','index.html');
 const src=fs.readFileSync(__dirname+'/run.js','utf8').replace("viewport:{","geolocation:{latitude:51.5138,longitude:5,accuracy:1000},permissions:['geolocation'],viewport:{").replace("pg.on('dialog',d=>d.accept())","pg.on('dialog',d=>{(global.dlg=global.dlg||[]).push(d.message());d.accept()})")
  .replace("if(url.includes('supabase.co')){","if(url.includes('supabase.co')){const z=await global.dbHook(q,url);if(z!==undefined)return r.fulfill({status:z.status||200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},contentType:'application/json',body:JSON.stringify(z.body)});");
-const m={exports:{}};new Function('require','module','__dirname',src)(require,m,__dirname);const run=m.exports;
+const src2=process.env.NOSW?src.replace("serviceWorkers:'allow'","serviceWorkers:'block'"):src;const m={exports:{}};new Function('require','module','__dirname',src2)(require,m,__dirname);const run=m.exports;
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const S=[['A',-.1],['B',-.105],['C',-.11],['D',-.12],['E',-.125],['F',-.13]].map(([n,lon])=>({name:n,address:n.toLowerCase()+' st',lat:51.5138,lon,visitMinutes:20}));
 (async()=>{const D=await require('./db.js')();const errsDb=[];
@@ -20,7 +20,19 @@ const S=[['A',-.1],['B',-.105],['C',-.11],['D',-.12],['E',-.125],['F',-.13]].map
 
 
 
- await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms);const D0=new Date();const key=n=>{const d=new Date(D0.getTime()+n*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms);
+  const old=pg.reload.bind(pg);let last=Date.now(),count=0,open=new Map(),ev=[],t0=0;const log=x=>ev.push((Date.now()-t0)+' '+x);
+  pg.on('request',r=>{open.set(r,r.resourceType()+' '+r.url().slice(0,90));if(r.isNavigationRequest())log('nav request')});pg.on('requestfinished',r=>open.delete(r));pg.on('requestfailed',r=>open.delete(r));pg.on('framenavigated',f=>log('navigated'));pg.on('dialog',d=>log('dialog '+d.message().slice(0,60)));pg.on('domcontentloaded',()=>log('dom'));pg.on('load',()=>log('load'));pg.on('crash',()=>log('crash'));
+  const cdp=await pg.context().newCDPSession(pg);await cdp.send('Page.enable');for(const e of ['frameRequestedNavigation','frameScheduledNavigation','frameStartedLoading','frameStartedNavigating','frameStoppedLoading','frameClearedScheduledNavigation'])cdp.on('Page.'+e,x=>log(e+' '+(x.reason||x.navigationType||'')));
+  const ask=(f,ms=4000)=>Promise.race([pg.evaluate(f),new Promise(r=>setTimeout(()=>r('no answer'),ms))]).catch(x=>'error '+x.message.slice(0,120));
+  pg.reload=async()=>{count++;const gap=Date.now()-last;ev=[];t0=Date.now();
+   try{const r=await old({timeout:12000});last=Date.now();return r}catch(e){
+    console.log('HANG reload '+count+' gap '+gap+' '+e.message.split('\n')[0]);console.log('HANG events '+JSON.stringify(ev));console.log('HANG open '+JSON.stringify([...open.values()].slice(-12)));
+    console.log('HANG page '+JSON.stringify(await ask(async()=>({ready:document.readyState,now:performance.now(),nav:performance.getEntriesByType('navigation').map(n=>[n.type,n.duration]),sw:await Promise.race([navigator.serviceWorker?.getRegistration().then(r=>r?[r.installing?.state,r.waiting?.state,r.active?.state]:'none'),new Promise(r=>setTimeout(()=>r('sw no answer'),2000))]),wake:typeof wakeLock}))));
+    ev=[];t0=Date.now();try{await old({timeout:8000});console.log('HANG second reload works '+JSON.stringify(ev))}catch(x){console.log('HANG second reload fails too '+JSON.stringify(ev));
+     ev=[];t0=Date.now();try{await pg.goto('https://yuraka1.github.io/london-walks/?x=1',{timeout:8000});console.log('HANG goto works '+JSON.stringify(ev))}catch(y){console.log('HANG goto fails '+JSON.stringify(ev))}
+     const p2=await pg.context().newPage();try{await p2.goto('https://yuraka1.github.io/london-walks/',{timeout:8000});console.log('HANG a new tab works')}catch(y){console.log('HANG a new tab fails')}}
+    process.exit(9)}};const D0=new Date();const key=n=>{const d=new Date(D0.getTime()+n*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const load=async(edit={},ls={})=>{await pg.evaluate(([S,edit,rows,id,ls])=>{['lw-days','lw-day-view','lw-route-meta','lw-meals-no'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('lw-stops',JSON.stringify(S.map((x,i)=>({...x,id:rows[i].id,...(edit[i]||{})}))));localStorage.setItem('lw-cloud-route-id',id);localStorage.setItem('lw-finish-mode','last');Object.entries(ls).forEach(([k,v])=>localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v)))},[S,edit,rows,id,ls]);await pg.reload();await W(2600)};
   const st=()=>pg.evaluate(()=>({bar:[...dayBar.children].map(b=>b.innerText.replace(/\s+/g,' ')+(b.getAttribute('aria-pressed')==='true'?' *':'')),list:[...document.querySelectorAll('#stops .stop')].map(e=>e.querySelector('.num').textContent+e.querySelector('.name').textContent).join(' '),heads:[...document.querySelectorAll('.day-head')].map(e=>e.textContent),prog:visitProgress.innerText.replace(/\s+/g,' '),all:stops.map(s=>s.name+(s.day||'')).join(' '),pins:markers.length,toast:routeActionStatus.textContent,meal:mealCard.innerText}));
   const btn=async(t,root='#screen-route')=>{await pg.evaluate(([t,root])=>{const b=[...document.querySelectorAll(root+' button')].find(b=>b.textContent.startsWith(t));if(!b)throw Error('no button '+t);b.click()},[t,root]);await W()};

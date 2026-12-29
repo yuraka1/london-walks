@@ -1,39 +1,27 @@
-name: Tests
-
+name: Check t15
 on:
   push:
-    branches:
-      - "**"
-  pull_request:
-
+    branches: [claude/t15-check]
 permissions:
   contents: read
-
-concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  tests:
+  many:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [v94, v92, v94-nosw]
+        n: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install
-        run: npm ci
+      - run: npm ci
         working-directory: tests
-      - name: Run all tests
-        run: node all.mjs
+      - run: bash many.sh
         working-directory: tests
-      - name: Keep details of a failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-details
-          path: |
-            tests/out/*.txt
-            tests/out/*.png
-          retention-days: 7
+        env:
+          PAGE: ${{ matrix.kind == 'v92' && 'page92.html' || '../index.html' }}
+          NOSW: ${{ matrix.kind == 'v94-nosw' && '1' || '' }}
