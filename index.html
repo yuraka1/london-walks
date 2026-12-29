@@ -172,6 +172,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .sheet-open{overflow:hidden}.sheet-open #routeActionStatus{z-index:1800}
 .plan-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}.plan-hint .link{flex:none}.plan-hint+.plan-hint{border-top:1px solid var(--line)}#planHints:empty{display:none}
 #orderHint:empty,.on-walk #orderHint{display:none}.order-hint,#orderHint>.order-card{background:#fff;border:1px solid #f0b27a;border-radius:16px;padding:14px 16px;margin:12px 0 0;display:grid;gap:8px;font-size:15px;line-height:1.4}.order-hint b{font-size:17px}.order-hint .note{margin:0;padding:0}
+.sheet-back+#sheetBox #orderCard .order-card{border:0;padding:0}.sheet-back+#sheetBox #orderCard b{font-size:19px;padding-right:44px}
 #planHintWords{display:block;font-size:12.5px;font-weight:400;color:#5c655f;margin-top:2px}#planHintWords:empty{display:none}
 .lw-now{display:flex;flex-direction:column}.walking .lw-now #visitProgress{order:-1}.walking .lw-now #dayBar{order:-2}.walking #screen-route #map{height:32vh;min-height:210px}.walking #visitProgress{background:none;border:0;padding:0}.walking #visitProgress:empty{display:none}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -196,7 +197,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .on-walk #visitProgress .walk-two .button,.on-walk #visitProgress .walk-two button{display:grid;place-items:center;text-align:center;min-height:54px;margin:0;padding:4px 10px 0;border-radius:14px;font-size:17px;line-height:1.15;font-weight:700;background:#d5dfdc;color:#12262b;border:0;text-decoration:none}.on-walk #visitProgress .walk-two .main{background:#14684e;color:#fff;font-size:18px}.on-walk #visitProgress .walk-foot button{background:#e6ecea}
 .walk-links{display:flex;flex-wrap:wrap;gap:0 22px;margin:2px 20px 0}.on-walk .walk-links .link{color:#14684e;font-size:16px;font-weight:600;min-height:44px;padding:3px 0 0}
 .on-walk .flip-bar{margin:0 20px;min-height:46px}.on-walk .flip-bar button{color:#12262b}.on-walk .flip-dots i{background:#a9b7b4}.on-walk .flip-dots i.on{background:#12262b}
-.walk-then{margin:14px 20px 0;border-top:1px solid #cbd5d3;padding-top:6px}.on-walk #visitProgress .walk-then button{display:grid;grid-template-columns:66px minmax(0,1fr);width:100%;background:none;border:0;border-radius:0;color:#12262b;text-align:left;font-size:17px;line-height:1.3;font-weight:400;padding:8px 0 3px;min-height:40px}.walk-then b{font-weight:700;font-variant-numeric:tabular-nums}.walk-then span{overflow-wrap:anywhere}.on-walk #visitProgress .walk-shut{grid-column:2;font-size:15.5px;line-height:1.35;font-weight:600;color:#a93a24}.walk-shut:empty{display:none}.on-walk #visitProgress .walk-then b:empty{display:none}.on-walk #visitProgress .walk-then b:empty~*{grid-column:1/-1}.on-walk #visitProgress .kid-next .walk-shut{color:#ffc72e;font-size:17px}
+.walk-then{margin:14px 20px 0;border-top:1px solid #cbd5d3;padding-top:6px}.on-walk #visitProgress .walk-then button{display:grid;grid-template-columns:66px minmax(0,1fr);width:100%;background:none;border:0;border-radius:0;color:#12262b;text-align:left;font-size:17px;line-height:1.3;font-weight:400;padding:8px 0 3px;min-height:40px}.walk-then b{font-weight:700;font-variant-numeric:tabular-nums}.walk-then span{overflow-wrap:anywhere}.on-walk #visitProgress .walk-shut{grid-column:2;font-size:15.5px;line-height:1.35;font-weight:600;color:#a93a24}.walk-shut:empty{display:none}.on-walk #visitProgress .walk-then b:empty{display:none}.on-walk #visitProgress .walk-then b:empty~*{grid-column:1/-1}.on-walk #visitProgress .kid-next .walk-shut{grid-column:auto;color:#ffc72e;font-size:17px}
 .on-walk .walk-head{margin:6px 20px 0;font-size:15.5px;line-height:1.4;color:#4f6165}
 /* The tabs stay in reach on the walk and before it; the two buttons stand right above them. */
 body{--tabs:calc(70px + env(safe-area-inset-bottom))}.walk-foot,.ready-foot{position:fixed;z-index:1490;left:0;right:0;bottom:var(--tabs);background:#fff;border-top:1px solid #cbd5d3;padding:8px 0}.on-walk #visitProgress .walk-foot button,#readyCard .ready-foot button{min-height:48px}
@@ -318,7 +319,7 @@ button.route-card-delete:disabled{opacity:.5}
 </nav>
 <button type="button" id="walkBar" hidden onclick="backToWalkNow()"><span><b>The walk is on</b><span id="walkBarNext"></span></span><i id="backToWalk">Back to the walk</i></button>
 <div id="notice" role="status" hidden><button type="button" id="noticeMain"><span id="noticeText"></span><b id="noticeAction"></b></button><button type="button" id="noticeClose" aria-label="Hide">×</button></div>
-<div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
+<div id="sheet" hidden><div class="sheet-back" onclick="closeSheet()"></div><section id="sheetBox" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeSheet()">×</button><div id="passedCard"></div><div id="lateCard"></div><div id="orderCard"></div><div id="planCard"></div><div id="mealCard"></div><div id="rainCard"></div></section></div>
 <div class="layout"><div class="lw-now"><div id="dayBar" class="day-bar" role="group" aria-label="Days"></div><div id="map"></div><div class="stats" id="routeFacts"><span id="distance">Calculating route…</span><span id="duration"></span><button type="button" class="link" id="routeRetry" style="display:none" onclick="recalculateRoute()">Try again</button><a class="link" id="openMapsButton">Google Maps ↗</a><button type="button" class="link" id="recordingNow" onclick="if(onWalkScreen())showPlan(true);walkRecorder.open=true;walkRecorder.scrollIntoView({behavior:'smooth',block:'center'})">● Recording your walk</button></div>
 <div id="visitProgress" class="planner" aria-live="polite"></div><div id="orderHint" aria-live="polite"></div>
 <div id="routeActionStatus" role="status" aria-live="polite"></div>
@@ -1653,12 +1654,12 @@ async function importRoute(){
 }
 // What has to be put in order: the stops ahead, with where the day starts and ends.
 function orderTask(chosen=null){
- const active=activeStopsNow(),end=dayEnds()[0]||loopEnd(),morning=dayStart(),begun=walkBegun()||!!active[0]?.actualArrivalAt,from=begun?whereNow():null,mark=lastMark(),planned=clockMs(routeMeta().startTime);
- const start=begun&&!from?.current?from?.point||mark?.stop||null:begun?null:morning;
+ const active=activeStopsNow(),end=dayEnds()[0]||loopEnd(),morning=dayStart(),marked=walkBegun()||!!active[0]?.actualArrivalAt,begun=marked||walkOn(),from=begun?whereNow():null,mark=marked?lastMark():null,planned=clockMs(routeMeta().startTime);
+ const start=from?.current?null:begun?from?.point||mark?.stop||(marked?null:morning):morning;
  // The stop the person is at stays first. A round walk that has not begun can start anywhere on its circle.
  // The car is left before anything else, and so are the bags at the hotel.
- const parked=begun?null:active.find(s=>['car','station'].includes(baseKind(s)))||(baseKind(active[0])==='hotel'?active[0]:null);
- const first=from?.current||parked||((!start||start===morning)&&active.includes(chosen)?chosen:null),round=!!end&&!dayEnds().length&&active.includes(end)&&!from?.current&&!start;
+ const parked=marked||from?.current?null:active.find(s=>['car','station'].includes(baseKind(s)))||(baseKind(active[0])==='hotel'?active[0]:null);
+ const first=from?.current||parked||((!start||start===morning)&&active.includes(chosen)?chosen:null),round=!!end&&!dayEnds().length&&active.includes(end)&&!from?.current&&(!start||!marked);
  const timed=active.filter(hasSetTime).map(s=>clockMs(s.arrivalTime)),free=from?.free??(begun?Date.now():Number.isFinite(planned)?(onTheWalk()?Math.max(planned,Date.now()):planned):Math.min(clockMs('10:00'),...timed));
  return {active,end,morning,begun,from,start,parked,first,round,free};
 }
@@ -1773,6 +1774,12 @@ async function findBestOrder(chosen=null,root=document.getElementById('smartStar
   root.appendChild(card);
  }catch(e){say(e instanceof TypeError?'No connection. Try again when you are online.':e.message||String(e))}
 }
+// Is another order worth a word? Gives the title and what moves, or null.
+function orderGain(active,{best,current,cost}){
+ const less=Math.round(current.walk-best.walk),late=best.late<current.late-1,open=best.shut<current.shut,good=best.good>current.good&&cost(current)-cost(best)>=15,worth=less>=10||less>=5&&less>=current.walk*.15;if(!late&&!open&&!good&&!worth)return null;
+ const order=best.order.map(i=>active[i]),shift=s=>Math.abs(order.indexOf(s)-active.indexOf(s)),moved=active.reduce((a,b)=>shift(b)>shift(a)?b:a),before=order[order.indexOf(moved)-1];
+ return {must:late||open,title:late?'Another order fits your set times':open?'In another order more places are open':worth?'Another order saves about '+less+' min':'In another order more places are at their best time',move:'“'+moved.name+'” would come '+(before?'after “'+before.name+'”.':'first.')};
+}
 // When a place was added, or the walk was put together in a roundabout way, a better order is offered under the next stop.
 // Nothing moves by itself. "Keep my order" is remembered until the places change.
 let hintKey='',hintTimer=null;
@@ -1783,13 +1790,34 @@ function askOrderHint(){
  if(key===hintKey)return;hintKey=key;box.replaceChildren();clearTimeout(hintTimer);if(localStorage.getItem('lw-order-kept')===hintPlaces(active))return;
  hintTimer=setTimeout(async()=>{try{
   const task=orderTask(),way=await footTimes(orderNodes(task));if(way.rough||key!==hintKey||walkOn()||!sameActiveStops(active))return;
-  const {best,current,cost}=solveOrder(task,way),less=Math.round(current.walk-best.walk),late=best.late<current.late-1,open=best.shut<current.shut,good=best.good>current.good&&cost(current)-cost(best)>=15;const worth=less>=10||less>=5&&less>=current.walk*.15;if(!late&&!open&&!good&&!worth)return;
-  const order=best.order.map(i=>active[i]),shift=s=>Math.abs(order.indexOf(s)-active.indexOf(s)),moved=active.reduce((a,b)=>shift(b)>shift(a)?b:a),before=order[order.indexOf(moved)-1];
+  const gain=orderGain(active,solveOrder(task,way));if(!gain)return;
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
   const card=make('div','order-hint'),two=make('div','plan-grid'),see=make('button','secondary','Show the order'),keep=make('button','secondary','Keep my order');
-  card.append(make('b','',late?'Another order fits your set times':open?'In another order more places are open':worth?'Another order saves about '+less+' min':'In another order more places are at their best time'),make('div','note','“'+moved.name+'” would come '+(before?'after “'+before.name+'”.':'first.')),two);two.append(see,keep);
+  card.append(make('b','',gain.title),make('div','note',gain.move),two);two.append(see,keep);
   see.onclick=()=>void findBestOrder(null,box);keep.onclick=()=>{localStorage.setItem('lw-order-kept',hintPlaces(active));box.replaceChildren();routeActionMessage('Your order stays. You can still ask under “Change the plan”.')};box.replaceChildren(card);
  }catch(e){/* offline or a stop without a place: no advice then */}},1200);
+}
+// Just after "Start the walk" the order is looked at once more, from where the person is and the time it is now.
+// The walk goes on meanwhile. A better order is one line at the bottom; a tap shows it, and only a tap uses it.
+let startAsk=null; // {at, active, first, state:'wait'|'busy'|'show', title}
+function endStartAsk(){clearTimeout(startAsk?.timer);startAsk=null;const box=document.getElementById('orderCard');if(box.firstChild)box.replaceChildren()}
+function askAtStart(){
+ endStartAsk();const active=activeStopsNow(),body=document.body.classList;if(active.length<3||manyDays()||walkBegun()||body.contains('member')||body.contains('simple'))return;
+ // Without a location only the time is known: then it speaks up only about set times and closed doors.
+ startAsk={at:Date.now(),active,state:'wait',timer:setTimeout(()=>void lookAtStart(false),15000)};if(herePoint&&Date.now()-herePoint.at<MIN)void lookAtStart(true);
+}
+const startAskOver=ask=>startAsk!==ask||Date.now()-ask.at>15*MIN||!walkOn()||walkBegun()||!!ask.active[0].actualArrivalAt||activeStopsNow().some((s,i)=>s!==ask.active[i])||activeStopsNow().length!==ask.active.length;
+async function lookAtStart(seen){
+ const ask=startAsk;if(!ask||ask.state!=='wait')return;clearTimeout(ask.timer);ask.state='busy';const box=document.getElementById('orderCard');
+ try{
+  const from=whereNow(),here=!!(from?.gps||from?.current&&isHere(from.current));if(seen&&!here){endStartAsk();return}
+  const task=orderTask(),way=await footTimes(orderNodes(task));if(startAskOver(ask)){if(startAsk===ask)endStartAsk();return}
+  const gain=way.rough?null:orderGain(ask.active,solveOrder(task,way));if(!gain||!gain.must&&(!here||localStorage.getItem('lw-order-kept')===hintPlaces(ask.active))){endStartAsk();return}
+  await findBestOrder(null,box);if(startAskOver(ask)||!box.querySelector('.order-card button')){if(startAsk===ask)endStartAsk();return}
+  const title=box.querySelector('.order-card b'),from2=document.createElement('div');title.textContent=gain.title;from2.className='note';from2.textContent=here?'Counted from where you are now.':'Counted from the time now.';title.after(from2);
+  planLinks(box.querySelector('.order-card'),['Keep my order',()=>{localStorage.setItem('lw-order-kept',hintPlaces(ask.active));endStartAsk();closeSheet();updateNotice()}]);
+  ask.state='show';ask.title=gain.title;updateNotice();
+ }catch(e){/* offline or a stop without a place: the walk goes on as planned */if(startAsk===ask)endStartAsk()}
 }
 // Guards slow calculations against edits made while they were running.
 function sameActiveStops(before){const now=activeStopsNow();return now.length===before.length&&now.every(s=>before.includes(s))}
@@ -1941,7 +1969,7 @@ function startWalk(){
  const planned=routeMeta().date||'',today=dayKey();if(planned&&planned!==today&&!walkBegun()){if(planned>today&&!confirm('This walk is planned for '+dayWords(planned,true).replace(/^T/,'t')+'. Start it now?'))return;// Late in the evening too: a walk that would end after midnight is still started.
   let now=timeText(Math.ceil(Date.now()/(5*MIN))*5*MIN);if(clockMs(now)<Date.now()-MIN)now='23:55';setWhen(today,now,planTimes(now).over?'It would end after midnight, so some stops may not fit.':'Times are counted from now.')}
  localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),ended:undefined,started:{at:Date.now(),day:hasDays()?dayView:0}}));
- planOpen=false;mapOpen=false;openStop=null;render();void startPassedWatch();window.scrollTo(0,0);
+ planOpen=false;mapOpen=false;openStop=null;render();askAtStart();void startPassedWatch();window.scrollTo(0,0);
 }
 function showPlan(open){planOpen=open;mapOpen=false;openStop=null;editForm=null;render();window.lwTripBar?.();window.scrollTo(0,0)}
 // While another tab is open the map has no size, and any view worked out for it shows the whole world. The view then waits for the map.
@@ -2186,9 +2214,9 @@ function signInto(card,over,name,...lines){
 }
 function stopSign(s){
  const ahead=activeStopsNow(),at=ahead.indexOf(s),card=document.createElement('div'),line=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;return e};card.className='kid-next';
- if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),noteBlock(s.notes));return card}
+ if(at<1){const pick=carLeaves();signInto(card,dayStops().some(x=>x.visited&&!baseKind(x))?'':'First stop',s.name,line('sign-facts',pick?.after===s?'First back to '+pick.car.name+', then drive.':signText(s)),line('walk-shut',shutText(s,liveTimes())),noteBlock(noteParts(s.notes).note,150,110));return card}
  const before=ahead[at-1],time=clock(s.arrivalTime),stay=stayText(s.visitMinutes);card.classList.add('peek');
- signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),noteBlock(s.notes));return card;
+ signInto(card,at===1?'After that':'Later, stop '+(at+1)+' of '+ahead.length,s.name,line('',[time?(hasSetTime(s)?'Be there by ':'Planned for ')+time:'',stay&&'Stay about '+stay,isGap(before,s)?'A ride from '+before.name:'About '+Math.max(1,Math.round(walkMinutes(before,s)))+' min from '+before.name].filter(Boolean).join('. ')+'.'),noteBlock(noteParts(s.notes).note,150,110));return card;
 }
 function showProgress(){
  const progress=document.getElementById('visitProgress'),shown=dayStops(),plain=onWalkScreen();if(!progress)return;progress.innerHTML='';
@@ -2537,7 +2565,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=94;
+const APP_VERSION=95;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
@@ -2702,10 +2730,10 @@ function footMinutes(a,b){return legTimes.get(legKey(a,b))??legTimes.get(legKey(
 // A mark made before the day of the walk, for a try, does not begin it.
 function walkBegun(){const mark=lastMark(),date=routeMeta().date||'';return !!mark&&Date.now()-mark.time<=18*3600000&&(!date||dayKey(new Date(mark.time))>=date)}
 // Compared with the clock only on the day of the walk. Before that only the plan itself is checked.
-function onTheWalk(){return walkBegun()||routeMeta().date===dayKey()}
+function onTheWalk(){return walkBegun()||walkOn()||routeMeta().date===dayKey()}
 function notePosition(point){
  if(point.accuracy>80)return;
- herePoint={lat:point.lat,lon:point.lon,at:Date.now()};
+ herePoint={lat:point.lat,lon:point.lon,at:Date.now()};if(startAsk?.state==='wait')setTimeout(()=>void lookAtStart(true),0);
  const next=stops.find(isAhead),was=isHere(next);
  if(next&&haversine(point.lat,point.lon,Number(next.lat),Number(next.lon))<=100){if(nearSince?.stop!==next)nearSince={stop:next,at:Date.now()};}else nearSince=null;
  if(notHere&&nearSince?.stop!==notHere)notHere=null;
@@ -3557,11 +3585,11 @@ function bookMeal(plan,place,x,undo){
 // ---- One line at the bottom, options on demand ----
 // Nothing stands above the map. What matters right now shows as one line over the tabs; its options
 // open in a sheet. Everything that can wait is listed under "Plan the route".
-const SHEET_CARDS={plan:'planCard',passed:'passedCard',late:'lateCard',rain:'rainCard',meal:'mealCard'};
+const SHEET_CARDS={plan:'planCard',passed:'passedCard',late:'lateCard',order:'orderCard',rain:'rainCard',meal:'mealCard'};
 let sheetOpen=false,sheetKind='',sheetReturn=null;
 function sheetNow(){
  const has=id=>!!document.getElementById(id).firstChild;
- return has('planCard')?'plan':has('passedCard')?'passed':has('lateCard')?(lateDone?'done':'late'):has('mealCard')&&(!walkBegun()||!has('rainCard'))?'meal':has('rainCard')?'rain':'';
+ return has('planCard')?'plan':has('passedCard')?'passed':has('lateCard')?(lateDone?'done':'late'):startAsk?.state==='show'&&has('orderCard')?'order':has('mealCard')&&(!walkBegun()||!has('rainCard'))?'meal':has('rainCard')?'rain':'';
 }
 function openSheet(){sheetReturn=sheetOpen?sheetReturn:document.activeElement;sheetKind=sheetNow();if(!sheetKind)return;sheetOpen=true;updateNotice();document.getElementById('sheetBox').focus({preventScroll:true});document.getElementById('sheetBox').scrollTop=0;}
 function closeSheet(){
@@ -3580,12 +3608,14 @@ function urgentNotice(){
  if(kind==='done')return {kind,title,action:'Undo',key:''};
  if(kind==='passed')return {kind,title,action:'Answer',key:'passed|'+title};
  if(kind==='late')return {kind,title,action:'Options',key:title};
+ if(kind==='order')return {kind,title:startAsk.title,action:'Show',key:'order|'+startAsk.at};
  // Rain and food are worth a line only when they are close; before that they wait in the plan.
  if(kind==='rain')return onTheWalk()&&forecastWet(Date.now(),Date.now()+2*HOUR)>0?{kind,title,action:'Options',key:'rain|'+(routeMeta().title||'')}:null;
  const need=planB?.meal;
  return need&&onTheWalk()&&(!walkBegun()||need.at-Date.now()<1.5*HOUR)?{kind,title:need.kind==='Snack'?'Time for a break at about '+about(need.at):need.kind+' at about '+about(need.at),action:'Find a place',key:'meal|'+mealKey(need)}:null;
 }
 function updateNotice(){
+ if(startAsk?.state==='show'&&startAskOver(startAsk))endStartAsk();
  const kind=sheetNow(),sheet=document.getElementById('sheet'),bar=document.getElementById('notice');
  // The sheet follows its own question to the next step, but never jumps to another subject.
  if(sheetOpen&&kind!==sheetKind){if(kind==='plan')sheetKind=kind;else{sheetOpen=false;mealAsked=false;rainAsked=false;}}
