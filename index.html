@@ -2157,7 +2157,7 @@ function addExtra(p){
 }
 function stopMenu(s,i){
  if(editForm?.stop===s)return [stopForm(s)];
- const parts=[],{from,note}=noteParts(s.notes),usual=s.visited?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'People usually stay about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
+ const parts=[],{from,note}=noteParts(s.notes),usual=s.visited?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
  if(facts.length){const text=document.createElement('div');text.className='stop-about';text.append(...facts.map(t=>{const line=document.createElement('div');line.textContent=t;return line}));parts.push(text);}
  if(told){told.className='stop-note';parts.push(told)}
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
@@ -4033,7 +4033,7 @@ window.lwSendPlaces=async()=>{
 };
 let visitsBusy=false;
 window.lwSendVisits=async()=>{
- if(!user||offline||visitsBusy)return;const {keep,send}=readyVisits();if(!send.length)return;
+ if(!user||offline||visitsBusy)return;const {keep,send}=readyVisits();localStorage.setItem('lw-visits',JSON.stringify([...keep,...send]));if(!send.length)return; // what was taken off is forgotten
  visitsBusy=true;let error=null;try{({error}=await db.rpc('record_visits',{p_visits:send.map(v=>({osm:v.osm,minutes:v.minutes}))}))}finally{visitsBusy=false}if(error)return;
  const gone=new Set(send.map(v=>v.key+v.came));localStorage.setItem('lw-visits',JSON.stringify(storedList('lw-visits').filter(v=>!gone.has(v.key+v.came))));
 };

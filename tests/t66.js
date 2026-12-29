@@ -24,7 +24,7 @@ const K=(osm,name,lat,lon,type)=>({osm,name,lat,lon,type});
   await pg.evaluate(async()=>{keepIn('lw-osm',placeKey(stops[0]),'W3');keepIn('lw-osm',placeKey(stops[1]),'W4');await lwUsualTimes()});
   ok('no time planned: the usual one is counted',await pg.evaluate(()=>stayMinutes(stops[1])===90&&stayMinutes(stops[0])===30&&stayMinutes(stops[2])===30));
   const menu=i=>pg.evaluate(i=>stopMenu(stops[i],i).map(e=>e.innerText||e.textContent).join(' '),i);let s=await menu(0);
-  ok('another time planned: said in the menu, with one button',s.includes('Plan about 30 min here.')&&s.includes('People usually stay about 1 h.')&&s.includes('Plan 1 h'),s);
+  ok('another time planned: said in the menu, with one button',s.includes('Plan about 30 min here.')&&s.includes('Visits usually take about 1 h.')&&s.includes('Plan 1 h'),s);
   s=await menu(2);ok('nothing is known: nothing is said',!s.includes('usually'),s);
   await pg.evaluate(()=>{const b=stopMenu(stops[0],0).flatMap(e=>[...e.querySelectorAll('button')]).find(b=>b.textContent==='Plan 1 h');b.click()});ok('the button changes the plan',await pg.evaluate(()=>stops[0].visitMinutes)===60);ok('then it is quiet',!(await menu(0)).includes('usually'));
   await pg.evaluate(()=>undoLate());ok('Undo puts it back',await pg.evaluate(()=>stops[0].visitMinutes)===30);
@@ -34,6 +34,7 @@ const K=(osm,name,lat,lon,type)=>({osm,name,lat,lon,type});
   await visit(0,60,10);fail=true;await pg.evaluate(()=>lwSendVisits());ok('no connection: it waits',!sent.length);fail=false;
   await pg.evaluate(()=>Promise.all([lwSendVisits(),lwSendVisits()]));await pg.evaluate(()=>lwSendVisits());ok('sent once, only the place and the minutes',JSON.stringify(sent)==='[[{"osm":"W3","minutes":50}]]',sent);
   await visit(1,40,10);await pg.evaluate(()=>{stops[1].visited=false;stops[1].actualArrivalAt='';stops[1].actualDepartureAt='';return lwSendVisits()});ok('a mark taken off is not counted',sent.length===1&&!await pg.evaluate(()=>storedList('lw-visits').some(v=>v.key.startsWith('Beta'))),sent);
+  await pg.evaluate(()=>{window.__s=stops;stops=[];return lwSendVisits().then(()=>{stops=__s})});ok('nor later, when another walk is open',sent.length===1,sent);
   await visit(2,40,10);await pg.evaluate(()=>lwSendVisits());ok('a place the map does not know is not sent',sent.length===1);
   await pg.evaluate(()=>{stops.forEach(s=>{s.visited=false;s.actualArrivalAt='';s.actualDepartureAt=''});localStorage.removeItem('lw-visits');render()});
   // Plan B
