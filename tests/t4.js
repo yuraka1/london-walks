@@ -12,20 +12,20 @@ const S=[{name:'A',address:'a',lat:51.5138,lon:-0.0984}];
    if(t==='route_stops')return{body:await D.q('select * from route_stops where route_id=$1 order by position',[id])};
    if(t==='family_members')return{body:(await D.q('select * from family_members')).map(x=>({...x,role}))};return{body:[]}
   }catch(e){return{status:400,body:{code:'P0001',message:e.message}}}};
- const ui=pg=>pg.evaluate(()=>({titles:[...document.querySelectorAll('.route-card-title')].map(x=>x.textContent).join(),dels:document.querySelectorAll('.route-card-delete').length,fb:document.getElementById('cloudActionFeedback').textContent,open:localStorage.getItem('lw-cloud-route-id'),stops:JSON.parse(localStorage.getItem('lw-stops')).length,mode:document.getElementById('cloudEditMode').textContent}));
- const click=async(pg,t)=>{await pg.click(`.route-card-delete[aria-label="Delete route ${t}"]`);await pg.waitForTimeout(600)};
+ const ui=pg=>pg.evaluate(()=>({titles:[...document.querySelectorAll('.route-card-title')].map(x=>x.textContent).sort().join(),dels:+(deleteOpenButton.style.display!=='none'),fb:document.getElementById('cloudActionFeedback').textContent,open:localStorage.getItem('lw-cloud-route-id'),stops:JSON.parse(localStorage.getItem('lw-stops')).length,mode:document.getElementById('cloudEditMode').textContent}));
+ const click=async(pg,t)=>{await pg.evaluate(t=>lwDeleteCloudRoute(t.id,t.t,null),{id:ids[t],t});await pg.waitForTimeout(600)};
  await run(F,async(pg,{errs})=>{
   await pg.evaluate(id=>localStorage.setItem('lw-cloud-route-id',id),ids.Two);await pg.reload();await pg.waitForTimeout(2200);await pg.evaluate(()=>lwShowScreen('library'));await pg.waitForTimeout(500);
-  await pg.screenshot({path:__dirname+'/out/library.png'});let s=await ui(pg);ok('delete button on every card',s.dels===3,s);
+  await pg.screenshot({path:__dirname+'/out/library.png'});let s=await ui(pg);ok('the open walk has a delete button on its page, the list has none',s.dels===1&&!await pg.evaluate(()=>/Delete/.test(familyRouteCards.innerText)),s);
   global.deny=true;await click(pg,'One');s=await ui(pg);ok('cancel keeps the route',s.titles==='One,Three,Two',s);global.deny=false;
   await click(pg,'One');s=await ui(pg);ok('other route deleted, open one stays',s.titles==='Three,Two'&&s.open===ids.Two&&s.fb.startsWith('Deleted: One'),s);
   await pg.evaluate(()=>{lwWalkSession='x'});await click(pg,'Two');s=await ui(pg);ok('blocked during an active walk',s.titles==='Three,Two',s);await pg.evaluate(()=>{lwWalkSession=null});
-  await click(pg,'Two');s=await ui(pg);ok('open route deleted, stops kept locally',s.titles==='Three'&&s.open===null&&s.stops===1&&s.mode.includes('Only on this device')&&s.fb.includes('still on this device'),s);
+  await click(pg,'Two');s=await ui(pg);ok('open walk deleted: it is closed, the list is shown',s.titles==='Three'&&s.open===null&&s.stops===0&&s.fb.startsWith('Deleted: Two')&&await pg.evaluate(()=>document.querySelector('.lw-screen.active').id==='screen-library'),s);await pg.evaluate(S=>{stops=S;save()},S);
   await pg.evaluate(()=>{document.getElementById('cloudRouteTitle').value='Again';return lwSaveCloud()});s=await ui(pg);ok('saving afterwards creates a new route',s.titles==='Again,Three',s);
-  const open=s.open;await D.q('update routes set deleted_at=now() where id=$1',[open]);await pg.evaluate(()=>lwRefreshCloud());s=await ui(pg);ok('route deleted by another member is detached',s.open===null&&s.titles==='Three',s);
-  await click(pg,'Three');s=await ui(pg);ok('last route deleted, empty library',s.titles===''&&s.fb.startsWith('Deleted: Three'),s);ok('no page errors',!errs.length,errs);
+  const open=s.open;await D.q('update routes set deleted_at=now() where id=$1',[open]);await pg.evaluate(()=>lwRefreshCloud());s=await ui(pg);ok('route deleted by another member is detached',s.open===null&&s.titles==='Again,Three',s);
+  await click(pg,'Three');s=await ui(pg);ok('last saved route deleted, only the one on this phone is left',s.titles==='Again'&&s.fb.startsWith('Deleted: Three'),s);ok('no page errors',!errs.length,errs);
  },{stops:S});
  await D.db.exec('reset role');const left=(await D.q('select (select count(*)::int from routes) r,(select count(*)::int from route_stops) s'))[0];ok('rows stay in the database',left.r===4&&left.s===4,left);await D.db.exec('set role authenticated');
  await D.mk('Four');role='member';owner='99999999-9999-4999-8999-999999999999';
- await run(F,async pg=>{const s=await ui(pg);ok('plain member cannot delete someone else\'s route in the app',s.titles==='Four'&&s.dels===0,s)},{stops:S});
+ await run(F,async pg=>{const s=await ui(pg);ok('plain member cannot delete someone else\'s route in the app',s.titles==='Four,New walk'&&s.dels===0,s)},{stops:S});
 })().catch(e=>{console.error(e);process.exit(1)})

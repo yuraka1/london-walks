@@ -59,7 +59,7 @@ const S=[P('Old Town Square',50.0875,14.4213,'10:00',45),P('Charles Bridge',50.0
  await load('11:04',{0:begun,4:{openingHours:'10:00-15:00'}});s=await st();ok('a place that will be closed is said now',/Kampa Island Closed by then: it closes at 15:00/.test(s.text),s.text);
  // a car park and the end
  await load('09:30',{0:{name:'Harbour car park',visitMinutes:''}});s=await st();ok('a car park: parked and on',s.text.includes('Parked, next')&&!s.text.includes('We are here'),s.text);
- await load('21:00',Object.fromEntries([0,1,2,3,4,5].map(i=>[i,{visited:true,markedAt:D+'T20:0'+i+':00.000Z'}])));s=await st();ok('the end: no map, no plans to change',!s.map&&s.text.includes('All stops visited. Great walk!')&&await pg.evaluate(()=>[...menuWalk.children].map(b=>b.firstChild.nodeValue).join()==='Whole day,End the walk'),s);
+ await load('21:00',Object.fromEntries([0,1,2,3,4,5].map(i=>[i,{visited:true,markedAt:D+'T20:0'+i+':00.000Z'}])));s=await st();ok('the end: no map, no plans to change',!s.map&&s.text.includes('All stops visited. Great walk!')&&await pg.evaluate(()=>[...menuWalk.children].map(b=>b.firstChild.nodeValue).join()==='Whole day,Add an idea,End the walk'),s);
  // a member who cannot change the route
  await load('11:04',{0:begun});await pg.evaluate(()=>{document.body.classList.add('member');showProgress()});s=await st();ok('a member: no plan changes, but a skip',!await pg.evaluate(()=>!!document.getElementById('plansChanged'))&&s.text.includes('Skip this stop'),s.text);await pg.evaluate(()=>document.body.classList.remove('member'));
  // long names, a small phone
