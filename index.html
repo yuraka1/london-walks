@@ -2,13 +2,15 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d2c47"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Any Walks</title><meta name="apple-mobile-web-app-title" content="Any Walks"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="lib/leaflet.css">
 <style>
 :root{--bg:#f5f5f2;--ink:#18201d;--muted:#737b76;--line:#e2e5df;--accent:#1d5c4b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}/* The phone lays a haze of the page's own colour over the clock, so that colour is the blue of the top; the light paper is painted over it. */
+html{background:linear-gradient(var(--bg),var(--bg)) #1d2c47}
+body{margin:0;color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;min-height:calc(158px + env(safe-area-inset-top));padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:#111827;color:white}
 header .skyline{position:absolute;inset:0;width:100%;height:100%}header h1{text-shadow:0 1px 6px #111827}
 /* With the map and the tools open during a walk every line of the screen counts. */
@@ -19,8 +21,8 @@ header .skyline{position:absolute;inset:0;width:100%;height:100%}header h1{text-
 .head-name{position:relative;min-width:0}#headTitle{display:none}
 /* The name is written as on the icon, and the brackets are a slot: the place of the walk stands in it. The rest never changes. */
 .logo b,.logo i,.logo em{font-style:normal;font-weight:800}.logo em{color:#ff8a1f}
-body:not(.simple) #appShell>header{position:sticky;top:0;z-index:1300;min-height:0;align-items:center;background:linear-gradient(#111827,#1d2c47);padding:calc(8px + env(safe-area-inset-top)) max(18px,calc(50% - 432px)) 8px}body:not(.simple) #appShell>header .skyline,body:not(.simple) .app-name{display:none}html:has(body:not(.simple)){scroll-padding-top:calc(72px + env(safe-area-inset-top))}
-body:not(.simple) #appShell>header::before{content:'';position:fixed;z-index:-1;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#111827}
+body:not(.simple) #appShell>header{position:sticky;top:0;z-index:1300;min-height:0;align-items:center;background:#1d2c47;padding:calc(8px + env(safe-area-inset-top)) max(18px,calc(50% - 432px)) 8px}body:not(.simple) #appShell>header .skyline,body:not(.simple) .app-name{display:none}html:has(body:not(.simple)){scroll-padding-top:calc(72px + env(safe-area-inset-top))}
+body:not(.simple) #appShell>header::before{content:'';position:fixed;z-index:-1;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#1d2c47}
 body:not(.simple) .head-name{flex:1}body:not(.simple) #headTitle{display:flex;margin:0;font-size:27px;line-height:1.25;letter-spacing:-.6px;text-shadow:none;white-space:nowrap}#headTitle b{min-width:0;overflow:hidden;text-overflow:ellipsis}#headTitle em,#headTitle i{flex:none}body:not(.simple) #headTitle.long{font-size:20px}
 body:not(.simple) #menuToggle{background:none!important;border-color:transparent!important;min-width:46px;min-height:46px;margin-right:-10px;font-size:25px!important}
 #accountMenu{max-height:calc(100vh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}@media(max-height:480px){body:not(.simple) #appShell>header{position:relative}}
@@ -58,7 +60,7 @@ a{color:var(--accent)}.leaflet-popup-content{font-size:14px}.leaflet-gl-layer{po
 .lw-screen{display:none;max-width:900px;margin:0 auto}
 .lw-screen.active{display:block}
 .lw-screen .section:first-child{margin-top:8px}
-.lw-bottom-nav{position:fixed;z-index:1500;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.lw-bottom-nav{position:fixed;z-index:1500;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .lw-tab{background:transparent;color:#68736c;border-radius:12px;padding:8px 3px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600}
 .lw-tab .lw-tab-icon{font-size:19px;line-height:1.1}
 .lw-tab.active{background:#e8f0ec;color:var(--accent)}
@@ -179,7 +181,7 @@ a.button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 /* The walk itself: a map, a street sign with the next place, two buttons. Nothing else is on the way. */
-.on-walk:not(.simple):has(#screen-route.active){--ground:#edf1f0;--sign:#12262b;--go:#14684e;--here:#ffc72e;--soft:#cbd5d3;--quiet:#4f6165;background:var(--ground)}
+.on-walk:not(.simple):has(#screen-route.active){--ground:#edf1f0;--sign:#12262b;--go:#14684e;--here:#ffc72e;--soft:#cbd5d3;--quiet:#4f6165}html:has(:is(.on-walk,.getting-ready):not(.simple) #screen-route.active){background:linear-gradient(#edf1f0,#edf1f0) #12262b}
 .on-walk:not(.simple):has(#screen-route.active) #appShell>header{display:none}
 .on-walk:not(.simple):has(#screen-route.active)::before{content:'';position:fixed;z-index:1400;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--sign,#12262b)}
 .on-walk:not(.simple):has(#screen-route.active) #appShell>main{padding:0;max-width:none}.on-walk:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 70px)}.on-walk.has-notice:not(.simple):has(#screen-route.active) .lw-screens{padding-bottom:calc(var(--tabs) + 146px)}
@@ -213,7 +215,7 @@ body{box-sizing:border-box;min-height:var(--screen,0px)}
 .on-walk #visitProgress .map-panel button{background:none;border:0;border-radius:0;color:inherit;font:inherit;text-align:left;padding:0;min-height:0}.on-walk #visitProgress .map-panel .map-back{display:grid;gap:2px}.on-walk #visitProgress .map-panel .map-guide{justify-self:start;color:#ffc72e;font-weight:700;min-height:44px;padding:0 20px 0 0;margin-bottom:-8px}
 @keyframes panel-up{from{transform:translateY(60%)}}@media(prefers-reduced-motion:reduce){.on-walk #visitProgress .map-panel{animation:none}.map-back-in #visitProgress{transition:none}}
 /* Before the walk: when to leave, what is checked, what to take. */
-#readyCard{display:none}.getting-ready:not(.simple):has(#screen-route.active){background:#edf1f0}
+#readyCard{display:none}
 .getting-ready:not(.simple):has(#screen-route.active) #appShell>header,.getting-ready:not(.simple):has(#screen-route.active) #screen-route>*,.getting-ready:not(.simple):has(#screen-route.active) #pushCard,.getting-ready:not(.simple):has(#screen-route.active) #notice{display:none!important}
 .getting-ready:not(.simple):has(#screen-route.active) #screen-route>#readyCard{display:block!important}.getting-ready:not(.simple):has(#screen-route.active) #appShell>main{padding:0;max-width:none}.getting-ready:not(.simple):has(#screen-route.active) .lw-screens{min-height:0;padding-bottom:calc(var(--tabs) + 90px)}.getting-ready:not(.simple):has(#screen-route.active) #meetBar{margin:calc(12px + env(safe-area-inset-top)) 14px 14px}
 .getting-ready:not(.simple):has(#screen-route.active)::before{content:'';position:fixed;z-index:1400;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#12262b}
@@ -2565,7 +2567,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=95;
+const APP_VERSION=96;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}
