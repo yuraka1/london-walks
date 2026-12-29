@@ -1,0 +1,30 @@
+// A better order is offered and never taken by itself, and a place says when it is at its best.
+const {join}=require('path'),run=require('./run.js');const F=process.argv[2]||join(__dirname,'..','index.html');
+const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+global.valhalla=(url,b)=>{const L=b.locations||[];if(url.includes('matrix')||url.includes('sources_to')){const g=(a,b)=>Math.hypot((a.lat-b.lat)*111.2,(a.lon-b.lon)*71)*1.2;return{sources_to_targets:b.sources.map(a=>b.targets.map(c=>({distance:g(a,c),time:g(a,c)/4.8*3600})))}}if(!url.includes('/route'))return{};const d=(a,b)=>Math.hypot((a.lat-b.lat)*111.2,(a.lon-b.lon)*71)*1.2;const legs=L.slice(1).map((p,i)=>({summary:{length:d(L[i],p),time:d(L[i],p)/4.8*3600},shape:'_p~iF~ps|U_ulLnnqC'}));return{trip:{legs,summary:{length:legs.reduce((n,l)=>n+l.summary.length,0),time:legs.reduce((n,l)=>n+l.summary.time,0)}}}};
+const P=(name,lat,lon,more={})=>({name,address:name,lat,lon,visitMinutes:30,arrivalTime:'',openingHours:'',notes:'',fixed:false,...more});
+const S=[P('Klementinum',50.0866,14.4165),P('Estates Theatre',50.086,14.4237),P('Old Town Hall',50.087,14.4208),P('Old Town Square',50.0875,14.4213),P('Charles Bridge',50.0865,14.4114),P('Kampa',50.0855,14.4078),P('Lennon Wall',50.086,14.4072)];
+(async()=>{await run(F,async(pg,{errs,cx})=>{const W=(ms=350)=>pg.waitForTimeout(ms),origin='https://yuraka1.github.io';
+ await cx.grantPermissions(['clipboard-read','clipboard-write'],{origin});await pg.clock.setFixedTime(new Date('2026-12-28T11:00:00'));
+ const hint=()=>pg.evaluate(()=>orderHint.innerText.replace(/\s+/g,' ')),names=()=>pg.evaluate(()=>stops.map(s=>s.name)),put=async(list,meta={})=>{await pg.evaluate(([list,meta])=>{localStorage.removeItem('lw-order-kept');localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',city:'Prague',date:'2026-12-28',startTime:'15:00',...meta}));stops=list;save()},[list,meta]);await W(2600)};
+ await put(S);let h=await hint(),was=await names();ok('a detour is noticed: how much it costs and which place it is',/saves about \d+ min/.test(h)&&h.includes('“Klementinum” would come after “Old Town'),h);
+ ok('nothing has moved by itself',was[0]==='Klementinum');
+ await pg.click('#orderHint >> text=Show the order');await W(900);h=await hint();ok('the whole order is shown first',h.includes('Use this order')&&/min less on the way/.test(h),h);await pg.click('#orderHint >> text=Use this order');await W(600);
+ const now=await names();ok('one tap uses it and no stop is lost',now[0]!=='Klementinum'&&[...now].sort().join()===[...was].sort().join(),now);await W(2500);ok('then there is nothing to offer',await hint()==='',await hint());
+ await pg.evaluate(()=>undoLate());await W(300);ok('and one tap takes it back',(await names()).join()===was.join());await W(2300);
+ await pg.click('#orderHint >> text=Keep my order');await pg.evaluate(()=>{hintKey='';render()});await W(2600);ok('“Keep my order” is remembered',await hint()===''&&(await names()).join()===was.join(),await hint());
+ await pg.evaluate(()=>{stops.push({name:'Petrin',address:'p',lat:50.0836,lon:14.395,visitMinutes:30,notes:''});save()});await W(2600);ok('a new place: asked again',(await hint()).includes('Show the order'),await hint());
+ // a museum that closes early is not sent to the evening
+ await put(S.map(s=>s.name==='Klementinum'?{...s,openingHours:'Mon-Sun 10:00-15:40'}:s));ok('opening hours count: a place that closes stays first',await hint()==='',await hint());
+ // the best time
+ const best=(name,b,meta={date:'2026-12-28'})=>pg.evaluate(([name,b,meta])=>{const s=stops.find(x=>x.name===name);localStorage.removeItem('lw-best');rememberBest(s,b);return bestTime(s,meta.date)},[name,b,meta]);
+ let t=await best('Charles Bridge',{from:'15:45',to:'16:30',sun:'sunset',why:'Lights on the river'});ok('sunset in Prague is worked out',t.words==='Best at sunset, about 16:05',t);t=await best('Charles Bridge',{from:'20:40',to:'21:30',sun:'sunset'},{date:'2026-06-21'});ok('in summer too, by the clock there',t.words==='Best at sunset, about 21:15',t);
+ t=await best('Charles Bridge',{from:'17:00',to:'22:00',sun:'dark'});ok('after dark',t.words==='Best after dark, from 16:40',t);t=await best('Charles Bridge',{from:'08:00',to:'09:30',sun:'',why:'Few people'});ok('plain hours',t.words==='Best from 08:00 to 09:30',t);
+ ok('nonsense is not kept',await best('Charles Bridge',{from:'soon',to:''})===null&&await best('Charles Bridge',null)===null);
+ await best('Charles Bridge',{from:'15:45',to:'16:30',sun:'sunset',why:'Lights on the river'});await pg.evaluate(()=>render());ok('the place says when and why, the others say nothing',await pg.evaluate(()=>[...document.querySelectorAll('.stop-best')].map(x=>x.textContent).join('|'))==='Best at sunset, about 16:05: Lights on the river');
+ // ChatGPT is asked, and its answer is used
+ const plan={title:'Prague',short:'Prague',city:'Prague',date:'2026-12-28',startTime:'15:00',stops:[['Old Town Hall',50.087,14.4208,'15:00'],['Charles Bridge',50.0865,14.4114,'16:00']].map(([name,lat,lon,arrivalTime])=>({name,address:name+', Prague',lat,lon,arrivalTime,visitMinutes:30,...(name==='Charles Bridge'?{best:{from:'15:45',to:'16:30',sun:'sunset',why:'Lights on the river'}}:{})}))};
+ await pg.evaluate(()=>{localStorage.removeItem('lw-best');askButton.addEventListener('click',e=>e.preventDefault());stops=[];save()});await pg.fill('#askPlace','Prague');await pg.click('#askButton');await W();const q=await pg.evaluate(()=>navigator.clipboard.readText());ok('the question asks for it',q.includes('"best":{"from"')&&q.includes('only for a place where the time of day really matters'));
+ await pg.evaluate(t=>navigator.clipboard.writeText(t),JSON.stringify(plan));await pg.click('#pasteButton');await W(1500);ok('and the answer is shown',await pg.evaluate(()=>[...document.querySelectorAll('.stop-best')].map(x=>x.closest('.stop').querySelector('.name').textContent+': '+x.textContent).join('|'))==='Charles Bridge: Best at sunset, about 16:05: Lights on the river',await names());
+ ok('no errors',!errs.length,errs);
+},{stops:S})})();

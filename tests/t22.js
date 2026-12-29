@@ -8,7 +8,7 @@ const T={js:'text/javascript',html:'text/html',css:'text/css',png:'image/png',we
 https.createServer({key:fs.readFileSync(__dirname+'/out/k.pem'),cert:fs.readFileSync(__dirname+'/out/c.pem')},async(q,s)=>{const h=q.headers.host.split(':')[0],p=q.url.split('?')[0];hits.push(h+p);
  if(mode==='down')return q.socket.destroy();
  const send=(c,t,d)=>{s.writeHead(c,{'content-type':t,'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','cache-control':'no-store'});s.end(d)};
- const file=f=>fs.existsSync(f)?send(200,T[f.split('.').pop()]||'text/plain',/(index\.html|sw\.js)$/.test(f)?String(fs.readFileSync(f)).replace('APP_VERSION=93','APP_VERSION='+ver).replace('london-walks-v93','london-walks-v'+ver):fs.readFileSync(f)):send(404,'text/plain','');
+ const file=f=>fs.existsSync(f)?send(200,T[f.split('.').pop()]||'text/plain',/(index\.html|sw\.js)$/.test(f)?String(fs.readFileSync(f)).replace('APP_VERSION=94','APP_VERSION='+ver).replace('london-walks-v94','london-walks-v'+ver):fs.readFileSync(f)):send(404,'text/plain','');
  if(h==='yuraka1.github.io'){if(mode==='slow'&&!p.endsWith('.js'))await new Promise(r=>setTimeout(r,15000));const f=p.replace('/london-walks/','');return file(R+(f||'index.html'))}
  if(h==='unpkg.com')return file(nm+'leaflet/dist/'+p.split('/dist/')[1]);if(h==='cdn.jsdelivr.net')return file(nm+'@supabase/supabase-js/dist/umd/supabase.js');
  if(h.endsWith('supabase.co')){if(q.method==='OPTIONS')return send(200,'text/plain','');if(sbMode==='rejected'&&p.includes('/token'))return send(400,'application/json',JSON.stringify({code:'refresh_token_not_found',error_code:'refresh_token_not_found',msg:'Invalid Refresh Token'}));
