@@ -38,7 +38,7 @@ const S=[['A',-.1],['B',-.105],['C',-.11],['D',-.12],['E',-.125],['F',-.13]].map
   const n=async r=>(await D.q('select count(*)::int c from route_stops where route_id=$1',[r]))[0].c;ok('original keeps its stops',await n(id)===6&&await n(u.id)===6);
   global.netDown=true;await pg.click('#copyRouteButton');await W(900);global.netDown=false;let v=await ui();ok('failed copy: the route stays open',v.id===u.id&&v.fb.includes('Could not save'),v);
   // switching with unsaved changes
-  await pg.evaluate(()=>move(0,1));global.dlg=[];await card('Other');u=await ui();ok('asks before losing changes',dlg.length===1&&dlg[0].includes('lose them')&&u.stops==='Z',{dlg,u});
+  await pg.evaluate(()=>move(0,1));global.dlg=[];await card('Other');u=await ui();ok('asks before losing changes',dlg.length===1&&dlg[0].includes('has changes that are not saved')&&u.stops==='Z',{dlg,u});
   // new
   global.dlg=[];await pg.evaluate(()=>lwNewRoute());await W();u=await ui();ok('new route is empty, nothing asked, list untouched',u.stops===''&&u.active==='screen-route'&&!dlg.length&&u.id===null&&await n(id2)===1,u);await lib();u=await ui();ok('empty route explained',u.state.includes('This walk is empty')&&!u.save,u);
   ok('no database errors',!errsDb.length,errsDb);ok('no page errors',!errs.length,errs);

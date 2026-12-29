@@ -23,6 +23,9 @@ module.exports=async(file,fn,{signedIn='hash',stops=[],query=''}={})=>{
   if(url.includes('valhalla')&&global.valhalla){return r.fulfill({headers:h,contentType:'application/json',body:JSON.stringify(global.valhalla(url,JSON.parse(q.postData()||'{}')))})}
   return r.abort()});
  const pg=await cx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
+ // The question before another walk opens is answered like a dialog: accept leaves without saving, dismiss stays.
+ if(!global.askByHand){await pg.exposeFunction('__askSave',text=>new Promise(done=>pg.emit('dialog',{message:()=>text,accept:()=>done('askSaveNo'),dismiss:()=>done('askSaveCancel')})));
+  await pg.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const box=document.getElementById('askSave');if(box)new MutationObserver(()=>{if(box.open)void __askSave(askSaveTitle.textContent+' '+askSaveText.textContent).then(id=>document.getElementById(id).click())}).observe(box,{attributes:true,attributeFilter:['open']})}))}
  const hash=signedIn?`#access_token=${jwt}&expires_at=${exp}&expires_in=3600&refresh_token=t&token_type=bearer`:'';
  await pg.goto(B+query+hash);await pg.waitForTimeout(2500);
  const out=await fn(pg,{errs,reqs,cx});await br.close();return out};
