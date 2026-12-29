@@ -1142,7 +1142,10 @@ const BEST_RULE='best is only for a place where the time of day really matters: 
 const PLAN_RULES=`How to plan: check opening hours for that date and leave out closed places. If you could not check hours or tickets, say so in notes; never invent details. Use real distances and walking times, put stops in the shortest sensible order, and keep the start and finish I gave. Keep all stops of one day in one area within walking distance; put a place that needs a ride on a day of its own or on the day when we are near it anyway. Name each place once in the whole plan: going back to the hotel or home is not a stop. Never move bookings, trains or meetings with a fixed time: plan the other stops around them and leave time to get there. If a forecast is available, put outdoor stops in the driest hours. Plan food for every day: a lunch stop when the walk overlaps 12:00–14:30, dinner when it overlaps 18:00–20:30, and a café or snack stop when it lasts over 4 hours without a meal, next to stops already on the route. When a walk between two stops takes over 20 minutes, say in notes which bus or train to take.
 Fields: visitMinutes is the time you recommend for a normal visit to that very place, with queues. fixedTime is true only when I must be there at arrivalTime. indoors is false for places mostly in the open air. meal is true for stops to eat. kind is what the place is: museum, castle, church, show, food, shop, park, outside, fun or sight. base is "hotel" for the place where we sleep, "car" for a car park where we leave the car, "station" for the station where we arrive by train, otherwise empty: put our hotel first on the day we arrive and only once; when we come by car or by train, put a real car park or the station first on that day. We go back to them at the end of the day by ourselves, so never repeat them. Add none of them when I did not say so. Every stop has lat and lon. At most 12 stops a day.`;
 // The whole answer is one block of JSON: ChatGPT shows a Copy button on it, and nothing else has to be read.
-function tripPrompt(brief,days=0){return `Plan a walking route for me: ${brief}
+const FAR_RULE='If nothing there has what we like, take the nearest place that really has it, not a more famous one further away, start the walk at that place, and say in the notes of the first stop how far it is and how to get there.';
+const NEAR_RULE='Distance matters most: of all the places that have what we like, choose the ones nearest to that point. If what we like names another city or area, plan the walk there instead. ';
+function tripPrompt(brief,days=0,near=false){return `Plan a walking route for me: ${brief}
+${near?NEAR_RULE:''}${FAR_RULE}
 ${days?`Plan exactly ${days} ${days===1?'day':'days'}. `:''}Today is ${dayKey()}. If something is missing, choose sensibly and do not ask me questions.
 
 Reply with ONE JSON code block and nothing else: no introduction, no explanation, no pictures, no maps, no tables, no links, no citations. Put anything I should know in the notes of the stop.
@@ -1215,12 +1218,19 @@ function walkAsk(){
 }
 function askEnd(a){const at=Number(a.start.slice(0,2))*60+Number(a.start.slice(3)),end=a.long==='day'||a.long==='days'?Math.max(18*60,Math.min(22*60,at+4*60)):at+Number(a.long)*60;return String(Math.floor(end/60)%24).padStart(2,'0')+':'+String(end%60).padStart(2,'0')}
 const askTimes=a=>a.long==='days'?dayWords(a.date,true)+' to '+dayWords(addDays(a.date,a.days-1),true)+', '+a.start+' to about '+askEnd(a)+' each day.':dayWords(a.date,true)+', '+a.start+' to about '+askEnd(a)+'.';
-// Without a place the text says it all, as before.
+// What we like never goes out without a place: “seals” alone brought a walk at the other end of the country.
+const nearOld=near=>!!near&&!(Date.now()-near.at<30*MIN);
 function askBrief(){
- const text=document.getElementById('tripRequest').value.trim(),a=walkAsk(),where=a.near?`Start near ${a.near.lat}, ${a.near.lon}, that is where I am`:a.where.trim();if(ideaPick().length||!where)return {brief:text,days:0};
+ const text=document.getElementById('tripRequest').value.trim(),a=walkAsk(),where=a.near?`Start near ${a.near.lat}, ${a.near.lon}, that is where I am`:a.where.trim();if(ideaPick().length)return {brief:text,days:0};if(!where||nearOld(a.near))return {brief:'',days:0};
  const day=new Date(a.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),end=askEnd(a);
  const time=a.long==='days'?`${a.days} days from ${day} (${a.date}), each day from ${a.start} to about ${end}`:`On ${day} (${a.date}), start at ${a.start}, finish at about ${end}${a.long==='day'?'':', '+a.long+' hours in all with walking and visits, not longer'}`;
- return {brief:where.replace(/[.\s]+$/,'')+'. '+time+'.'+(text?' We like: '+text:''),days:a.long==='days'?a.days:1};
+ return {brief:where.replace(/[.\s]+$/,'')+'. '+time+'.'+(text?' We like: '+text:''),days:a.long==='days'?a.days:1,near:!!a.near};
+}
+let askFinding=false,askFound='',askInstead=false;
+function findAsk(found,instead=false){
+ askFound=found;askInstead=instead;if(askFinding)return;const none=()=>{askFinding=false;if(!String(readAsk().where||'').trim())setAsk({near:null});plannerMessage('The phone did not give its place. Write the city in “Where?”.')};
+ if(!navigator.geolocation)return none();askFinding=true;plannerMessage('Looking for you…');
+ navigator.geolocation.getCurrentPosition(p=>{askFinding=false;if(!askInstead&&String(readAsk().where||'').trim())return plannerMessage('');setAsk({where:'',near:{lat:p.coords.latitude.toFixed(3),lon:p.coords.longitude.toFixed(3),at:Date.now()}});plannerMessage(askFound)},none,{timeout:12000,maximumAge:120000});
 }
 function setAsk(change){localStorage.setItem('lw-new-walk',JSON.stringify({...readAsk(),...change}));showAsk()}
 function showAsk(){
@@ -1235,7 +1245,10 @@ function showAsk(){
  const at=id=>document.getElementById(id);
  at('askPlace').oninput=e=>setAsk({where:e.target.value,near:null});at('askPlace').onfocus=e=>{if(readAsk().near)e.target.select()};
  at('askDate').onchange=e=>{if(e.target.value>=dayKey())setAsk({when:'date',date:e.target.value})};at('askStart').onchange=e=>setAsk({start:e.target.value});at('tripDays').onchange=e=>setAsk({days:Number(e.target.value)});
- at('askNear').onclick=()=>{if(!navigator.geolocation)return plannerMessage('This phone does not give its place. Write the city.');plannerMessage('Looking for you…');navigator.geolocation.getCurrentPosition(p=>{at('askPlace').blur();setAsk({where:'',near:{lat:p.coords.latitude.toFixed(3),lon:p.coords.longitude.toFixed(3)}});plannerMessage('')},()=>plannerMessage('The phone did not give its place. Write the city.'),{timeout:12000,maximumAge:120000})};
+ at('askNear').onclick=()=>{at('askPlace').blur();findAsk('',true)};
+ // Something is written and no place: it is looked for near us, and “Near me” shows it. An old “Near me” is looked up again.
+ at('tripRequest').addEventListener('change',()=>{const a=readAsk();if(at('tripRequest').value.trim()&&!ideaPick().length&&!String(a.where||'').trim()&&(!a.near||nearOld(a.near)))findAsk('We will look near you. For another place write it in “Where?”.')});
+ at('tripRequest').addEventListener('focus',()=>{if(!ideaPick().length&&nearOld(readAsk().near))findAsk('')});
 }
 // The name at the top: the short one that came with the plan, then the city, then what the walk is called, when that is short.
 const shortNames=()=>{try{return JSON.parse(localStorage.getItem('lw-short-names')||'{}')||{}}catch(e){return {}}};
@@ -1263,9 +1276,9 @@ function placeAsk(){
 }
 function startMyself(record){startOwn=true;render();if(record){const box=document.getElementById('walkRecorder');box.open=true;box.scrollIntoView({block:'center'})}else toggleAdd()}
 function askChatGPT(event){
- const field=document.getElementById('tripRequest'),{brief,days}=askBrief();
- if(!brief){event?.preventDefault();plannerMessage(ideaPick().length?'First write from where, when and for how long.':'First write where.');(ideaPick().length?field:document.getElementById('askPlace')).focus();return}
- const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief,days);localStorage.setItem('lw-trip-request',field.value.trim());localStorage.setItem('lw-plan-asked',Date.now());setTimeout(showAskSteps,300);
+ const field=document.getElementById('tripRequest'),{brief,days,near}=askBrief();
+ if(!brief){event?.preventDefault();const a=readAsk();if(!ideaPick().length&&!String(a.where||'').trim()&&(field.value.trim()||a.near))return findAsk('Found you. Now tap “1. Copy and open ChatGPT” again.');plannerMessage(ideaPick().length?'First write from where, when and for how long.':'First write where.');(ideaPick().length?field:document.getElementById('askPlace')).focus();return}
+ const text=ideaPick().length?ideasPrompt(brief,ideaPick()):tripPrompt(brief,days,near);localStorage.setItem('lw-trip-request',field.value.trim());localStorage.setItem('lw-plan-asked',Date.now());setTimeout(showAskSteps,300);
  if(copyNow(text)){plannerMessage('The question is copied. Paste it in ChatGPT and send it.');return}
  if(!navigator.clipboard?.writeText){event?.preventDefault();plannerMessage('This browser does not let the app copy.');return}
  navigator.clipboard.writeText(text).then(()=>plannerMessage('The question is copied. Paste it in ChatGPT and send it.')).catch(()=>plannerMessage('Could not copy the question. Tap the button again.'));
@@ -1637,6 +1650,8 @@ function guideForm(s,make){
  const asked=!!localStorage.getItem('lw-guide-ask');(asked?ask:paste).classList.add('secondary');
  if(guideOf(s)){const keep=make('button','link','Keep the guide I have');keep.type='button';keep.onclick=()=>{guideAgain=false;localStorage.removeItem('lw-guide-ask');showGuide();window.scrollTo(0,0)};form.append(keep)}return form;
 }
+// A walk asked for near us that begins far away says so at once.
+function askAway(list){const {near,where}=readAsk(),first=list.find(s=>!baseKind(s))||list[0];if(!near||where||!first||Date.now()-near.at>12*HOUR)return '';const m=metres({lat:Number(near.lat),lon:Number(near.lon)},first);return m<15000?'':' It is far: about '+kmText(m)+' from you in a straight line.'}
 async function importRoute(){
  try{
   const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');chatHelpOpen=null;showAskSteps();
@@ -1665,7 +1680,7 @@ async function importRoute(){
   save();document.getElementById('routeJson').value='';document.getElementById('pasteBox').hidden=true;document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');
   if(later.length)void comparePlaces();
   window.lwShowScreen?.('route');
-  routeActionMessage('New route: '+title+', '+next.length+(next.length===1?' stop':' stops')+'.'+(lost.length?' Not found on the map: '+lost.join(', ')+'. Add '+(lost.length===1?'it':'them')+' with “＋ Add”.':''));
+  routeActionMessage('New route: '+title+', '+next.length+(next.length===1?' stop':' stops')+'.'+askAway(next)+(lost.length?' Not found on the map: '+lost.join(', ')+'. Add '+(lost.length===1?'it':'them')+' with “＋ Add”.':''));
  }catch(e){pasteByHand(e.message)}
 }
 // What has to be put in order: the stops ahead, with where the day starts and ends.
@@ -2661,7 +2676,7 @@ async function route(origin=null){
 // ---- New versions ----
 // An app opened from the home screen has no reload button, so it looks for a new version itself.
 // Raise this number together with CACHE in sw.js; scripts/check_project.py compares them.
-const APP_VERSION=101;
+const APP_VERSION=102;
 let newVersion=0,updateLooked=0;
 async function noteNewVersion(){
  try{const found=Math.max(0,...(await caches.keys()).map(k=>Number(k.match(/^london-walks-v(\d+)$/)?.[1])||0));newVersion=found>APP_VERSION?found:0;updateNotice();}catch(e){}

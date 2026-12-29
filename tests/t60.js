@@ -1,0 +1,23 @@
+// What we like without a place is looked for near us: “seals” alone brought a walk very far away.
+const {join}=require('path'),run=require('./run.js');const F=process.argv[2]||join(__dirname,'..','index.html');
+const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+(async()=>{await run(F,async(pg,{errs,cx})=>{const W=(ms=400)=>pg.waitForTimeout(ms),site={origin:'https://yuraka1.github.io'},here=(latitude,longitude)=>pg.evaluate(coords=>{navigator.geolocation.getCurrentPosition=yes=>setTimeout(()=>yes({coords}),60)},{latitude,longitude}),clock=t=>pg.clock.setFixedTime(new Date('2026-12-29T'+t));
+ await cx.grantPermissions(['clipboard-read','clipboard-write','geolocation'],site);await here(50.2125,-5.4797);await clock('11:10:00');
+ const fresh=()=>pg.evaluate(()=>{window.lwLoadTrips=async()=>{};localStorage.removeItem('lw-new-walk');stops=[];tripRequest.value='';save();showAsk();plannerMessage('');return navigator.clipboard.writeText('nothing')}),st=()=>pg.evaluate(async()=>({where:askPlace.value,said:plannerStatus.textContent,near:readAsk().near,clip:await navigator.clipboard.readText()}));
+ await pg.evaluate(()=>askButton.addEventListener('click',e=>e.preventDefault()));await fresh();await W();
+ await pg.fill('#tripRequest','See seals or sea lions');await pg.evaluate(()=>tripRequest.blur());await W();let s=await st();ok('no place: Near me stands there by itself',s.where==='Near me'&&s.said.includes('We will look near you'),s);await pg.evaluate(()=>newWalk.scrollIntoView());await pg.screenshot({path:__dirname+'/out/near.png'});
+ await pg.click('#askButton');await W();s=await st();ok('the question says where we are, the day and the hours',s.clip.includes('Start near 50.212, -5.480')&&s.clip.includes('On Tuesday, 29 December 2026')&&s.clip.includes('We like: See seals'),s.clip.slice(0,300));ok('it asks for the nearest place and how far it is',s.clip.includes('choose the ones nearest to that point')&&s.clip.includes('names another city')&&s.clip.includes('say in the notes of the first stop how far'),s.clip.slice(0,900));
+ // the button straight after writing
+ await fresh();await pg.fill('#tripRequest','seals');await pg.click('#askButton');await W();s=await st();ok('straight to the button: nothing is copied without a place',s.clip==='nothing'&&s.where==='Near me'&&s.said.includes('tap “1. Copy'),s);await pg.click('#askButton');await W();s=await st();ok('the next tap copies',s.clip.includes('Start near 50.212'),s.clip.slice(0,120));
+ // an old Near me
+ await here(51.5074,-0.1278);await clock('13:00:00');await pg.click('#askButton');await W();s=await st();ok('two hours later we are looked for again',Number(s.near.lat)>51&&s.said.includes('Found you'),s);
+ // a city wins, and Near me on purpose wins over a city
+ await fresh();await pg.fill('#askPlace','Prague');await pg.fill('#tripRequest','seals');await pg.evaluate(()=>tripRequest.blur());await W();await pg.click('#askButton');await W();s=await st();ok('a written city stays',s.where==='Prague'&&s.clip.includes('for me: Prague.')&&!s.clip.includes('Start near')&&!s.clip.includes('nearest to that point')&&s.clip.includes('take the nearest place that really has it'),s.clip.slice(0,400));await pg.click('#askNear');await W();s=await st();ok('Near me instead of the city',s.where==='Near me',s);
+ // the answer is far away
+ const answer=(lat,lon)=>JSON.stringify({title:'Seals',short:'Seals',city:'',date:'2026-12-29',startTime:'14:00',stops:[{day:1,name:'Seal Bay',address:'Seal Bay',lat,lon,visitMinutes:60}]});
+ const take=async(lat,lon)=>{await pg.evaluate(t=>{stops=[];save();routeJson.value=t;return importRoute()},answer(lat,lon));await W(700);return pg.evaluate(()=>routeActionStatus.textContent)};
+ let t=await take(51.51,-0.12);ok('close: nothing more is said',t.includes('New route: Seals')&&!t.includes('far'),t);t=await take(52.75,1.65);ok('far: said at once',/It is far: about 1[78]\d km from you in a straight line/.test(t),t);
+ // no location
+ await cx.clearPermissions();await cx.grantPermissions(['clipboard-read','clipboard-write'],site);await fresh();await pg.evaluate(()=>{navigator.geolocation.getCurrentPosition=(a,b)=>b({code:1})});await pg.evaluate(()=>lwShowScreen('route'));await W();await pg.fill('#tripRequest','seals');await pg.evaluate(()=>tripRequest.blur());await W();await pg.click('#askButton');await W();s=await st();ok('the phone keeps its place to itself: the city is asked for, nothing is copied',s.clip==='nothing'&&s.where===''&&s.said.includes('Write the city'),s);
+ ok('no errors',!errs.length,errs);
+})})();
