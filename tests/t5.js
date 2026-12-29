@@ -17,7 +17,7 @@ const locs=s=>last.map(l=>(s||S).find(p=>Math.abs(p.lon-l.lon)<1e-9&&Math.abs(p.
 const W=(pg,ms=250)=>pg.waitForTimeout(ms);
 (async()=>{await run(F,async(pg,{errs})=>{await W(pg,600);let s=await st(pg);
  ok('open walk: one line A-B-C-D',s.lines===1&&locs()==='ABCD'&&s.pts===4,s);
- await pg.evaluate(()=>{routeOptions.open=true});await pg.evaluate(()=>openHow({step:'finish'}));await pg.click('.how-option:has-text("Back where you start")');await W(pg);if(await pg.evaluate(()=>!howCard.hidden&&howCard.textContent.includes('Keep my order')))await pg.click('text=Keep my order of stops');await W(pg);s=await st(pg);ok('loop: one line back to A',s.lines===1&&locs()==='ABCDA'&&s.dur.includes('returns to A')&&s.ends.split(',')[0]===s.ends.split(',')[1],s);
+ await pg.evaluate(()=>openHow({step:'finish'}));await pg.click('.how-option:has-text("Back where you start")');await W(pg);if(await pg.evaluate(()=>!howCard.hidden&&howCard.textContent.includes('Keep my order')))await pg.click('text=Keep my order of stops');await W(pg);s=await st(pg);ok('loop: one line back to A',s.lines===1&&locs()==='ABCDA'&&s.dur.includes('returns to A')&&s.ends.split(',')[0]===s.ends.split(',')[1],s);
  await pg.screenshot({path:__dirname+'/out/finish.png',clip:{x:0,y:480,width:390,height:364}});
  await pg.reload();await W(pg,2500);s=await st(pg);ok('setting survives reload',locs()==='ABCDA'&&await pg.evaluate(()=>{openHow({step:'finish'});const on=document.querySelector('.how-option[aria-pressed=true]').textContent;openHow(null);return on}).then(x=>x.startsWith('Back where you start')),s);
  await pg.evaluate(()=>toggleVisited(0));await W(pg);ok('visited start excluded, still the loop end',locs()==='BCDA'&&(await st(pg)).lines===1,locs());

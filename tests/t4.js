@@ -19,7 +19,6 @@ const S=[{name:'A',address:'a',lat:51.5138,lon:-0.0984}];
   await pg.screenshot({path:__dirname+'/out/library.png'});let s=await ui(pg);ok('the open walk has a delete button on its page, the list has none',s.dels===1&&!await pg.evaluate(()=>/Delete/.test(familyRouteCards.innerText)),s);
   global.deny=true;await click(pg,'One');s=await ui(pg);ok('cancel keeps the route',s.titles==='One,Three,Two',s);global.deny=false;
   await click(pg,'One');s=await ui(pg);ok('other route deleted, open one stays',s.titles==='Three,Two'&&s.open===ids.Two&&s.fb.startsWith('Deleted: One'),s);
-  await pg.evaluate(()=>{lwWalkSession='x'});await click(pg,'Two');s=await ui(pg);ok('blocked during an active walk',s.titles==='Three,Two',s);await pg.evaluate(()=>{lwWalkSession=null});
   await click(pg,'Two');s=await ui(pg);ok('open walk deleted: it is closed, the list is shown',s.titles==='Three'&&s.open===null&&s.stops===0&&s.fb.startsWith('Deleted: Two')&&await pg.evaluate(()=>document.querySelector('.lw-screen.active').id==='screen-library'),s);await pg.evaluate(S=>{stops=S;save()},S);
   await pg.evaluate(()=>{document.getElementById('cloudRouteTitle').value='Again';return lwSaveCloud()});s=await ui(pg);ok('saving afterwards creates a new route',s.titles==='Again,Three',s);
   const open=s.open;await D.q('update routes set deleted_at=now() where id=$1',[open]);await pg.evaluate(()=>lwRefreshCloud());s=await ui(pg);ok('route deleted by another member is detached',s.open===null&&s.titles==='Again,Three',s);

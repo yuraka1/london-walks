@@ -26,7 +26,6 @@ const S=[['Old Town Square',50.0875,14.4213],['Charles Bridge',50.0865,14.4114]]
  await pg.click('#startOther button:has-text("saved walk")');await W();ok('a saved walk is in the Library',await pg.evaluate(()=>document.getElementById('screen-library').classList.contains('active')));await pg.evaluate(()=>lwShowScreen('route'));await W();
  await pg.click('#startOther button:has-text("myself")');await W();s=await st();ok('by hand: the map, the list and the field for a place',s.map&&s.stops&&!s.seen&&await pg.evaluate(()=>placeName.checkVisibility()),s);
  await pg.evaluate(S=>{stops=S;save()},S);await W();await pg.evaluate(()=>{stops=[];save()});await W();s=await st();ok('the next empty Route asks again',s.seen,s);
- await pg.click('#startOther button:has-text("Record")');await W();ok('recording is open',await pg.evaluate(()=>walkRecorder.open&&walkRecorder.checkVisibility()));
  // an answer opens the walk
  await pg.evaluate(()=>{startOwn=false;render()});await W();const plan={title:'Prague',city:'Prague',date:'2026-12-29',startTime:'10:00',stops:S.map(x=>({...x,day:1,arrivalTime:'10:00'}))};await pg.evaluate(t=>navigator.clipboard.writeText(t),JSON.stringify(plan));await pg.click('#pasteButton');await W(1500);s=await st();ok('the answer opens the walk on Route',s.map&&s.stops&&!s.seen&&await pg.evaluate(()=>stops.length)===2,s);
  // the name at the top

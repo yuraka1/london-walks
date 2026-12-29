@@ -60,11 +60,6 @@ await click('Start the walk','#visitProgress');await click('We are here','#visit
   await pg.evaluate(id=>{cloudRouteSelect.value=id;return lwLoadCloud()},id).catch(()=>{});await W(3000);s=await st();ok('statuses load from the cloud',s.s==='A✓ B- C? D E',s);
   await pg.evaluate(()=>putBack(1));await pg.evaluate(()=>lwSaveCloud());ok('put back clears the cloud status',await db()==='A✓ B C? D E',await db());
   let bad='';try{await D.q("update route_stops set skip_status='x' where route_id=$1",[id])}catch{bad='refused'}ok('database refuses unknown statuses',bad==='refused');
-  // recorded walk
-  await D.q('update route_stops set visited=false,skip_status=null,actual_arrival_at=null,actual_departure_at=null where route_id=$1',[id]);await base();await at(-.0984);await pg.evaluate(()=>lwStartWalk());await W(1000);await pg.evaluate(()=>lwWalkArrive());await pg.evaluate(()=>lwWalkLeave());await at(-.13);await W(1200);
-  s=await pg.evaluate(()=>({m:lwWalkStatus.textContent,o:lwWalkStopSelect.selectedOptions[0].textContent}));ok('recorded walk notices D',s.o.includes('D'),s);await pg.evaluate(()=>lwWalkArrive());await W();s=await st();ok("I'm here at D asks about B and C",s.s==='A✓ B? C? D E'&&s.card.includes('B')&&s.card.includes('C'),s);
-  await pick('Skipped');await W();ok('answers reach the cloud during the walk',await db()==='A✓ B- C- D E',await db());
-  await pg.evaluate(()=>lwWalkLeave());await W();s=await st();ok('after D the next stop is E',s.next==='E',s);await pg.evaluate(()=>lwFinishWalk());await W();
   // day plan by identity
   await pg.evaluate(()=>{const a=stops.pop();stops.unshift(a);save()});await pg.evaluate(()=>lwPersistDayPlan([{dayNumber:1,stopIndexes:[0]}])).catch(()=>{});ok('day plan keeps the chosen stop when the order is unsaved',errsDb.length===0,errsDb);
   ok('no page errors',!errs.length,errs);

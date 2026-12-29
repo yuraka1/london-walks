@@ -9,11 +9,11 @@ const S=[P('Klementinum',50.0866,14.4165),P('Estates Theatre',50.086,14.4237),P(
  const hint=()=>pg.evaluate(()=>orderHint.innerText.replace(/\s+/g,' ')),names=()=>pg.evaluate(()=>stops.map(s=>s.name)),put=async(list,meta={})=>{await pg.evaluate(([list,meta])=>{localStorage.removeItem('lw-order-kept');localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',city:'Prague',date:'2026-12-28',startTime:'15:00',...meta}));stops=list;save()},[list,meta]);await W(2600)};
  await put(S);let h=await hint(),was=await names();ok('a detour is noticed: how much it costs and which place it is',/saves about \d+ min/.test(h)&&h.includes('“Klementinum” would come after “Old Town'),h);
  ok('nothing has moved by itself',was[0]==='Klementinum');
- await pg.click('#orderHint >> text=Show the order');await W(900);h=await hint();ok('the whole order is shown first',h.includes('Use this order')&&/min less on the way/.test(h),h);await pg.click('#orderHint >> text=Use this order');await W(600);
+ await pg.click('#orderHint .list-hint button >> nth=0');await W(900);h=await hint();ok('the whole order is shown first',h.includes('Use this order')&&/min less on the way/.test(h),h);await pg.click('#orderHint >> text=Use this order');await W(600);
  const now=await names();ok('one tap uses it and no stop is lost',now[0]!=='Klementinum'&&[...now].sort().join()===[...was].sort().join(),now);await W(2500);ok('then there is nothing to offer',await hint()==='',await hint());
  await pg.evaluate(()=>undoLate());await W(300);ok('and one tap takes it back',(await names()).join()===was.join());await W(2300);
- await pg.click('#orderHint >> text=Keep my order');await pg.evaluate(()=>{hintKey='';render()});await W(2600);ok('“Keep my order” is remembered',await hint()===''&&(await names()).join()===was.join(),await hint());
- await pg.evaluate(()=>{stops.push({name:'Petrin',address:'p',lat:50.0836,lon:14.395,visitMinutes:30,notes:''});save()});await W(2600);ok('a new place: asked again',(await hint()).includes('Show the order'),await hint());
+ await pg.click('#orderHint [aria-label="Keep my order"]');await pg.evaluate(()=>{hintKey='';render()});await W(2600);ok('“Keep my order” is remembered',await hint()===''&&(await names()).join()===was.join(),await hint());
+ await pg.evaluate(()=>{stops.push({name:'Petrin',address:'p',lat:50.0836,lon:14.395,visitMinutes:30,notes:''});save()});await W(2600);ok('a new place: asked again',(await hint()).includes('Show'),await hint());
  // a museum that closes early is not sent to the evening
  await put(S.map(s=>s.name==='Klementinum'?{...s,openingHours:'Mon-Sun 10:00-15:40'}:s));ok('opening hours count: a place that closes stays first',await hint()==='',await hint());
  // the best time

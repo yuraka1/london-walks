@@ -19,16 +19,13 @@ const S=[['A',-.0984],['B',-.1100],['C',-.1200]].map(([n,lon])=>({name:n,address
   }catch(e){errsDb.push(t+' '+q.method()+': '+e.message);return{status:400,body:{code:'P0001',message:e.message}}}};
  await run(F,async(pg,{errs,cx})=>{
   await pg.evaluate(([id,rows])=>{localStorage.setItem('lw-cloud-route-id',id);const s=JSON.parse(localStorage.getItem('lw-stops'));s.forEach((x,i)=>x.id=rows[i].id);localStorage.setItem('lw-stops',JSON.stringify(s))},[id,rows]);await pg.reload();await pg.waitForTimeout(2500);
-  const st=()=>pg.evaluate(()=>({opts:[...lwWalkStopSelect.options].map(o=>o.textContent),badge:lwWalkBadge.textContent,gps:lwWalkGps.textContent,km:lwWalkDistance.textContent,msg:lwWalkStatus.textContent,dis:['lwWalkFinish','lwWalkArrive','lwWalkLeave'].map(i=>document.getElementById(i).disabled),op:getComputedStyle(document.getElementById('lwWalkFinish')).opacity,sel:lwWalkStopSelect.selectedOptions[0]?.textContent}));
-  await pg.evaluate(()=>liveWalkPanel.scrollIntoView());await pg.screenshot({path:__dirname+'/out/live.png'});let s=await st();ok('stop list filled before the start',s.opts.length===3,s);ok('unavailable buttons look unavailable',s.dis.every(Boolean)&&+s.op<1,s);
-  await pg.evaluate(()=>lwStartWalk());await pg.waitForTimeout(1200);s=await st();ok('walk starts and GPS turns on',s.badge==='Recording'&&s.gps.startsWith('GPS ±'),s);
-  ok('nearby stop recognised',s.msg.includes('near “A'),s);
-  await pg.evaluate(()=>lwWalkArrive());await pg.waitForTimeout(300);s=await st();ok('arrival recorded',s.msg.startsWith('Arrival recorded: A'),s);
-  await pg.evaluate(()=>lwWalkLeave());await pg.waitForTimeout(300);s=await st();ok('departure recorded, next is B',s.msg.includes('Next stop: B')&&s.sel.includes('B'),s);
-  for(let i=1;i<=6;i++){await cx.setGeolocation({latitude:51.5138,longitude:-.0984-i*.0019,accuracy:10});await pg.waitForTimeout(350)}s=await st();ok('distance grows',parseFloat(s.km)>=0.7,s);ok('arrival at B noticed',s.msg.includes('near “B'),s);
-  // local order differs from the cloud order
-  await pg.evaluate(()=>move(1,1));await pg.waitForTimeout(200);await pg.evaluate(()=>{lwWalkSelect(stops.findIndex(x=>x.name==='B'))});await pg.evaluate(()=>lwWalkArrive());await pg.waitForTimeout(300);
-  let ev=await D.q('select e.stop_name,s.name from route_visit_events e join route_stops s on s.id=e.stop_id order by e.created_at');ok('visit goes to the right stop after reordering',ev.every(e=>e.stop_name===e.name)&&ev.some(e=>e.name==='B'),ev);s=await st();ok('list follows the new order',s.opts[1]?.includes('C'),s);
-  await pg.reload();await pg.waitForTimeout(3000);s=await st();ok('walk restored after reload',s.badge==='Restored'&&s.gps.startsWith('GPS ±'),s);
-  await pg.evaluate(()=>lwFinishWalk());await pg.waitForTimeout(300);s=await st();const z=(await D.q('select (select count(*)::int from route_track_points) p,(select count(*)::int from route_track_sessions where ended_at is not null) f'))[0];ok('walk finished, track saved',s.badge==='Finished'&&z.f===1&&z.p>=1,{s,z});ok('no page or database errors',!errs.length&&!errsDb.length,{errs,errsDb});
+  const db=async()=>(await D.q("select name,visited v,actual_arrival_at a,actual_departure_at d from route_stops where route_id=$1 order by position",[id])),W=ms=>pg.waitForTimeout(ms);
+  await pg.evaluate(()=>{setOfDay('how','later');openReady(false);startWalk()});await W(1600);ok('the phone sees that we are here',await pg.evaluate(()=>isHere(stops[0])));
+  // The clock of the record is moved back instead of waiting.
+  await pg.evaluate(()=>{keepStay({...stay,at:Date.now()-20*60000,came:true})});await cx.setGeolocation({latitude:51.5138,longitude:-.103,accuracy:10});await W(600);await pg.evaluate(()=>{awaySince-=50000});await cx.setGeolocation({latitude:51.5138,longitude:-.1031,accuracy:10});await W(2600);
+  let r=await db();ok('left: visited and both hours are in the database without Save',r[0].v&&r[0].a&&r[0].d&&Math.abs(new Date(r[0].d)-new Date(r[0].a)-20*60000)<60000&&!r[1].v,r);
+  ok('no track and no points are written',(await D.q('select (select count(*)::int from route_track_points) p,(select count(*)::int from route_track_sessions) s'))[0].p===0&&(await D.q('select count(*)::int n from route_track_sessions'))[0].n===0);
+  await pg.evaluate(()=>undoLate());await W(2000);r=await db();ok('Undo takes them back there too',!r[0].v&&!r[0].a&&!r[0].d,r);
+  await pg.evaluate(()=>toggleVisited(1));await W(2000);r=await db();ok('a mark from the list: visited, no hours',r[1].v&&!r[1].a&&!r[1].d,r);
+  ok('no page or database errors',!errs.length&&!errsDb.length,{errs,errsDb});
  },{stops:S})})().catch(e=>{console.error(e);process.exit(1)})
