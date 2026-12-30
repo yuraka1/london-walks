@@ -9,8 +9,9 @@ alter table public.trips
   add column if not exists preview_city boolean not null default false;
 
 -- An ordinary crew has one captain. A family crew has none here: its owner and admins speak for it, as everywhere in the app.
--- captain has no foreign key on purpose. It is always somebody of the crew: trip_captain_left changes it in the step in which that
--- person goes, also when the account is deleted. A key would make the choice of the next captain wait for the account of that
+-- captain has no foreign key on purpose, so the column alone proves nothing. The rule "the captain is somebody who is in the crew" is
+-- kept by trip_captain_left, which changes it in the step in which that person goes, also when the account is deleted, and is
+-- checked at the end of every transaction by trip_captain_is_there, whoever writes. A key would make the choice of the next captain wait for the account of that
 -- person, and two people who go at once would wait for each other.
 alter table public.trip_crews add column if not exists captain uuid;
 alter table public.trip_crews drop constraint if exists trip_crews_family_has_no_captain;
@@ -66,14 +67,21 @@ begin
   perform 1 from public.trips where id = p_trip for no key update;
 end;
 $$;
--- An account is deleted: its trips come next, before the database goes through the crews by itself.
+-- The trips in which a deleted account changes who is there. To keep up: a new table or column that ties an account to a trip and
+-- whose row decides who is in the trip, who made it or who made a crew belongs here too. tests/invites.mjs lists every table that
+-- ties the two and fails when a new one appears, so that somebody decides.
+create or replace function public.trips_of_account(p_user uuid)
+returns setof uuid language sql stable security definer set search_path = '' as $$
+  select t.id from public.trips t where t.created_by = p_user
+  union select p.trip_id from public.trip_people p where p.user_id = p_user
+  union select c.trip_id from public.trip_crews c where c.created_by = p_user;
+$$;
+-- An account is deleted: its trips come next, before the database goes through the crews by itself. This runs for every account that
+-- is deleted, and an error here would keep the account. So it only locks. Never add anything that can fail.
 create or replace function public.trip_account_goes()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  perform 1 from public.trips t where t.created_by = old.id
-    or t.id in (select p.trip_id from public.trip_people p where p.user_id = old.id)
-    or t.id in (select c.trip_id from public.trip_crews c where c.created_by = old.id)
-    order by t.id for no key update;
+  perform 1 from public.trips t where t.id in (select public.trips_of_account(old.id)) order by t.id for no key update;
   return old;
 end;
 $$;
@@ -131,6 +139,26 @@ begin
 end;
 $$;
 
+-- At the end of every transaction: an ordinary crew has a captain who is in it, and whoever is newly put there may be one. For all
+-- who write, also by hand in the SQL editor and for functions that come later. What is wrong is refused as a whole.
+create or replace function public.trip_captain_is_there()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; v_crew public.trip_crews%rowtype;
+begin
+  if tg_table_name = 'trip_people' then v_id := old.crew_id; else v_id := new.id; end if;
+  select * into v_crew from public.trip_crews where id = v_id;
+  if not found or v_crew.family_id is not null then return null; end if;
+  if not exists (select 1 from public.trip_people p where p.crew_id = v_crew.id and p.user_id = v_crew.captain and p.status = 'in') then
+    raise exception 'The captain of a crew has to be somebody who is in it';
+  end if;
+  -- Decision N: only when the captain changes. Whoever is captain already is not asked again.
+  if tg_table_name = 'trip_crews' and tg_op = 'UPDATE' then
+    if new.captain is distinct from old.captain and not public.trip_grown_up(v_crew.captain) then raise exception 'A member of a family cannot become captain'; end if;
+  end if;
+  return null;
+end;
+$$;
+
 -- What is there already. Nobody wrote down when somebody came in, so all of them count from this moment and the number decides.
 update public.trip_people p set in_since = now() from public.trip_crews c
   where c.id = p.crew_id and p.status = 'in' and c.status = 'in' and p.in_since is null;
@@ -151,6 +179,10 @@ drop trigger if exists trip_crew_comes_in on public.trip_crews;
 create trigger trip_crew_comes_in after update of status on public.trip_crews for each row when (old.status = 'asking' and new.status = 'in') execute function public.trip_crew_comes_in();
 drop trigger if exists trip_captain_left on public.trip_people;
 create trigger trip_captain_left after delete on public.trip_people for each row when (old.status = 'in') execute function public.trip_captain_left();
+drop trigger if exists trip_captain_is_there on public.trip_crews;
+create constraint trigger trip_captain_is_there after insert or update of captain, family_id on public.trip_crews deferrable initially deferred for each row execute function public.trip_captain_is_there();
+drop trigger if exists trip_captain_is_there on public.trip_people;
+create constraint trigger trip_captain_is_there after delete or update of status, crew_id, user_id on public.trip_people deferrable initially deferred for each row execute function public.trip_captain_is_there();
 
 -- The captain allows somebody of the crew to invite, or takes it back.
 create or replace function public.set_can_invite(p_crew uuid, p_user uuid, p_yes boolean)
@@ -204,7 +236,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.trip_grown_up(uuid), public.trip_next_captain(uuid), public.trip_can_invite(uuid), public.trip_first_captain(), public.trip_lock(uuid), public.trip_account_goes(), public.trip_crew_forgets_name(),
+revoke execute on function public.trip_grown_up(uuid), public.trip_next_captain(uuid), public.trip_can_invite(uuid), public.trip_first_captain(), public.trip_lock(uuid), public.trip_account_goes(), public.trips_of_account(uuid), public.trip_captain_is_there(), public.trip_crew_forgets_name(),
   public.trip_person_in_since(), public.trip_crew_comes_in(), public.trip_captain_left() from public, anon, authenticated;
 revoke execute on function public.set_can_invite(uuid, uuid, boolean), public.confirm_invite_delegates(uuid), public.set_trip_place(uuid, text, text),
   public.set_trip_preview(uuid, boolean, boolean) from public, anon;

@@ -39,9 +39,11 @@ ok('so the smaller number follows, not the older request', await crewOf(old) ===
 // A crew of its own trip: captain first, then the others in the order of coming in. A letter behind the number: c child, a asking.
 const crew = async (...who) => {
   const trip = (await root(`insert into trips(title,created_by) values('T','${id(9)}') returning id`))[0].id;
+  await root('begin'); // crew and captain belong together: the database looks at the end of the step
   const c = (await root(`insert into trip_crews(trip_id,name,status,created_by) values('${trip}','C','in','${id(parseInt(who[0]))}') returning id`))[0].id;
   let day = 0; for (const w of who) { const n = parseInt(w); if (/c/.test(w)) await root(`insert into family_members values('${fam}','${id(n)}','member') on conflict do nothing`);
     await root(`insert into trip_people(trip_id,user_id,crew_id,status,in_since) values('${trip}','${id(n)}','${c}','${/a/.test(w) ? 'asking' : 'in'}',${/a/.test(w) ? 'null' : `timestamptz '2026-01-01' + interval '${/=/.test(w) ? day : ++day} days'`})`) }
+  await root('commit');
   return { trip, c };
 };
 let x = await crew('2', '3', '4'); ok('the first captain is whoever made the crew', await crewOf(x.c) === 2);
@@ -88,6 +90,28 @@ await root(`insert into families(id,name,created_by) values('${id(51)}','Other',
 ok('O: owner of one family and member of another counts as a member, whichever came first', await as(6, 'set_can_invite($1,$2,true)', x.c, id(3)) === false && (await root('select trip_grown_up($1) g', [id(3)]))[0].g === false && (await root(`update family_members set joined_at='2000-01-01' where user_id='${id(3)}' and role='member'`), (await root('select trip_grown_up($1) g', [id(3)]))[0].g === false));
 await as(6, 'leave_trip($1)', x.trip); ok('O: and does not follow a captain, so a crew with nobody else ends', await crewOf(x.c) === undefined); await noFamily(3);
 ok('family crews have no such list', refused(await as(1, 'set_can_invite($1,$2,true)', famCrew, id(7))));
+
+// ---- 3a. The captain is somebody who is in the crew: every way to write, also by hand ----
+const by = async s => { try { await root(s); return true } catch (e) { await root('rollback').catch(() => 0); return e.message } }, isRefused = async (n, s, why = /captain/) => { const r = await by(s); ok('refused: ' + n, why.test(String(r)), r) };
+x = await crew('2', '3', '4a', '5c'); const y = await crew('6'), tr = x.trip, crews = v => `insert into trip_crews(trip_id,name,status,created_by${v.includes('|') ? ',captain' : ''}) values('${tr}','N','in',${v.replace('|', ',')})`, q = n => `'${id(n)}'`;
+await isRefused('a crew without anybody', crews(q(7))); await isRefused('a crew that nobody has made', crews('null')); await isRefused('with a captain who is not in it', crews(`${q(7)}|${q(9)}`));
+ok('a crew that nobody has made, with a captain who is in it', await by(`begin; ${crews(`null|${q(24)}`)}; insert into trip_people(trip_id,user_id,crew_id) select '${tr}',${q(24)},id from trip_crews where captain=${q(24)}; commit`) === true);
+ok('the order inside a step does not matter', await by(`begin; update trip_crews set captain=${q(25)} where captain=${q(24)}; insert into trip_people(trip_id,user_id,crew_id) select '${tr}',${q(25)},id from trip_crews where captain=${q(25)}; commit`) === true);
+await isRefused('no captain any more', `update trip_crews set captain=null where id='${x.c}'`); await isRefused('a stranger as captain', `update trip_crews set captain=${q(9)} where id='${x.c}'`); await isRefused('somebody of another crew', `update trip_crews set captain=${q(6)} where id='${x.c}'`);
+await isRefused('somebody who is still asking', `update trip_crews set captain=${q(4)} where id='${x.c}'`); await isRefused('a member of a family', `update trip_crews set captain=${q(5)} where id='${x.c}'`, /member of a family/);
+await isRefused('the captain back to asking', `update trip_people set status='asking' where crew_id='${x.c}' and user_id=${q(2)}`); await isRefused('the captain moved to another crew', `update trip_people set crew_id=(select id from trip_crews where captain=${q(25)}) where crew_id='${x.c}' and user_id=${q(2)}`); await isRefused('the captain turned into somebody else', `update trip_people set user_id=${q(26)} where crew_id='${x.c}' and user_id=${q(2)}`);
+const fc2 = (await root(`insert into trip_crews(trip_id,name,family_id,status,created_by) values('${tr}','Fam','${fam}','in',${q(1)}) returning id`))[0].id; await isRefused('a captain for a family crew', `update trip_crews set captain=${q(1)} where id='${fc2}'`); await isRefused('a family crew made an ordinary one', `update trip_crews set family_id=null where id='${fc2}'`);
+ok('after all this nothing has changed', await crewOf(x.c) === 2 && await crewOf(y.c) === 6 && (await root(`select 1 from trip_people where crew_id='${x.c}' and user_id=${q(2)} and status='in'`)).length === 1);
+ok('allowed: another captain from the crew', await by(`update trip_crews set captain=${q(3)} where id='${x.c}'`) === true && await crewOf(x.c) === 3); await member(3); ok('N: other changes of a crew whose captain became a member go through', await by(`update trip_crews set name='New' where id='${x.c}'; update trip_crews set captain=captain where id='${x.c}'; update trip_people set can_invite=false where crew_id='${x.c}'`) === true && await crewOf(x.c) === 3); await noFamily(3);
+ok('taken out by hand: the next one follows, or the crew ends', await by(`delete from trip_people where crew_id='${x.c}' and user_id=${q(3)}`) === true && await crewOf(x.c) === 2 && await by(`delete from trip_people where crew_id='${y.c}'`) === true && await crewOf(y.c) === undefined);
+
+// ---- 3b. Deleting an account: which trips it touches ----
+const trips = async n => (await root('select t from public.trips_of_account($1) t', [id(n)])).map(r => r.t).sort(), there = async n => (await root('select 1 from auth.users where id=$1', [id(n)])).length === 1;
+ok('an account without a trip: none, and it can be deleted', !(await trips(27)).length && (await gone(27), !await there(27)));
+x = (await root(`insert into trips(title,created_by) values('Only made by',${q(28)}) returning id`))[0].id; ok('only through trips.created_by', (await trips(28)).join() === x); await gone(28); ok('it is deleted, and the trip with it', !await there(28) && !(await root('select 1 from trips where id=$1', [x])).length);
+x = await crew('2', '33a'); ok('only through trip_people.user_id', (await trips(33)).join() === x.trip); await gone(33); ok('it is deleted, the crew stays as it was', !await there(33) && await crewOf(x.c) === 2);
+x = await crew('34', '35'); await as(34, 'leave_trip($1)', x.trip); ok('only through trip_crews.created_by', (await trips(34)).join() === x.trip && !(await root(`select 1 from trip_people where user_id=${q(34)}`)).length); await gone(34); ok('it is deleted, the crew stays', !await there(34) && await crewOf(x.c) === 35);
+const p1 = await crew('36'), p2 = await crew('36'), p3 = (await root(`insert into trips(title,created_by) values('Third',${q(36)}) returning id`))[0].id; ok('all three ways, each trip once', (await trips(36)).join() === [p1.trip, p2.trip, p3].sort().join()); await gone(36); ok('it is deleted with all of them', !await there(36) && !(await trips(36)).length);
 
 // ---- 4. Place and zone ----
 const placed = await as(2, "create_trip('Prague','2027-03-27','2027-03-28',false,'Us')");
@@ -219,6 +243,16 @@ await gone(56); ok('the account is deleted: request, name and note are gone ever
 await root(`delete from family_members where user_id='${id(19)}'`);
 // N with a real invitation.
 w = await world(); await root(`insert into family_members values('${F}','${id(2)}','member')`); i = await inv(2, w.crew); ok('N: a captain who became a member makes, sees and turns off invitations, but opens none', !!i.token && (await invitesOf(2, w)).length === 1 && await as(2, 'revoke_invite($1)', i.id) === 1); { const o = await (async () => { const t = await as(9, "create_trip('Nine',null,null,false,'Nine')"); return inv(9, (await one('select id from trip_crews where trip_id=$1', t)).id) })(); ok('N: opening one is refused as for every member', (await as(2, "ask_to_join($1,false,'Two')", o.token)).problem === 'child' && !await used(o)) } await root(`delete from family_members where user_id='${id(2)}'`);
+
+// A family: question Q in docs/QUESTIONS.md. This is the behaviour until it is answered.
+await root(`insert into families(id,name,created_by) values('${id(52)}','H','${id(58)}')`); await root(`insert into family_members values('${id(52)}','${id(58)}','owner'),('${id(52)}','${id(59)}','admin')`);
+w = await world(); i = await inv(2, w.crew); await as(59, "ask_to_join($1,true,'Ulrike’s family')", i.token); cx = (await one("select id from trip_crews where name like 'Ulrike%'")).id; await as(2, 'answer_trip_crew($1,true)', cx); await gone(59);
+r = await one('select name,family_id,captain,status from trip_crews where id=$1', cx); ok('the grown-up who brought the family deletes the account: the family stays in the trip, its crew is called "Crew" too', r.name === 'Crew' && r.family_id === id(52) && r.captain === null && r.status === 'in' && !(await everywhere('ulrike')).length && (await as(58, 'my_trips()')).some(t => t.id === w.trip), r);
+r = await gone(58).then(() => 'deleted', e => e.message); ok('who founded a family cannot delete the account, as before: question R. Nothing is done by half', /families_created_by_fkey/.test(r) && (await root('select 1 from auth.users where id=$1', [id(58)])).length === 1 && (await as(58, 'my_trips()')).some(t => t.id === w.trip), r);
+
+// The rule for later tables, written at trips_of_account: every column that ties an account to a trip, and what was decided for it.
+r = (await root("select c.conrelid::regclass::text||'.'||a.attname n from pg_constraint c join pg_attribute a on a.attrelid=c.conrelid and a.attnum=c.conkey[1] where c.contype='f' and c.confrelid='auth.users'::regclass and c.connamespace='public'::regnamespace and (c.conrelid='public.trips'::regclass or exists(select 1 from pg_constraint t where t.contype='f' and t.conrelid=c.conrelid and t.confrelid in ('public.trips'::regclass,'public.trip_crews'::regclass,'public.trip_requests'::regclass)))")).map(x => x.n).sort();
+const decides = ['trip_crews.created_by', 'trip_people.user_id', 'trips.created_by'], onlyNames = 'meets.user_id trip_away.user_id trip_guides.made_by trip_invites.created_by trip_people.can_invite_by trip_requests.answered_by trip_requests.user_id trip_requests_hidden.user_id trip_stops.created_by trip_wish_votes.user_id trip_wishes.user_id walk_tickets.made_by'.split(' '); ok('every column that ties an account to a trip has its decision: locked before a deletion, or it changes nobody\'s place in the trip', JSON.stringify(r) === JSON.stringify([...decides, ...onlyNames].sort()), r);
 
 // ---- 12. Turning off ----
 w = await world(); i = await inv(2, w.crew); j = await inv(2, w.crew);

@@ -1,6 +1,6 @@
 # Step 2 for review: migrations A and B
 
-30 December 2026, by Claude. Built in the branch `feature/backend-ai-modularisation-plan` only. **Nothing is applied to Supabase, merged or deployed. Not approved: the corrections of section 9 are made, see [section 10](#10-corrections-made), and wait for a fresh review.** The rules come from [DESIGN_INVITES.md](DESIGN_INVITES.md) and answers F to M in [QUESTIONS.md](QUESTIONS.md).
+30 December 2026, by Claude. Built in the branch `feature/backend-ai-modularisation-plan` only. **Nothing is applied to Supabase, merged or deployed. Not approved. The corrections of sections 9 and 11 are made, see [10](#10-corrections-made) and [12](#12-second-corrections). Two product questions are open, then it needs a fresh review.** The rules come from [DESIGN_INVITES.md](DESIGN_INVITES.md) and answers F to M in [QUESTIONS.md](QUESTIONS.md).
 
 ## 1. Files
 
@@ -126,7 +126,6 @@ The following parts are otherwise consistent with the agreed decisions: token ha
 
 Also in this branch, from Q2 E: the approved royalty sentence on the page for creators.
 
-**Status: waiting for a fresh review. Step 3 is not started, nothing is applied.**
 
 ## 11. Fresh review at 9295937
 
@@ -159,3 +158,21 @@ This is old behaviour, not introduced by migrations A/B, but it is a product/pri
 - Re-run the full test suite after any changes and update the recorded totals/results.
 
 **Final status: corrections 1-5 are largely implemented, but step 2 remains blocked by the unresolved product decisions and captain-integrity follow-up above. Step 3 may not start in the branch yet. No Supabase application is approved.**
+
+## 12. Second corrections
+
+30 December 2026, by Claude. Answers to the list at the end of section 11.
+
+| Required | State |
+|---|---|
+| Family crew names | **Open, needs a decision:** [question Q](QUESTIONS.md#questions-q-and-r), with a new fact: the app itself proposes "Olga’s family". Until then the crew becomes "Crew". `invites.mjs` 11 tests exactly that: the grown-up who brought the family deletes the account, the family stays in the trip |
+| Captain without a key | **Done, in the database.** New check `trip_captain_is_there` at the end of every transaction, for whoever writes, also by hand: an ordinary crew has a captain who is in it, and a new one has to be eligible. `invites.mjs` 3a: nobody made the crew, nobody in it, captain not in it, set to nobody, to a stranger, to another crew, to somebody who asks, to a `member`; the captain back to asking, moved, turned into somebody else; a family crew with a captain or turned into an ordinary one. All refused, nothing changed. Allowed: another captain from the crew, other changes while the captain is a `member` (N), taking somebody out. The tables stay closed: only our functions write |
+| Rule for `trip_account_goes` | **Done.** The three ways stand in one function, `trips_of_account`, with the rule beside it and in [the design](DESIGN_INVITES.md#2-migration-a-trip_place_and_captain). `invites.mjs` 3b: an account without a trip, each way alone, all three. A test lists every column that ties an account to a trip and fails when a new one has no decision. `race.mjs`: while somebody holds the trip, the deletion waits and has not touched the crew |
+| Accounts that cannot be deleted | **Open, needs a decision:** [question R](QUESTIONS.md#questions-q-and-r). The old rules are not changed. A test shows that it is refused as a whole |
+| All tests again | RESULT |
+
+Changed for it: migration A, `invites.mjs`, `race.mjs`, `rollback.mjs`, `access.mjs`, and `t72`, `t76`, `t78`, which wrote a crew and its captain in two steps, as the app never does.
+
+One thing to know before applying: the check looks at what is written from then on. A crew of before in which nobody may be captain would keep an empty one until somebody of it goes. There are no crews in the live database today; the runbook looks again.
+
+**Status: not approved. Waiting for Q and R and a fresh review. Step 3 is not started, nothing is applied.**

@@ -29,7 +29,7 @@ for (const k of ['function', 'table', 'policy', 'index', 'trigger']) ok(`every $
 ok('columns: only created_by of a crew differs, it may be empty', changed('column').join() === 'column trip_crews.created_by' && JSON.parse(is['column trip_crews.created_by']).attnotnull === false, changed('column'));
 ok('rules of tables: only that a crew does not go with the account of who made it', changed('rule').join() === 'rule trip_crews.trip_crews_created_by_fkey' && is['rule trip_crews.trip_crews_created_by_fkey'].includes('ON DELETE SET NULL'), changed('rule'));
 ok('what stays is known: tables', extra('table').sort().join() === 'table trip_invites,table trip_requests,table trip_requests_hidden', extra('table')); ok('what stays is known: no policy', !extra('policy').length);
-ok('what stays is known: triggers', extra('trigger').map(k => k.split('.').at(-1)).sort().join() === 'forget_shown_name,forget_shown_name,trip_account_goes,trip_captain_left,trip_crew_comes_in,trip_crew_ends,trip_crew_forgets_name,trip_first_captain,trip_person_in_since,trip_request_goes', extra('trigger'));
+ok('what stays is known: triggers', extra('trigger').map(k => k.split('.').at(-1)).sort().join() === 'forget_shown_name,forget_shown_name,trip_account_goes,trip_captain_is_there,trip_captain_is_there,trip_captain_left,trip_crew_comes_in,trip_crew_ends,trip_crew_forgets_name,trip_first_captain,trip_person_in_since,trip_request_goes', extra('trigger'));
 const open = k => /anon|authenticated|"=|,=/.test(JSON.parse(is[k]).acl) || JSON.parse(is[k]).acl === '';
 ok('nothing that is new can be called or read', extra('function').length > 25 && ![...extra('function'), ...extra('table')].some(open), [...extra('function'), ...extra('table')].filter(open));
 

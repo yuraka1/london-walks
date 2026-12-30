@@ -107,7 +107,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for a fresh one](REVIEW_STEP2.md#10-corrections-made). The screens (step 3) are not started. Nothing may be applied.
+1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for two answers and a fresh one](REVIEW_STEP2.md#12-second-corrections). The screens (step 3) are not started. Nothing may be applied.
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).

@@ -41,14 +41,19 @@ try {
   { const w = await world(), r = watch(await together(Array.from({ length: 6 }, () => [1, `select make_invites('${w.crew}','new','[{},{},{},{},{}]') ? 'invites'`]))); ok('thirty invitations at once: twenty and no more', await count(`trip_invites where trip_id='${w.trip}'`) === 20 && r.filter(x => x === 't').length === 4, r) }
 
   // A second crew in the trip with the people n, n+1, ... who came in one after the other.
-  const crew = async (w, many) => { const first = person; person += many; const c = await sql(`insert into trip_crews(trip_id,name,status,created_by) values('${w.trip}','C','in','${id(first)}') returning id`);
-    await sql(`insert into trip_people(trip_id,user_id,crew_id,in_since) select '${w.trip}',(lpad(n::text,8,'0')||'-0000-4000-8000-000000000000')::uuid,'${c}',timestamptz '2026-01-01'+n*interval '1 day' from generate_series(${first},${first + many - 1}) n`); return { c, first } };
+  const crew = async (w, many) => { const first = person; person += many; const c = await sql(`begin;insert into trip_crews(trip_id,name,status,created_by) values('${w.trip}','C','in','${id(first)}') returning id;
+    insert into trip_people(trip_id,user_id,crew_id,in_since) select '${w.trip}',(lpad(n::text,8,'0')||'-0000-4000-8000-000000000000')::uuid,(select id from trip_crews where trip_id='${w.trip}' and created_by='${id(first)}'),timestamptz '2026-01-01'+n*interval '1 day' from generate_series(${first},${first + many - 1}) n;commit`); return { c, first } };
   const captain = c => sql(`select captain from trip_crews where id='${c}'`);
   for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4), r = watch(await together([0, 1, 2].map(k => [first + k, `select leave_trip('${w.trip}')`]))); check(await captain(c) === id(first + 3), [r, await captain(c)]) }
   tell('the captain and the two next leave at once: the fourth is captain');
   for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4), all = [0, 1, 2].map(k => [null, `delete from auth.users where id='${id(first + k)}'`]), r = watch(await together(all));
     check(r.every(x => !x) && await captain(c) === id(first + 3) && await count(`auth.users where id in ('${id(first)}','${id(first + 1)}','${id(first + 2)}')`) === 0, [r, await captain(c)]) }
   tell('three accounts of a crew deleted at once: all three are gone, the fourth is captain, nobody needed a second try');
+  // The order itself: while somebody holds the trip, the deletion of an account waits for it and has not touched the crew yet.
+  for (const [way, who] of [['in the crew', 1], ['who made the crew and left it', 0]]) { const w = await world(), { c, first } = await crew(w, 3); if (!who) await as(first, `select leave_trip('${w.trip}')`);
+    const holder = sql(`begin;select 1 from trips where id='${w.trip}' for no key update\\g /dev/null\nselect pg_sleep(1.5)\\g /dev/null\ncommit`); await new Promise(r => setTimeout(r, 300)); const going = sql(`delete from auth.users where id='${id(first + who)}'`); await new Promise(r => setTimeout(r, 400));
+    const waits = await count("pg_stat_activity where wait_event_type='Lock' and query like 'delete from auth.users%'"), free = await sql(`select id from trip_crews where id='${c}' for update nowait`, false); await Promise.all([holder, going]); check(waits === 1 && free === c && await count(`auth.users where id='${id(first + who)}'`) === 0, [way, waits, free]) }
+  tell('deleting an account, of somebody in the crew or of whoever made it: first the trip, then the crew');
   // Everything at the same moment: the captain goes, in one of two ways, while invitations are made, used and turned off.
   const calm = r => !r.some(x => /deadlock|duplicate key|could not|violates/.test(x)), fine = async (w, c) => await count(`trip_crews k where trip_id='${w.trip}' and family_id is null and not exists(select 1 from trip_people p where p.crew_id=k.id and p.user_id=k.captain and p.status='in')`) === 0
     && await count(`trip_invites where trip_id='${w.trip}' and used_at is null and revoked_at is null and crew_id is null`) === 0 && await count(`trip_people where crew_id='${c}' and can_invite_by is not null and can_invite_by<>(select captain from trip_crews where id='${c}')`) === 0;
