@@ -207,3 +207,95 @@ Product: F to I are answered in [QUESTIONS.md](QUESTIONS.md#answers-f-to-i). Own
 30 December 2026. **Approved with the corrections in this section and in section 8.2.** The plan correctly carries forward answers A to E: organiser approval remains mandatory; invitation permissions are scoped to crew captain/delegates; trip deletion cancels pending invitations; declined invitations require a new token to retry; creator attribution and royalty provenance block creator monetisation; and destination IANA time zone, generic unavailable responses, private labels and migration/backward-compatibility tests are retained.
 
 The plan is not approval to apply migrations, change production configuration, merge or deploy. Section 9 is the controlling sequence: only steps 1 and 5 may start now; database work is blocked until F and G are answered.
+
+
+## 12. Longer-term product development: creator-led experiences
+
+30 December 2026. Added from the owner's product direction. **Strategic roadmap only: none of the capabilities below is represented as built, available, priced or approved for implementation.** They must not delay the current Q1/Q2 work or the family-audio proposal.
+
+The long-term direction is to make Any Walks a marketplace for creator-led travel experiences, with three complementary formats:
+
+### 12.1 Audio experiences
+
+- A family shares one family credit balance.
+- Each family member independently chooses and listens to their own content, including different fragments at the same attraction.
+- Children can choose child-oriented content; adults can choose their own creators and stories.
+- Playback is individual on each phone. No group playback synchronisation.
+- Consumption and charging are attributed to the individual listener; the shared family wallet is debited according to the approved charging rules.
+- Creator attribution must remain attached to the specific content and qualifying use.
+
+The confirmed audio rules and the unresolved billing questions are documented in [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) and [QUESTIONS.md](QUESTIONS.md#q3-family-audio-and-credits).
+
+### 12.2 Location-aware augmented reality (future capability)
+
+AR should complement the creator's narration by helping a visitor see the exact feature being discussed, rather than acting as a separate collection of decorative effects.
+
+Possible experience:
+- A visitor listens to an audio fragment about a building or landmark.
+- At the relevant moment, the app invites the visitor to point the phone's camera at the real place.
+- The screen highlights the relevant architectural detail or object with a frame or overlay.
+- Further layers may show labels, pointers, archival imagery, reconstructions or 3D content.
+
+Potential content relationship:
+
+`Location → Attraction → Feature → Audio Fragment → Visual Asset / AR Scene`
+
+A future content model should be able to associate a fragment with one or more specific features and timed visual cues. Candidate technical approaches include geospatial anchors, image recognition and platform AR capabilities. The implementation approach, supported devices, authoring workflow and accuracy requirements remain open. Do not add AR tables or platform dependencies as part of the current audio work; preserve extensibility and propose the smallest compatible model when AR is prioritised.
+
+### 12.3 Live creator-led tours
+
+Creators may also offer experiences they personally lead in the real world. A customer discovers a specific creator, chooses a live experience and books a place on a scheduled guided tour. At the agreed date and time, Any Walks helps booked participants reach the meeting point; the creator meets the group and personally leads them along the route.
+
+A future live experience listing may include:
+- Creator / guide and profile.
+- Route and meeting point.
+- Date, start time, duration and destination time zone.
+- Language and intended audience.
+- Available places and group capacity.
+- Price and booking conditions.
+- Accessibility and other practical information.
+- Status: draft, published, booking, confirmed, completed, cancelled.
+
+The booking model will need to cover reservations, capacity, payment, cancellations, refunds, creator availability, participant communications and attendance/completion. Any Walks may help participants navigate to the meeting point, but must not imply that transport or escort services are included unless explicitly offered.
+
+### 12.4 Following creators and time-limited access
+
+Customers should be able to follow a creator they like and learn about new content and upcoming live tours.
+
+The owner also described a time-limited subscription relationship with a particular guide, connected to arranging a personal, in-person guided experience at a chosen time. The exact commercial meaning is not yet settled. Keep these concepts distinct until decided:
+- Following a creator for updates.
+- A paid subscription for a defined period, if offered.
+- Booking and paying for a specific live guided tour or time slot.
+
+Do not assume that a subscription automatically includes a live tour, transport, unlimited content or any particular number of bookings. The entitlement, duration, pricing, cancellation and creator payout rules require explicit product decisions.
+
+### 12.5 Creator marketplace and revenue opportunities
+
+The creator profile can ultimately bring together:
+- Audio fragments and stories.
+- Location-aware AR experiences.
+- Published routes and themed experiences.
+- Scheduled live guided tours.
+- Followers and, if approved, time-limited subscriptions.
+
+Potential revenue streams include paid audio usage, premium AR content, live-tour bookings and creator subscriptions. These are opportunities, not approved prices, commission rates or payment terms. Creator ownership, licensing, usage attribution, refunds and royalty accounting must be designed for each format before monetisation is enabled.
+
+### 12.6 Suggested sequencing
+
+1. Complete and validate the agreed family audio and credit model.
+2. Establish creator identity, content ownership, licensing, versioning and usage attribution before paid creator content.
+3. Validate creator discovery and demand for live guided tours with a small, manually operated pilot before building a full marketplace booking system.
+4. Design and test live-tour scheduling, capacity, booking, payment and cancellation flows.
+5. Add AR as a separate product workstream, starting with a small number of accurately anchored features at a pilot attraction.
+6. Consider paid creator subscriptions only after the value, entitlement and operational obligations are clearly defined.
+
+This sequence is a recommendation, not a commitment to dates or implementation. Each workstream needs its own product brief, economics, risks, acceptance criteria and owner approval.
+
+### 12.7 Guardrails
+
+- Do not imply that live tours, AR, creator subscriptions or creator self-service publishing are currently available.
+- Do not invent creator earnings, royalty rates, prices or guaranteed demand.
+- Do not conflate following a creator with purchasing a live tour or a paid subscription.
+- Do not make the family audio wallet automatically pay for live tours or subscriptions; those payment models need separate decisions.
+- Keep the current audio model independent: different family members can choose different content at the same location without synchronised playback.
+- Do not start implementation, migrations, deployment or production changes from this roadmap entry alone.
