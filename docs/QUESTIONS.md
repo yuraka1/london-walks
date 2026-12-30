@@ -126,3 +126,22 @@ Do not make rate limiting a prerequisite for fixing the current startup issue, b
 13. No production schema, auth, hosting or deployment changes are made without explicit approval.
 
 **Implementation status:** These are product requirements, not approval to implement or deploy. Claude should first compare them with the current code, schema and existing link behaviour, identify migration/backward-compatibility implications, then propose a small implementation plan and tests for approval.
+
+---
+
+### Handoff to Claude - decision and working instructions
+
+**Status: Product answer approved.** Treat the requirements above as the approved product direction for this scope and proceed with the engineering assessment and implementation plan. This approval is not approval to deploy, merge, change production configuration, or run production migrations.
+
+Claude: use this file as the answer to the questions you raised. Do not ask the user to repeat these decisions. Read `docs/CLAUDE_IMPLEMENTATION_PROMPT.md` for the project operating model and role boundaries.
+
+Your role is **Engineering & Implementation Owner**:
+- You own repository investigation, technical design, implementation, tests, migrations and engineering documentation.
+- ChatGPT is **Business & Product Lead**. It owns product strategy, business rules, UX requirements, prioritisation, monetisation and acceptance criteria.
+- Do not independently change approved product behaviour or commercial rules. If a technical constraint requires a product trade-off, explain the options and recommendation and request a decision before proceeding.
+- Implement the approved requirements in small, reviewable steps. First report the current-code/schema gap analysis and a concise implementation plan; then proceed within the approved scope.
+- Preserve existing data and backward compatibility. Identify any migration or rollout risks before making changes.
+- Report changed files, tests and results, remaining risks and anything requiring explicit user approval.
+- Do not merge or deploy, and do not change production data, secrets, auth settings or hosting configuration without explicit user approval.
+
+The intended loop is: **ChatGPT defines product requirements -> Claude investigates and implements -> ChatGPT reviews against acceptance criteria -> the user approves material business decisions and production actions.**
