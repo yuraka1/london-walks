@@ -1,0 +1,21 @@
+// Where a crew goes after the last stop: only while it says so itself, only for the crews of the trip, and never the name of a hotel.
+const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+const ME='11111111-1111-4111-8111-111111111111',ANN='44444444-4444-4444-8444-444444444444',BEN='55555555-5555-4555-8555-555555555555',KID='33333333-3333-4333-8333-333333333333';
+(async()=>{const D=await require('./db.js')();
+ await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select coalesce(nullif(current_setting('t.u',true),''),'${ME}')::uuid$$;insert into auth.users values('${ANN}','ann@e.com'),('${BEN}','ben@e.com'),('${KID}','kid@e.com');insert into family_members values('${D.fam}','${KID}','member');set role authenticated`);
+ const root=async q=>{await D.db.exec('reset role');try{return (await D.db.query(q)).rows}finally{await D.db.exec('set role authenticated')}};
+ const by=async(u,q,p=[])=>{await D.db.exec(`set t.u='${u}'`);try{return Object.values((await D.q(q,p))[0])[0]}finally{await D.db.exec("set t.u=''")}},no=async(u,q,p)=>{try{await by(u,q,p);return ''}catch(e){return e.message}};
+ const [trip]=await root(`insert into trips(title,created_by) values('Trip','${ME}') returning id`),[c1]=await root(`insert into trip_crews(trip_id,name,family_id,status,created_by) values('${trip.id}','Us','${D.fam}','in','${ME}') returning id`),[c2]=await root(`insert into trip_crews(trip_id,name,status,created_by) values('${trip.id}','Ann','in','${ANN}') returning id`);await root(`insert into trip_people(trip_id,user_id,crew_id) values('${trip.id}','${ME}','${c1.id}'),('${trip.id}','${ANN}','${c2.id}')`);
+ const say=(u,day,kind,place='')=>[u,'select say_trip_end($1,$2,$3,$4)',[trip.id,day,kind,place]],see=u=>by(u,'select my_trip_ends()');
+ ok('nothing is there until a crew says it',(await see(ANN)).length===0);
+ await by(...say(ME,1,'train','  Main station '));await by(...say(ME,2,'hotel','Hotel Secret, room 12'));const l=await see(ANN);
+ ok('the other crew sees the station',l.length===2&&l[0].crew===c1.id&&l[0].kind==='train'&&l[0].place==='Main station'&&Object.keys(l[0]).sort().join()==='crew,day,kind,place,trip',l);
+ ok('the name of the hotel is not kept',l[1].kind==='hotel'&&l[1].place==='',l);
+ ok('a stranger sees and says nothing',(await see(BEN)).length===0&&/not in this trip/.test(await no(...say(BEN,1,'car'))));
+ ok('a child sees it but does not decide',(await see(KID)).length===2&&/grown-up/.test(await no(...say(KID,1,'car'))),await see(KID));
+ ok('only the known kinds and days',/where you go/.test(await no(...say(ME,1,'moon')))&&/day of the trip/.test(await no(...say(ME,0,'car')))&&/day of the trip/.test(await no(...say(ME,null,'car'))));
+ await by(...say(ME,1,'car','Some street 5'));ok('a new answer replaces the old one',(await see(ANN)).filter(e=>e.day===1).map(e=>e.kind+e.place).join()==='car');
+ await by(...say(ME,1,''));ok('it can be taken back',(await see(ANN)).map(e=>e.day).join()==='2');
+ ok('the table itself is closed',!!(await no(ANN,'select count(*) from trip_ends',[])));
+ await root(`update trip_crews set status='left' where id='${c1.id}'`).catch(()=>root(`delete from trip_crews where id='${c1.id}'`));ok('gone with the crew',(await see(ANN)).length===0,await see(ANN));
+})().catch(e=>{console.error(e);process.exit(1)});
