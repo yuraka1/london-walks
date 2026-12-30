@@ -15,6 +15,11 @@
    - `replace_route_day_plan(uuid,jsonb)`
 5. Run Supabase Database Advisors / Issues after migrations.
 
+## Reminders before a walk (`meet-push`)
+
+The function `meet-push` and the job `leave-reminders` share a secret. Set it up in the order given in
+`docs/MEET_PUSH_SCHEDULER.md`: the Vault and the function secret first, then the migration `push_scheduler_secret`, then the function.
+
 ## Google OAuth configuration
 
 The app redirects back to this exact GitHub Pages URL:
