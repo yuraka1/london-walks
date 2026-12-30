@@ -13,6 +13,10 @@ The first slice of [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md) (M1). **It
 
 The plan is given back, not saved: the person looks at it first, and the app saves it with the functions it has. So a plan never overwrites a walk.
 
+The answer differs from the shape suggested in [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md#6-output-schema-and-validation): the way from the stop before stands in the stop (`way`) and is not a stop of its own; costs are always for the whole group; `hours` says whether they are known; the country is left out. A preferred finish point is not in the form yet.
+
+**Guests** cannot use it: the function asks for a session, and `ai_runs` counts by account. What would change for them is in [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md#proposal-for-the-technical-design).
+
 What is not known is said: `hours: "unknown"`, `estimatedCost: null`, `budget.status: "incomplete"`. Ways are always `"estimated"`: a straight line and a bit more, no timetable.
 
 ## Files

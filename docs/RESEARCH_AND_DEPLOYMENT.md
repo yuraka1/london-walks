@@ -3,6 +3,8 @@
 **Date:** 2026-12-30  
 **Purpose:** factual notes for the Smart Form + backend AI implementation and Claude hand-off.
 
+*Prices, limits and terms of other companies are those of that day and were not checked again. Statements about our own code describe the start of the work; today's state is in [STATUS.md](STATUS.md).*
+
 ## 1. Product / technical findings
 
 - Any Walks currently has a large single-file frontend entry, `index.html`; a previous repository inspection measured it at approximately 873 KB. The first lines show extensive inline CSS and the PWA/mobile-first shell.
@@ -80,6 +82,8 @@ Official docs:
 
 ## 4. Should index.html be split?
 
+*Done as far as [FRONTEND.md](FRONTEND.md) says; the names there differ from the structure suggested here.*
+
 **Yes, but incrementally.** A roughly 873 KB monolithic HTML file is hard to maintain, review and test. However, a one-shot split risks breaking a carefully tuned UX because styles, DOM IDs, inline handlers, global functions, script order, service-worker caching and PWA paths may be coupled.
 
 Recommended approach:
@@ -155,4 +159,12 @@ Do not create all folders upfront if there is no code to put in them. Move code 
 - What exact AI provider terms apply to the account, chosen model and UK commercial use?
 - Which custom domain is available and who controls its DNS?
 
-Do not guess these answers. Record them in the implementation PR.
+Answers found since:
+
+- `main` is the default branch. GitHub Pages publishes it as it is, without a build.
+- The service worker is `sw.js`; its version stands in `CACHE`. The live number is in [STATUS.md](STATUS.md).
+- Trips, stops, tickets and shared access: the table in [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md#who-may-do-what).
+- ChatGPT by copy and paste is used for a new walk, changes to a walk, guides, opening hours, tickets and trains. The questions are written in functions named `…Prompt`; most of the answers are read in `assets/js/core/answers.js`.
+- Google search: 100 requests a day and 950 a month for all together, 40 a day for one person once the migration is live. Walking routes come from an open server without a key.
+
+Still open: the terms of the AI provider for this account, and the domain.

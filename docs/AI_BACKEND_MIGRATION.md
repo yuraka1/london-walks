@@ -3,6 +3,8 @@
 **Status:** implementation hand-off / approved technical direction  
 **Date:** 2026-12-30  
 **Audience:** Claude and any engineer continuing this work  
+**What is built:** [STATUS.md](STATUS.md); the first slice is described in [PLAN_TRIP.md](PLAN_TRIP.md).  
+**Signing in:** where this plan asks for a user session, [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) is the newer decision: a verified guest may plan too, an account is needed to save.  
 **Product decision:** Smart Form is the primary trip-entry UX. AI runs server-side; the browser must never call an LLM provider directly.
 
 ## 1. Goal
@@ -12,6 +14,8 @@ Replace any user-facing, client-side AI / copy-paste-to-ChatGPT workflow with a 
 Preserve the existing Any Walks visual design, navigation, PWA behaviour, route screens, map interactions and existing data. This is an incremental refactor, not a redesign or framework rewrite.
 
 ## 2. Repository observations (verified during hand-off)
+
+*Snapshot from before the work started. Since then `index.html` has been split ([FRONTEND.md](FRONTEND.md)), and `nearby-places` in this branch has a list of allowed pages and limits, which are not live yet ([STATUS.md](STATUS.md)).*
 
 - Repository: `yuraka1/london-walks`, default branch observed as `main`.
 - Main frontend entry is `index.html`; it is a very large monolithic HTML file (previous repository audit measured it at roughly 873 KB).
@@ -28,7 +32,7 @@ Preserve the existing Any Walks visual design, navigation, PWA behaviour, route 
 Smart Form (browser)
     |
     | POST /functions/v1/plan-trip
-    | authenticated Supabase JWT + validated form payload
+    | verified caller (today: Supabase session; planned: also a guest pass) + validated form payload
     v
 Supabase Edge Function: plan-trip
     |
@@ -38,7 +42,7 @@ Supabase Edge Function: plan-trip
     +-- call factual data adapters as required
     +-- validate and normalise structured output
     +-- calculate totals in deterministic code
-    +-- persist trip + itinerary using existing schema where possible
+    +-- give the plan back; saving is a step of its own, by a signed-in person
     v
 Structured itinerary returned to existing Any Walks UI
 ```
@@ -126,6 +130,8 @@ Secrets belong in Supabase Edge Function secrets only (e.g. `AI_PROVIDER`, `AI_A
 
 ## 6. Output schema and validation
 
+*The shape as built stands in `supabase/functions/plan-trip/plan.ts`; [PLAN_TRIP.md](PLAN_TRIP.md) says where and why it differs from this suggestion.*
+
 Return structured JSON, not free-form prose. Suggested top-level shape:
 
 ```ts
@@ -168,7 +174,7 @@ Implement in this order:
 3. `revalidate-trip`: refresh opening hours, ticket prices and travel assumptions near the visit date.
 4. Analytics / usage events: generation started/succeeded/failed, latency, provider, model, estimated token cost, validation errors, itinerary accepted, ticket link clicked and purchase confirmed (where partner reporting allows).
 
-All endpoints must require a valid Supabase user session. Add per-user and per-trip quotas, request-size caps, abuse protection, idempotency and structured error responses. Never expose raw provider errors or secrets.
+All endpoints must require a verified caller: a valid Supabase user session or, for guest planning, a guest capability as described in [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md). Until that capability exists they accept a session only. Saving always needs a session. Add per-user and per-trip quotas, request-size caps, abuse protection, idempotency and structured error responses. Never expose raw provider errors or secrets.
 
 ## 8. Data model migration
 
@@ -183,7 +189,7 @@ Do not store unnecessary personal data. Ensure RLS isolates each user's trips an
 
 Do not split the whole 873 KB file in one pass. First create a baseline: screenshots and smoke tests for home, route detail, map, walking mode, menu, family/crew and ticket screens on mobile and desktop.
 
-Then extract in small, reversible steps:
+*Steps 1–3 and 5 are done, with the names in [FRONTEND.md](FRONTEND.md).* Then extract in small, reversible steps:
 1. Move inline CSS to `assets/css/tokens.css`, `base.css`, `layout.css`, and feature styles. Preserve order and selectors initially.
 2. Move pure helpers to `assets/js/core/`.
 3. Move API/auth/Supabase calls to `assets/js/services/`.
@@ -202,7 +208,7 @@ No React/Vue rewrite is recommended for this validation stage. A framework migra
 - Existing route/map/crew/family/ticket flows still work.
 - Smart Form validates required fields and provides clear errors.
 - LLM keys are absent from browser network payloads and repository.
-- Unauthenticated requests are rejected; user A cannot read or modify user B's trips.
+- Requests without a session or a valid guest capability are rejected; user A cannot read or modify user B's trips.
 - Invalid model JSON is rejected safely.
 - Totals are recalculated by backend code.
 - Price/opening-hour fields include source and checked timestamp or are clearly marked estimated/unverified.
@@ -242,6 +248,8 @@ No React/Vue rewrite is recommended for this validation stage. A framework migra
 
 ## 12. Handoff instructions for Claude
 
+*Written for the start of the work. For the present state and the next steps see [STATUS.md](STATUS.md).*
+
 Start by reading this file and `docs/RESEARCH_AND_DEPLOYMENT.md`. Then inspect the current default branch and live Supabase schema; this branch contains the hand-off docs only, not a completed backend implementation.
 
 Before editing:
@@ -252,4 +260,4 @@ Before editing:
 5. Implement M0 and M1 as a focused PR. Do not combine a large frontend split with backend AI implementation.
 6. Keep commits small and explain any schema changes.
 
-**Definition of done for first implementation:** a signed-in tester submits Smart Form, the browser calls Supabase Edge Function, the function calls the configured LLM using a server-side secret, validates structured itinerary output, persists it safely, and the existing Any Walks UI displays it without exposing provider credentials.
+**Definition of done for first implementation:** a signed-in tester submits Smart Form, the browser calls Supabase Edge Function, the function calls the configured LLM using a server-side secret, validates structured itinerary output and gives it back, the tester saves it with the functions the app already has, and the existing Any Walks UI displays it without exposing provider credentials.

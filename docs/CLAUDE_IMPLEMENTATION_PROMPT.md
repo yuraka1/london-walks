@@ -6,6 +6,11 @@ Related plan: `docs/AI_BACKEND_MIGRATION.md`
 Provider/deployment research: `docs/RESEARCH_AND_DEPLOYMENT.md`
 Security findings: `docs/SECURITY_REVIEW_2026-12-30.md`
 
+Current state and next steps: `docs/STATUS.md`
+Guest planning (newer than this brief): `docs/GUEST_FIRST_PLANNING.md`
+
+**State on 30 December 2026:** Priorities 0 to 3, the first slice of the planner and the first steps of the split are done in the branch. Live is Priority 0 only. The rules below stay in force.
+
 ## Objective
 
 Implement the documented Any Walks backend-AI and security improvements incrementally, preserving the existing product and UX. Do not perform a broad rewrite. Start with a fresh repository inspection and the highest-priority security issue, then proceed in small, testable changes.
@@ -65,7 +70,7 @@ Review `public.open_shared_walk(text)` and `public.open_trip_invite(text)`:
 
 Follow `docs/AI_BACKEND_MIGRATION.md`:
 - Smart Form submits to a Supabase Edge Function such as `plan-trip`.
-- The backend validates the Supabase JWT, request schema, quota and idempotency.
+- The backend validates the caller (Supabase JWT; for guest planning a guest capability, see `docs/GUEST_FIRST_PLANNING.md`), request schema, quota and idempotency.
 - Use a provider-neutral adapter; provider keys are Supabase secrets, never browser values.
 - Use structured JSON output with runtime schema validation and bounded retries.
 - The LLM may interpret preferences, rank candidate places and explain itinerary choices. It must not invent prices, opening hours, ticket availability, travel times or other factual data.
@@ -75,7 +80,7 @@ Follow `docs/AI_BACKEND_MIGRATION.md`:
 
 ## Frontend modularisation
 
-The current frontend has a large monolithic `index.html`. Split incrementally only after establishing a visual and functional baseline:
+The frontend had a large monolithic `index.html`; what has been split since is in `docs/FRONTEND.md`. Split incrementally only after establishing a visual and functional baseline:
 1. Extract CSS without changing selectors or visual behaviour.
 2. Extract pure JS helpers.
 3. Extract API/auth services.
@@ -106,5 +111,7 @@ Do not introduce a framework migration or rewrite the application as part of thi
 5. A final report listing files changed, tests run/results, remaining risks, manual steps and whether anything was deployed (expected: no production deployment).
 
 ## Execution instruction
+
+*Done; kept as the record of how the work was ordered.*
 
 Begin with repository inspection and the meet-push invocation trace. Then implement Priority 0 only, run tests, review the diff and report results. Do not continue into Priority 1+ until Priority 0 is tested and summarized. Keep all changes on the feature branch.
