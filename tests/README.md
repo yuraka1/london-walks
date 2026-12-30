@@ -28,6 +28,8 @@ After raising the version, change it in `t9.js` and `t22.js` too.
 | t26 | sharing a walk by a link |
 | t27, t35, t37 – t41, `push.mjs` | trips with friends, votes, splitting up, "Meet here", messages |
 | `push-auth.mjs` | who may ask the message function for what: people, the clock with its secret, strangers |
+| `access.mjs` | who may read and change what: rights on tables and functions, a stranger, a member, a friend in the trip, links |
+| `nearby.mjs` | the search function: who may search, broken requests, limits, trouble at Google |
 | t28, t44, t46, t48 | the museum guide, for the family and for all crews of a trip |
 | t49 | the weather of the day, kinds of places |
 | t50 | the walk screen: the sign, at the place, plans changed |

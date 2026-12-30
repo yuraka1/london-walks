@@ -1,131 +1,80 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://yuraka1.github.io",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
+// Places near points of a walk, from Google. The key of Google stays here; the person has to be signed in,
+// and the database counts every paid request before it is made: for the person, for the day and for the month.
+import { originFor, readSearch } from "./guard.ts";
+
+const FIELDS = ["id", "displayName", "formattedAddress", "location", "types", "primaryType", "rating", "userRatingCount", "priceLevel", "currentOpeningHours",
+  "regularOpeningHours", "googleMapsUri", "websiteUri", "internationalPhoneNumber", "businessStatus"].map((f) => "places." + f).join(",");
+const LIMITS: Record<string, string> = {
+  you: "You have used your searches for today. Search opens again at about 08:00 UK time",
+  day: "The daily search limit has been reached. Search opens again at about 08:00 UK time",
+  month: "The monthly search limit has been reached. Search opens again on the 1st",
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: corsHeaders });
-
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const headers = {
+    "Access-Control-Allow-Origin": originFor(req, Deno.env.get("APP_ORIGINS")),
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+    "Vary": "Origin",
+  };
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  const apiKey = Deno.env.get("GOOGLE_MAPS_API_KEY");
-  if (!apiKey) return json({ error: "GOOGLE_MAPS_API_KEY is not configured in Supabase secrets." }, 500);
+  // The number is told to the person and written to the log, so the two can be put together. What went wrong is only in the log.
+  const id = crypto.randomUUID().slice(0, 8);
+  const trouble = (what: string, status = 502, error = "Google Places did not answer. Try again in a minute") => {
+    console.error("nearby-places", id, what);
+    return json({ error: `${error} (${id})` }, status);
+  };
+  const key = Deno.env.get("GOOGLE_MAPS_API_KEY"), url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!key || !url || !anon) return trouble("a setting is missing", 500, "Search is not set up");
 
   try {
     const authorization = req.headers.get("Authorization") || "";
-    if (!authorization.startsWith("Bearer ")) {
-      return json({ error: "Authentication required." }, 401);
-    }
+    if (!/^Bearer \S+$/.test(authorization)) return json({ error: "Authentication required." }, 401);
+    const own = { "apikey": anon, "Authorization": authorization };
+    const who = await fetch(`${url}/auth/v1/user`, { headers: own, signal: AbortSignal.timeout(6000) });
+    await who.body?.cancel();
+    if (who.status >= 500) return trouble(`sign-in ${who.status}`, 503, "The sign-in could not be checked");
+    if (!who.ok) return json({ error: "A valid signed-in session is required." }, 401);
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    if (!supabaseUrl || !supabaseAnonKey) {
-      return json({ error: "Supabase authentication is not configured." }, 500);
-    }
-
-    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: {
-        "apikey": supabaseAnonKey,
-        "Authorization": authorization,
-      },
-    });
-    if (!authResponse.ok) {
-      return json({ error: "A valid signed-in session is required." }, 401);
-    }
-
-    const body = await req.json();
-    const points = Array.isArray(body.points) ? body.points.slice(0, 5) : [];
-    const radius = Math.max(100, Math.min(Number(body.radius) || 600, 2000));
-    const includedTypes = Array.isArray(body.includedTypes)
-      ? body.includedTypes.filter((x: unknown) => typeof x === "string").slice(0, 10)
-      : ["restaurant", "cafe"];
-
-    const customQuery = typeof body.customQuery === "string" ? body.customQuery.trim().slice(0, 160) : "";
-
-    if (!points.length || (!includedTypes.length && !customQuery)) {
-      return json({ error: "At least one route point and either a place type or search phrase are required." }, 400);
-    }
-
-    const validPoints = points
-      .map((point: { latitude?: unknown; longitude?: unknown } | null) => ({
-        latitude: Number(point?.latitude),
-        longitude: Number(point?.longitude),
-      }))
-      .filter(({ latitude, longitude }: { latitude: number; longitude: number }) =>
-        Number.isFinite(latitude) && Number.isFinite(longitude) &&
-        latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180);
-    if (!validPoints.length) return json({ error: "No valid route points were supplied." }, 400);
+    const read = await readSearch(req);
+    if (!("search" in read)) return json({ error: read.error }, read.status);
+    const { points, radius, types, query } = read.search;
 
     // Each point is one paid Google request. Without a reservation nothing is sent.
-    const limitResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/reserve_places_requests`, {
+    const limit = await fetch(`${url}/rest/v1/rpc/reserve_places_requests`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": supabaseAnonKey,
-        "Authorization": authorization,
-      },
-      body: JSON.stringify({ p_count: validPoints.length }),
+      headers: { "Content-Type": "application/json", ...own },
+      body: JSON.stringify({ p_count: points.length }),
+      signal: AbortSignal.timeout(6000),
     });
-    const reservation = limitResponse.ok ? await limitResponse.json().catch(() => null) : null;
-    if (reservation === "day") {
-      return json({ error: "The daily search limit has been reached. Search opens again at about 08:00 UK time" }, 429);
-    }
-    if (reservation === "month") {
-      return json({ error: "The monthly search limit has been reached. Search opens again on the 1st" }, 429);
-    }
-    if (reservation !== "ok") {
-      console.error("Search limit check failed", limitResponse.status);
-      return json({ error: "The search limit could not be checked" }, 503);
-    }
+    const reservation = limit.ok ? await limit.json().catch(() => null) : null;
+    if (typeof reservation === "string" && LIMITS[reservation]) return json({ error: LIMITS[reservation] }, 429);
+    if (reservation !== "ok") return trouble(`limit ${limit.status}`, 503, "The search limit could not be checked");
 
-    const placesById = new Map<string, unknown>();
-    for (const { latitude, longitude } of validPoints) {
-      const searchEndpoint = customQuery ? "searchText" : "searchNearby";
-      const searchBody = customQuery
-        ? { textQuery: customQuery, maxResultCount: 20, rankPreference: "DISTANCE", locationBias: { circle: { center: { latitude, longitude }, radius } } }
-        : { includedTypes, maxResultCount: 20, rankPreference: "DISTANCE", locationRestriction: { circle: { center: { latitude, longitude }, radius } } };
-      const response = await fetch(`https://places.googleapis.com/v1/places:${searchEndpoint}`, {
+    const signal = AbortSignal.timeout(12000);
+    const lists = await Promise.all(points.map(async (center) => {
+      const circle = { circle: { center, radius } };
+      const response = await fetch(`https://places.googleapis.com/v1/places:${query ? "searchText" : "searchNearby"}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Goog-Api-Key": apiKey,
-          "X-Goog-FieldMask": [
-            "places.id",
-            "places.displayName",
-            "places.formattedAddress",
-            "places.location",
-            "places.types",
-            "places.primaryType",
-            "places.rating",
-            "places.userRatingCount",
-            "places.priceLevel",
-            "places.currentOpeningHours",
-            "places.regularOpeningHours",
-            "places.googleMapsUri",
-            "places.websiteUri",
-            "places.internationalPhoneNumber",
-            "places.businessStatus"
-          ].join(","),
-        },
-        body: JSON.stringify(searchBody),
+        headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": FIELDS },
+        body: JSON.stringify({ maxResultCount: 20, rankPreference: "DISTANCE", ...(query ? { textQuery: query, locationBias: circle } : { includedTypes: types, locationRestriction: circle }) }),
+        signal,
       });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const message = payload?.error?.message || "Google Places request failed.";
-        return json({ error: message, googleStatus: response.status }, response.status >= 500 ? 502 : 400);
-      }
-      for (const place of (payload.places || [])) {
-        if (place.id) placesById.set(place.id, place);
-      }
-    }
-
-    return json({ places: Array.from(placesById.values()) });
-  } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "Unexpected server error." }, 500);
+      const payload = await response.json().catch(() => null);
+      // The state is a word of Google like INVALID_ARGUMENT. Its message may repeat the request, so it is not written down.
+      if (!response.ok) return `google ${response.status} ${String(payload?.error?.status || "").replace(/[^A-Z_]/g, "").slice(0, 40)}`;
+      return Array.isArray(payload?.places) ? payload.places as { id?: string }[] : [];
+    }));
+    const failed = lists.find((l) => typeof l === "string");
+    if (failed) return trouble(failed as string);
+    const places = new Map<string, unknown>();
+    for (const place of (lists as { id?: string }[][]).flat()) if (place?.id) places.set(place.id, place);
+    return json({ places: [...places.values()] });
+  } catch (e) {
+    return trouble(e instanceof Error ? e.name : "error");
   }
 });
