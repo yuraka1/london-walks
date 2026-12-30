@@ -1,6 +1,6 @@
 # Technical design: invitations and shared walks (steps 2 to 4)
 
-30 December 2026, by Claude, after answers F to I. **For review. No migration, function or screen of this is written, applied or live.** The rules are in [QUESTIONS.md](QUESTIONS.md), the order of work in [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md). Where this file and sections 2, 3 and 6 of the plan differ, this one is newer.
+30 December 2026, by Claude, after answers F to I. **Step 2 is built in the branch and waits for review: [REVIEW_STEP2.md](REVIEW_STEP2.md), which is newer where the two differ. Steps 3 and 4 are only planned. Nothing is applied or live.** The rules are in [QUESTIONS.md](QUESTIONS.md), the order of work in [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md). Where this file and sections 2, 3 and 6 of the plan differ, this one is newer.
 
 ## 1. What F to I change
 

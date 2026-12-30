@@ -19,7 +19,7 @@ The live database: only the steps in [docs/RUNBOOK.md](../docs/RUNBOOK.md). What
 
 ### Numbers of the migrations
 
-Compared on 30 December 2026, reading only: a database built from the files (without the four new migrations) and the live one have the same policies and the same functions. Two things differ. Some files do not have the number the live database knows them by. `supabase db push` would take them for new ones, so it must not be used until the files are renamed.
+Compared on 30 December 2026, reading only: a database built from the files (without the new migrations) and the live one have the same policies and the same functions. Two things differ. Some files do not have the number the live database knows them by. `supabase db push` would take them for new ones, so it must not be used until the files are renamed.
 
 | File | Number in the live database |
 | --- | --- |
@@ -30,7 +30,7 @@ Compared on 30 December 2026, reading only: a database built from the files (wit
 | `20261230200000_trip_ends.sql` | 20261230114649 |
 | no file | 20261226003048 `multi_day_trip_and_gps_tracking`, applied by hand before the migrations were kept here |
 
-Not applied yet: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`.
+Not applied yet: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`.
 
 And eight rules exist only in the live database, because the migration without a file made its tables first and `p0_p1_reliability` found them there: the lists of allowed words in `route_stops.priority`, `route_day_stops.status`, `route_track_sessions.source`, `route_visit_events.source` and `.confidence`; 30 to 1440 for `route_days.time_budget_minutes`; and in `route_day_stops` one row for a stop and one for a position in a day. A new project would run without them, and the tests do not see them. Suggested: a small migration that adds them where they are missing, and renaming the files, both with the word of the owner.
 

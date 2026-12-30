@@ -20,6 +20,21 @@ After a week, look at Supabase → Edge Functions → nearby-places → Logs for
 - **Limit per person:** run the function `reserve_places_requests` of `20261226150829_places_search_limits.sql` again.
 - **Owner stays owner:** there is no reason to go back.
 
+### Invitations, steps 2 and 3
+
+Not approved yet: [REVIEW_STEP2.md](REVIEW_STEP2.md). Only after the steps above, and only together with the page of step 3.
+
+**Forth:** look at the number of trips, crews and links, reading only. Backup. Apply `20270101100000_trip_place_and_captain.sql`, then `20270101110000_trip_invites.sql`. Look at Database → Advisors. Publish the page. Then with two accounts: invite, open signed out, ask, say yes; invite again, say no.
+
+**Back**, in the SQL editor, each file as a whole:
+
+1. `supabase/rollback/20270101_invites.sql`: closes everything new; invitations that were sent open nothing.
+2. `supabase/migrations/20261227003900_trips_and_crews.sql`: the functions of before.
+3. `supabase/migrations/20261231100000_links_expire.sql`: their newest text, and sharing a walk.
+4. The page of before, with a new version number.
+
+Nothing is deleted. Captains and the rule about who follows stay and do no harm. Requests that wait are still there: the organiser answers them as before. Going forth again: the two migrations once more, and invitations that were sent work again.
+
 ## Only the owner of the project can check
 
 - **Sign-in with a password.** Supabase → Authentication → Sign In / Providers. The app offers only Google. If *Email* is on, turn it off: then nobody can make an account with a password, and leaked-password protection has nothing to protect. The protection itself needs the Pro plan. Turning Email off does not change anything for people who sign in with Google.
