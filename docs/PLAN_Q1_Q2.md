@@ -119,7 +119,9 @@ Joining also happens inside `t35`, `t37`, `t39`, `t41`, `t46`, `t72`, `t76`, `t7
 
 ## 7. Page for creators: exact changes
 
-In `creators/index.html`, branch of pull request #4:
+**Where it is:** since the search work of 30 December `creators/index.html` is in this branch, `feature/backend-ai-modularisation-plan`, as the owner asked. Pull request #4 keeps the version before it and was not touched. So merging *this* branch into `main` would also put the page on the site.
+
+The first round of changes:
 
 | Line | Now | Then |
 |---|---|---|
@@ -144,7 +146,28 @@ The old service worker on the phone answers that first visit, so nothing on the 
 
 **Done, 30 December:** the changes of the table, and by the later review: the first screen says that Any Walks *is building* a way to publish, the line under the button adds "Publishing", and the heading is "How it will work", because "How it works" sounded as if it did already.
 
-**Before launch, in this order:** 127 live (since 30 December; new visit checked in Chrome, an iPhone not yet) and some days of pause; Privacy Notice written and at a public address; form; both addresses in the page; test answer arrives; phone and computer; approval.
+### Search
+
+| What | How it is |
+|---|---|
+| Title | Become a Local Travel Guide Creator \| Any Walks |
+| Description | Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part. |
+| Themes | local travel guide creator; travel content creators; local tour guides; city walking tour creators; local stories, languages and dialects. Chosen from the brief and a look at what similar programmes call themselves. **No figures for how often people search**: there was no tool for that |
+| First heading | "Become a local travel guide creator". The old one, "Put your stories where they happened", stands under it |
+| New part | "For people who know a place by heart": travel content creators, local tour guides, city walking tour creators, locals with a story. It describes people and sets no conditions |
+| Royalties | The qualified sentences of the review of 30 December, word for word: "you may earn royalties under the creator terms". Step 3 follows them: "If a paid one uses yours, you may earn a royalty". Heading "How earnings will work" |
+| Button without a form | "See what we'll ask", and "Applications are not open yet" under it. With form and Privacy Notice it becomes "Become a creator" by itself |
+| Shared links | Open Graph and Twitter texts, picture `creators/share.jpg` (1200 × 630, 84 KB), drawn from the page |
+| Data for search engines (JSON-LD) | None. Nothing that Google shows fits: no company details, no reviews, no events; its FAQ display ended in May 2026 |
+| Search engines | `noindex` until launch. Address lines wait in a comment with `PRODUCTION-ADDRESS` |
+| `robots.txt` | None, so everything may be read. On `yuraka1.github.io` it could only lie at the top of that address, outside this repository. Nothing to change; with an own domain: a short file that names the sitemap |
+| `sitemap.xml` | None. One public page does not need it; with an own domain: the start page and `/creators/` |
+| Links to the page | None yet, on purpose. *Suggested at launch:* "Become a creator" on the sign-in screen and in the menu. That changes the app, so it needs a yes |
+| Speed, Lighthouse on a local copy | Phone and computer: 100 for speed, accessibility, good practice and search with the launch lines in; largest part after 0.6 s and 0.2 s, nothing jumps, 95 KB in all. While it is hidden, search gets 60, only because of `noindex`. Real visitors are not measured |
+
+`tests/t86.js` (56 checks) refuses a page that may be found but has no form, no Privacy Notice, no address or different addresses.
+
+**Before launch, in this order:** the address confirmed; 127 live (since 30 December; new visit checked in Chrome, an iPhone not yet) and some days of pause; Privacy Notice written and at a public address; form; all four lines of the note at the top of the page (form, Privacy Notice, address, `noindex` away); test answer arrives; phone and computer; approval.
 
 **Form in Google:** exactly four questions, no files. "Collect email addresses" off, "Limit to 1 response" off, because both ask for a Google account. Nobody else has access to the answers. Deleting after six months covers the form, a linked sheet and e-mail notices.
 

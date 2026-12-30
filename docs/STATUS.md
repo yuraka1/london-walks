@@ -24,7 +24,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Part | Live | In this branch |
 |---|---|---|
 | Page | version 127, from `main`, since 30 December | the same |
-| Page for creators | not there, `/creators/` gives 404 | in pull request #4, waits for the form and the Privacy Notice |
+| Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). **Merging this branch would put it on the site** |
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
 | `plan-trip` | not there | first slice |
@@ -106,7 +106,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. Technical design for review: [DESIGN_INVITES.md](DESIGN_INVITES.md). Four questions are left: [QUESTIONS.md](QUESTIONS.md#follow-up-questions-j-to-m).
+1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. The [technical design](DESIGN_INVITES.md) is approved with corrections, all questions are answered; step 2 may start in this branch, nothing may be applied.
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).

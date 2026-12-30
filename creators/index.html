@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Become a Local Travel Guide Creator | Any Walks</title>
+<meta name="description" content="Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part.">
+<!-- BEFORE LAUNCH, all together; tests/t86.js refuses half of it:
+ 1. data-form and data-privacy at the end of the page get their addresses.
+ 2. PRODUCTION-ADDRESS below becomes the address the owner has confirmed, and the block comes out of its comment.
+ 3. The robots line goes. Until then search engines must not keep this page. -->
+<meta name="robots" content="noindex">
+<!-- ADDRESS
+<link rel="canonical" href="https://PRODUCTION-ADDRESS/creators/">
+<meta property="og:url" content="https://PRODUCTION-ADDRESS/creators/">
+<meta property="og:image" content="https://PRODUCTION-ADDRESS/creators/share.jpg">
+<meta name="twitter:image" content="https://PRODUCTION-ADDRESS/creators/share.jpg">
+-->
+<meta property="og:type" content="website"><meta property="og:site_name" content="Any Walks"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Become a local travel guide creator"><meta property="og:description" content="Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="London at sunset, with map pins on the places that stories belong to">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Become a local travel guide creator"><meta name="twitter:description" content="Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part.">
+<meta name="twitter:image:alt" content="London at sunset, with map pins on the places that stories belong to">
+<link rel="preload" href="../lib/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* Colours, type and buttons are those of the app: assets/css/base.css and walk.css. */
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../lib/fonts/overpass-latin.woff2) format('woff2')}
+:root{--paper:#f5f5f2;--ink:#12262b;--quiet:#4f6165;--line:#cbd5d3;--go:#14684e;--soft:#e4f0ea;--orange:#ff8a1f;--here:#ffc72e;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--ink)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 Overpass,var(--sans)}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+p{text-wrap:pretty}
+h2{font-size:clamp(31px,4.6vw,48px)}
+h3{font-size:22px;line-height:1.2;font-weight:800}
+.wrap{width:min(1080px,100% - 40px);margin:0 auto}
+.lead{max-width:60ch;margin-top:14px;color:var(--quiet)}
+a{color:var(--go)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 26px 2px;border-radius:14px;background:var(--orange);color:var(--ink);font-size:19px;font-weight:800;text-decoration:none}
+.logo{font-family:var(--sans);font-weight:800;letter-spacing:-.5px}.logo em{font-style:normal;color:var(--orange)}
+
+.skip{position:absolute;z-index:2;left:12px;top:-80px;padding:12px 18px;border-radius:12px;background:#fff;font-weight:700}.skip:focus{top:12px}
+
+.top{position:relative;overflow:hidden;color:#fff;background:linear-gradient(#111827,#23344f 48%,#7b6b83 74%,#e7a978 92%)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(16px + env(safe-area-inset-top))}
+.bar a{color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.bar .logo{font-size:23px}
+.bar nav{display:flex;gap:26px;font-size:17px;font-weight:600}.bar nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{padding:clamp(34px,6vw,72px) 0 calc(max(215px,25vw) + 84px)}
+.hero h1{max-width:17ch;font-size:clamp(44px,8.2vw,88px);line-height:.98}
+.hero .say{text-wrap:balance;margin-top:16px;color:#fff;font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.2}
+.hero p{max-width:35em;margin-top:20px;font-size:clamp(18px,2vw,21px);line-height:1.45;color:#e6ebf2}
+.hero .say+p{margin-top:12px}
+.hero .go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:26px}
+.hero .go a:not(.button){color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px}
+/* As wide as the picture of the city, so that the pins stay on their buildings on every screen. */
+.hero .now{margin-top:18px;font-size:16px;color:#d3dae5}
+.city{position:absolute;left:50%;bottom:0;width:max(100%,860px);aspect-ratio:4;transform:translateX(-50%)}
+.city .skyline{position:absolute;inset:0;width:100%;height:100%}
+/* Stories stand on the places they belong to, with the name in the same glass as in the app. */
+.city li{position:absolute;display:grid;justify-items:center;transform:translateX(-50%)}
+.city span{padding:7px 14px 4px;border-radius:14px;background:#fffffff0;color:#101c2c;font-size:16px;font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:0 4px 16px #0b1b3340}
+.pin{display:block;width:30px;height:39px;margin-top:5px;filter:drop-shadow(0 2px 3px #0b1b3360)}
+.city li:nth-child(1){left:39%;bottom:59.5%}.city li:nth-child(2){left:26.5%;bottom:33%}.city li:nth-child(3){left:76.3%;bottom:41%}
+
+section{padding:clamp(62px,8vw,104px) 0}
+/* The dashed way of the icon joins the steps. */
+.steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:44px}
+.steps li{position:relative}.steps li:not(:last-child)::before{content:"";position:absolute;left:58px;right:-28px;top:21px;border-top:4px dashed var(--orange)}
+.dot{display:grid;place-items:center;width:46px;height:46px;padding-top:4px;border-radius:50%;background:var(--ink);color:#fff;font-size:21px;font-weight:800;line-height:1}
+.steps li:last-child .dot{background:var(--here);color:var(--ink)}
+.steps h3{margin:20px 0 8px}.steps p{color:var(--quiet)}
+
+.great{background:#fff}
+.great .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 72px;align-items:start}
+.great li{padding:20px 0 18px;border-top:1px solid var(--line)}.great li:first-child{border-top:0;padding-top:4px}
+.great li p{margin-top:5px;color:var(--quiet)}
+
+.who{padding-top:0}
+.who ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px;margin-top:34px}
+.who li{padding:20px 0 18px;border-top:1px solid var(--line)}.who li p{margin-top:5px;color:var(--quiet)}
+
+.earn{background:var(--here)}
+.earn .main{max-width:30ch;margin-top:20px;font-size:clamp(25px,3.6vw,38px);line-height:1.18;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.earn ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:44px}
+.earn li{border-top:3px solid var(--ink);padding-top:14px}.earn li p{margin-top:6px}
+
+.example .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:center}
+.example .lead+.lead{margin-top:12px}
+.walk{overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 6px 22px #12262b24}
+.walk h3{padding:20px 22px 15px;background:var(--ink);color:#fff;font-size:24px}
+.walk ol{padding:8px 22px}
+.walk li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 14px;padding:13px 0 11px}
+.walk li:not(:last-child)::before{content:"";position:absolute;left:12px;top:44px;bottom:-10px;border-left:3px dashed var(--orange)}
+.walk .dot{position:relative;width:27px;height:27px;padding-top:3px;font-size:15px}
+.walk b{display:block;font-weight:800;line-height:1.3}.walk li span:last-child{color:var(--quiet);font-size:17px;line-height:1.4}
+.walk .foot{padding:14px 22px 12px;background:var(--soft);font-size:16px;line-height:1.4}
+
+.join{color:#fff;background:var(--ink)}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 72px;align-items:start}
+.join .lead{color:#dce6e3}
+.apply{padding:26px 26px 24px;border-radius:18px;background:#fff;color:var(--ink)}
+.apply p{margin-top:8px}.apply ul{margin-top:16px}
+.apply li{padding:11px 0 8px;border-top:1px solid var(--line);font-weight:600}
+.apply .privacy{margin-top:14px;color:var(--quiet);font-size:16px;line-height:1.45}
+.apply .button{width:100%;margin-top:16px}.apply .look{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700;text-underline-offset:4px}
+
+footer{color:#dce6e3;background:var(--ink)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:20px 0 calc(22px + env(safe-area-inset-bottom));border-top:1px solid #ffffff2e;font-size:16px}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}footer .logo{font-size:20px;color:#fff}
+
+@media(max-width:820px){
+.great .wrap,.example .wrap,.join .wrap,.who ul{grid-template-columns:minmax(0,1fr)}
+ .steps{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:32px}
+ .steps li{padding-left:66px}.steps .dot{position:absolute;left:0;top:-6px}.steps h3{margin-top:0}
+ .steps li:not(:last-child)::before{left:21px;right:auto;top:46px;bottom:-18px;border-top:0;border-left:4px dashed var(--orange)}
+ .earn ul{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:32px}
+}
+@media(max-width:640px){
+ .bar nav a:not(:last-child){display:none}
+ .hero .button{width:100%}
+}
+@media(max-width:760px){
+ .city li:nth-child(2){display:none}.city li:nth-child(3){left:68.4%;bottom:28.5%}
+ .city span{position:relative}.city li:nth-child(1) span{left:max(0px,216px - 50vw)}.city li:nth-child(3) span{left:min(0px,50vw - 278px)}
+}
+@media(max-width:350px){.city li:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+ <div class="wrap bar"><a href="../" aria-label="Any Walks, open the app"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>
+  <nav aria-label="On this page"><a href="#how">How it will work</a><a href="#earnings">Earnings</a><a href="#join" data-open="Become a creator">Creator programme</a></nav></div>
+ <div class="wrap hero">
+  <h1>Become a local travel guide creator</h1>
+  <p class="say">Put your stories where they happened.</p>
+  <p>Any Walks is building a way for people to publish place-based stories and local knowledge. If your content is selected for and used in a paid tour or experience, you may earn royalties under the creator terms.</p>
+  <div class="go"><a class="button" href="#join" data-open="Become a creator">See what we’ll ask</a><a href="#how">See how it will work</a></div>
+  <p class="now" data-open="Publishing and paid tours are still being prepared. We are looking for our first creators.">Publishing and paid tours are still being prepared. Applications are not open yet.</p>
+ </div>
+ <div class="city"><svg class="skyline" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="London at sunset: the London Eye, St Paul’s Cathedral, Tower Bridge and Big Ben" focusable="false"><g fill="#fff" opacity=".55"><circle cx="972" cy="39" r="1.2"/><circle cx="217" cy="92" r="1.5"/><circle cx="885" cy="92" r="1.2"/><circle cx="1118" cy="58" r="1.5"/><circle cx="630" cy="96" r="0.9"/><circle cx="470" cy="51" r="0.9"/><circle cx="286" cy="59" r="1.2"/><circle cx="111" cy="24" r="0.9"/><circle cx="144" cy="88" r="1.5"/><circle cx="523" cy="63" r="0.9"/><circle cx="113" cy="18" r="1.5"/><circle cx="780" cy="72" r="1.5"/><circle cx="577" cy="84" r="0.9"/><circle cx="600" cy="13" r="1.2"/><circle cx="379" cy="28" r="1.2"/><circle cx="913" cy="8" r="1.2"/><circle cx="745" cy="50" r="1.5"/><circle cx="662" cy="39" r="0.9"/><circle cx="633" cy="35" r="1.2"/><circle cx="374" cy="8" r="1.2"/><circle cx="781" cy="18" r="1.2"/><circle cx="571" cy="72" r="1.5"/><circle cx="411" cy="39" r="1.5"/><circle cx="10" cy="19" r="1.2"/><circle cx="183" cy="26" r="1.2"/><circle cx="85" cy="58" r="0.9"/><circle cx="613" cy="46" r="1.5"/><circle cx="476" cy="18" r="1.5"/><circle cx="1083" cy="27" r="1.5"/><circle cx="797" cy="49" r="1.5"/><circle cx="1012" cy="27" r="1.2"/><circle cx="296" cy="13" r="1.5"/><circle cx="1050" cy="88" r="1.2"/><circle cx="1035" cy="25" r="1.5"/><circle cx="1032" cy="80" r="0.9"/><circle cx="1196" cy="95" r="1.5"/><circle cx="470" cy="18" r="0.9"/><circle cx="85" cy="25" r="1.5"/><circle cx="738" cy="21" r="1.2"/><circle cx="924" cy="79" r="0.9"/></g><path d="M0 262V225H34V193H74V230H96V211H118V202H140V232H168V207H190V230H230V229H258V231H298V220H320V198H342V231H382V232H410V216H438V225H478V198H500V199H534V228H562V211H590V199H612V198H634V195H656V203H684V214H724V197H764V211H804V219H838V190H866V229H894V201H928V213H968V216H1008V227H1030V224H1070V225H1104V208H1144V192H1166V199H1188V213H1222V262z" fill="#5b6f8a" opacity=".55"/><path d="M905 262L931 136L938 128L945 140L968 262z" fill="#2f435c"/><path d="M938 128V262M917 204H956M923 176H951M911 232H962" stroke="#6f86a3" stroke-width="1.4" opacity=".7"/><path d="M1010 262C1000 214 1008 176 1030 160C1052 176 1060 214 1050 262z" fill="#2f435c"/><path d="M1005 236L1052 200M1005 206L1046 176M1055 236L1008 200M1055 206L1014 176" stroke="#6f86a3" stroke-width="1.4" opacity=".7"/><path d="M1088 262V178L1130 160V262z" fill="#2f435c"/><path d="M1094 208h3.4v5h-3.4zM1103 219h3.4v5h-3.4zM1112 219h3.4v5h-3.4zM1094 230h3.4v5h-3.4zM1112 230h3.4v5h-3.4zM1121 230h3.4v5h-3.4zM1094 241h3.4v5h-3.4zM1112 241h3.4v5h-3.4zM1121 241h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><g fill="none" stroke="#2f435c"><circle cx="318" cy="200" r="56" stroke-width="4"/><circle cx="318" cy="200" r="49" stroke-width="1.4"/><path d="M318 200L374.0 200.0M318 200L372.1 214.5M318 200L366.5 228.0M318 200L357.6 239.6M318 200L346.0 248.5M318 200L332.5 254.1M318 200L318.0 256.0M318 200L303.5 254.1M318 200L290.0 248.5M318 200L278.4 239.6M318 200L269.5 228.0M318 200L263.9 214.5M318 200L262.0 200.0M318 200L263.9 185.5M318 200L269.5 172.0M318 200L278.4 160.4M318 200L290.0 151.5M318 200L303.5 145.9M318 200L318.0 144.0M318 200L332.5 145.9M318 200L346.0 151.5M318 200L357.6 160.4M318 200L366.5 172.0M318 200L372.1 185.5" stroke-width=".9"/><path d="M318 200L288 262M318 200L348 262" stroke-width="5"/></g><g fill="#ffd28a"><circle cx="378.0" cy="200.0" r="3.1"/><circle cx="376.0" cy="215.5" r="3.1"/><circle cx="370.0" cy="230.0" r="3.1"/><circle cx="360.4" cy="242.4" r="3.1"/><circle cx="348.0" cy="252.0" r="3.1"/><circle cx="333.5" cy="258.0" r="3.1"/><circle cx="318.0" cy="260.0" r="3.1"/><circle cx="302.5" cy="258.0" r="3.1"/><circle cx="288.0" cy="252.0" r="3.1"/><circle cx="275.6" cy="242.4" r="3.1"/><circle cx="266.0" cy="230.0" r="3.1"/><circle cx="260.0" cy="215.5" r="3.1"/><circle cx="258.0" cy="200.0" r="3.1"/><circle cx="260.0" cy="184.5" r="3.1"/><circle cx="266.0" cy="170.0" r="3.1"/><circle cx="275.6" cy="157.6" r="3.1"/><circle cx="288.0" cy="148.0" r="3.1"/><circle cx="302.5" cy="142.0" r="3.1"/><circle cx="318.0" cy="140.0" r="3.1"/><circle cx="333.5" cy="142.0" r="3.1"/><circle cx="348.0" cy="148.0" r="3.1"/><circle cx="360.4" cy="157.6" r="3.1"/><circle cx="370.0" cy="170.0" r="3.1"/><circle cx="376.0" cy="184.5" r="3.1"/></g><path d="M0 262V204H40V190H86V214H128V196H176V262z" fill="#16233a"/><path d="M6 212h3.4v5h-3.4zM24 212h3.4v5h-3.4zM6 223h3.4v5h-3.4zM24 234h3.4v5h-3.4zM6 245h3.4v5h-3.4zM15 245h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M55 198h3.4v5h-3.4zM64 198h3.4v5h-3.4zM73 198h3.4v5h-3.4zM46 209h3.4v5h-3.4zM73 209h3.4v5h-3.4zM46 220h3.4v5h-3.4zM55 220h3.4v5h-3.4zM64 220h3.4v5h-3.4zM55 242h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M152 204h3.4v5h-3.4zM161 204h3.4v5h-3.4zM134 215h3.4v5h-3.4zM152 215h3.4v5h-3.4zM161 215h3.4v5h-3.4zM134 226h3.4v5h-3.4zM143 226h3.4v5h-3.4zM152 226h3.4v5h-3.4zM161 226h3.4v5h-3.4zM134 237h3.4v5h-3.4zM143 237h3.4v5h-3.4zM152 237h3.4v5h-3.4zM161 237h3.4v5h-3.4zM134 248h3.4v5h-3.4zM161 248h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M176 262V222H214V210H246V262z" fill="#16233a"/><path d="M182 230h3.4v5h-3.4zM191 230h3.4v5h-3.4zM200 230h3.4v5h-3.4zM209 230h3.4v5h-3.4zM191 241h3.4v5h-3.4zM200 241h3.4v5h-3.4zM209 241h3.4v5h-3.4zM218 241h3.4v5h-3.4zM236 241h3.4v5h-3.4zM182 252h3.4v5h-3.4zM209 252h3.4v5h-3.4zM227 252h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><g fill="#16233a"><path d="M392 262V218H544V262z"/><path d="M384 262V196L392 180L400 196V262zM536 262V196L544 180L552 196V262z"/><path d="M434 218V190H502V218z"/><path d="M438 190C438 160 452 148 468 146C484 148 498 160 498 190z"/><path d="M463 147V136H473V147zM466.4 137V122H469.6V137zM462 127H474V130H462z"/><path d="M442 218L468 204L494 218z"/></g><path d="M440 196h3v16h-3zM448 196h3v16h-3zM456 196h3v16h-3zM464 196h3v16h-3zM472 196h3v16h-3zM480 196h3v16h-3zM488 196h3v16h-3zM496 196h3v16h-3zM406 230a3 3 0 0 1 6 0v18h-6zM419 230a3 3 0 0 1 6 0v18h-6zM432 230a3 3 0 0 1 6 0v18h-6zM445 230a3 3 0 0 1 6 0v18h-6zM458 230a3 3 0 0 1 6 0v18h-6zM471 230a3 3 0 0 1 6 0v18h-6zM484 230a3 3 0 0 1 6 0v18h-6zM497 230a3 3 0 0 1 6 0v18h-6zM510 230a3 3 0 0 1 6 0v18h-6zM523 230a3 3 0 0 1 6 0v18h-6z" fill="#ffd28a" opacity=".85"/><path d="M596 192H664V200H596zM596 205H664V210H596z" fill="#16233a"/><path d="M566 262V168H600V262z" fill="#16233a"/><path d="M563 170L569 150L575 170zM591 170L597 150L603 170zM573 170L583 138L593 170z" fill="#16233a"/><path d="M579 180a4 4 0 0 1 8 0v14h-8zM573 204h5v12h-5zM588 204h5v12h-5z" fill="#ffd28a" opacity=".9"/><path d="M575 262V240a8 8 0 0 1 16 0V262z" fill="#4a6282"/><path d="M660 262V168H694V262z" fill="#16233a"/><path d="M657 170L663 150L669 170zM685 170L691 150L697 170zM667 170L677 138L687 170z" fill="#16233a"/><path d="M673 180a4 4 0 0 1 8 0v14h-8zM667 204h5v12h-5zM682 204h5v12h-5z" fill="#ffd28a" opacity=".9"/><path d="M669 262V240a8 8 0 0 1 16 0V262z" fill="#4a6282"/><path d="M548 240H712V247H548z" fill="#16233a"/><g fill="none" stroke="#16233a" stroke-width="3.4"><path d="M568 186Q548 232 520 243M692 186Q716 232 744 243"/></g><path d="M604 241v-31M612 241v-31M620 241v-31M628 241v-31M636 241v-31M644 241v-31M652 241v-31" stroke="#16233a" stroke-width="1.2"/><path d="M771 262V104H801V262z" fill="#16233a"/><path d="M767 104V70H805V104z" fill="#16233a"/><path d="M767 70L777 48H795L805 70zM778 49V40H794V49zM778 41L786 14L794 41z" fill="#16233a"/><circle cx="786" cy="87" r="12.5" fill="#fff0c9"/><circle cx="786" cy="87" r="12.5" fill="none" stroke="#c99a4b" stroke-width="1.8"/><path d="M786 87V78.5M786 87L792 90" stroke="#16233a" stroke-width="2" stroke-linecap="round"/><path d="M777.0 118h3v13h-3zM777.0 142h3v13h-3zM777.0 166h3v13h-3zM777.0 190h3v13h-3zM777.0 214h3v13h-3zM777.0 238h3v13h-3zM784.5 118h3v13h-3zM784.5 142h3v13h-3zM784.5 166h3v13h-3zM784.5 190h3v13h-3zM784.5 214h3v13h-3zM784.5 238h3v13h-3zM792.0 118h3v13h-3zM792.0 142h3v13h-3zM792.0 166h3v13h-3zM792.0 190h3v13h-3zM792.0 214h3v13h-3zM792.0 238h3v13h-3z" fill="#ffd28a" opacity=".7"/><path d="M801 262V214H808L811 202L814 214H820L823 202L826 214H832L835 202L838 214H844L847 202L850 214H856L859 202L862 214H868L871 202L874 214H880L883 202L886 214H892L895 202L898 214H904L907 202L910 214H914V262z" fill="#16233a"/><path d="M904 262V178H932V262zM904 179L907 166L910 179zM926 179L929 166L932 179z" fill="#16233a"/><path d="M808 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM817 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM826 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM835 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM844 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM853 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM862 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM871 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM880 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM889 224a2.4 2.4 0 0 1 4.8 0v22h-4.8zM912 192a4 4 0 0 1 8 0v18h-8z" fill="#ffd28a" opacity=".85"/><path d="M932 262V226H972V212H1010V230H1052V206H1096V222H1140V200H1200V262z" fill="#16233a"/><path d="M938 243h3.4v5h-3.4zM947 243h3.4v5h-3.4zM956 243h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M978 231h3.4v5h-3.4zM987 231h3.4v5h-3.4zM996 253h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M1067 214h3.4v5h-3.4zM1076 214h3.4v5h-3.4zM1085 214h3.4v5h-3.4zM1058 225h3.4v5h-3.4zM1067 225h3.4v5h-3.4zM1058 236h3.4v5h-3.4zM1058 247h3.4v5h-3.4zM1067 247h3.4v5h-3.4zM1076 247h3.4v5h-3.4zM1085 247h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M1146 208h3.4v5h-3.4zM1155 219h3.4v5h-3.4zM1155 230h3.4v5h-3.4zM1173 230h3.4v5h-3.4zM1146 241h3.4v5h-3.4zM1155 241h3.4v5h-3.4zM1182 241h3.4v5h-3.4zM1191 241h3.4v5h-3.4zM1146 252h3.4v5h-3.4zM1173 252h3.4v5h-3.4z" fill="#ffd28a" opacity="0.85"/><path d="M0 262H1200V300H0z" fill="#1c3047"/><path d="M717 273h25M1122 273h8M29 268h24M285 286h14M432 268h16M435 279h24M492 292h18M531 292h21M268 268h19M938 292h24M861 292h12M1089 273h24M1045 268h22M375 292h8M306 273h12M969 292h11M1139 268h18M1061 292h25M988 268h25M116 273h14M567 268h11M1039 286h25M57 268h22M666 292h24M1048 273h30M567 286h24M1092 286h24M507 292h16M1145 273h22M280 286h11M803 286h18M148 273h21M149 273h29M620 268h12M749 273h16M281 286h15M192 286h23M333 273h13M883 292h20M694 286h14M730 279h10M749 268h18M1134 286h22M37 286h18M1059 292h17M1049 268h11M468 268h10M543 279h9M371 279h12M864 279h20M305 292h24M1168 286h30M669 268h16M117 273h21M148 279h8M181 279h10M455 268h16M249 286h8M694 292h21M548 292h12M88 292h30M488 268h13M536 268h13M413 279h28M624 292h14M593 286h24M364 279h19M37 279h9M31 268h24M1128 273h24" stroke="#ffd28a" stroke-width="1.5" stroke-linecap="round" opacity=".38"/></svg>
+  <ul aria-label="Stories people could tell here"><li><span>What locals call this dome</span><svg class="pin" viewBox="83 135 822 1070" aria-hidden="true" focusable="false"><path fill="#f0a553" d="M505 135C278 135 83 318 83 545c0 145 67 255 142 360l227 260q36 40 72 0l236-285c90-110 145-200 145-340 0-222-173-405-400-405z"/><path fill="#fff6ea" d="M495 243c-165 0-296 132-296 297 0 120 63 225 136 320l127 125q33 28 68 0l130-125c75-95 132-210 132-325 0-160-132-292-297-292z"/></svg></li><li><span>First date, 1974</span><svg class="pin" viewBox="83 135 822 1070" aria-hidden="true" focusable="false"><path fill="#f0a553" d="M505 135C278 135 83 318 83 545c0 145 67 255 142 360l227 260q36 40 72 0l236-285c90-110 145-200 145-340 0-222-173-405-400-405z"/><path fill="#fff6ea" d="M495 243c-165 0-296 132-296 297 0 120 63 225 136 320l127 125q33 28 68 0l130-125c75-95 132-210 132-325 0-160-132-292-297-292z"/></svg></li><li><span>The café from episode one</span><svg class="pin" viewBox="83 135 822 1070" aria-hidden="true" focusable="false"><path fill="#f0a553" d="M505 135C278 135 83 318 83 545c0 145 67 255 142 360l227 260q36 40 72 0l236-285c90-110 145-200 145-340 0-222-173-405-400-405z"/><path fill="#fff6ea" d="M495 243c-165 0-296 132-296 297 0 120 63 225 136 320l127 125q33 28 68 0l130-125c75-95 132-210 132-325 0-160-132-292-297-292z"/></svg></li></ul>
+ </div>
+</header>
+<main id="main">
+<section id="how" aria-labelledby="how-title"><div class="wrap">
+ <h2 id="how-title">How it will work</h2>
+ <ol class="steps">
+  <li><span class="dot" aria-hidden="true">1</span><h3>Create your content</h3><p>Write a story, record an audio guide or share a detail that only locals notice. Use your own words and your own voice.</p></li>
+  <li><span class="dot" aria-hidden="true">2</span><h3>Tie it to a place</h3><p>Every piece belongs to a real spot: a house, a corner, a bridge. One place is enough. You don’t need to plan a whole tour.</p></li>
+  <li><span class="dot" aria-hidden="true">3</span><h3>Earn when it is used</h3><p>Any Walks curates content for each tour or experience, choosing pieces that fit the place and the story. If a paid one uses yours, you may earn a royalty.</p></li>
+ </ol>
+</div></section>
+
+<section class="who" id="who" aria-labelledby="who-title"><div class="wrap">
+ <h2 id="who-title">For people who know a place by heart</h2>
+ <ul>
+  <li><h3>Travel content creators</h3><p>You already film, write or record on the road. Give one of those stories to the exact spot it is about.</p></li>
+  <li><h3>Local tour guides</h3><p>You know which story makes a group go quiet. Tell that one in your own voice.</p></li>
+  <li><h3>City walking tour creators</h3><p>You know what is worth a stop and why. Start with your best stop, not with a whole route.</p></li>
+  <li><h3>Locals with a story</h3><p>You grew up there, worked there or spent years finding out about it.</p></li>
+ </ul>
+</div></section>
+
+<section class="great" id="content" aria-labelledby="content-title"><div class="wrap">
+ <div><h2 id="content-title">Local stories that make people stop and listen</h2><p class="lead">You don’t have to be a tour guide or a historian. You need something to tell that people won’t find in a guidebook.</p></div>
+ <ul>
+  <li><h3>Things only locals know</h3><p>The courtyard behind the blue door. The bench where the whole street waits for the sunset.</p></li>
+  <li><h3>A story nobody else tells</h3><p>A family memory, an old photograph, something you found in your own research.</p></li>
+  <li><h3>Your language, your dialect</h3><p>The word people here really use, said the way they say it.</p></li>
+  <li><h3>A subject you know inside out</h3><p>Film locations, architecture, food, music, football. A narrow subject is a good one.</p></li>
+ </ul>
+</div></section>
+
+<section class="earn" id="earnings" aria-labelledby="earnings-title"><div class="wrap">
+ <h2 id="earnings-title">How earnings will work</h2>
+ <p class="main">If your content is selected for and used in a paid tour or experience, you may earn royalties under the creator terms.</p>
+ <ul>
+  <li><h3>Shared by contribution</h3><p>One tour can hold pieces by several creators. Any Walks will decide how royalties are allocated, based on what each creator’s content contributes.</p></li>
+  <li><h3>No promised income</h3><p>What you earn depends on whether your content is used in paid tours, and how. We can’t guarantee an amount.</p></li>
+  <li><h3>Terms come first</h3><p>Paid tours and the creator terms are still being prepared. You’ll be shown the creator terms and asked to agree before any of your content is published or used in a paid experience.</p></li>
+ </ul>
+</div></section>
+
+<section class="example" id="example" aria-labelledby="example-title"><div class="wrap">
+ <div><h2 id="example-title">For example, a walk through a TV series</h2>
+  <p class="lead">Fans want to stand where the scenes were filmed. The best things to say there belong to different people: somebody who watched the filming from a window, somebody who knows every episode, somebody who runs the stall in the background.</p>
+  <p class="lead">Each of them adds one piece. Together they make a walk that none of them would have made alone.</p></div>
+ <div class="walk"><h3>Where the series was filmed</h3>
+  <ol>
+   <li><span class="dot" aria-hidden="true">1</span><div><b>The café from episode one</b><span>A story by a regular who was there that day</span></div></li>
+   <li><span class="dot" aria-hidden="true">2</span><div><b>The staircase from the chase</b><span>An audio guide by a fan: how the scene was shot</span></div></li>
+   <li><span class="dot" aria-hidden="true">3</span><div><b>The street that plays another city</b><span>An unusual detail from a neighbour</span></div></li>
+   <li><span class="dot" aria-hidden="true">4</span><div><b>The market in the background</b><span>Local words, in the voice of a stallholder</span></div></li>
+  </ol>
+  <p class="foot">If this walk were created and sold as a paid tour, each creator whose contribution was included could receive a royalty under the creator terms. It is an example: this tour does not exist yet.</p></div>
+</div></section>
+
+<section class="join" id="join" aria-labelledby="join-title"><div class="wrap">
+ <div><h2 id="join-title">Join the early creator programme</h2><p class="lead">We are looking for our first creators: people with a place, a subject or a voice of their own. Start with one story about one place.</p></div>
+ <!-- data-form: the application form, data-privacy: the Privacy Notice, both beginning with https://. Without both of them the page says that applications are not open yet. -->
+ <div class="apply" id="apply" data-form="" data-privacy="">
+  <h3>Applications open soon</h3>
+  <p>The form is not ready yet. It will ask four short questions, so you can already think about them:</p>
+  <ul><li>Which place or area do you know well?</li><li>What story or detail would you like to share there?</li><li>In which language or dialect could you create the content?</li><li>How can we contact you?</li></ul>
+  <a class="look" href="../">Have a look at the app</a>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span><a href="../">Open the app</a></div></footer>
+<script>
+(()=>{
+ const box=document.getElementById('apply'),web=a=>{try{const u=new URL(a);return u.protocol==='https:'?u.href:''}catch(e){return ''}},form=web(box.dataset.form),privacy=web(box.dataset.privacy);if(!form||!privacy)return;
+ const link=(cls,href,text)=>{const a=document.createElement('a');a.className=cls;a.href=href;a.textContent=text;return a},note=document.createElement('p');note.className='privacy';
+ note.append('We’ll use your answers only to assess your interest in the Any Walks creator programme and, where appropriate, contact you about taking part. We won’t publish your answers. If you don’t join the programme, we’ll delete your enquiry within six months, unless you ask us to delete it sooner or we need to keep it for a legal reason. See our ',link('',privacy,'Privacy Notice'),'.');
+ document.querySelectorAll('[data-open]').forEach(e=>e.textContent=e.dataset.open);
+ box.querySelector('h3').textContent='Apply in a few minutes';box.querySelector('p').textContent='Four short questions:';
+ box.querySelector('.look').replaceWith(note,link('button',form,'Apply as a creator'));
+})();
+</script>
+</body>
+</html>
