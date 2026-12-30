@@ -1,4 +1,4 @@
-const CACHE='london-walks-v122';
+const CACHE='london-walks-v123';
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   // The libraries live with the app. The part that draws the map is large, so it is stored when it is first used. The map itself is not stored.
   './lib/supabase.js','./lib/leaflet.js','./lib/leaflet.css','./lib/images/marker-icon.png','./lib/images/marker-icon-2x.png','./lib/images/marker-shadow.png','./lib/fonts/overpass-latin.woff2'];
