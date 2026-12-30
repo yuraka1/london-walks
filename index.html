@@ -5180,9 +5180,9 @@ function tripBody(t){
  const leave=(text,question,name)=>tripButton(text,'link quiet',async()=>{if(confirm(question))await run(name,{p_trip:t.id})()});
  if(t.mine==='asking'){box.append(tripMake('div','','The organiser has to say yes. Then you will see the crews here.'),leave('Take back my request','Take back your request to join “'+t.title+'”?','leave_trip'),said);return box}
  if(t.status==='waiting')box.append(tripMake('div','',t.run?'Your family wants this trip. Say yes, and friends can be invited.':'A grown-up in your family has to say yes. Then friends can be invited.'),...(t.run?[tripButton('Yes, open it to friends','',run('approve_trip',{p_trip:t.id},'Now you can invite crews.'))]:[]));
- const us=tripCrew(t);if(us?.speak&&us.known&&crewsIn(t).length>1&&(!us.people||crewForm?.crew===us.id))box.append(crewPeople(t,us));
  if(t.plan)box.append(planBox(t));
  if(t.wishes)box.append(wishBox(t));
+ const us=tripCrew(t);if(us?.speak&&us.known&&crewsIn(t).length>1&&(!us.people||crewForm?.crew===us.id))box.append(crewPeople(t,us));
  const crews=tripMake('details','trip-crews'),here=(t.crews||[]).filter(c=>c.status==='in').length,list=tripMake('div');crews.append(tripMake('summary','','Crews and invitations'));
  crews.open=!t.wishes||(crewsOpen??(here<2||tripAsks(t)>0||!!tripSaid));crews.ontoggle=()=>{if(crews.isConnected)crewsOpen=crews.open};
  (t.crews||[]).forEach(c=>{
