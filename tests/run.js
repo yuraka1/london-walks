@@ -13,7 +13,7 @@ module.exports=async(file,fn,{signedIn='hash',stops=[],query=''}={})=>{
  await cx.addInitScript(s=>{if(!localStorage.getItem('lw-stops'))localStorage.setItem('lw-stops',JSON.stringify(s))},stops);
  await cx.route('**/*',async r=>{const q=r.request(),url=q.url();
   if(url.startsWith(B)){const p=new URL(url).pathname.replace('/london-walks/','');if(p===''||p==='index.html')return r.fulfill({contentType:'text/html',body:global.realGap?fs.readFileSync(file):fs.readFileSync(file,'utf8').replace('walkAsked+1100','walkAsked+0').replace('pause(1500*','pause(30*')});
-   if(p.startsWith('lib/'))return r.fulfill({contentType:p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':'image/png',body:fs.readFileSync(require('path').join(__dirname,'..')+'/'+p)});return r.fulfill({contentType:p.endsWith('.js')?'text/javascript':'application/json',body:p==='sw.js'?'':'{}'})}
+   if(/^(lib|assets)\//.test(p))return r.fulfill({contentType:p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':'image/png',body:fs.readFileSync(require('path').join(__dirname,'..')+'/'+p)});return r.fulfill({contentType:p.endsWith('.js')?'text/javascript':'application/json',body:p==='sw.js'?'':'{}'})}
   const h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
   if(url.includes('/functions/v1/meet-push')&&!global.pushHere)return r.fulfill({status:404,headers:h,contentType:'application/json',body:'{}'});
   if(url.includes('supabase.co')){reqs.push({m:q.method(),url:url.replace(/https:\/\/[^/]+/,''),body:q.postData()});if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:h});
