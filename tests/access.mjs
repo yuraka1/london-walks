@@ -70,7 +70,7 @@ ok('every table is in the list of open or closed ones', tables.map(t => t.n).joi
 ok('the closed ones are closed, only functions reach them', tables.filter(t => CLOSED.includes(t.n)).every(t => !t.person && !t.columns), tables.filter(t => CLOSED.includes(t.n) && (t.person || t.columns)));
 ok('the open ones give what the app uses and no more', tables.filter(t => OPEN[t.n]).every(t => t.person === OPEN[t.n] && t.policies > 0), tables.filter(t => OPEN[t.n] && t.person !== OPEN[t.n]));
 ok('single columns: only those of ideas and their votes', tables.filter(t => t.columns).map(t => t.n + ' ' + t.columns).join('; ') === 'family_idea_votes idea_id:INSERT user_id:INSERT; family_ideas family_id:INSERT proposed_by:INSERT route_id:UPDATE title:INSERT', tables.filter(t => t.columns));
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), used = [...new Set([...html.matchAll(/\.from\('([a-z_]+)'\)/g)].map(m => m[1]))];
+const html = createRequire(import.meta.url)('./source.js')(), used = [...new Set([...html.matchAll(/\.from\('([a-z_]+)'\)/g)].map(m => m[1]))];
 ok('the app asks for no closed table', used.length > 10 && used.every(t => OPEN[t]), used.filter(t => !OPEN[t]));
 
 // ---- 2. rights on the functions ----

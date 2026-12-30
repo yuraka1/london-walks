@@ -1,6 +1,6 @@
 // The search function: who may search, what a search may look like, and what is said when something goes wrong.
 // Google and the database are stand-ins; no request leaves this computer. Run: node --experimental-strip-types nearby.mjs
-import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) process.exitCode = 1 };
 const GOOGLE = 'google-secret-key', env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', GOOGLE_MAPS_API_KEY: GOOGLE }, logs = [];
 let handler, calls = [], limit = 'ok', google = () => J({ places: [] }), auth = null;
@@ -50,6 +50,6 @@ ok('the page of the app', await from(HOME) === HOME); ok('no other page', await 
 env.APP_ORIGINS = 'https://app.example, http://plain.example,*,https://x.example/path'; ok('a page from the settings', await from('https://app.example') === 'https://app.example'); ok('but nothing without https, no star and no path', (await Promise.all(['http://plain.example', '*', 'https://x.example/path', 'https://x.example'].map(from))).every(o => o === HOME));
 const pre = await handler(new Request('http://f', { method: 'OPTIONS', headers: { Origin: 'https://app.example' } })); ok('asked before the request: the same', pre.status === 200 && pre.headers.get('access-control-allow-origin') === 'https://app.example' && pre.headers.get('vary') === 'Origin');
 // ---- the app and the list of kinds ----
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), part = (a, b) => { const i = html.indexOf(a); return i < 0 ? '' : html.slice(i, html.indexOf(b, i)) };
+const html = createRequire(import.meta.url)('./source.js')(), part = (a, b) => { const i = html.indexOf(a); return i < 0 ? '' : html.slice(i, html.indexOf(b, i)) };
 const kinds = [part('const typeMap={', '};'), part('const PLAN_B=[', '\n];'), part('const MEAL_KINDS=[', '];'), ...[...html.matchAll(/ask\((?:\{includedTypes:)?(\[[^\]]*\])/g)].map(m => m[1])].flatMap(t => [...t.matchAll(/'([a-z]+(?:_[a-z]+)*)'/g)].map(m => m[1]));
 ok('every kind the app asks for is allowed', kinds.length > 40 && kinds.every(k => TYPES.has(k)), [kinds.length, [...new Set(kinds)].filter(k => !TYPES.has(k))]); ok('and nothing else is', [...TYPES].every(k => kinds.includes(k)), [...TYPES].filter(k => !kinds.includes(k)));

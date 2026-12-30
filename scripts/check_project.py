@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free validation for the single-file Any Walks PWA."""
+"""Dependency-free validation for the Any Walks PWA."""
 import json
 import re
 import subprocess
@@ -28,6 +28,20 @@ for attrs, source in scripts:
         Path(path).unlink(missing_ok=True)
     checked += 1
 
+# The parts of the page: each exists, has the number of the version, is stored for the time without a connection, and can be read.
+parts = re.findall(r"""(?:src|href)="(assets/[^"?]+)([^"]*)\"""", html)
+sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+stored = re.search(r"const PARTS=\[(.*?)\]", sw)
+if not stored or ["assets/" + p for p in re.findall(r"'([^']+)'", stored.group(1))] != [p for p, _ in parts]:
+    raise SystemExit("PARTS in sw.js and the files in index.html must be the same, in the same order.")
+on_disk = {str(p.relative_to(ROOT)) for p in (ROOT / "assets").rglob("*") if p.is_file()}
+if on_disk != {p for p, _ in parts}:
+    raise SystemExit("Files in assets that the page does not use, or the other way round: " + ", ".join(sorted(on_disk ^ {p for p, _ in parts})))
+for path in sorted(on_disk):
+    if path.endswith(".js"):
+        subprocess.run(["node", "--check", str(ROOT / path)], check=True)
+        checked += 1
+
 json_files = [ROOT / "manifest.webmanifest", *sorted((ROOT / "routes").glob("*.json"))]
 for path in json_files:
     json.loads(path.read_text(encoding="utf-8"))
@@ -37,7 +51,10 @@ page_version = re.search(r"const APP_VERSION=(\d+);", html)
 if not cache_version or not page_version or cache_version.group(1) != page_version.group(1):
     raise SystemExit("APP_VERSION in index.html and CACHE in sw.js must have the same number.")
 
+if any(query != "?v=" + page_version.group(1) for _, query in parts):
+    raise SystemExit("Every file from assets in index.html needs ?v= with the number of APP_VERSION.")
+
 if checked == 0:
     raise SystemExit("No inline JavaScript blocks were checked.")
 
-print(f"Validated {checked} inline JavaScript blocks and {len(json_files)} JSON files.")
+print(f"Validated {checked} pieces of JavaScript and {len(json_files)} JSON files.")

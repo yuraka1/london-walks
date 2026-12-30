@@ -1,13 +1,17 @@
-const CACHE='london-walks-v126';
+const CACHE='london-walks-v127',V='?v='+CACHE.split('-v')[1];
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   // The libraries live with the app. The part that draws the map is large, so it is stored when it is first used. The map itself is not stored.
   './lib/supabase.js','./lib/leaflet.js','./lib/leaflet.css','./lib/images/marker-icon.png','./lib/images/marker-icon-2x.png','./lib/images/marker-shadow.png','./lib/fonts/overpass-latin.woff2'];
+// The parts of the app, with the number of the version in the address, so a page never gets the parts of another version.
+const PARTS=['css/base.css','css/screens.css','css/trips.css','css/plan.css','css/walk.css','css/walks.css','js/core/time.js','js/core/places.js','js/core/tickets.js','js/core/answers.js','js/app/start.js','js/features/days.js','js/features/getting-there.js','js/features/new-walk.js','js/features/guides.js','js/features/doors.js','js/features/tickets.js','js/features/guide-screen.js','js/services/walk-server.js','js/features/order.js','js/features/on-the-way.js','js/services/updates.js','js/features/walk-day.js','js/features/ready.js','js/features/legs.js','js/features/kinds.js','js/features/weather.js','js/features/food.js','js/features/panels.js','js/app/run.js'].map(path=>'./assets/'+path+V);
 const PAGE_TIMEOUT=4000;
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then(async cache => {
-    await cache.addAll(APP.map(path => new Request(path, { cache: 'reload' })));
+    await cache.addAll([...APP,...PARTS].map(path => new Request(path, { cache: 'reload' })));
+    // Right after a release the server may still give the page before. Then this version is not installed yet, the phone tries again later.
+    for (const path of ['./', './index.html']) if (!(await (await cache.match(path)).text()).includes('APP_VERSION=' + V.slice(3) + ';')) throw Error('The page is not of this version yet');
   }));
 });
 
@@ -19,16 +23,11 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Newest page first; the stored copy is used when the network fails or is too slow.
+// Newest page first; the stored copy is used when the network fails or is too slow. The stored one is only the page of this version:
+// a newer page needs newer parts, and those come with the next service worker. Links with invitations are never stored.
 async function appPage(event) {
-  const cache = await caches.open(CACHE);
-  const network = fetch(event.request).then(async response => {
-    // Stored under one address, so invitation links never end up in the cache.
-    if (response.ok) await cache.put('./index.html', response.clone());
-    return response;
-  });
-  event.waitUntil(network.catch(() => {}));
-  const stored = await cache.match('./index.html');
+  const network = fetch(event.request);
+  const stored = await (await caches.open(CACHE)).match('./index.html');
   if (!stored) return network;
   const slow = new Promise(resolve => setTimeout(() => resolve(stored), PAGE_TIMEOUT));
   return Promise.race([network.then(response => response.ok ? response : stored, () => stored), slow]);
