@@ -15,7 +15,7 @@ const S=[P('Alpha',50.086,14.4237),P('Beta',50.088,14.4206),P('Gamma',50.087,14.
  await pg.click('#visitProgress >> text=Somewhere else');await W();await hit('The nearest station');s=await st();ok('another answer: the station',s.all.includes('Show the way to Station: Mustek'),s);
  await pg.evaluate(()=>startWalk());await W();s=await st();ok('the walk goes on, the finish is remembered',s.on&&await pg.evaluate(()=>backTo()[0]?.name==='Station: Mustek'),s);
  // no station, and an unknown hotel
- await begin();await pause();await pg.evaluate(()=>{noStation=true});await hit('The nearest station');s=await st();ok('no station: said, the answers stay',s.box.includes('No station found nearby.')&&s.box.includes('A hotel or flat'),s);
+ await begin();await pause();await pg.evaluate(()=>{noStation=true;foundPlaces.clear()});await hit('The nearest station');s=await st();ok('no station: said, the answers stay',s.box.includes('No station found nearby.')&&s.box.includes('A hotel or flat'),s);
  await hit('A hotel or flat');await pg.fill('#goField','Nowhere Inn');await hit('Find');s=await st();ok('hotel not found: what to write',s.box.includes('Not found. Write the street')&&await pg.inputValue('#goField')==='Nowhere Inn',s);await hit('Not now');ok('and a way out of it',(await st()).box.startsWith('Where do you go now?'));
  await pg.clock.setSystemTime(new Date('2026-12-28T16:00:00'));await pg.evaluate(()=>render());await W();ok('hours later it is not asked any more',(await st()).box==='',await st());await pg.clock.setSystemTime(new Date('2026-12-28T11:20:00'));
  // the end of a day of a trip
