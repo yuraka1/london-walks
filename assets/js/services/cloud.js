@@ -121,6 +121,7 @@ async function loadFamily(){
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
+ if(LW_CONFIG.planner){audioWalk='';audioSoon(stops)} // what there is to hear is told only to people with an account, so it is asked for again
  await loadTrips();void loadMeets();void lwSendPlaces().then(lwSendVisits).then(lwUsualTimes).then(lwSharedGuides).catch(()=>{});learnSoon();
  if(!familyId&&!LW_CONFIG.planner)window.lwShowScreen?.(trips.length?'library':'family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}

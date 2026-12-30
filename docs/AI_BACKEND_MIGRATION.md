@@ -126,7 +126,7 @@ interface AIProvider {
 
 Initial providers may include Groq or OpenRouter for evaluation, with a paid provider as an optional fallback. Provider names and model IDs must be environment configuration, not hard-coded into product logic. Do not promise free-tier availability or production SLAs. Add timeouts, bounded retries, token/output limits and a per-trip generation budget.
 
-Secrets belong in Supabase Edge Function secrets only (e.g. `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`). Never put provider keys in HTML, JavaScript bundles, local storage or public GitHub files.
+Secrets belong in Supabase Edge Function secrets only (`GROQ_API_KEY`, `OPENROUTER_API_KEY`). Never put provider keys in HTML, JavaScript bundles, local storage or public GitHub files.
 
 ## 6. Output schema and validation
 

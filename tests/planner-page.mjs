@@ -21,7 +21,7 @@ let refused = ''; try { buildTrial(root) } catch (e) { refused = e.message } ok(
 
 // ---- the server ----
 const D = await need('./db.js')(), file = f => readFileSync(new URL('../supabase/trial/' + f, import.meta.url), 'utf8');
-await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql'));
+await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql')); await D.db.exec(file('audio.sql'));
 let line = Promise.resolve(); // one question after the other: the database here has one connection
 const root1 = async (s, p) => { await D.db.exec('reset role'); return (await D.db.query(s, p)).rows };
 const as = (who, s, p) => line = line.catch(() => { }).then(async () => { await D.db.exec(`reset role;select set_config('t.u','${who || ''}',false);set role ${who ? 'authenticated' : 'anon'}`); try { return (await D.db.query(s, p)).rows } finally { await D.db.exec('reset role') } });
@@ -127,6 +127,7 @@ try {
   holdSave = 400; await pg.evaluate(() => { void lwSaveCloud(); void lwSaveCloud() }); await until(pg, () => localStorage.getItem('lw-cloud-route-id')); await pg.waitForTimeout(1200); holdSave = 0;
   const saved = await service('select id,title,(select count(*)::int from route_stops s where s.route_id=r.id) n from routes r'); ok('saved again, tapped twice: one walk with all its stops', saved.length === 1 && saved[0].n === list.length, [saved, saves]);
   ok('the walk, its plan and the form are as before signing in', JSON.stringify(await names(pg)) === JSON.stringify(list) && await pg.evaluate(() => localStorage.getItem('lw-plan-form')) === form && await pg.isVisible('#planBox') && await pg.isHidden('#saveNote'));
+  await until(pg, () => audioFound.size); ok('the demo sound of a place is there after signing in', await pg.evaluate(() => [...audioFound.values()].flat().every(r => /^Demo: /.test(r.title) && r.by === 'Demo voice')));
   // ---- change, save, open again ----
   await change(pg, 'one stop less'); now = await names(pg); ok('changed after saving: it says that this is not saved yet', now.length === list.length - 1 && await pg.isVisible('#saveNote')); await pg.click('#saveNote .link'); await until(pg, () => document.getElementById('saveNote').hidden);
   ok('saved into the same walk', (await service('select (select count(*)::int from route_stops s where s.route_id=r.id) n from routes r')).map(r => r.n).join() === String(now.length));

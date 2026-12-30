@@ -22,6 +22,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
 | Security, results | [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) | What became of each finding, who may do what, what is left open |
 | Instructions | [RUNBOOK.md](RUNBOOK.md), [MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md), [../supabase/DEPLOYMENT_CHECKLIST.md](../supabase/DEPLOYMENT_CHECKLIST.md), [../tests/README.md](../tests/README.md) | Putting changes live, the clock, a new project and the check by hand, the tests |
+| Trial version | [TRIAL.md](TRIAL.md) | how it is made, opened, tested and taken away |
 | Research | [RESEARCH_AND_DEPLOYMENT.md](RESEARCH_AND_DEPLOYMENT.md) | AI providers and hosting on one day; check again before deciding |
 
 ## What is live
@@ -33,8 +34,8 @@ The one place that says what is done, what is live and what is only planned. The
 | Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). **Merging this branch would put it, the sound test and version 128 on the site**: [RELEASE_READINESS.md](RELEASE_READINESS.md) |
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
-| `plan-trip` | not there | first slice |
-| Migrations | up to `push_scheduler_secret` | seven more: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
+| `plan-trip`, planning without an account | not there | works in the test project: [TRIAL.md](TRIAL.md) |
+| Migrations | up to `push_scheduler_secret` | eight more: `guest_planner` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
 

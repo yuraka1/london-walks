@@ -63,6 +63,6 @@ Way back: the same with `create extension pg_net;`. Worth doing together with ot
 | `GOOGLE_MAPS_API_KEY` | `nearby-places` | Edge Functions → Secrets, is there |
 | `APP_ORIGINS` | `nearby-places`, `plan-trip`: more pages of the app, `https://` with commas. Empty: only the page on GitHub | not needed yet. `meet-push` does not read it: its page stands in `index.ts` and has to be changed there when the app moves |
 | `MEET_PUSH_SCHEDULER_SECRET` | `meet-push` | Secrets and Vault, is there |
-| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | `plan-trip` | not there; [PLAN_TRIP.md](PLAN_TRIP.md) |
+| `GROQ_API_KEY`, `OPENROUTER_API_KEY` | `plan-trip` | only in the test project; [TRIAL.md](TRIAL.md) |
 
 A value never goes into a file, a chat or a ticket.
