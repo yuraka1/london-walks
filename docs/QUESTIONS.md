@@ -247,7 +247,33 @@ Yes. The organiser may invite the same person again after a declined request, bu
 
 ### Answers F to I
 
-*(empty)*
+**F. "Join my crew" for a family crew**
+
+A family crew must offer **"Start a new crew" only**. A family crew represents the existing family membership and its shared family data; a friend invited to a trip must not be added to that family or gain access to family walks and ideas. A relative who is already a member of the family does not need a trip invitation to become a family member. If that relative is joining a particular trip crew, use the normal trip-crew flow and do not treat it as a change to family membership.
+
+For non-family crews, both invitation targets remain available: "Join my crew" or "Start a new crew". The invitation fixes the target when created. This keeps family access and trip-only membership separate and avoids creating a special family-member exception in the invitation acceptance path.
+
+**G. The captain leaves**
+
+For an ordinary trip crew, when its captain leaves or is removed, transfer captaincy to the longest-serving remaining eligible adult member. Resolve ties deterministically (earliest membership timestamp, then stable user ID) and perform the transfer atomically with the departure/removal. Do not transfer captaincy to a child account. The new captain inherits crew invitation-management authority; any separately granted invitation permissions remain scoped to their existing members and must be revalidated against the new captain.
+
+If no eligible adult member remains, end the crew and revoke its outstanding invitations. Do not silently keep an ownerless crew or transfer it to a person who has already left.
+
+For a family crew, the family owner and current family admins remain authorised to manage invitations; family admin status itself grants that permission. The ordinary trip-crew captain succession rule must not replace or alter family ownership/admin roles. A family member leaving a trip does not leave the family.
+
+**H. How long is a declined request kept?**
+
+Keep the declined request until the trip is deleted, as proposed. It is visible only to the trip organiser/authorised trip admins, the issuing crew's captain or authorised invitation managers, and the person who made the request. It must not appear in public previews or to other crews.
+
+"Hide" is a personal presentation action only: it hides the declined item from that user's own history and does not delete the audit record or hide it from the other authorised viewers. The organiser's view remains available while the trip exists. Deleting the trip removes the associated request history under the existing trip-deletion rule. A later invitation to the same person is a new invitation with a new token; the declined record remains unchanged.
+
+**I. Who watches the wrong tokens?**
+
+Use the proposed privacy-minimised hourly totals, with no address values or reversible address data, retained for 90 days. The owner must be able to inspect the totals through a documented, owner-only operational route; record the route and interpretation in RUNBOOK. Do not expose the totals to ordinary users, crew members or trip organisers.
+
+Do not send routine notifications at this stage. Add an owner notification only when invitations are deliberately opened to a broad public audience, and define the trigger, recipient, delivery path and failure handling before enabling it. Until the trusted gateway address source has been verified, keep address-based blocking switched off; do not treat a caller-controlled forwarding header as trustworthy. The fallback and its residual risk must be documented before invitations are opened broadly.
+
+**Implementation boundary:** F and G are product decisions required before migration A/B or any database implementation. These answers approve the product rules, not production migrations, configuration changes, merge or deployment. Claude must update the plan and technical design to reflect them, then report the exact schema/RPC/test implications for review before implementation.
 
 ---
 
