@@ -27,7 +27,7 @@ const S=[P('Castle',1,'10:00'),P('Town Hall',1,'14:00'),P('Lunch: Café',1,'13:0
  ok('the sums are right',Math.round(r.best)===1920*2+1120&&Math.round(r.none)===2410*2+1150-250,r);
  ok('three days of rides are cheaper with one ticket for the child',r.buy.includes('72 hours|72|child 10|150|10:00'),r.buy);
  ok('the longer pass is shown as dearer',r.others.some(o=>o.startsWith('City Pass|72|')&&Number(o.split('|')[2])>0),r.others);
- let t=await txt();ok('said in plain words',t.includes('Take City Pass')&&t.includes('You save about CZK 760')&&t.includes('For 2 adults')&&t.includes('In the pass for 2 adults')&&t.includes('City Museum')&&t.includes('Not worth it for you')&&t.includes('check them on the official site'),t);
+ let t=await txt();ok('said in plain words',t.includes('Take City Pass')&&t.includes('You save about CZK 760')&&t.includes('City Pass, 48 hours CZK 3,000 2 × adult CZK 1,500 each')&&t.includes('In the pass for 2 adults')&&t.includes('City Museum')&&t.includes('Not worth it for you')&&t.includes('check them on the official site'),t);
  ok('a wrong link is not a link',await pg.evaluate(()=>!ticketsCard.querySelector('a[href^="javascript"]')&&ticketsCard.querySelectorAll('a[href^="https://"]').length>1));
  await pg.screenshot({path:__dirname+'/out/tickets.png'});
  // a dear pass: tickets one by one, the family ticket and the cheap hour
