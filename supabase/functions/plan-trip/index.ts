@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
       if (!day.length) return json({ error: TROUBLE.no_places[1], code: "no_places" }, TROUBLE.no_places[0]);
       const plan = recount({ ...ask, days: 1, start: null }, city, [day]);
       plan.days[0].title = city.example!.title;
-      return json({ plan: { ...plan, assumptions: ["This is an example day. It was not made for your answers."] }, example: true });
+      return json({ plan, example: true });
     }
 
     if (!chooseProviders(env).length) return log("no key"), json({ error: "The planner is not set up yet.", code: "not_set_up" }, 503);

@@ -86,7 +86,7 @@ export const mock: Provider = {
       }
       return { title: `Day ${i + 1}`, start: "", stops };
     });
-    return Promise.resolve({ text: JSON.stringify({ days, assumptions: ["Made without a model, to try the app."], reply: "One stop less every day.", done: true, endTime: "" }), tokensIn: 0, tokensOut: 0, cost: 0, model: "none" });
+    return Promise.resolve({ text: JSON.stringify({ days, reply: "One stop less every day.", done: true, endTime: "" }), tokensIn: 0, tokensOut: 0, cost: 0, model: "none" });
   },
 };
 

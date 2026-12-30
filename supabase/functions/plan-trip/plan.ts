@@ -10,7 +10,7 @@ Rules: exactly as many days as asked. Use only ids from "places", each at most o
 Start from ask.interests, and mind children, food and other needs. One stop to eat when the day covers noon. Fewer stops for an easy pace, more for a full one.
 All visits and ways together have to fit between startTime and endTime; a way takes about 15 minutes for a kilometre. "open" says for every day when a place is open, null is closed.
 "cost" is what the whole group pays there. With a budget, all costs together stay below it.
-A note says what is good there for this group, at most 20 words. Never write prices, costs, opening hours, times, links or whether something is available. "assumptions": at most three short ones, for the group to read, never about ids or rules. Write title, note and assumptions in the language with the code in ask.language.`;
+A note says what is good there for this group, at most 20 words. Never write prices, costs, opening hours, times, links or whether something is available. Never say that something is booked or paid. Write title and note in the language with the code in ask.language.`;
 const CHANGE = `
 The group already has a plan: "walk". They ask for a change in "request". Do what they ask and leave everything else as it is: the same stops, order and minutes. Give the whole new plan back, not only the change.
 Stops with "done": true were visited: they are not in your answer, plan only what comes after them. Stops with "at" have a set time and have to stay.
@@ -43,7 +43,7 @@ export const repair = (before: Message[], text: string, wrong: string[]): Messag
 export function shape(places: Place[], change: boolean): Shape {
   const object = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false }), text = { type: "string" };
   const stop = object({ id: { type: "string", enum: places.map((p) => p.id) }, minutes: { type: "integer" }, note: text });
-  return { name: "plan", schema: object({ days: { type: "array", items: object({ title: text, ...(change ? { start: text } : {}), stops: { type: "array", items: stop } }) }, assumptions: { type: "array", items: text }, ...(change ? { endTime: text, done: { type: "boolean" }, reply: text } : {}) }) };
+  return { name: "plan", schema: object({ days: { type: "array", items: object({ title: text, ...(change ? { start: text } : {}), stops: { type: "array", items: stop } }) }, ...(change ? { endTime: text, done: { type: "boolean" }, reply: text } : {}) }) };
 }
 
 export type Stop = {
@@ -69,7 +69,6 @@ export type Itinerary = {
   destination: { name: string };
   days: { date?: string; title: string; stops: Stop[]; metres: number; startTime: string; endTime: string }[];
   budget: Budget;
-  assumptions: string[];
   demo: boolean;
   startTime: string;
   endTime: string;
@@ -147,7 +146,7 @@ function goThrough(list: { place: Place; minutes: number; at?: string; done?: bo
   return { date, stops, wrong, end: now, metres: stops.reduce((a, s) => a + (s.way?.metres ?? 0), 0) };
 }
 type Made = Itinerary["days"];
-const whole = (days: Made, ask: Ask, city: City, assumptions: string[]): Itinerary => ({ schemaVersion: 1, destination: { name: city.name }, days, budget: sumUp(days.flatMap((d) => d.stops), ask, city), assumptions, demo: city.demo, startTime: ask.startTime, endTime: ask.endTime });
+const whole = (days: Made, ask: Ask, city: City): Itinerary => ({ schemaVersion: 1, destination: { name: city.name }, days, budget: sumUp(days.flatMap((d) => d.stops), ask, city), demo: city.demo, startTime: ask.startTime, endTime: ask.endTime });
 
 // Gives the plan, or what is wrong with the answer in words the model can use. "tight": the plan can be used, but it costs more than they have.
 export function build(text: string, asked: Ask, city: City, walk?: Spot[][], starts: string[] = []): { plan: Itinerary; tight: string } | { wrong: string[] } {
@@ -189,7 +188,7 @@ export function build(text: string, asked: Ask, city: City, walk?: Spot[][], sta
   });
   for (const s of (walk ?? []).flat()) if (s.at && !s.done && !used.has(s.place.id)) wrong.push(`${s.place.id} has a set time and has to stay.`);
   if (wrong.length) return { wrong };
-  const said = (Array.isArray(answer.assumptions) ? answer.assumptions : []).map((a: unknown) => line(a, 200)).filter((a: string) => a && !CLAIM.test(a)).slice(0, 4), plan = whole(days, ask, city, said), reply = line(answer.reply, 400);
+  const plan = whole(days, ask, city), reply = line(answer.reply, 400);
   if (walk) {
     plan.changes = compare(walk, starts, days, asked, ask);
     const { added, removed, times, order } = plan.changes, same = !added.length && !removed.length && !times.length && !order;
@@ -217,7 +216,7 @@ export function recount(ask: Ask, city: City, walk: Spot[][], starts: string[] =
   return whole(walk.map((day, i) => {
     const { date, stops, end, metres } = goThrough(day, ask, i, toMinutes(starts[i] ?? ask.startTime));
     return { ...(date ? { date } : {}), title: `Day ${i + 1}`, stops, metres, startTime: starts[i] ?? ask.startTime, endTime: toClock(Math.min(end, 1439)) };
-  }), ask, city, []);
+  }), ask, city);
 }
 
 // Sums of different currencies are not put together: what is not in the currency of the budget counts as not known.
