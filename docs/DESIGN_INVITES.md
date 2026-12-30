@@ -25,14 +25,16 @@ alter table trip_crews add column captain uuid references auth.users(id) on dele
 update trip_crews set captain = created_by where family_id is null;
 alter table trip_crews alter column created_by drop not null;   -- and its key: on delete set null, was cascade
 
-alter table trip_people add column in_since timestamptz,        -- when the yes came; created_at is when they asked
+alter table trip_people add column in_since timestamptz,        -- when membership began; never use request-created time as a proxy
   add column can_invite_by uuid references auth.users(id) on delete set null;
-update trip_people set in_since = created_at where status = 'in';
+-- Backfill legacy active members with a single migration-time cohort timestamp (or a
+-- verified existing membership-approval timestamp if the current schema has one).
+-- Do not use created_at: it records when they asked, not when they joined.
 ```
 
-**Captain.** A crew without a family has one, in `captain`. For a family crew it stays empty, and the owner and admins of the family are asked for each time.
+**Captain.** A crew without a family has one, in `captain`. For a family crew it stays empty, and the owner and admins of the family are authorised to manage invitations. Captain eligibility is a product rule based on the app's existing family role, not a verified age claim: a family `member` is ineligible; a family owner/admin is eligible. Accounts with no family `member` role are eligible. Do not collect or infer a date of birth.
 
-**Succession**, a trigger after a person leaves `trip_people`: only for crews without a family, only when the captain went. Next is whoever is in, may be captain, and has the earliest `in_since`, then the smallest user ID. Nobody: the crew is deleted. A second trigger, before a crew is deleted, turns off its open invitations and closes requests that wait for it.
+**Succession**, a trigger after a person leaves `trip_people`: only for crews without a family, only when the captain went. Next is whoever is in, is captain-eligible under the rule above, and has the earliest `in_since`, then the smallest user ID. Nobody: the crew is deleted. For existing memberships without a trustworthy join timestamp, use one migration-time cohort timestamp so the stable user-ID tie-break applies; do not pretend `trip_people.created_at` is the join time. A second trigger, before a crew is deleted, turns off its open invitations and closes requests that wait for it.
 
 Tried in a throwaway database, outside the project: captain leaves, captain deletes the account, several leave at once, two accounts deleted at once, only a child left, somebody else leaves. The right person followed each time, and no crew was left without a captain.
 
@@ -91,7 +93,7 @@ All closed for `anon` and `authenticated`, RLS on. An index for every foreign ke
 | `my_trip_invites(p_trip)` | captain and allowed member: own crew; organiser: all | Label, kind, state, end, name of the person asking. Never a token |
 | `revoke_invite(p_invite)`, `revoke_trip_invites(p_trip)` | issuing crew and organiser; all at once: organiser | How many were turned off |
 | `set_trip_place(p_trip, p_city, p_zone)`, `set_trip_preview(p_trip, p_title, p_city)` | organiser | yes or no |
-| `set_can_invite(p_crew, p_user, p_yes)` | captain | yes or no. Not for family crews |
+| `set_can_invite(p_crew, p_user, p_yes)` | current captain | yes or no. Not for family crews. A new captain cannot inherit old delegations until confirming them. |
 | `my_requests()`, `hide_request(p_request)` | the person asking; hiding: everybody who may see it | Pending, declined, closed, expired |
 | `new_share_link(p_route)` | who may edit the walk | New token |
 | `share_route(…, p_name)` | the same | As today, with an optional name |
@@ -135,19 +137,19 @@ Step 2: `supabase/migrations/20270101100000_trip_place_and_captain.sql`, `202701
 
 Between steps 2 and 3 the page of the branch cannot invite. That is in the branch only: both go live together, database first.
 
-## 8. Conflicts with the decisions
+## 8. Conflicts with the decisions and resolutions
 
-1. **The app does not know who is an adult.** No age is kept. Today a person with the family role `member` counts as a child when opening an invitation, also a grown-up who was invited to the family as `member`. *Point J.*
-2. **"Revalidated against the new captain"** can be read in two ways. *Point K.*
-3. **One place per person in a trip.** If a family is in the trip, each of its members is in it already. So a relative cannot also join another crew, as answer F mentions. *Point L.*
-4. **A declined request is kept until the trip is deleted, but an account can be deleted before.** *Point M.*
-5. **"Captain is removed":** the app can remove a whole crew, not one person from it. The rule would cover it, but there is no button and none is planned here.
-6. **A crew that ends takes its own places, wishes and votes with it.** That is so today when the last one leaves. The common plan stays.
-7. **If the organiser of a trip without a family deletes the account, the trip is gone for everybody.** So it is today. It fits "deleting is cancelling" and is not changed.
+1. **Adult eligibility (J).** Use the app's existing role signal, not a new age field or an age assertion. A family `member` is ineligible to become captain; a family owner/admin is eligible. An account with no family `member` role is eligible. Apply the same eligibility rule in invitation opening and captain succession. This is an operational eligibility rule, not proof that a person is 18 or older.
+2. **Delegated invitation permissions (K).** Delegations are bound to the captain who granted them. On succession, suspend all existing delegated invitation permissions. Add `confirm_invite_delegates(p_crew)`, callable only by the new captain, to reactivate the existing delegates with the new captain as the confirming authority. Until confirmation, delegates cannot create invitations. Invitations already issued remain valid and can still be revoked by the issuing crew/new captain or organiser. The design must persist enough state to distinguish unconfirmed delegations; `can_invite_by` alone is insufficient unless the RPC atomically clears or changes it on succession and restores it on confirmation.
+3. **Family member already in the trip (L).** Keep one trip membership per person. If a signed-in person is already in the trip through their family, opening another invitation returns `already_in_trip` (or equivalent UI state), does not create a request, and does not set `used_at`; the invitation remains available for its intended recipient. Do not disclose this to an unauthenticated visitor.
+4. **Account deletion after decline (M).** `trip_requests.user_id ... on delete cascade` removes the request and its name when the requester deletes their account. The invitation remains as a used invitation without a requester identity; authorised viewers may see only that it was used, not the deleted person's name or a retained request record. Ensure `my_trip_invites` and every organiser/crew view cannot recover the deleted name from another table or log.
+5. **"Captain is removed":** the app can remove a whole crew, not one person from it. The succession rule applies to a captain leaving through the supported membership-removal path; deleting a crew revokes its invitations and closes waiting requests. Do not add a new individual-removal UI as part of this scope.
+6. **A crew that ends takes its own places, wishes and votes with it.** That is existing behaviour; the common plan stays.
+7. **If the organiser of a trip without a family deletes the account, the trip is gone for everybody.** This remains existing cancellation behaviour.
 
 ## 9. Needed before each step
 
-- **Step 2:** review of this file, answers J to M.
-- **Step 3:** step 2 reviewed.
-- **Step 4:** yes of the owner to a test project, result of the check, review.
-- **Live:** separate yes of the owner; first `links_expire`, `least_access`, `search_limit_per_person`, and another look at whether there are still no trips.
+- **Step 2:** product answers F to M are recorded; this design review is approved with the corrections above. Step 2 may now start in the feature branch only. Before any migration is applied, review the final SQL, RPC contracts, RLS/access tests and rollback plan as a separate implementation checkpoint.
+- **Step 3:** step 2 implemented and reviewed in the branch.
+- **Step 4:** explicit owner approval for a disposable test project, verified trusted-gateway result, and a separate design review. No production gateway or database changes are authorised.
+- **Live:** separate explicit owner approval; review `links_expire`, `least_access`, `search_limit_per_person`, and verify current trip data immediately before any live migration.
