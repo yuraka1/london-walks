@@ -48,6 +48,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | An invitation never takes a family from its owner | Tested | **No**. Only somebody who may already invite to this family can do it |
 | Unused rights and tables closed | Tested | **No**: 15 tables still have TRUNCATE, 5 unused ones can be read by the family, 18 old GPS points among them |
 | Google search: size, kinds, time limits, plain errors, list of pages, 40 a day for one person | Tested: `nearby.mjs` | **No**. Live: signed-in only, 100 a day and 950 a month for all together, errors of Google are passed on |
+| Type check of the functions | `nearby-places` and `plan-trip` pass `deno check`. `meet-push` has three complaints in `webpush.ts` about the kind of a byte buffer: only names of types, it runs and is tested. Nothing in GitHub checks types yet | The same code runs |
 | No keys in Git or in the page | Scan of the whole history on 30 December; not a test that runs by itself | – |
 | Leaked-password protection, redirect addresses, key of Google | – | Owner checks: [RUNBOOK.md](RUNBOOK.md). Both accounts there use Google, none a password |
 | Files of the migrations and the live database agree | Partly: five numbers, one missing file and eight rules differ, [checklist](../supabase/DEPLOYMENT_CHECKLIST.md#numbers-of-the-migrations) | – |
