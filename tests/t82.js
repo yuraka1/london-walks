@@ -50,7 +50,7 @@ const G=(names,o={})=>({place:'Alpha Museum',rooms:[{room:'Hall 1',floor:'Level 
   await pg.evaluate(()=>lwSharedGuides());await W();ok('a place is counted once a month from one phone',calls.filter(c=>c[0]==='count_places').length===1&&(await root("select added from places where osm='W1'"))[0].added===1,calls.map(c=>c[0]));ok('and not asked about all the time',calls.filter(c=>c[0]==='place_guides_for').length===1);
   ok('only numbers of places and the language go out',JSON.stringify(calls.find(c=>c[0]==='place_guides_for')[1])==='{"p_osm":["W1","W2"],"p_lang":"en"}');
   await pg.evaluate(()=>openGuide(stops[0]));await W();s=await T('#guideBody');ok('the shared guide on the screen',/Another visitor made this guide on /.test(s)&&s.includes('Lion')&&s.includes('Count Lion')&&s.includes('Make our own guide')&&s.includes('Something is wrong here')&&!s.includes('may be out of date'),s);
-  ok('exhibitions of the day are asked with the hours',s.includes('For exhibitions and closed rooms on your day')===(await pg.evaluate(()=>guideOf(stops[0]).visit!==visitDate(stops[0])&&dayOpen())),s);
+  ok('exhibitions of the day are asked with the hours',s.includes('Exhibitions and closed rooms change by the day.'),s);
   await pg.screenshot({path:__dirname+'/out/g2.png'});
   await pg.evaluate(()=>{localStorage.setItem('lw-guide-kids','0');showGuide()});ok('no children: no tasks for them',!(await T('#guideBody')).includes('Count Lion'));await pg.evaluate(()=>{localStorage.removeItem('lw-guide-kids');showGuide()});
   await pg.click('.guide-item input');await W(200);
