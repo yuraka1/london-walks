@@ -95,7 +95,7 @@ const readyToGo=()=>stops.some(isAhead)&&!stops.some(s=>s.visited||s.skip)&&!wal
 // Where the button and its name end. On a small phone the walk has the button alone.
 const headEnd=()=>Math.max(document.getElementById('walkMore').getBoundingClientRect().bottom,document.getElementById('menuToggle').getBoundingClientRect().bottom,document.getElementById('headTitle').getBoundingClientRect().bottom);
 // How much of the map lies under the button and the name.
-const headRoom=()=>document.body.classList.contains('head-map')?Math.max(0,document.getElementById('headTitle').getBoundingClientRect().bottom-document.getElementById('map').getBoundingClientRect().top):0;
+const headRoom=()=>document.body.classList.contains('head-map')?Math.max(0,document.getElementById('headTitle').getBoundingClientRect().bottom-Math.max(0,document.getElementById('map').getBoundingClientRect().top)):0;
 // The form goes where it is needed: on Route while there is no walk, otherwise on Create.
 function placeAsk(){
  showHead();

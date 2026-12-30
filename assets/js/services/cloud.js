@@ -110,7 +110,7 @@ function showGuest(){
  const guest=!user&&!offline;document.body.classList.toggle('guest',guest);
  if(guest)el('authStatus').textContent='No account yet. Your plan is kept on this phone.';else if(user&&LW_CONFIG.trial)el('authStatus').textContent='Signed in: '+crewName('')+(offline?'. No connection.':'');
  el('googleSignIn').textContent='Sign in';el('googleSignIn').onclick=()=>{lwToggleAccountMenu(false);void window.lwSignIn()};
- let card=el('guestWalks');if(!card){card=document.createElement('div');card.id='guestWalks';card.className='planner';const words=document.createElement('p'),go=document.createElement('button');words.textContent='Sign in to keep walks and open them again, here or on another phone.';go.type='button';go.textContent='Sign in';go.onclick=()=>void window.lwSignIn();card.append(words,go);el('screen-library').prepend(card)}card.hidden=!guest;
+ let card=el('guestWalks');if(!card){card=document.createElement('div');card.id='guestWalks';card.className='planner';const words=document.createElement('p'),go=document.createElement('button');words.textContent='Sign in to keep walks and open them again, here or on another phone.';go.type='button';go.textContent='Sign in';go.onclick=()=>void window.lwSignIn();card.append(words,go);el('screen-library').append(card)}card.hidden=!guest;if(guest)el('newRouteButton').style.display='';
  if(LW_CONFIG.trial){el('familySetup').style.display='none';el('inviteControls').style.display='none';el('inviteNote').style.display=user?'block':'none';el('inviteNote').textContent='Inviting people is switched off in this trial.'}
 }
 async function loadFamily(){

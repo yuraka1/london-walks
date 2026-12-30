@@ -72,7 +72,7 @@ function showPlanForm(){
   const money=planParts('div','plan-money'),sum=planParts('input'),cur=planParts('b');sum.id='planBudget';sum.inputMode='numeric';sum.placeholder='No limit';sum.setAttribute('aria-label','Budget for all of you');sum.value=f.budget||'';sum.onchange=()=>{const n=Math.round(Number(sum.value.replace(/[\s,]/g,'')));setPlanForm({budget:n>0&&n<=1e7?n:0});sum.value=planForm().budget||''};
   // The planner adds up only one kind of money: the one of the city.
   const own=city?.currency||f.currency||'';cur.id='planCurrency';cur.textContent=own;money.append(sum,cur);
-  const more=planParts('details','plan-more'),name=planParts('summary','','More wishes'),text=(id,label,value,hint)=>{const l=planParts('label','',label),i=planParts('input');l.htmlFor=i.id=id;i.maxLength=200;i.value=value;i.placeholder=hint;i.onchange=()=>setPlanForm({[id==='planFood'?'food':'access']:i.value.trim()});return[l,i]};more.open=planMore;more.ontoggle=()=>{planMore=more.open};
+  const more=planParts('details','form-more'),name=planParts('summary','','More wishes'),text=(id,label,value,hint)=>{const l=planParts('label','',label),i=planParts('input');l.htmlFor=i.id=id;i.maxLength=200;i.value=value;i.placeholder=hint;i.onchange=()=>setPlanForm({[id==='planFood'?'food':'access']:i.value.trim()});return[l,i]};more.open=planMore;more.ontoggle=()=>{planMore=more.open};
   more.append(name,part('How much to see?',chips('planPace',PLAN_PACES,k=>k===f.pace,k=>setPlanForm({pace:k}))),...text('planFood','Food',f.food,'e.g. vegetarian'),...text('planAccess','What we need',f.access,'e.g. a pushchair, few stairs'));
   box.replaceChildren(part('Who is going?',stepper('Adults',f.adults,1,9,by=>setPeople('adults',by)),stepper('Children',f.children,0,6,by=>setPeople('children',by))),part('Budget for all of you',money),part('What do you like?',chips('planLikes',PLAN_LIKES.map(x=>[x,x]),k=>f.likes.includes(k),k=>setPlanForm({likes:f.likes.includes(k)?f.likes.filter(x=>x!==k):[...f.likes,k]}))),more);
  }
@@ -111,6 +111,7 @@ function planStop(s,day,old){
 }
 function keepPlan(ask,plan){localStorage.setItem('lw-plan',JSON.stringify({ask,budget:plan.budget,facts:planFacts(plan),demo:plan.demo,sign:planSign()}))}
 function putPlan(plan,ask,old=[]){
+ setTimeout(fitMap,120); // all the places are seen at once, also while the walking route is still loading
  const many=plan.days.length>1,left=[...old],take=s=>{const i=left.findIndex(x=>samePoint(x,s.coordinates));return i<0?null:left.splice(i,1)[0]};
  stops=plan.days.flatMap((d,i)=>d.stops.map(s=>planStop(s,many?i+1:0,take(s))));
  // What was skipped is not in the answer and stays in the list.
@@ -129,7 +130,7 @@ function planNow(){
  const kept=readStore('lw-plan'),meta=savedMeta(),city=kept?.ask?.destination||cityOf(meta.city)?.name;if(!city||!stops.length)return null;
  const f=planForm(),days=hasDays()?dayPlan:[{n:0,date:meta.date||'',startTime:clock(meta.startTime)}],ask={...(kept?.ask||{schemaVersion:1,destination:city,endTime:'20:00',interests:f.likes.map(x=>x.toLowerCase()),budget:null,pace:f.pace,food:f.food,access:f.access,language:guideLang().slice(0,2)})};delete ask.ask;
  const lists=days.map(d=>stops.filter(s=>(!d.n||s.day===d.n)&&(s.visited||!s.skip))),begin=(d,i)=>clock(d.startTime)||clock(lists[i][0]?.arrivalTime)||'10:00',starts=days.map(begin);
- if(days.length>7||lists.some(l=>l.length>30))return null;const late=starts.reduce((a,b)=>a>b?a:b),end=ask.endTime>late?ask.endTime:late<'22:00'?'22:00':'23:59';
+ if(days.length>7||lists.some(l=>l.length>30))return null;const late=starts.reduce((a,b)=>a>b?a:b),least=[ask.endTime,'21:00'].sort()[1],end=least>late?least:'23:59'; // what they ask for now may make the day longer than the form said
  // Where they sleep goes out without its name.
  return {...ask,days:days.length,startDate:days[0].date||'',startTime:starts[0]<end?starts[0]:'10:00',endTime:end,group:{adults:f.adults,children:f.children},starts,walk:lists.map(l=>l.map(s=>({name:baseKind(s)==='hotel'?'Hotel':s.name.slice(0,200),lat:Number(s.lat),lon:Number(s.lon),minutes:Math.min(1440,Math.round(baseKind(s)?0:stayMinutes(s))),...(hasSetTime(s)&&!s.visited?{at:clock(s.arrivalTime)}:{}),...(s.visited?{done:true}:{})})))};
 }
@@ -159,7 +160,7 @@ async function askChange(text){
   const {plan}=await askOnce({task:'change',...now,request:text.trim().slice(0,300)});
   if(sign!==planSign())throw Error('The walk has changed meanwhile, so the answer was not used. Try again.');
   const {walk,starts,...ask}=now,c=plan.changes||{},facts=[c.added?.length?'Added: '+c.added.join(', ')+'.':'',c.removed?.length?'Taken out: '+c.removed.join(', ')+'.':'',c.order?'Another order.':'',...(c.times||[]).map(t=>t+'.')].filter(Boolean);
-  if(facts.length){putPlan(plan,ask,stops);keepPlan({...ask,endTime:plan.endTime||ask.endTime},plan);planBefore={...before,after:JSON.stringify(stops)}}else planBefore=null;
+  if(facts.length){putPlan(plan,ask,stops);keepPlan(readStore('lw-plan')?.ask||ask,plan);planBefore={...before,after:JSON.stringify(stops)}}else planBefore=null;
   planSaid=[plan.reply,...facts].filter(Boolean).join(' ');localStorage.removeItem('lw-plan-wish');{const field=document.getElementById('planChange');if(field)field.value=''}planBusy='';if(facts.length)save();
  }catch(e){planSaid=e.message+' Your plan is as it was.'}
  finally{planWait2()}
