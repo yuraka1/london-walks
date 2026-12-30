@@ -8,7 +8,7 @@ Nothing in this file has been done yet, except the clock of the reminders ([MEET
 2. Deploy the function `nearby-places` with both files, `index.ts` and `guard.ts`, `verify_jwt` off. **Before** the migrations: the old one does not know the answer "you" and would say "could not be checked".
 3. Apply, one by one: `20261231100000_links_expire.sql`, `20261231110000_least_access.sql`, `20261231120000_search_limit_per_person.sql`. Never with `supabase db push`: the numbers of some older files differ from those in the database, see [the checklist](../supabase/DEPLOYMENT_CHECKLIST.md#numbers-of-the-migrations). Write the new numbers there.
 4. Check: open a shared walk, open an invitation, search for a café, open a family walk, save it.
-5. Publish the app, if it is not there yet: it works before and after these steps. Old family invitations with `?invite=` still open.
+5. The app needs nothing here: version 127 is live since 30 December and works before and after these steps. Old family invitations with `?invite=` still open.
 
 After a week, look at Supabase → Edge Functions → nearby-places → Logs for lines "nearby-places": the number in brackets is the one the person saw.
 

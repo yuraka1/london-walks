@@ -1,0 +1,153 @@
+# Technical design: invitations and shared walks (steps 2 to 4)
+
+30 December 2026, by Claude, after answers F to I. **For review. No migration, function or screen of this is written, applied or live.** The rules are in [QUESTIONS.md](QUESTIONS.md), the order of work in [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md). Where this file and sections 2, 3 and 6 of the plan differ, this one is newer.
+
+## 1. What F to I change
+
+| Answer | In the design |
+|---|---|
+| F. A family crew only starts new crews | `make_invites` refuses kind `crew` for a family crew, and `ask_to_join` checks it again. Nothing in this flow touches `family_members` |
+| G. The captain leaves | A rule in the database, not in each function: whichever way somebody goes, leaving, removal or a deleted account, the next captain is set in the same step |
+| G. Nobody suitable is left | The crew ends, its open invitations are turned off, waiting requests to it are closed |
+| G. Permissions to invite | Tied to the captain who gave them. A new captain sees them and confirms; until then they do not work |
+| H. Declined requests | A table of their own, kept with the trip. "Hide" is a separate mark for each person |
+| I. Watching | Totals in a closed table, read in the SQL editor of Supabase, described in the runbook. No message, no screen |
+
+## 2. Migration A: `trip_place_and_captain`
+
+```sql
+alter table trips add column city text check (char_length(city) <= 120),
+  add column time_zone text,                       -- checked against pg_timezone_names when set
+  add column preview_title boolean not null default false,
+  add column preview_city boolean not null default false;
+
+alter table trip_crews add column captain uuid references auth.users(id) on delete set null;
+update trip_crews set captain = created_by where family_id is null;
+alter table trip_crews alter column created_by drop not null;   -- and its key: on delete set null, was cascade
+
+alter table trip_people add column in_since timestamptz,        -- when the yes came; created_at is when they asked
+  add column can_invite_by uuid references auth.users(id) on delete set null;
+update trip_people set in_since = created_at where status = 'in';
+```
+
+**Captain.** A crew without a family has one, in `captain`. For a family crew it stays empty, and the owner and admins of the family are asked for each time.
+
+**Succession**, a trigger after a person leaves `trip_people`: only for crews without a family, only when the captain went. Next is whoever is in, may be captain, and has the earliest `in_since`, then the smallest user ID. Nobody: the crew is deleted. A second trigger, before a crew is deleted, turns off its open invitations and closes requests that wait for it.
+
+Tried in a throwaway database, outside the project: captain leaves, captain deletes the account, several leave at once, two accounts deleted at once, only a child left, somebody else leaves. The right person followed each time, and no crew was left without a captain.
+
+## 3. Migration B: `trip_invites`
+
+```sql
+create table trip_invites (
+  id uuid primary key default gen_random_uuid(),
+  trip_id uuid not null references trips(id) on delete cascade,
+  crew_id uuid references trip_crews(id) on delete set null,
+  created_by uuid references auth.users(id) on delete set null,
+  kind text not null check (kind in ('crew','new')),
+  token_hash text not null unique,                 -- SHA-256; the token has 16 random bytes
+  label text check (char_length(label) <= 60),
+  shown_name text check (char_length(shown_name) between 1 and 60),   -- empty: not shown
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  used_at timestamptz
+);
+create table trip_requests (
+  id uuid primary key default gen_random_uuid(),
+  invite_id uuid not null unique references trip_invites(id) on delete cascade,   -- one token, one request
+  trip_id uuid not null references trips(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  crew_id uuid references trip_crews(id) on delete set null,
+  name text not null check (char_length(name) between 1 and 60),
+  state text not null default 'pending' check (state in ('pending','approved','declined','withdrawn','closed')),
+  asked_at timestamptz not null default now(),
+  answered_at timestamptz,
+  answered_by uuid references auth.users(id) on delete set null
+);
+create unique index on trip_requests (trip_id, user_id) where state = 'pending';
+create table trip_requests_hidden (
+  request_id uuid references trip_requests(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete cascade,
+  primary key (request_id, user_id)
+);
+alter table route_shares add column shown_name text check (char_length(shown_name) between 1 and 60);
+```
+
+All closed for `anon` and `authenticated`, RLS on. An index for every foreign key.
+
+**When an invitation works:** not used, not turned off, the crew is in, the trip is open, less than a year old, and before `((last day + 1) at 00:00 in the zone of the trip) + 24 hours`. Dates without a zone: it does not work. The end is worked out each time, so it follows changed dates.
+
+**Shared walk:** updating keeps the end; a new link gets a new year and ends the old one.
+
+## 4. Functions
+
+`security definer`, fixed `search_path`, not callable by anybody not named here.
+
+| Function | Who | Answer |
+|---|---|---|
+| `open_invite(p_token)` | everybody | `null` for anything that does not work. Signed out: only the allowed ones of `title`, `city`, `by`. Signed in: `title`, `city`, `from`, `to`, `crew`, `organiser`, `kind`, `grown_up`. For the person who used it: `state` and `title` |
+| `ask_to_join(p_token, p_with_family, p_name)` | signed in | `state`, or `problem`: `gone`, `child`, `family`, `name`, `full`. Only success uses the token |
+| `make_invites(p_crew, p_kind, p_list)` | captain, allowed member | One token for each entry (`label`, `shown_name`), once. Or `problem`: `zone`, `family_crew`, `too_many` (over 20 open) |
+| `my_trip_invites(p_trip)` | captain and allowed member: own crew; organiser: all | Label, kind, state, end, name of the person asking. Never a token |
+| `revoke_invite(p_invite)`, `revoke_trip_invites(p_trip)` | issuing crew and organiser; all at once: organiser | How many were turned off |
+| `set_trip_place(p_trip, p_city, p_zone)`, `set_trip_preview(p_trip, p_title, p_city)` | organiser | yes or no |
+| `set_can_invite(p_crew, p_user, p_yes)` | captain | yes or no. Not for family crews |
+| `my_requests()`, `hide_request(p_request)` | the person asking; hiding: everybody who may see it | Pending, declined, closed, expired |
+| `new_share_link(p_route)` | who may edit the walk | New token |
+| `share_route(…, p_name)` | the same | As today, with an optional name |
+
+**Changed inside, same name and parameters:** `create_trip` (sets the captain, makes no link), `update_trip` (ignores the tick), `answer_trip_crew` and `answer_trip_person` (organiser only, write the request), `leave_trip` (a request becomes `withdrawn`), `my_trips` (no token; people who ask are named only to the organiser), `open_shared_walk` (adds the name).
+
+**Closed on purpose for old pages:** `open_trip_invite` and `new_trip_link` give nothing; `join_trip` says "Open the link again to update the app". `trip_links` stays, closed and unread, and is dropped in a later migration.
+
+**Two at once:** `ask_to_join` locks the trip, then the invitation, and uses it only if it is still unused. Second place gets `gone`.
+
+**Way back:** the old functions from the files, as in the runbook. New tables and columns stay and harm nothing. The changed key of `created_by` stays too.
+
+## 5. Migration C: `link_guard`. Only a design
+
+- Tables as in the plan: tries (keyed hash, ten minutes, deleted after a day), settings, hourly totals (90 days, no addresses, no hashes).
+- For somebody who is signed in the account is counted, not the address. That needs no header and can be trusted.
+- For guests the address is used only if the check below passes. Otherwise guests get no pause, only totals. **Risk that stays:** anybody can send wrong tokens as fast as Supabase lets them. They find nothing, but can cause load.
+- The key for the hash is new every day. Until then, whoever has the database could work an address back out of the hash. Totals never can.
+
+**Check of the address**, on a free test project, not on the live one: a function that gives back the headers it sees, called through the public address of that project, once plain, then with made-up `x-forwarded-for` (one value and two), `x-real-ip` and `cf-connecting-ip`, and from two networks. A header passes if the real address is always at the same place and a made-up one never gets there. Needs the owner's yes, because it makes a new project.
+
+**Reading the totals:** SQL editor of the Supabase dashboard, which only the owner can open. The query, normal values and what to do go into the runbook with this migration.
+
+## 6. Tests
+
+New `tests/invites.mjs`, against all migrations in PGlite; the races also against a real PostgreSQL.
+
+- **F:** family crew cannot make kind `crew`; a changed call neither; after a yes the family has the same members and the friend sees no family walk, idea or ticket; ordinary crew has both kinds, and the kind cannot be changed by the recipient.
+- **G:** every case of section 2, plus: same time decided by ID; somebody still asking or a child never follows; permission does not work until the new captain confirms; old captain can do nothing afterwards; family owner and admins unchanged; family member who leaves a trip stays in the family; the last one leaves: invitations off, requests closed.
+- **H:** who sees a declined request, one by one: organiser, admin of the organising family, captain, allowed member, ordinary member, other crew, other trip, stranger, guest; hiding changes one view only; new invitation works, old record unchanged; trip deleted: nothing left.
+- **Tokens:** used twice, passed on, turned off alone and all, two at once, two tokens for one person, taken back.
+- **Time:** both changes of the clock, New Zealand, Los Angeles, changed dates, no dates, no zone.
+- **Privacy:** the whole answer of `open_invite` compared for signed out, signed in, used by another person; the same `null` for every reason.
+- **Old pages:** old calls cannot get anybody in.
+
+`access.mjs` lists every new table and function. `t26`, `t27`, `t35`, `t37`, `t39`, `t41`, `t46`, `t72`, `t76` to `t79` join through the new way (step 3), new `t87` for the screens. For C, prepared only: counting, pause, another address untouched, right tokens uncounted, a missing header never blocks, totals without anything that points to a person.
+
+## 7. Files
+
+Step 2: `supabase/migrations/20270101100000_trip_place_and_captain.sql`, `20270101110000_trip_invites.sql`, `tests/invites.mjs`, `tests/access.mjs`, `docs/RUNBOOK.md`. Step 3: `assets/js/services/cloud.js`, `index.html`, `assets/css/screens.css`, `trips.css`, `sw.js`, tests of the screens. Step 4: `20270101120000_link_guard.sql`.
+
+Between steps 2 and 3 the page of the branch cannot invite. That is in the branch only: both go live together, database first.
+
+## 8. Conflicts with the decisions
+
+1. **The app does not know who is an adult.** No age is kept. Today a person with the family role `member` counts as a child when opening an invitation, also a grown-up who was invited to the family as `member`. *Point J.*
+2. **"Revalidated against the new captain"** can be read in two ways. *Point K.*
+3. **One place per person in a trip.** If a family is in the trip, each of its members is in it already. So a relative cannot also join another crew, as answer F mentions. *Point L.*
+4. **A declined request is kept until the trip is deleted, but an account can be deleted before.** *Point M.*
+5. **"Captain is removed":** the app can remove a whole crew, not one person from it. The rule would cover it, but there is no button and none is planned here.
+6. **A crew that ends takes its own places, wishes and votes with it.** That is so today when the last one leaves. The common plan stays.
+7. **If the organiser of a trip without a family deletes the account, the trip is gone for everybody.** So it is today. It fits "deleting is cancelling" and is not changed.
+
+## 9. Needed before each step
+
+- **Step 2:** review of this file, answers J to M.
+- **Step 3:** step 2 reviewed.
+- **Step 4:** yes of the owner to a test project, result of the check, review.
+- **Live:** separate yes of the owner; first `links_expire`, `least_access`, `search_limit_per_person`, and another look at whether there are still no trips.

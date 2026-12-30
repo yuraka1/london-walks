@@ -1,6 +1,6 @@
 # Plan for Q1 (sharing and inviting) and Q2 (page for creators)
 
-30 December 2026, by Claude, after the answers of commit `9a72719`. **For review. Nothing here is built, applied or live.** The decisions are in [QUESTIONS.md](QUESTIONS.md); this file does not change them.
+30 December 2026, by Claude, after the answers of commit `9a72719`. **For review. Nothing here is built, applied or live.** The decisions are in [QUESTIONS.md](QUESTIONS.md); this file does not change them. **Later the same day:** answers F to I are worked into [DESIGN_INVITES.md](DESIGN_INVITES.md), which replaces sections 2, 3 and 6. Step 1 is done in the branch of pull request #4. Version 127 is live.
 
 ## 1. What the answers change in the earlier plan
 
@@ -142,7 +142,9 @@ The note stays hidden without a form, so the six months are not promised before 
 
 The old service worker on the phone answers that first visit, so nothing on the site can prevent it. Therefore: 127 first, some days pause, then the page. A phone that has not opened the app in those days can still meet it once.
 
-**Before launch, in this order:** 127 live and checked, new and returning phone; Privacy Notice written and at a public address; form; both addresses in the page; test answer arrives; phone and computer; approval.
+**Done, 30 December:** the changes of the table, and by the later review: the first screen says that Any Walks *is building* a way to publish, the line under the button adds "Publishing", and the heading is "How it will work", because "How it works" sounded as if it did already.
+
+**Before launch, in this order:** 127 live (since 30 December; new visit checked in Chrome, an iPhone not yet) and some days of pause; Privacy Notice written and at a public address; form; both addresses in the page; test answer arrives; phone and computer; approval.
 
 **Form in Google:** exactly four questions, no files. "Collect email addresses" off, "Limit to 1 response" off, because both ask for a Google account. Nobody else has access to the answers. Deleting after six months covers the form, a linked sheet and e-mail notices.
 
@@ -175,7 +177,7 @@ Files: `supabase/migrations/` (3 new), `assets/js/services/cloud.js`, `index.htm
 
 ## 10. Needs a decision
 
-Product: F to I are answered in [QUESTIONS.md](QUESTIONS.md#answers-f-to-i). Owner: publish 127; check the address header; apply migrations; form, Privacy Notice and who is named in it; publish the page.
+Product: F to I are answered in [QUESTIONS.md](QUESTIONS.md#answers-f-to-i). Owner: a test project for checking the address header; apply migrations; form, Privacy Notice and who is named in it; publish the page.
 
 ## 11. Product review of this revised plan
 

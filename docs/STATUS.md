@@ -12,6 +12,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Product and technical plan | [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md) | The planner on the server, activities and tickets (3A), the split of the page |
 | Questions | [QUESTIONS.md](QUESTIONS.md) | What waits for a product decision, with the facts, and the answers |
 | Working rules | [CLAUDE_IMPLEMENTATION_PROMPT.md](CLAUDE_IMPLEMENTATION_PROMPT.md) | Priorities and what is never done without the word of the owner |
+| Plan and design, not built | [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md), [DESIGN_INVITES.md](DESIGN_INVITES.md) | Sharing a walk, inviting to a trip, the page for creators |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
 | Security, results | [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) | What became of each finding, who may do what, what is left open |
@@ -22,7 +23,8 @@ The one place that says what is done, what is live and what is only planned. The
 
 | Part | Live | In this branch |
 |---|---|---|
-| Page | version 123, from `main` | version 127 |
+| Page | version 127, from `main`, since 30 December | the same |
+| Page for creators | not there, `/creators/` gives 404 | in pull request #4, waits for the form and the Privacy Notice |
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
 | `plan-trip` | not there | first slice |
@@ -43,7 +45,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | Links: 128 random bits, unique, can be turned off | Tested: `access.mjs` | Yes |
 | Links end; less is told without an account | Tested | **No** |
 | Wrong tokens are counted and slowed down | Planned: [question 1](QUESTIONS.md) | No |
-| Family invitation does not reach the server in the address | Tested: `t3` | **No**, comes with the page |
+| Family invitation does not reach the server in the address | Tested: `t3` | Yes, with version 127 |
 | A stranger, a member, a friend in the trip see and change only their own | Tested: `access.mjs`, every table and every callable function | Compared on 30 December: every policy and every function there is the same as in the files before the four new migrations. No test runs against the live project itself |
 | Functions with the rights of the owner: fixed search path, check of the caller | Tested | Yes: 82 functions, none without a path |
 | An invitation never takes a family from its owner | Tested | **No**. Only somebody who may already invite to this family can do it |
@@ -98,13 +100,13 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Requirement | State |
 |---|---|
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
-| Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. **Not live:** in version 123 any other address of the site opens a broken app |
+| Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. Live since version 127 |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
 | Screens, families, trips, tickets, map, messages still work | 2355 checks in 86 files, on GitHub after every push |
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. Plan for review: [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md). Four questions are left: [QUESTIONS.md](QUESTIONS.md).
+1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. Technical design for review: [DESIGN_INVITES.md](DESIGN_INVITES.md). Four questions are left: [QUESTIONS.md](QUESTIONS.md#follow-up-questions-j-to-m).
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
@@ -112,14 +114,15 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## What only the owner can do
 
-- Say yes to each step of [RUNBOOK.md](RUNBOOK.md) and to publishing the page.
+- Say yes to each step of [RUNBOOK.md](RUNBOOK.md).
+- A Privacy Notice for the app and the creator form, and the form itself: [conditions](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes).
 - Try a reminder on a real phone.
 - The four checks in "Only the owner of the project can check" of the runbook.
 - Accounts and keys: AI provider, Viator, a domain.
 
 ## Next steps, in this order
 
-1. Publish the page (127 works with the database of today). It has to come some days before the page for creators: [why](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes). Look at it on an iPhone.
+1. ~~Publish version 127~~: done on 30 December. Look at it on an iPhone. The page for creators comes some days later: [why](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes).
 2. The runbook: function `nearby-places`, then three migrations. **Before any guest gets in:** guests make the open rights and the missing limit per person matter.
 3. Guest part 1, without the server: the app opens without an account, the plan and the form stay on the phone, Save asks to sign in and puts them into the account.
 4. Decide on the AI provider and places; put `ai_runs` and `plan-trip` live with the stand-in, then with a real model for signed-in people.
