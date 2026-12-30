@@ -541,3 +541,16 @@ The owner reviewed the proposal. **Section 1 of `AUDIO_AND_CREDITS.md` is confir
 
 Architecture guardrail for the future product roadmap: keep creator identity, content ownership, licence, version and usage attribution reusable across future Audio, AR and live creator-led experiences. A future content association may connect a location/attraction to a specific feature and then to audio and visual/AR assets. Do not build AR, live booking or creator subscriptions in steps 0 or 1, and do not add speculative tables now; avoid choices that would make those future associations impossible or require rewriting historical attribution.
 
+---
+
+## Q4. Next release
+
+30 December 2026, after the [release assessment](RELEASE_READINESS.md) and [audio steps 0 and 1](AUDIO_STEPS_0_1.md). Nothing is applied, published or merged.
+
+- **A. Words about earnings on the page for creators.** Changed in the branch on the owner's order: [the list](CREATOR_LAUNCH.md#words-changed-on-30-december). Right so? And in the main sentence: "completes a qualifying paid listening" (answer I, in the page now) or "pays to listen to it"? *Suggested:* the second; the first sounds like listening to the end, which answer A does not ask for. *Not a reason to wait.*
+- **B. Written stories.** The page invites people to write as well as to record, but only audio is planned to earn. *Suggested:* leave it for the early programme; the four questions ask for ideas, not for finished sound.
+- **C. Schema of audio step 1.** Review of the [four tables, two functions and the rule for files](AUDIO_STEPS_0_1.md#step-1-proposed-schema). Approval of the design, not of applying it.
+- **D. Withdrawn while free.** *Now:* a withdrawn free fragment is gone for everybody at once. Answer O keeps it only for those who have paid. *Suggested:* keep.
+- **E. The place is closed, the sound stops.** *Now:* yes. *Other way:* it goes on while the map is open, with a small player on the walk screen. *Suggested:* first see what an iPhone does in step 0.
+
+For the owner, not for the product review: [what the page for creators needs](CREATOR_LAUNCH.md#what-the-owner-has-to-supply), release R1 (security on the server), and publishing the sound test R2.

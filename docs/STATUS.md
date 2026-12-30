@@ -13,7 +13,10 @@ The one place that says what is done, what is live and what is only planned. The
 | Questions | [QUESTIONS.md](QUESTIONS.md) | What waits for a product decision, with the facts, and the answers |
 | Working rules | [CLAUDE_IMPLEMENTATION_PROMPT.md](CLAUDE_IMPLEMENTATION_PROMPT.md) | Priorities and what is never done without the word of the owner |
 | Plan and design | [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md), [DESIGN_INVITES.md](DESIGN_INVITES.md) | Sharing a walk, inviting to a trip, the page for creators |
-| Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Nothing is built. Where an older document differs about audio, credits or royalties, its section 1 counts |
+| What can go live | [RELEASE_READINESS.md](RELEASE_READINESS.md) | The next public release, the other packages, what blocks each |
+| Instructions | [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md), [IPHONE_CHECK_127.md](IPHONE_CHECK_127.md) | Page for creators: what the owner supplies, form, draft of the notice, checklist. Version 127 by hand on an iPhone |
+| Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Where an older document differs about audio, credits or royalties, its section 1 counts |
+| Built, for review | [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md) | Free audio: the sound test for an iPhone, the schema, the list and the player |
 | Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
@@ -25,12 +28,13 @@ The one place that says what is done, what is live and what is only planned. The
 
 | Part | Live | In this branch |
 |---|---|---|
-| Page | version 127, from `main`, since 30 December | the same |
-| Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). **Merging this branch would put it on the site** |
+| Page | version 127, from `main`, since 30 December | version 128: the same and the player for free audio |
+| Sound test `audio-test/` | not there | here, for one test on an iPhone |
+| Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). **Merging this branch would put it, the sound test and version 128 on the site**: [RELEASE_READINESS.md](RELEASE_READINESS.md) |
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
 | `plan-trip` | not there | first slice |
-| Migrations | up to `push_scheduler_secret` | six more: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites` |
+| Migrations | up to `push_scheduler_secret` | seven more: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
 
@@ -101,7 +105,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 | Requirement | State |
 |---|---|
-| Audio fragments, several for a place, by several creators | Planned. No sound, player or storage anywhere. The guides are texts, one for a place |
+| Audio fragments, several for a place, by several creators | Tested for **free** audio: `audio.mjs`, `t87`. Not tried with a real storage or on an iPhone; no content exists. [Details](AUDIO_STEPS_0_1.md) |
 | One balance of credits for a family, charged once for a person and fragment | Planned. No wallet, no payment, no ledger |
 | Royalties that can be traced | Planned. No rate and no rule is approved |
 | What there is to build on | Places with a common number, families and roles, closed tables, functions that answer the same question once, tests on a real PostgreSQL |
@@ -113,7 +117,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
 | Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. Live since version 127 |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
-| Screens, families, trips, tickets, map, messages still work | 2889 checks in 97 runs, on GitHub after every push |
+| Screens, families, trips, tickets, map, messages still work | about 2970 checks in 100 runs, on GitHub after every push |
 
 ## Decisions the owner has to make
 
@@ -122,7 +126,8 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
 5. **Viator:** ask for access or not. No code before that.
-6. ~~Audio and credits~~: [answered](QUESTIONS.md#answers-q3) on 30 December. Steps 0 and 1 (free audio) may be prepared in the branch; credits, prices and rates of royalties not.
+6. ~~Audio and credits~~: [answered](QUESTIONS.md#answers-q3) on 30 December. Steps 0 and 1 (free audio) are built in the branch and wait for a review; credits, prices and rates of royalties are not started.
+7. **The next release and the new words for creators:** [RELEASE_READINESS.md](RELEASE_READINESS.md#5-needs-the-product-owner), asked in [Q4](QUESTIONS.md#q4-next-release).
 
 ## What only the owner can do
 
@@ -135,7 +140,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 ## Next steps, in this order
 
 1. ~~Publish version 127~~: done on 30 December. Look at it on an iPhone. The page for creators comes some days later: [why](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes).
-2. The runbook: function `nearby-places`, then three migrations. **Before any guest gets in:** guests make the open rights and the missing limit per person matter.
+2. The runbook: function `nearby-places`, then three migrations. This is release R1 of [RELEASE_READINESS.md](RELEASE_READINESS.md). **Before any guest gets in:** guests make the open rights and the missing limit per person matter.
 3. Guest part 1, without the server: the app opens without an account, the plan and the form stay on the phone, Save asks to sign in and puts them into the account.
 4. Decide on the AI provider and places; put `ai_runs` and `plan-trip` live with the stand-in, then with a real model for signed-in people.
 5. Guest part 2: a short-lived pass and limits of their own for search and planner.

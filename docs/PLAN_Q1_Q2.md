@@ -167,6 +167,8 @@ The old service worker on the phone answers that first visit, so nothing on the 
 
 `tests/t86.js` (56 checks) refuses a page that may be found but has no form, no Privacy Notice, no address or different addresses.
 
+**Newer than this section, and the one that counts:** [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md), with the changed words about earnings, the form, the draft of the notice and the state of each condition.
+
 **Before launch, in this order:** the address confirmed; 127 live (since 30 December; new visit checked in Chrome, an iPhone not yet) and some days of pause; Privacy Notice written and at a public address; form; all four lines of the note at the top of the page (form, Privacy Notice, address, `noindex` away); test answer arrives; phone and computer; approval.
 
 **Form in Google:** exactly four questions, no files. "Collect email addresses" off, "Limit to 1 response" off, because both ask for a Google account. Nobody else has access to the answers. Deleting after six months covers the form, a linked sheet and e-mail notices.

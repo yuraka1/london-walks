@@ -1,6 +1,6 @@
 # Family audio and credits: review and proposal
 
-30 December 2026, by Claude. **A proposal. Nothing is built or applied.** Section 1 is confirmed. The questions are [answered](QUESTIONS.md#answers-q3), and **where an answer differs from a recommendation below, the answer counts**: going on after the free start is always a tap of the listener (A); with two families the listener chooses (D); nothing is kept for listening without a connection yet (N). Steps 0 and 1 may be prepared in the branch only.
+30 December 2026, by Claude. **A proposal.** Steps 0 and 1 are built in the branch, for free audio only: [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md). Of credits and charges nothing is built, and nothing at all is applied. Section 1 is confirmed. The questions are [answered](QUESTIONS.md#answers-q3), and **where an answer differs from a recommendation below, the answer counts**: going on after the free start is always a tap of the listener (A); with two families the listener chooses (D); nothing is kept for listening without a connection yet (N). Steps 0 and 1 may be prepared in the branch only.
 
 Reviewed: branch `feature/backend-ai-modularisation-plan` at `2d8e01a`, and the live Supabase project, reading only.
 

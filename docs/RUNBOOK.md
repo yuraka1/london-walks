@@ -35,6 +35,10 @@ Not approved yet: [REVIEW_STEP2.md](REVIEW_STEP2.md). Only after the steps above
 
 Afterwards every function, right, policy, index and trigger of before is as it was (`tests/rollback.mjs`), and the page of before works. What stays: three closed tables, new columns, closed functions, and the triggers for captains and deleted accounts, one of them on `auth.users`. They do no harm. `trip_crews.created_by` may be empty. Requests that wait are still there: the organiser answers them as before. Going forth again: the two migrations once more, and invitations that were sent work again.
 
+### Free audio, step 1
+
+Not approved yet: [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md). First on a test project, with a real file. **Forth:** `20270102100000_audio_fragments.sql`; look that the bucket `audio` is there and not public; signed out, and with a file that is not published, an address must be refused; then the page of version 128. **Back:** `supabase/rollback/20270102_audio.sql`; the page may stay.
+
 ## Only the owner of the project can check
 
 - **Sign-in with a password.** Supabase → Authentication → Sign In / Providers. The app offers only Google. If *Email* is on, turn it off: then nobody can make an account with a password, and leaked-password protection has nothing to protect. The protection itself needs the Pro plan. Turning Email off does not change anything for people who sign in with Google.
