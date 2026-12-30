@@ -85,3 +85,18 @@ GitHub fails, and does not skip, if PostgreSQL is missing there.
 5. **PostgreSQL 16 in the tests, 17 live.** Nothing here is known to differ. Before applying: look at the live schema again, reading only.
 6. **Not tried on Supabase itself.** Only local databases were used.
 7. **Open product points:** [N to P](QUESTIONS.md#questions-n-to-p).
+
+
+## 9. Product review findings and required corrections
+
+Reviewed against the migrations and rollback file in this branch. **Step 2 is not yet approved as complete.** The implementation is substantial and the reported tests cover the core one-use, access, captain succession and race cases, but the following points must be corrected and re-tested before screens (step 3) begin.
+
+1. **N - current captain exception.** The current captain remains captain and may continue to invite if their family role later changes to `member`. The present `trip_can_invite` captain branch permits this, but this exception is not documented and needs an explicit regression test. Do not apply `trip_grown_up` to the current captain check in a way that silently removes the existing captain's authority. The same person must still be ineligible for a later captain succession or a new delegation under J/O.
+2. **P - surviving crew name.** Migration A changes `trip_crews.created_by` to `ON DELETE SET NULL`, but neither migration currently anonymises `trip_crews.name`. A surviving crew can therefore retain the deleted founder's personal name. Add a database-enforced, atomic sanitisation path that changes the name to **"Crew"** when its creator account is deleted, before creator provenance is lost. Add tests for account deletion with a surviving crew, including a request-originated name. Do not rely on client cleanup.
+3. **Captain succession lock order.** `trip_captain_left()` locks the crew row but does not first lock its parent trip, whereas the invitation and membership RPCs use trip-then-crew ordering. Align the trigger with the documented global lock order (trip, then crew) and add a concurrent test combining captain departure/account deletion with invitation creation or revocation. The existing race test is useful but does not prove this specific mixed path is deadlock-free.
+4. **Withdrawal privacy/history.** The current design retains withdrawn requests, which is approved. Add explicit tests that a withdrawn request remains visible to exactly the authorised viewers, that personal hide does not remove it for the organiser, and that account deletion removes its request/name and any associated request-originated crew name.
+5. **Rollback completeness and runbook.** The rollback script is intentionally only the first stage, and the runbook lists the subsequent restoration migrations. Keep that sequence explicit and ensure the rollback test verifies the complete sequence, including old function bodies, grants, table policies and old-page behaviour. Do not describe the first rollback file alone as a complete rollback.
+
+The following parts are otherwise consistent with the agreed decisions: token hashes rather than stored tokens; one token per request; organiser-only approval; generic unavailable responses; pre-auth preview minimisation; destination time-zone expiry; family crews not accepting friends into family membership; account-cascade deletion of request records; and explicit RPC grants/RLS closure.
+
+**Review status:** corrections required in the branch. Do not apply either migration to Supabase. Do not start step 3 screens until these corrections are committed and the updated tests pass, followed by a fresh review.
