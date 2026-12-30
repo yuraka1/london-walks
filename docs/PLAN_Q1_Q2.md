@@ -149,7 +149,7 @@ The old service worker on the phone answers that first visit, so nothing on the 
 ## 8. Conflicts and risks
 
 1. **The app has no Privacy Notice at all**, although it keeps accounts, walks, tickets and, for meetings, positions. The form needs one; the app does too before a wider public. The text and the name of the person responsible are for the owner, checked by somebody who knows the law.
-2. **"Any Walks lets people … publish"** on the first screen describes something that does not exist yet. The line below it says that paid tours are being prepared, not that publishing is. The text is approved, so it stays; a product answer is welcome.
+2. **The wording must not imply that creator publishing already exists.** Replace "Any Walks lets people … publish" with **"Any Walks is building a way for people to publish place-based stories and local knowledge."** This is a description of the intended product, not a claim that publishing is available today. Keep the creator application CTA unavailable until the approved launch conditions in section 7 are met. The existing product answer approves the creator-page direction, not a false present-tense capability claim.
 3. **Where the address of a sender comes from.** Supabase's own example takes the first value of `x-forwarded-for`. Whether its gateway replaces a value sent by the caller is not in the documents. Until that has been tried on the real gateway, C stays switched off. If the value can be faked: no block by address, only totals and the block per account, and the rest is written down as a risk before invitations are opened to a wide public.
 4. **People behind one address**, such as a hotel, share the limit. Only wrong tokens count, the number can be changed.
 5. **Deleting the account of a captain deletes the whole crew**, also for the others in it. That is so today. Suggested: step A hands the crew on, by the answer to point G.
@@ -159,11 +159,15 @@ The old service worker on the phone answers that first visit, so nothing on the 
 
 ## 9. Steps, each one reviewed and stopped after
 
-1. Texts and the two-address rule of the page for creators, with tests.
-2. Migration A, B and tests. Only in the branch.
-3. Screens and tests.
-4. Migration C, switched off.
-5. Documents: GUEST_FIRST_PLANNING, SECURITY_FINDINGS, RUNBOOK, STATUS.
+**May start now:** steps 1 and 5, in the branch only. Step 1 is limited to the approved creator-page copy, the two-HTTPS-address gate and automated tests; it does not authorise enabling a live form, publishing the page or deploying version 127. Step 5 may update documentation to reflect approved decisions and clearly mark what is not built, applied or live.
+
+**Blocked pending product answers F and G:** step 2 (migrations A and B and their database tests). Do not start schema or database implementation before F and G are recorded and reviewed.
+
+**Blocked by step 2:** step 3 (screens and integration tests), until the approved database model and RPC contracts exist.
+
+**Also blocked pending F and G and the gateway trust check:** step 4 (migration C). It may be investigated and test-designed, but no database migration should be implemented or applied yet. If the real gateway cannot provide a trustworthy client address, keep address-based blocking disabled and use only the approved fallback.
+
+Each step remains branch-only and must be reviewed before the next begins. Live steps are separate and each needs explicit owner approval.
 
 Live steps are separate and each needs a yes of the owner.
 
@@ -171,4 +175,10 @@ Files: `supabase/migrations/` (3 new), `assets/js/services/cloud.js`, `index.htm
 
 ## 10. Needs a decision
 
-Product, answers in [QUESTIONS.md, points F to I](QUESTIONS.md#follow-up-questions-f-to-i). Owner: publish 127; check the address header; apply migrations; form, Privacy Notice and who is named in it; publish the page.
+Product: F to I are answered in [QUESTIONS.md](QUESTIONS.md#answers-f-to-i). Owner: publish 127; check the address header; apply migrations; form, Privacy Notice and who is named in it; publish the page.
+
+## 11. Product review of this revised plan
+
+30 December 2026. **Approved with the corrections in this section and in section 8.2.** The plan correctly carries forward answers A to E: organiser approval remains mandatory; invitation permissions are scoped to crew captain/delegates; trip deletion cancels pending invitations; declined invitations require a new token to retry; creator attribution and royalty provenance block creator monetisation; and destination IANA time zone, generic unavailable responses, private labels and migration/backward-compatibility tests are retained.
+
+The plan is not approval to apply migrations, change production configuration, merge or deploy. Section 9 is the controlling sequence: only steps 1 and 5 may start now; database work is blocked until F and G are answered.
