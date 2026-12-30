@@ -286,7 +286,37 @@ Do not send routine notifications at this stage. Add an owner notification only 
 
 ### Answers J to M
 
-*(empty)*
+**J. Who counts as an adult?**
+
+Use the existing role rule, not a new age field or a self-declared age. For invitation eligibility and captain succession, a person with family role `member` is treated as ineligible; a family owner or admin is eligible. An account with no family `member` role is eligible. Apply the same rule consistently in both places. This is an application permission rule, not verification that a person is legally an adult. Do not collect date of birth for this feature.
+
+**K. Permissions to invite after a change of captain**
+
+Existing invitation-management delegations are suspended when captaincy changes. The new captain must explicitly confirm the existing delegates before they can create further invitations. Until confirmation, they have no invitation-creation permission. Invitations already issued remain valid and can still be revoked by the issuing crew/new captain or the trip organiser. Confirmation must be an explicit action by the new captain and must be enforced by the database RPC, not only hidden or disabled in the UI.
+
+**L. A relative whose family is already in the trip**
+
+Keep the one-person, one-crew-per-trip rule. If a signed-in person is already in the trip through their family, opening another invitation must say **"You are already in this trip"** (or equivalent clear wording), must not create a second membership or join request, and must not consume or mark the invitation as used. The invitation remains available for its intended recipient. Do not reveal this state before sign-in.
+
+**M. Somebody with a declined request deletes their account**
+
+The person's declined request and their name must be deleted with their account. The invitation may remain as a used invitation for operational history, but authorised viewers may see only that it was used; they must not see or recover the deleted person's name or request. Do not retain a shadow copy in logs, audit metadata or another table.
+
+**Implementation boundary:** These answers complete the product decisions needed for step 2. They approve branch-only implementation and tests after the design corrections are incorporated. They do not approve applying migrations to any shared or production database, changing production configuration, merging or deploying.
+
+
+**Review of the page copy in PR #4, commit `64ede76`**
+
+The overall story and the heading **"How it will work"** are approved. The future-tense heading is appropriate: the page says the creator programme and publishing are being prepared, rather than claiming the feature is live. The three steps are clear and concrete. The local-knowledge, language/dialect and narrow-subject examples fit the approved positioning.
+
+Two earnings statements need a small qualification before public launch so that they do not read as a guaranteed entitlement before creator terms and allocation rules exist:
+
+1. In the hero, replace **"When your content is used in a paid tour or experience, you earn royalties."** with **"If your content is selected for and used in a paid tour or experience, you may earn royalties under the creator terms."**
+2. In "How earnings work", replace **"You earn royalties when your content is used in a paid tour or experience."** with the same qualified wording. Keep the following explanation that allocation depends on each contribution.
+
+In the TV-series example, replace **"If this walk is sold as a paid tour, all four creators earn royalties."** with **"If this walk were created and sold as a paid tour, each creator whose contribution was included could receive a royalty under the creator terms."** Keep the explicit sentence that this tour does not exist yet. This preserves the example without implying guaranteed payment or a fixed allocation.
+
+No change is required to **"How it will work"**. Keep the application CTA closed until the approved form, Privacy Notice and end-to-end checks are ready. This is a copy review only; it does not approve publishing or merging PR #4.
 
 ---
 
