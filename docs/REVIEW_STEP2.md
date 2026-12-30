@@ -42,7 +42,7 @@ All `security definer`, with a fixed `search_path`. Refused: an error. "Problem"
 | `new_share_link(p_route uuid)` | who may change the walk | New token, new year, the old link ends |
 | `share_route(p_route_id, p_stop_ids, p_note, p_name)` | the same | As before, with an optional name. Updating keeps link and end |
 
-**Changed inside:** `create_trip`, `update_trip` (the tick for "join at once" does nothing), `answer_trip_crew` and `answer_trip_person` (organiser only), `leave_trip`, `remove_trip_crew`, `my_trips` (no token; `city`, `zone`, `preview_title`, `preview_city`; `can_invite` for each crew; `people` only for its captain), `open_shared_walk` (`by`).
+**Changed inside:** `create_trip`, `update_trip` (the tick for "join at once" does nothing), `answer_trip_crew` and `answer_trip_person` (organiser only), `leave_trip`, `remove_trip_crew`, `my_trips` (no token; `city`, `zone`, `preview_title`, `preview_city`; `can_invite` for each crew; `members` only for its captain), `open_shared_walk` (`by`).
 
 **Closed for old pages:** `open_trip_invite` and `new_trip_link` answer `null`, `join_trip` says "Open the link again to update the app".
 
@@ -58,7 +58,7 @@ All `security definer`, with a fixed `search_path`. Refused: an error. "Problem"
 
 | Test | Result |
 |---|---|
-| `invites.mjs` | 150 checks |
+| `invites.mjs` | 151 checks |
 | `access.mjs` | 73 checks |
 | `race.mjs` | 13 checks on a real PostgreSQL 16: eight people with one token, asking while it is turned off, captains leaving at once, accounts deleted at once |
 | All tests of the project | RESULT |

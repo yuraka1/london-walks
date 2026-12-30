@@ -166,7 +166,8 @@ ok('one that waits cannot be hidden', await as(2, 'hide_request($1)', (await one
 // The captain goes: invitations that were sent stay, the allowed person is stopped until the new captain says so.
 j = await inv(18, c16); await as(16, 'leave_trip($1)', w.trip);
 ok('a new captain: what was sent still opens, making new ones is stopped', await crewOf(c16) === 17 && !!(await as(20, 'open_invite($1)', j.token)) && refused(await inv(18, c16)) && refused(await inv(16, c16)) && !await sees(16) && !await sees(18) && await sees(17));
-ok('the new captain sees who waits', (await as(17, 'my_trips()'))[0].crews.find(c => c.id === c16).people.some(p => p.name === 'Name18' && p.waits && !p.can_invite) && !(await as(18, 'my_trips()'))[0].crews.some(c => c.people));
+ok('the new captain sees who waits', (await as(17, 'my_trips()'))[0].crews.find(c => c.id === c16).members.some(p => p.name === 'Name18' && p.waits && !p.can_invite) && !(await as(18, 'my_trips()'))[0].crews.some(c => c.members));
+ok('"people" of a crew stays what the page takes it for: how many, not who', !/"people"/.test(JSON.stringify(await as(17, 'my_trips()'))));
 ok('and confirms', await as(17, 'confirm_invite_delegates($1)', c16) === 1 && !!(await inv(18, c16)).token && await as(17, 'revoke_invite($1)', j.id) === 1 && await as(20, 'open_invite($1)', j.token) === null);
 
 // ---- 11. The account is deleted after a no (M) ----

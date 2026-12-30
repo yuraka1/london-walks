@@ -389,7 +389,7 @@ begin
 end;
 $$;
 
--- Everything one person may see about their trips. Requests go only to the organiser. The people of a crew go only to its captain,
+-- Everything one person may see about their trips. Requests go only to the organiser. The members of a crew go only to its captain,
 -- who decides which of them may invite; "waits": allowed by the captain before and not confirmed.
 create or replace function public.my_trips()
 returns jsonb language sql stable security definer set search_path = public as $$
@@ -403,7 +403,7 @@ returns jsonb language sql stable security definer set search_path = public as $
           'mine', public.trip_my_crew(c.id) or (c.family_id is not null and public.is_family_member(c.family_id)),
           'speak', public.trip_my_crew(c.id),
           'can_invite', t.status = 'open' and public.trip_can_invite(c.id),
-          'people', case when c.captain = auth.uid() then (select jsonb_agg(jsonb_build_object('user_id', q.user_id, 'name', coalesce(f.display_name, 'Someone'), 'can_invite', q.can_invite and q.can_invite_by is not null,
+          'members', case when c.captain = auth.uid() then (select jsonb_agg(jsonb_build_object('user_id', q.user_id, 'name', coalesce(f.display_name, 'Someone'), 'can_invite', q.can_invite and q.can_invite_by is not null,
               'waits', q.can_invite and q.can_invite_by is null, 'may', public.trip_grown_up(q.user_id)) order by q.in_since, q.user_id)
             from public.trip_people q left join public.profiles f on f.user_id = q.user_id where q.crew_id = c.id and q.status = 'in' and q.user_id <> auth.uid()) end,
           'invited_by', (select i.name from public.trip_crews i where i.id = c.invited_by),
