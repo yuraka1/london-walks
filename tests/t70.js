@@ -8,8 +8,8 @@ const S=['Castle','Town Hall','Tower'].map((name,i)=>({name,address:name.toLower
  const add=async f=>{await pg.setInputFiles('#ticketFile',Array.isArray(f)?f.map(X):X(f));await pg.waitForFunction(()=>!ticketDraft?.busy,null,{timeout:20000});await W()};
  // what the scanner sees: the canvas on the screen is read again
  const read=()=>pg.evaluate(async()=>{const q=await readCodes();return Promise.all([...document.querySelectorAll('#codeRow canvas')].map(async c=>(await q(c.getContext('2d').getImageData(0,0,c.width,c.height)))[0]?.text||''))});
- await add('two-codes.png');t=await card();ok('two codes in one picture, and one question',t.startsWith('What is this ticket for? 2 codes found. Castle Town Hall Tower A pass for the whole trip'),t);
- await pg.click('.ticket-for button:has-text("Castle")');await W();t=await card();ok('it is kept for the place',t.startsWith('Your tickets Castle 2 codes Show Add another ticket Kept only on this phone.'),t.slice(0,200));
+ await add('two-codes.png');t=await card();ok('two codes in one picture, and one question',t.startsWith('What is this ticket for? 2 codes found. Only you will see it. To show it to the others, save this walk first. Castle Town Hall Tower A pass for the whole trip'),t);
+ await pg.click('.ticket-for button:has-text("Castle")');await W();t=await card();ok('it is kept for the place',t.startsWith('Your tickets Castle 2 codes. Only me Show Add another ticket Kept in your account too, and deleted a week after the walk.'),t.slice(0,200));
  await pg.click('.ticket-open');await W(700);ok('both codes are shown and can be read',JSON.stringify(await read())==='["TEST-ADULT-0001","TEST-CHILD-0002"]',await read());
  const size=await pg.evaluate(()=>{const c=document.querySelector('#codeRow canvas').getBoundingClientRect();return{w:Math.round(c.width),in:c.top>60&&c.bottom<innerHeight-100&&c.left>=0&&c.right<=innerWidth}});ok('large, and whole on the screen',size.w>300&&size.in,size);
  await pg.screenshot({path:__dirname+'/out/code.png'});
@@ -22,7 +22,7 @@ const S=['Castle','Town Hall','Tower'].map((name,i)=>({name,address:name.toLower
  await pg.setInputFiles('#ticketFile',{name:'x.png',mimeType:'image/png',buffer:Buffer.from('nothing')});await W(800);t=await card();ok('a broken file is said in words',t.includes('This picture could not be opened.')&&!t.includes('What is this ticket for'),t.slice(0,300));
  // after the app was closed, and without a connection
  await pg.reload();await W(2500);ok('still there after the app was closed',await pg.evaluate(()=>filesHere().length)===4,await pg.evaluate(async()=>[ticketFiles.map(f=>[f.name,f.owner,f.city]),ticketOwner(),await ticketStore('readonly',s=>s.count()).catch(String),savedMeta().city,stops.length]));
- ok('nothing was sent anywhere',!reqs.some(r=>/TEST-|ticketFile|\.pdf/i.test((r.body||'')+r.url)));
+ ok('what the codes say is not sent, only the picture',!reqs.some(r=>/TEST-|ticketFile|\.pdf/i.test((r.body||'')+r.url)));
  const plan=await pg.evaluate(()=>{const c=readyPlan()&&readyChecks(readyPlan()).find(c=>c.name==='Tickets');return c?.text});ok('before leaving it says the codes are here',/Codes on this phone: Castle, A pass/.test(plan||''),plan);
  ok('the stop in the plan has its tickets',await pg.evaluate(()=>[...document.querySelectorAll('.stop .stop-guide')].map(b=>b.textContent).join()).then(x=>x==='Tickets ›,Tickets ›'));
  // on the walk

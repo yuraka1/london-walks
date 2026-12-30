@@ -1,0 +1,31 @@
+// Shared tickets in the base: who may see a ticket, mark it or delete it.
+const F=process.argv[2]||require('path').join(__dirname,'..','index.html'),X=n=>__dirname+'/fixtures/'+n;
+const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+const ME='11111111-1111-4111-8111-111111111111',ANN='44444444-4444-4444-8444-444444444444',BEN='55555555-5555-4555-8555-555555555555',KID='33333333-3333-4333-8333-333333333333',id=n=>'aaaaaaaa-0000-4000-8000-'+String(n).padStart(12,'0');
+(async()=>{const D=await require('./db.js')(),walk=await D.mk('Prague');
+ await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select coalesce(nullif(current_setting('t.u',true),''),'${ME}')::uuid$$;insert into auth.users values('${ANN}','ann@e.com'),('${BEN}','ben@e.com'),('${KID}','kid@e.com');insert into family_members values('${D.fam}','${KID}','member');set role authenticated`);
+ const root=async q=>{await D.db.exec('reset role');try{return (await D.db.query(q)).rows}finally{await D.db.exec('set role authenticated')}};
+ const by=async(u,q,p=[])=>{await D.db.exec(`set t.u='${u}'`);try{return Object.values((await D.q(q,p))[0])[0]}finally{await D.db.exec("set t.u=''")}},no=async(u,q,p)=>{try{await by(u,q,p);return ''}catch(e){return e.message}};
+ const PIC='QUJD'.repeat(20),add=(u,n,seen,route,trip,x={})=>[u,'select add_walk_ticket($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10,$11)',[id(n),x.place||'Castle|castle street','Castle','Prague',JSON.stringify([{x:1,y:1,w:9,h:9}]),'{}',x.pic||PIC,seen,route,trip,x.until||null]],list=(u,route,trip)=>by(u,'select my_walk_tickets($1,$2)',[route,trip]);
+ ok('kept for me only',await by(...add(ME,1,'me',walk,null))==='me'&&(await list(KID,walk,null)).length===0&&(await list(ME,walk,null)).length===1);
+ ok('the family sees the one for everyone',await by(...add(ME,2,'all',walk,null))==='all'&&(await list(KID,walk,null)).map(t=>t.id+t.mine).join()===id(2)+'false');
+ ok('a stranger sees nothing, by the walk or by the number',(await list(ANN,walk,null)).length===0&&await by(ANN,'select walk_ticket_picture($1)',[id(2)])===null&&/not here/.test(await no(ANN,'select mark_walk_ticket($1,0,null,true)',[id(2)])));
+ ok('the picture comes to the family',await by(KID,'select walk_ticket_picture($1)',[id(2)])===PIC&&await by(KID,'select walk_ticket_picture($1)',[id(1)])===null);
+ await root(`update routes set visibility='public' where id='${walk}'`);ok('a public walk does not show its tickets',(await list(ANN,walk,null)).length===0&&await by(ANN,'select walk_ticket_picture($1)',[id(2)])===null);await root(`update routes set visibility='family' where id='${walk}'`);
+ ok('the table itself is closed',/permission denied/.test(await no(ME,'select count(*) from walk_tickets',[])));
+ let m=await by(KID,'select mark_walk_ticket($1,0,$2,true)',[id(2),' Anna ']);ok('used and whose: said by one, seen by all',m[0].who==='Anna'&&m[0].used>1e12&&(await list(ME,walk,null)).find(t=>t.id===id(2)).marks[0].who==='Anna',m);
+ const first=m[0].used;m=await by(ME,'select mark_walk_ticket($1,0,null,true)',[id(2)]);ok('the first time stays',m[0].used===first&&m[0].who==='Anna',m);m=await by(ME,'select mark_walk_ticket($1,0,$2,false)',[id(2),'']);ok('and can be taken back',!m[0].used&&!m[0].who,m);
+ ok('sent twice is one, and nobody writes over another’s',await by(...add(ME,2,'all',walk,null))==='all'&&(await list(ME,walk,null)).length===2&&/not yours/.test(await no(...add(KID,2,'me',null,null))));
+ ok('only the owner changes who sees it, or deletes it',/not yours/.test(await no(KID,'select set_walk_ticket($1,$2,$3,null,null)',[id(2),'me',walk]))&&await by(KID,'select drop_walk_ticket($1)',[id(2)])===false);
+ ok('sharing needs a walk of our own',/Save the walk/.test(await no(...add(ME,3,'all',null,null)))&&/not your walk/.test(await no(...add(ANN,4,'all',walk,null)))&&(await root('select count(*)::int n from walk_tickets'))[0].n===2);
+ // a trip of two crews
+ const [trip]=await root(`insert into trips(title,created_by) values('Trip','${ME}') returning id`),[c1]=await root(`insert into trip_crews(trip_id,name,family_id,status,created_by) values('${trip.id}','Us','${D.fam}','in','${ME}') returning id`),[c2]=await root(`insert into trip_crews(trip_id,name,status,created_by) values('${trip.id}','Ann','in','${ANN}') returning id`);await root(`insert into trip_people(trip_id,user_id,crew_id) values('${trip.id}','${ANN}','${c2.id}')`);
+ await by(...add(ME,5,'crew',null,trip.id));await by(...add(ME,6,'all',null,trip.id));await by(...add(ANN,7,'all',null,trip.id));
+ const see=async u=>(await list(u,null,trip.id)).filter(t=>t.trip).map(t=>Number(t.id.slice(-2))).join();ok('on a trip: our crew, or all crews',await see(KID)==='5,6,7'&&await see(ANN)==='6,7'&&await see(BEN)===''&&/not in this trip/.test(await no(...add(BEN,8,'all',null,trip.id))),[await see(KID),await see(ANN),await see(BEN)]);
+ await root(`delete from trip_people where user_id='${ANN}'`);ok('who left the trip sees only their own',await see(ANN)==='7'&&await by(ANN,'select walk_ticket_picture($1)',[id(6)])===null,await see(ANN));
+ await root(`delete from trips`);ok('a deleted trip does not take my ticket away',(await list(ME,null,null)).some(t=>t.id===id(5))&&!(await list(KID,null,null)).length);
+ await root(`update walk_tickets set keep_until=current_date-1 where id='${id(2)}'`);ok('after its day it is not given to anybody',!(await list(KID,walk,null)).length&&!(await list(ME,walk,null)).some(t=>t.id===id(2)));
+ await by(...add(ME,9,'me',null,null,{until:'2020-01-01'}));await by(...add(ME,10,'me',null,null,{until:'2099-01-01'}));const days=(await root(`select keep_until-current_date d from walk_tickets where id in('${id(9)}','${id(10)}') order by 1`)).map(r=>r.d);ok('kept a week at least and a year or so at most',days.join()==='7,400',days);
+ ok('not a picture, or too big, is not taken',/check/.test(await no(...add(ME,11,'me',null,null,{pic:'<script>alert(1)</script>'})))&&/check/.test(await no(...add(ME,11,'me',null,null,{pic:'A'.repeat(1400004)}))));
+ for(let i=20;i<45;i++)await no(...add(BEN,i,'me',null,null,{pic:'A'.repeat(1200000)}));ok('one account cannot fill the base',(await list(BEN,null,null)).length===20,(await list(BEN,null,null)).length);
+})().catch(e=>{console.error(e);process.exit(1)});
