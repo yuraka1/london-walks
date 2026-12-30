@@ -1,6 +1,7 @@
 // What a person may ask for. Version 1 of the form. Everything is checked here again, whatever the page has checked.
 
-export const MAX_BODY = 8192;
+export const MAX_BODY = 24576; // a walk of a week with its stops
+export const MAX_FORM = 8192;
 export const MAX_DAYS = 7;
 export const PACES = ["easy", "normal", "full"] as const;
 const INCLUDES = ["tickets", "food", "transport"];
@@ -23,7 +24,15 @@ export type Ask = {
   language: string;
 };
 type Fields = Record<string, unknown>;
-export type Read = { ask: Ask } | { status: number; error: string; code: string };
+// A stop of the walk as the phone has it. The planner believes it the name and the position, never a price or hours.
+export type Now = { name: string; lat: number; lon: number; minutes: number; at: string; done: boolean };
+export type Asked =
+  | { task: "cities" | "pass" }
+  | { task: "plan" | "example"; ask: Ask }
+  | { task: "count"; ask: Ask; walk: Now[][] }
+  | { task: "change"; ask: Ask; walk: Now[][]; request: string }
+  | { task: "tickets"; destination: string; people: { type: string; count: number }[]; places: { name: string; lat: number; lon: number }[] };
+export type Read = { asked: Asked } | { status: number; error: string; code: string };
 
 export async function readText(req: Request, max: number): Promise<string | null> {
   if (Number(req.headers.get("Content-Length")) > max) return null;
@@ -87,6 +96,54 @@ export function checkAsk(b: unknown): Ask | string {
   };
 }
 
+const PEOPLE = /^(adult|student|senior|child (\d|1[0-7]))$/;
+const point = (o: Fields) => typeof o.lat === "number" && typeof o.lon === "number" && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180;
+
+function checkWalk(walk: unknown, days: number): Now[][] | string {
+  if (!Array.isArray(walk) || walk.length !== days) return "The days of the walk could not be read.";
+  const out: Now[][] = [];
+  for (const day of walk) {
+    if (!Array.isArray(day) || day.length > 30) return "A day of the walk could not be read.";
+    const stops: Now[] = [];
+    for (const s of day) {
+      if (!isObject(s) || !only(s, ["name", "lat", "lon", "minutes", "at", "done"]) || !words(s.name, 200) || !tidy(s.name) || !point(s)) return "A stop of the walk could not be read.";
+      const { minutes = 0, at = "", done = false } = s;
+      if (!whole(minutes, 0, 1440) || at !== "" && !clock(at) || typeof done !== "boolean") return "A stop of the walk could not be read.";
+      stops.push({ name: tidy(s.name), lat: s.lat as number, lon: s.lon as number, minutes, at: at as string, done });
+    }
+    out.push(stops);
+  }
+  return out;
+}
+
+export function checkAsked(b: unknown): Asked | string {
+  if (!isObject(b)) return "The question could not be read.";
+  const { task = "plan", ...rest } = b;
+  if (task === "cities" || task === "pass") return Object.keys(rest).length ? "The question has something the planner does not know." : { task };
+  if (task === "plan" || task === "example") {
+    if (JSON.stringify(rest).length > MAX_FORM) return "The question is too long.";
+    const ask = checkAsk(rest);
+    return typeof ask === "string" ? ask : { task, ask };
+  }
+  if (task === "count" || task === "change") {
+    const { walk, request, ...form } = rest, ask = checkAsk(form);
+    if (typeof ask === "string") return ask;
+    const days = checkWalk(walk, ask.days);
+    if (typeof days === "string") return days;
+    if (task === "count") return request === undefined ? { task, ask, walk: days } : "The question has something the planner does not know.";
+    if (!words(request, 300) || tidy(request).length < 2) return "Say in up to 300 letters what to change.";
+    return { task, ask, walk: days, request: tidy(request) };
+  }
+  if (task === "tickets") {
+    if (!only(rest, ["destination", "people", "places"]) || !words(rest.destination, 100)) return "The question has something the planner does not know.";
+    const { people, places } = rest;
+    if (!Array.isArray(people) || !people.length || people.length > 12 || !people.every((p) => isObject(p) && only(p, ["type", "count"]) && words(p.type, 20) && PEOPLE.test(p.type) && whole(p.count, 1, 40))) return "Say how many people need tickets.";
+    if (!Array.isArray(places) || !places.length || places.length > 60 || !places.every((p) => isObject(p) && only(p, ["name", "lat", "lon"]) && words(p.name, 200) && point(p))) return "The places could not be read.";
+    return { task, destination: tidy(rest.destination), people: people.map(({ type, count }) => ({ type, count })), places: places.map(({ name, lat, lon }) => ({ name: tidy(name), lat, lon })) };
+  }
+  return "The planner cannot do this.";
+}
+
 export async function readAsk(req: Request): Promise<Read> {
   if (!/^application\/json\s*(;|$)/i.test(req.headers.get("Content-Type") || "")) return { status: 415, code: "not_json", error: "Send JSON." };
   let body: unknown;
@@ -97,6 +154,6 @@ export async function readAsk(req: Request): Promise<Read> {
   } catch {
     return { status: 400, code: "bad_request", error: "The question could not be read." };
   }
-  const ask = checkAsk(body);
-  return typeof ask === "string" ? { status: 400, code: "bad_request", error: ask } : { ask };
+  const asked = checkAsked(body);
+  return typeof asked === "string" ? { status: 400, code: "bad_request", error: asked } : { asked };
 }

@@ -1,0 +1,32 @@
+-- Takes the demonstration away. For the test project. Safe to run again.
+begin;
+
+-- 1. The demo places, prices and hours. Walks people have saved keep their stops: those are copies.
+--    From then on the planner says that it does not know the city.
+delete from public.demo_cities;
+
+-- 2. The demo sound: only what belongs to the demo creator. The files: Storage, bucket "audio", the folders named after the fragments.
+create temporary table demo_sound as
+  select v.fragment_id as id, f.osm from public.audio_versions v join public.creator_terms t on t.id = v.terms_id join public.audio_fragments f on f.id = v.fragment_id where t.terms = 'Demo terms';
+alter table public.audio_versions disable trigger audio_version_stays; -- a published version cannot be deleted otherwise
+delete from public.audio_versions v using public.creator_terms t where t.id = v.terms_id and t.terms = 'Demo terms';
+alter table public.audio_versions enable trigger audio_version_stays;
+delete from public.audio_fragments f using demo_sound d where f.id = d.id;
+delete from public.creator_terms t where t.terms = 'Demo terms';
+delete from public.creators c where c.name = 'Demo voice' and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
+drop table demo_sound;
+
+-- 3. Passes of guests, and what the planner has counted.
+delete from public.guest_passes;
+delete from public.planner_uses;
+delete from public.ai_runs where guest_id is not null;
+
+-- 4. Accounts made for the trial, with their families and walks. Nobody else's.
+--    A family goes only when nobody but trial accounts is in it.
+create temporary table trial_people as select u.id from auth.users u where u.email like '%@trial.anywalks.test';
+delete from public.families f where exists (select 1 from public.family_members m join trial_people p on p.id = m.user_id where m.family_id = f.id)
+  and not exists (select 1 from public.family_members m where m.family_id = f.id and m.user_id not in (select id from trial_people));
+delete from auth.users u using trial_people p where u.id = p.id;
+delete from public.trial_accounts where user_id is null;
+drop table trial_people;
+commit;

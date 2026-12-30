@@ -1,12 +1,16 @@
 // The places a plan may be made of. The model only chooses from them: names, positions, hours, prices and sources come from here.
+// They stand in the database. In the trial they are demonstration data (supabase/trial/), and every place says so with status "demo".
+// A real source takes the place of this one later: whoever gives a City has done the work.
 
 export type Money = { amount: number; child?: number; currency: string; per: "person" | "group" };
+export type Status = "demo" | "estimated" | "verified" | "unverified";
 export type Source = { url: string; checkedAt: string; status: "verified" | "estimated" | "unverified" };
 export type Place = {
   id: string;
   name: string;
   address: string;
   kind: "attraction" | "restaurant";
+  sort?: string; // the kind of the app: museum, park …
   about: string; // a few plain words for the model
   lat: number;
   lon: number;
@@ -14,30 +18,31 @@ export type Place = {
   hours?: Record<number, [string, string] | null>; // 0 is Sunday; null is closed; a missing day is not known
   price?: Money;
   source?: Source;
+  status?: Status; // how much its hours and its price are worth
 };
-export interface PlaceSource {
-  find(destination: string): Promise<Place[]>;
+export type City = {
+  id: string;
+  name: string;
+  country: string;
+  currency: string;
+  demo: boolean;
+  ride: [number, number] | null; // an example of what getting around costs for a day: adult, child
+  pass: { name: string; adult: number; child: number; covers: string[] } | null;
+  example: { title: string; stops: string[] } | null;
+  places: Place[];
+};
+
+const metres = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
+  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+};
+// The same name, not further than 300 metres. Only the name would mix up two cities, only the position two houses.
+export const known = (places: Place[], s: { name: string; lat: number; lon: number }) => places.find((p) => p.name.toLowerCase() === s.name.toLowerCase() && metres(p, s) < 300);
+
+// Null when nobody knows the place. Rows that cannot be used are left out, so a mistake in the data does not become a stop.
+export function readCity(found: unknown): City | null {
+  const f = found as { city?: City; places?: Place[] } | null, c = f?.city;
+  if (!c || typeof c.name !== "string" || !Array.isArray(f?.places)) return null;
+  const places = f.places.filter((p) => p && typeof p.id === "string" && typeof p.name === "string" && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isInteger(p.minutes) && (p.kind === "attraction" || p.kind === "restaurant"));
+  return places.length ? { id: c.id, name: c.name, country: c.country, currency: c.currency, demo: c.demo === true, ride: Array.isArray(c.ride) ? c.ride : null, pass: c.pass ?? null, example: c.example ?? null, places } : null;
 }
-
-const row = (id: string, name: string, kind: Place["kind"], lat: number, lon: number, minutes: number, about: string): Place => ({ id, name, address: `${name}, Prague, Czechia`, kind, lat, lon, minutes, about });
-
-// The first slice: one city, written by hand, to try the whole way without a paid service. No prices and no hours,
-// because nobody has checked them, and the plan says so. A real source takes the place of this one later.
-const PRAGUE: Place[] = [
-  row("p1", "Prague Castle", "attraction", 50.0909, 14.4005, 120, "castle, history"),
-  row("p2", "Wallenstein Garden", "attraction", 50.09, 14.406, 30, "garden, children"),
-  row("p3", "Charles Bridge", "attraction", 50.0865, 14.4114, 30, "bridge, view"),
-  row("p4", "Klementinum", "attraction", 50.0867, 14.4163, 60, "library, tower, history"),
-  row("p5", "Old Town Hall with the Astronomical Clock", "attraction", 50.087, 14.4207, 45, "clock, tower, history"),
-  row("p6", "Petřín Lookout Tower", "attraction", 50.0835, 14.3951, 60, "tower, park, view, children"),
-  row("p7", "National Museum", "attraction", 50.0789, 14.4308, 120, "museum, nature, children"),
-  row("p8", "National Technical Museum", "attraction", 50.0973, 14.425, 120, "museum, technology, trains, children"),
-  row("p9", "Letná Park", "attraction", 50.096, 14.42, 45, "park, view, playground, children"),
-  row("p10", "Vyšehrad", "attraction", 50.0645, 14.418, 90, "fortress, park, view, history"),
-  row("r1", "Lokál Dlouhááá", "restaurant", 50.0907, 14.4255, 60, "Czech food, beer"),
-  row("r2", "Café Louvre", "restaurant", 50.082, 14.4188, 60, "café, cakes, breakfast"),
-  row("r3", "Havel's Market", "restaurant", 50.0849, 14.4211, 30, "market, fruit, snack"),
-  row("r4", "Náplavka", "restaurant", 50.0719, 14.4142, 60, "river, street food"),
-];
-const NAMES: [RegExp, Place[]][] = [[/^(prague|praha|прага)\b|^прага/i, PRAGUE]];
-export const byHand: PlaceSource = { find: (destination) => Promise.resolve(NAMES.find(([name]) => name.test(destination))?.[1] || []) };
