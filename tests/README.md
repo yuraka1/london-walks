@@ -13,7 +13,7 @@ node all.mjs 28 44    # only these
 
 Chrome is taken from `/usr/bin/google-chrome`; set `CHROME` for another place. Details and pictures go to `tests/out`.
 GitHub runs all of them after every push (`.github/workflows/tests.yml`).
-After raising the version, change it in `t9.js` and `t22.js` too.
+The number of the version stands in four places, see `docs/FRONTEND.md`; `scripts/check_project.py` compares them.
 
 | Files | What they cover |
 | --- | --- |
@@ -37,4 +37,8 @@ After raising the version, change it in `t9.js` and `t22.js` too.
 | t51 | the map and its spare one, what is kept of a place found through Google |
 | t52 | before the walk: when to leave, checks, what to take, the reminder; the whole map by a swipe |
 | t53 | a new walk: where, when, how long, what you like |
+| t83 | the account menu inside its card |
+| t84 | meals where there is time, the order of found places, panels in two levels |
 | t42, t43 | the day of the walk, times on the way, what may be closed |
+
+`shots.js` is not a test of its own: it takes pictures of nine screens and compares two sets of them, for changes that should not be seen (see `docs/FRONTEND.md`).
