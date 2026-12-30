@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+ Step 0 of docs/AUDIO_AND_CREDITS.md: does a web app on the home screen of an iPhone keep playing with a locked screen, may it change the sound there,
+ and what does a call do? Two sounds made by a computer voice. No account, no server, nothing is sent anywhere. Not a part of the app, not linked from it.
+ The folder can be deleted once the results stand in docs/AUDIO_STEP0.md.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1d2c47">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sound test">
+<title>Sound test | Any Walks</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f2;color:#12262b;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#1d2c47;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 20px 14px}h1{font-size:22px;margin:0}main{max-width:600px;margin:0 auto;padding:16px 20px calc(env(safe-area-inset-bottom) + 40px)}h2{font-size:19px;margin:26px 0 6px}p,ol{margin:6px 0 12px}ol{padding-left:22px}
+button{display:block;width:100%;min-height:54px;margin:10px 0;border:0;border-radius:14px;background:#14684e;color:#fff;font:inherit;font-weight:700}button.quiet{background:#d5dfdc;color:#12262b}button[hidden]{display:none}
+#now{background:#fff;border:1px solid #cbd5d3;border-radius:14px;padding:12px 14px;min-height:50px;font-weight:650}#log{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #cbd5d3;border-radius:14px;padding:12px 14px;font:14px/1.5 ui-monospace,Menlo,monospace;min-height:90px;-webkit-user-select:text;user-select:text}
+.warn{background:#fdecd2;color:#6b3d06;border-radius:12px;padding:10px 12px}
+</style>
+</head>
+<body>
+<header><h1>Sound test</h1></header>
+<main>
+<p id="where" class="warn"></p>
+<p id="now" role="status">Nothing is playing.</p>
+
+<h2>Test 1: the next part starts by itself</h2>
+<ol><li>Tap the button and lock the phone at once.</li><li>Listen. Part one takes about 40 seconds, then part two should begin.</li><li>Open the phone when you hear the end, or after three minutes of silence.</li></ol>
+<button type="button" id="auto">Start test 1</button>
+
+<h2>Test 2: the next part waits for a tap</h2>
+<ol><li>Tap the button and lock the phone.</li><li>When part one has ended, open the phone and tap “Keep listening”. It waits two seconds first, as a real server might, and then has to play.</li><li>Lock the phone again.</li></ol>
+<button type="button" id="ask">Start test 2</button><button type="button" id="more" hidden>Keep listening</button>
+
+<h2>Test 3: a call</h2>
+<ol><li>Start test 1 again and let somebody call you.</li><li>Take the call for some seconds and hang up. Does the sound go on by itself?</li><li>If not, does “Go on” bring it back at the same place?</li></ol>
+<button type="button" class="quiet" id="again">Go on</button><button type="button" class="quiet" id="stop">Stop</button>
+
+<h2>What happened</h2>
+<div id="log" tabindex="0" aria-label="What happened"></div>
+<button type="button" class="quiet" id="copy">Copy the results</button><button type="button" class="quiet" id="clear">Start with an empty list</button>
+<p>Nothing is sent. The list stays on this phone until you empty it.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),player=new Audio(),PARTS=['part-1.mp3','part-2.mp3'],KEEP='audio-test-log';
+const home=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let part=0,test='',lines=[],beat=0;try{const old=JSON.parse(localStorage.getItem(KEEP)||'[]');if(Array.isArray(old))lines=old.map(String)}catch(e){}
+$('where').textContent=home?'Opened from the home screen. This is the right way.':'Opened in the browser. For the real test tap Share, then “Add to Home Screen”, and open it from there.';
+const at=()=>'part '+(part+1)+' at '+Math.floor(player.currentTime||0)+' s',locked=()=>document.hidden?', page hidden':'';
+function note(text){const line=new Date().toLocaleTimeString('en-GB')+'  '+text;lines=[...lines,line].slice(-200);try{localStorage.setItem(KEEP,JSON.stringify(lines))}catch(e){}$('log').textContent=lines.join('\n');}
+function say(text){$('now').textContent=text}
+async function play(n,from){part=n;player.src=PARTS[n];try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'Part '+(n+1),artist:'Sound test',album:'Any Walks'})}catch(e){}
+ try{await player.play();note('part '+(n+1)+' plays, '+from+locked())}catch(e){note('part '+(n+1)+' did NOT play, '+from+': '+e.name+locked());say('It did not start. Tap “Go on”.')}}
+function start(name){test=name;$('more').hidden=true;note('--- '+name+', '+(home?'home screen':'browser')+', '+(navigator.userAgent.match(/OS [\d_]+|Android [\d.]+|Chrome\/\d+/)||[''])[0]);void play(0,'after a tap')}
+$('auto').onclick=()=>start('test 1');$('ask').onclick=()=>start('test 2');
+$('more').onclick=()=>{$('more').hidden=true;say('Two seconds…');note('tapped “Keep listening”');setTimeout(()=>void play(1,'2 s after a tap'),2000)};
+$('again').onclick=()=>{note('tapped “Go on”, '+at());player.play().then(()=>note('goes on, '+at()),e=>note('does NOT go on: '+e.name))};
+$('stop').onclick=()=>{test='';player.pause();note('stopped by hand')};
+player.onended=()=>{note('part '+(part+1)+' ended'+locked());if(part===0&&test==='test 1')void play(1,'by itself');else if(part===0){$('more').hidden=false;say('Part one has ended. Tap “Keep listening”.')}else say('The end.')};
+player.onplaying=()=>say('Part '+(part+1)+' is playing.');player.onpause=()=>{if(!player.ended){note('paused, '+at()+locked());say('Paused.')}};player.onerror=()=>note('error '+(player.error?.code||'')+', '+at());
+document.addEventListener('visibilitychange',()=>note((document.hidden?'page hidden, ':'page back, ')+at()+(player.paused?', silent':', playing')));
+// The code of the page may stop while the sound goes on. A beat every five seconds shows how long it was asleep.
+setInterval(()=>{const gap=Date.now()-beat;if(beat&&gap>12000)note('the page was asleep for '+Math.round(gap/1000)+' s, now '+at()+(player.paused?', silent':', playing'));beat=Date.now()},5000);
+$('copy').onclick=async()=>{const text=lines.join('\n');try{await navigator.clipboard.writeText(text);say('Copied.')}catch(e){getSelection().selectAllChildren($('log'));say('Hold the marked text and tap Copy.')}};
+$('clear').onclick=()=>{lines=[];try{localStorage.removeItem(KEEP)}catch(e){}$('log').textContent='';say('The list is empty.')};
+$('log').textContent=lines.join('\n');
+</script>
+</body>
+</html>

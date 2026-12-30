@@ -134,7 +134,7 @@ window.lwSignIn=async()=>{
 window.lwSignOut=async()=>{
  await dropDevice();
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
 };
 window.lwCreateFamily=async()=>{
@@ -470,13 +470,13 @@ function showKid(trouble=''){
   if(facts)card.append(make('div','',facts));
   const note=noteBlock(next.notes);if(note)card.append(note);
   if(next.lat!=null&&next.lon!=null){const way=externalLink(make('a','button','Show the way'),directionsUrl([next]));card.append(way);}
-  if(guideOf(next)){const look=make('button','walk-done','What to see here');look.type='button';look.onclick=()=>openGuide(next);card.append(look)}
+  if(guideOf(next)||audioAt(next).length){const look=make('button','walk-done',guideOf(next)?'What to see here':'Listen here');look.type='button';look.onclick=()=>openGuide(next);card.append(look)}
   root.append(card);
  }else if(list.length)root.append(make('div','kid-next','All done. What a walk!'));
  if(lwCanMeet()){const meet=make('button','secondary','Meet here');meet.type='button';meet.style.cssText='width:100%;margin-top:10px';meet.onclick=()=>lwMeetForm();root.append(meet)}
  const rows=make('ol','kid-stops');let number=0;
  list.forEach(s=>{number++;if(s===next||s.skip==='skipped'&&!s.visited)return;const row=make('li',s.visited?'done':''),mark=make('span','num',s.visited?'✓':String(number)),text=make('span','',[kindText(s).split(' ')[0],s.name].filter(Boolean).join(' '));mark.setAttribute('aria-hidden','true');row.append(mark,text);if(s.visited)row.append(make('span','sr','visited'));else if(s.time)row.append(make('span','note',s.time));rows.append(row);});
- if(rows.firstChild)root.append(rows);
+ if(rows.firstChild)root.append(rows);audioSoon(plan.stops);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadKid()});
 setInterval(()=>{if(document.visibilityState==='visible')void loadKid()},60000);
@@ -1615,6 +1615,11 @@ async function syncTripGuides(){
   if(fresh||ours.size!==was){if(guideStop&&!guideAgain){const y=window.scrollY;showGuide();window.scrollTo(0,y);if(fresh)void checkGuide(guideStop)}else if(!guideStop)render()}
  }catch(e){console.warn('The guides of the trip were not read:',e)}finally{tripGuidesBusy=false}
 }
+// Audio of the places of the walk, and the addresses of files for an hour. The server decides what is published.
+let noAudio=false;
+window.lwAudioHere=async places=>{if(!user||offline||noAudio)return null;const {data,error}=await db.rpc('audio_here',{p_places:places});if(error?.code==='PGRST202')noAudio=true;return error||!Array.isArray(data)?null:data};
+window.lwAudioFiles=async files=>{if(!user||offline)return [];try{const {data,error}=await db.storage.from('audio').createSignedUrls(files,3600);return error?[]:data||[]}catch(e){return []}};
+window.lwShowKid=()=>showKid();
 window.lwSyncGuides=async()=>{void window.lwSyncTickets();await syncTripGuides();await syncGuides();await window.lwSharedGuides()};
 // ---- Guides of everybody: one for a place in each language. The first who needs it makes it, the others just read ----
 // Only the number of the place on the map and the language go out, and the plain text of a guide made here.

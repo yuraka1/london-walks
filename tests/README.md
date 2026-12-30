@@ -34,6 +34,7 @@ The number of the version stands in four places, see `docs/FRONTEND.md`; `script
 | `rollback.mjs`, `t…js back` | the whole way back: the database against the one of before, piece by piece, and the page of before on it. By hand: `LW_DB=back node t27.js` |
 | `nearby.mjs` | the search function: who may search, broken requests, limits, trouble at Google |
 | `plan-trip.mjs` | the planner on the server: the form, the model's answer, sums, limits, repeats, trouble |
+| `audio.mjs` | creators, terms, fragments and versions: who may read what, that published things stay, withdrawing, the rule for files with a stand-in for the storage, the way back |
 | t28, t44, t46, t48 | the museum guide, for the family and for all crews of a trip |
 | t49 | the weather of the day, kinds of places |
 | t50 | the walk screen: the sign, at the place, plans changed |
@@ -44,6 +45,8 @@ The number of the version stands in four places, see `docs/FRONTEND.md`; `script
 | t84 | meals where there is time, the order of found places, panels in two levels |
 | t85 | the start: first time, with walks kept, without one of the files, with something damaged on the phone |
 | t86 | the page for creators: texts, links, screens, form only with a Privacy Notice, headings, titles for search and shared links, and that search engines get it complete or not at all |
+| t87 | audio of a place: the list, choosing, the player, two phones that do not know of each other, a database without audio |
+| t88 | the sound test for an iPhone (`audio-test/`), as far as Chrome can show it |
 | t42, t43 | the day of the walk, times on the way, what may be closed |
 
 `shots.js` is not a test of its own: it takes pictures of nine screens and compares two sets of them, for changes that should not be seen (see `docs/FRONTEND.md`).

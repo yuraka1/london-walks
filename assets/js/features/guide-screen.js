@@ -44,9 +44,9 @@ async function checkGuide(s,force=false){
 const roomNumber=v=>(String(v||'').match(/\brooms? (\d+[a-z]?)\b/i)||[])[1]?.toLowerCase()||'';
 const otherRoom=(room,look)=>!!look?.on&&!!roomNumber(room)&&!!roomNumber(look.where)&&roomNumber(room)!==roomNumber(look.where);
 // ---- The guide on the screen ----
-function openGuide(s){guideStop=s;guideSaid='';guideAgain=guideBase=false;document.body.classList.add('guiding');showGuide();window.scrollTo(0,0);void checkGuide(s);if(!document.body.classList.contains('simple'))void window.lwSyncGuides?.()}
+function openGuide(s){guideStop=s;guideSaid='';guideAgain=guideBase=false;document.body.classList.add('guiding');showGuide();window.scrollTo(0,0);void audioReady(audioAt(s));void checkGuide(s);if(!document.body.classList.contains('simple'))void window.lwSyncGuides?.()}
 function closeGuide(){
- const s=guideStop;guideStop=null;guideAgain=guideBase=false;localStorage.removeItem('lw-guide-ask');document.body.classList.remove('guiding');if(document.body.classList.contains('simple')){window.scrollTo(0,0);return}
+ const s=guideStop;audioStop();guideStop=null;guideAgain=guideBase=false;localStorage.removeItem('lw-guide-ask');document.body.classList.remove('guiding');if(document.body.classList.contains('simple')){window.scrollTo(0,0);return}
  render();setTimeout(()=>{map.invalidateSize();if(onWalkScreen()){window.scrollTo(0,0);return}const row=[...document.querySelectorAll('.stop .name')].find(x=>x.textContent===s?.name);row?.scrollIntoView({block:'center'})},60);
 }
 // The phone may close the app while ChatGPT is open: back to the same question.
@@ -56,6 +56,8 @@ function showGuide(){
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},guide=guideOf(s);
  const source=(url,date)=>{const u=guideLink(url),e=make(u?'a':'span','guide-source',u?u.hostname.replace(/^www\./,'')+' ↗':'No source. Check on site');if(u)externalLink(e,u.href);return e};
  document.getElementById('guideTitle').textContent=guide?.place||s.name;
+ const audio=audioBox(s);if(audio)root.append(audio);
+ if(!guide&&!mayGuide(s))return;
  if(!guide||guideAgain){root.append(guideForm(s,make));return}
  const mayMake=canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';
  const items=guide.rooms.flatMap(r=>r.items),seen=items.filter(i=>i.seen).length,book=catalogueOf(s,guide),away=items.filter(i=>i.look&&!i.look.on).length;

@@ -1,0 +1,10 @@
+{
+  "name": "Any Walks sound test",
+  "short_name": "Sound test",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f2",
+  "theme_color": "#1d2c47",
+  "icons": [{ "src": "../icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}

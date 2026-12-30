@@ -238,7 +238,7 @@ function stopMenu(s,i){
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
- if(mayGuide(s))add(guideOf(s)?'Open the guide':'Make a guide',()=>openGuide(s));
+ if(mayGuide(s)||audioAt(s).length)add(guideOf(s)?'Open the guide':audioAt(s).length?'Listen':'Make a guide',()=>openGuide(s));
  add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
  if(own&&usual&&Math.abs(usual-own)>=15&&isAhead(s))add('Plan '+stayText(usual),()=>changeWithUndo(()=>{s.visitMinutes=usual;retimeDay(s.day||0)},s.name+': '+stayText(usual),finishText()));
  if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;planOpen=false;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});
