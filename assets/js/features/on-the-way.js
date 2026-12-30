@@ -214,7 +214,7 @@ function leaveOut(count,why){
  return from.list.filter((s,i)=>(!set||i<index)&&!hasSetTime(s)&&!baseKind(s)&&!isMeal(s)&&!(s===next&&isHere(s))).map(s=>({s,saved:Math.round((now-at(from.list.filter(x=>x!==s)))/(5*MIN))*5})).filter(x=>x.saved>=5).sort((a,b)=>b.saved-a.saved).slice(0,count)
   .map(({s,saved})=>['Leave out '+s.name,set?'About '+long5(saved)+' more before '+set.name+'.':'Finish at about '+about(now-saved*MIN)+' instead of '+about(now)+'.',()=>changedOver(()=>changeWithUndo(()=>{s.skip='skipped'},s.name+' is left out',why||'You can put it back in “Whole day”.'))]);
 }
-function changedBack(card){planLinks(card,['Something else',changedWhy])}
+function changedBack(card){backIcon(card,changedWhy)}
 function changedWhy(){
  const next=stops.find(isAhead),set=activeStopsNow().find(hasSetTime);if(!next){changedOver();return}
  const card=planBox('What happened?',set?set.name+' at '+clock(set.arrivalTime)+' stays as it is.':'Every change can be taken back.');

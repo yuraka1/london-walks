@@ -153,9 +153,13 @@ function openPlanB(stop=null){
 }
 function planBack(plan){planB=plan;plan.meal?mealChoices():planChoices()}
 function closePlanB(){if(planB?.root)planB.root.innerHTML='';mealShown='';planB=null;document.getElementById('planCard').innerHTML='';refreshTimes();}
-function planBox(title,note){
+// back: the round button at the top left, in the look of the buttons on the main screen.
+function backIcon(card,back){
+ const b=document.createElement('button');b.type='button';b.className='back-icon';b.setAttribute('aria-label','Back');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=back;card.classList.add('has-back');card.prepend(b);
+}
+function planBox(title,note,back){
  const root=planB?.root||document.getElementById('planCard'),card=document.createElement('div'),b=document.createElement('b'),n=document.createElement('div');
- root.innerHTML='';card.className='planner';b.className='late-title';b.textContent=title;n.className='note';n.textContent=note;card.append(b,n);root.appendChild(card);return card;
+ root.innerHTML='';card.className='planner';b.className='late-title';b.textContent=title;n.className='note';n.textContent=note;card.append(b,n);if(back)backIcon(card,back);root.appendChild(card);return card;
 }
 function planLinks(card,...links){
  const row=document.createElement('div');row.className='late-links';
@@ -184,39 +188,42 @@ async function planKnown(plan,box){
 async function planSearch(name,types){
  const plan=planB;let places=plan.found.get(name);
  if(!places){
-  planBox(name,'Looking for places near '+plan.near+'…');
+  planBox(name,'Looking for places near '+plan.near+'…',()=>planBack(plan));
   try{
    if(!window.lwSearchPlaces)throw Error('Sign in to search for places');
    const data=await window.lwSearchPlaces({points:[{latitude:plan.point.lat,longitude:plan.point.lon}],radius:1000,includedTypes:types,customQuery:''});
-   const arrival=new Date(planArrival(plan));
+   // Plan B is for bad weather, so every minute outside counts twice there. Hours that nobody confirms are a small minus.
+   const arrival=new Date(planArrival(plan)),worth=x=>placeWorth(x.p,x.walk,plan.meal?1:2)-(x.open?0:.1);
    places=(data.places||[]).map(p=>({p,lat:p.location?.latitude,lon:p.location?.longitude,name:p.displayName?.text,open:lwPlaceOpenAt(p,arrival)}))
     .filter(x=>x.name&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.open!==false&&(!x.p.businessStatus||x.p.businessStatus==='OPERATIONAL')&&!stops.some(s=>haversine(Number(s.lat),Number(s.lon),x.lat,x.lon)<45))
     .map(x=>({...x,walk:haversine(plan.point.lat,plan.point.lon,x.lat,x.lon)*1.3/75}))
-    // A good place is worth a slightly longer walk, but not a long one in the rain.
-    .sort((a,b)=>(a.walk-planScore(a.p))-(b.walk-planScore(b.p)));
+    .sort((a,b)=>worth(b)-worth(a));
    plan.found.set(name,places);
   }catch(e){
    if(planB!==plan)return;
-   planLinks(planBox(name,'Search failed: '+(e.message||e)+'.'),['Something else',()=>planBack(plan)]);return;
+   planBox(name,'Search failed: '+(e.message||e)+'.',()=>planBack(plan));return;
   }
  }
  if(planB===plan)planResults(name,places,plan.meal?3:4);
 }
-function planScore(p){return p.rating?(p.rating-3.5)*4+Math.min(3,Math.log10((p.userRatingCount||0)+1)):0}
+// Which found place comes first. The stars decide; a minute or two on foot does not, a long walk costs some of them: ten more minutes are worth a third of a star.
+// A few votes say little, so their stars are pulled towards an ordinary place. 4.7 of 900 people is better than 5.0 of three.
+function placeWorth(p,walk,dear=1){const n=p.userRatingCount||0,stars=p.rating?(p.rating*n+4.1*60)/(n+60):3.9;return stars-(Math.max(0,walk-3)*.035+walk*.002)*dear}
+const votes=n=>n>=1000?Math.round(n/1000)+'k':String(n);
 function planArrival(plan){if(plan.meal)return plan.arrive??plan.meal.at+walkOffset();const from=plan.stop&&whereNow(),row=from&&timeline(from).find(r=>r.stop===plan.stop);return (row?row.eta:Date.now())+walkOffset()}
 function planResults(name,places,count){
- const plan=planB,when=timeText(planArrival(plan));
+ const plan=planB;
  if(plan.stop&&!stops.includes(plan.stop)){closePlanB();return}
- const card=planBox(name,places.length?'Closest and best rated near '+plan.near+'.':'Nothing suitable within a 15 min walk of '+plan.near+'.');
+ const card=planBox(name,places.length?'The best close to '+plan.near+'.':'Nothing suitable within a 15 min walk of '+plan.near+'.',()=>planBack(plan));
  places.slice(0,count).forEach(x=>{
   const row=document.createElement('div'),info=document.createElement('div'),title=document.createElement('div'),meta=document.createElement('div'),go=document.createElement('button');
   row.className='plan-row';info.className='info';title.className='name';title.textContent=x.name;meta.className='addr';
-  meta.textContent=['about '+Math.max(1,Math.round(x.walk))+' min on foot',x.p.rating?'★ '+x.p.rating.toFixed(1):'',x.open?'open at '+when:'check opening hours'].filter(Boolean).join(' · ');
+  meta.textContent=['about '+Math.max(1,Math.round(x.walk))+' min on foot',x.p.rating?'★ '+x.p.rating.toFixed(1)+(x.p.userRatingCount?' ('+votes(x.p.userRatingCount)+')':''):'',x.open?'open then':'check opening hours'].filter(Boolean).join(' · ');
   go.type='button';go.className='secondary';go.textContent=plan.meal?'Add':plan.stop?'Swap':'Go';go.setAttribute('aria-label',(plan.meal?'Add '+x.name+' to the route':plan.stop?'Go to '+x.name+' instead of '+plan.stop.name:'Go to '+x.name+' first'));go.onclick=async()=>{planB=plan;go.disabled=true;go.textContent='Adding…';const own=await ownPlace({name:x.name,lat:x.lat,lon:x.lon,google:true});if(!go.isConnected)return;planB=plan;plan.meal?takeMeal({...x,...own}):takePlanB({...x,...own})};
   info.append(title,meta);row.append(info,go);card.appendChild(row);
  });
- const links=[['Something else',()=>planBack(plan)],...(plan.added?[['Close',closePlanB]]:[])];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
- planLinks(card,...links);
+ const links=plan.added?[['Close',closePlanB]]:[];if(places.length>count)links.unshift(['More',()=>planResults(name,places,count+4)]);
+ if(links.length)planLinks(card,...links);
 }
 function planPlace(x,minutes){return {name:x.name,address:x.name,lat:x.lat,lon:x.lon,openingHours:'',visitMinutes:minutes,visited:false}}
 function takePlanB(x){

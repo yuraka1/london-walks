@@ -10,7 +10,7 @@ function sheetNow(){
 // The tools of the plan and the day of the walk come up in the same way.
 let dropFrom=null,whenPart='day'; // 'day' | 'weather' | 'hours'
 const openedDrop=()=>document.querySelector('.drop[open]');
-function openDrop(id){const drop=document.getElementById(id),was=openedDrop();if(sheetOpen)closeSheet();if(was!==drop){if(was)was.close();else dropFrom=document.activeElement;drop.show()}document.body.classList.add('drop-open');const box=drop.querySelector('.drop-box');box.focus({preventScroll:true});box.scrollTop=0}
+function openDrop(id){const drop=document.getElementById(id),was=openedDrop();if(sheetOpen)closeSheet();if(was!==drop){if(was)was.close();else dropFrom=document.activeElement;drop.show()}document.body.classList.add('drop-open');const box=drop.querySelector('.drop-box');box.toHalf?.();box.focus({preventScroll:true});box.scrollTop=0}
 // What the server answers is said where the person is: in the sheet while it is open, under the stops otherwise.
 function walkTiles(){
  const box=document.getElementById('menuWalk'),next=activeStopsNow()[0],on=walkOn(),put=(text,about,click,id)=>{const b=document.createElement('button'),small=document.createElement('small');b.type='button';b.id=id;small.textContent=about;b.append(text,small);b.onclick=()=>{closeDrop();if(screenNow()!=='route')window.lwShowScreen('route');click()};box.append(b)};box.replaceChildren();
@@ -34,7 +34,7 @@ function openWhen(part){
  whenForm=part==='day'?{date:past||!date?addDays(dayKey(),1):date,start:startOfDay(),other:!past&&!!date&&date>addDays(dayKey(),1)}:null;
  showWhen();if(!document.getElementById('whenCard').hidden)openDrop('whenSheet');
 }
-function openSheet(){closeDrop();sheetReturn=sheetOpen?sheetReturn:document.activeElement;sheetKind=sheetNow();if(!sheetKind)return;sheetOpen=true;updateNotice();document.getElementById('sheetBox').focus({preventScroll:true});document.getElementById('sheetBox').scrollTop=0;}
+function openSheet(){closeDrop();sheetReturn=sheetOpen?sheetReturn:document.activeElement;sheetKind=sheetNow();if(!sheetKind)return;sheetOpen=true;updateNotice();const box=document.getElementById('sheetBox');box.toHalf?.();box.focus({preventScroll:true});box.scrollTop=0;}
 function closeSheet(){
  if(!sheetOpen)return;sheetOpen=false;mealAsked=false;rainAsked=false;
  if(planB&&document.getElementById('planCard').firstChild)closePlanB();
@@ -86,21 +86,21 @@ function updateNotice(){
 }
 // What the plan could still use: food and rain, each opening the same sheet.
 let hintsShown='',mealAsked=false;
-function askMealNow(need){localStorage.setItem('lw-meals-no',JSON.stringify(mealsDeclined().filter(k=>k!==mealKey(need))));mealAsked=true;mealShown='';document.getElementById('rainCard').innerHTML='';rainShown='';refreshTimes();openSheet()}
+function askMealNow(need){localStorage.setItem('lw-meals-no',JSON.stringify(mealsDeclined().filter(k=>k!==mealKey(need))));mealAsked=mealKey(need);mealShown='';document.getElementById('rainCard').innerHTML='';rainShown='';refreshTimes();openSheet()}
 function showPlanHints(){
  const meals=mealsToday(),plan=canPlan()&&!onWalkScreen()&&!manyDays();let rain='';
  if(forecast&&rainWanted()&&!manyDays()){
   const from=whereNow()||{point:null,free:clockMs(routeMeta().startTime)||Date.now(),current:null,list:activeStopsNow()},offset=walkOffset(),exposure=rainExposure(from,offset).total;rain=exposure>=20?rainTitle(from,timeline(from),offset):'';
  }
  const name=need=>need.kind==='Snack'?'A break':need.kind,when=need=>'at about '+about(need.at),change=document.getElementById('changePlan');change.hidden=!canPlan()||!stops.some(isAhead);
- const sign=JSON.stringify([meals.map(n=>[n.kind,about(n.at),n.after.name]),rain]);
+ const sign=JSON.stringify([meals.map(n=>[n.kind,about(n.at),n.after.name,n.full]),rain]);
  if(sign!==hintsShown){hintsShown=sign;
-  document.getElementById('planHints').replaceChildren(...meals.map(need=>{const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span'),small=document.createElement('small');b.type='button';b.className='tool';i.textContent=need.kind==='Snack'?'☕':'🍽';i.setAttribute('aria-hidden','true');small.textContent='At about '+about(need.at)+', near '+need.after.name;t.append(need.kind==='Snack'?'Plan a break':'Plan '+need.kind.toLowerCase(),small);b.append(i,t);b.onclick=()=>askMealNow(need);return b}));
+  document.getElementById('planHints').replaceChildren(...meals.map(need=>{const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span'),small=document.createElement('small');b.type='button';b.className='tool';i.textContent=need.kind==='Snack'?'☕':'🍽';i.setAttribute('aria-hidden','true');small.textContent=need.full?mealEffect(need):'At about '+about(need.at)+', near '+need.after.name;t.append(need.kind==='Snack'?'Plan a break':'Plan '+need.kind.toLowerCase(),small);b.append(i,t);b.onclick=()=>askMealNow(need);return b}));
   document.getElementById('rainToolWords').textContent=rain||'Go somewhere dry instead'}
  // In the list the line stands after the stop where it is time to eat. A redraw of the list takes it away, so it is put back.
- const off=mealsDeclined(),want=plan?meals.filter(n=>!off.includes(mealKey(n))&&isAhead(n.after)):[],key=want.map(n=>[n.kind,about(n.at),stops.indexOf(n.after)].join()).join(';'),list=document.getElementById('stops');
+ const off=mealsDeclined(),want=plan?meals.filter(n=>!off.includes(mealKey(n))&&isAhead(n.after)):[],key=want.map(n=>[n.kind,about(n.at),stops.indexOf(n.after),mealEffect(n)].join()).join(';'),list=document.getElementById('stops');
  if(key===(list.dataset.meals||'')&&list.querySelectorAll('.list-hint').length===want.length)return;list.dataset.meals=key;list.querySelectorAll('.list-hint').forEach(e=>e.remove());
- want.forEach(need=>{const row=timeRows.find(r=>r.s===need.after)?.node.closest('.stop');row?.after(hintRow(name(need)+' '+when(need),'Nothing is planned yet','Find',()=>askMealNow(need),['No, thanks',()=>{localStorage.setItem('lw-meals-no',JSON.stringify([...mealsDeclined(),mealKey(need)].slice(-40)));planB=null;refreshTimes()}]))});
+ want.forEach(need=>{const row=timeRows.find(r=>r.s===need.after)?.node.closest('.stop');row?.after(hintRow(name(need)+' '+when(need),mealEffect(need),'Find',()=>askMealNow(need),['No, thanks',()=>{localStorage.setItem('lw-meals-no',JSON.stringify([...mealsDeclined(),mealKey(need)].slice(-40)));planB=null;refreshTimes()}]))});
 }
 
 let lwAppActivated=false;

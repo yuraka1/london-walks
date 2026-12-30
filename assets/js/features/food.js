@@ -35,22 +35,31 @@ function bestHours(s,date){
 function rememberMeal(s,yes){localStorage.setItem('lw-meals',JSON.stringify({...knownMeals(),[placeKey(s)]:yes}))}
 function isMeal(s){const name=s.name||'',notes=(s.notes||'').trim();return MEAL_NAME.test(name)||(kindRow(s.kind)?s.kind==='food':knownMeals()[placeKey(s)]??(FOOD.test(name+' '+notes)||FOOD_NAME.test(name)||MEAL_NAME.test(notes.split(/[\s,.!–—-]+/)[0]||'')))}
 // Which meals one day still needs, and after which stop each fits best.
-// rows: {stop, eta, begin, leave} in order; eaten: times of meals already had; blocked(row): a set time would be missed.
+// rows: {stop, eta, begin, leave} in order; eaten: times of meals already had; blocked(row): there is no time for a meal after this stop.
+// A free place at the hours of the meal comes first. When there is none, the meal is still named, with full: true, and nobody is told that it fits.
 function mealNeeds(rows,{start,now=0,eaten=[],blocked=()=>false}){
  const night=atHour(start,22),day=rows.filter(r=>r.begin<night);if(!day.length)return [];
  const end=Math.min(day[day.length-1].leave,night),needs=[];
- const place=(kind,target)=>{
-  const open=day.filter(r=>r.leave>=now&&r.leave<night),free=open.filter(r=>!blocked(r)),from=free.length?free:open;if(!from.length)return;
+ const place=(kind,target,from0=start,to0=night)=>{
+  const open=day.filter(r=>r.leave>=now&&r.leave<night),free=open.filter(r=>!blocked(r)),near=free.filter(r=>r.leave>=from0-HOUR&&r.leave<=to0+HOUR),from=near.length?near:open;if(!from.length)return;
   const row=from.reduce((a,b)=>Math.abs(b.leave-target)<Math.abs(a.leave-target)?b:a);
-  needs.push({kind,at:row.leave,after:row.stop,before:day[day.indexOf(row)+1]?.stop||null});
+  needs.push({kind,at:row.leave,after:row.stop,before:day[day.indexOf(row)+1]?.stop||null,full:!near.length});
  };
  MEAL_TIMES.forEach(([kind,a,b,best])=>{
   const from=atHour(start,a),to=atHour(start,b),overlap=Math.min(end,to)-Math.max(start,now,from);
   const covered=rows.some(r=>isMeal(r.stop)&&r.begin<(kind==='Dinner'?night+2*HOUR:to+HOUR)&&r.leave>from-HOUR)||eaten.some(t=>t>from-HOUR&&t<to+HOUR);
-  if(overlap>=45*MIN&&!covered)place(kind,Math.max(atHour(start,best),start+HOUR));
+  if(overlap>=45*MIN&&!covered)place(kind,Math.max(atHour(start,best),start+HOUR),from,to);
  });
  if(!needs.length&&end-start>4*HOUR&&!eaten.length&&!day.some(r=>isMeal(r.stop))&&(start+end)/2>now)place('Snack',(start+end)/2);
  return needs;
+}
+// The same day with a break of so many minutes after one stop.
+function withBreak(from,after,minutes){const at=from.list.indexOf(after)+1;return timeline(from,{list:[...from.list.slice(0,at),{name:'',lat:after.lat,lon:after.lon,visitMinutes:minutes},...from.list.slice(at)]})}
+// What a meal does to the rest of the day, in a few words.
+function mealEffect(need){
+ if(need.full)return 'No free time for it: every place has its hour';const next=need.before;if(!next)return 'After the last stop';
+ if(hasSetTime(next))return 'There is time before '+next.name;
+ return 'The next stops move by about an hour';
 }
 function mealsToday(){
  const list=activeStopsNow();if(!list.length||manyDays())return [];
@@ -61,9 +70,9 @@ function mealsToday(){
  const rows=timeline(from);if(from.current)rows.unshift({stop:from.current,eta:from.since,begin:from.since,leave:from.free});
  if(!rows.length)return [];
  const marks=stops.filter(s=>s.visited&&inDay(s)).map(s=>({s,time:Date.parse(s.actualDepartureAt||s.markedAt||s.actualArrivalAt||'')})).filter(x=>now-x.time<18*HOUR&&dayKey(new Date(x.time))===dayKey());
- const usual=timeline(from),blocked=row=>{
-  const at=from.list.indexOf(row.stop)+1,break_={name:'',lat:row.stop.lat,lon:row.stop.lon,visitMinutes:45},next=timeline(from,{list:[...from.list.slice(0,at),break_,...from.list.slice(at)]});
-  return from.list.some(s=>hasSetTime(s)&&isLate(s,lateBy(next,s))&&!isLate(s,lateBy(usual,s)));
+ const usual=timeline(from),date=routeMeta().date||dayKey(),blocked=row=>{
+  const next=withBreak(from,row.stop,45),begin=(list,s)=>list.find(r=>r.stop===s)?.begin;
+  return from.list.some(s=>hasSetTime(s)?isLate(s,lateBy(next,s))&&!isLate(s,lateBy(usual,s)):hoursTrouble(s,begin(next,s),date)&&!hoursTrouble(s,begin(usual,s),date));
  };
  return mealNeeds(rows,{start:Math.min(from.free,...marks.map(m=>m.time),rows[0].begin),now:begun?now:0,eaten:marks.filter(m=>isMeal(m.s)).map(m=>m.time),blocked});
 }
@@ -73,7 +82,7 @@ let mealShown='';
 function showMeal(){
  const root=document.getElementById('mealCard'),clear=()=>{if(root.firstChild)root.innerHTML='';mealShown=''};
  if(['passedCard','lateCard','planCard'].some(id=>document.getElementById(id).firstChild)||(!mealAsked&&walkBegun()&&document.getElementById('rainCard').firstChild)){clear();return}
- const need=mealsToday().find(n=>!mealsDeclined().includes(mealKey(n)));if(!need){clear();return}
+ const needs=mealsToday(),need=needs.find(n=>mealKey(n)===mealAsked)||needs.find(n=>!mealsDeclined().includes(mealKey(n)));if(!need){clear();return}
  const sign=[need.kind,about(need.at),need.after.name].join('|');if(sign===mealShown)return;mealShown=sign;
  planB={meal:need,point:{lat:Number(need.after.lat),lon:Number(need.after.lon)},near:need.after.name,found:new Map(),root};
  mealChoices();
@@ -84,9 +93,9 @@ function openMeal(need,root,added,arrive){
 }
 function mealChoices(){
  const plan=planB,need=plan.meal,snack=need.kind==='Snack';
- const card=planBox(snack?'A break on this walk?':need.kind+' falls into this walk',(snack?'It is over 4 hours long. ':'')+'At about '+about(need.at)+' you will be near '+plan.near+'. Look for somewhere to eat close by?');
+ const card=planBox(snack?'A break on this walk?':need.kind+' falls into this walk',(snack?'It is over 4 hours long. ':'')+'At about '+about(need.at)+' you will be near '+plan.near+'. '+(need.full?'There is no free hour for it, so a quick bite is best.':'Look for somewhere to eat close by?'));
  const grid=document.createElement('div');grid.className='plan-grid';
- (snack?[...MEAL_KINDS].reverse():MEAL_KINDS).forEach(([name,types,minutes])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.onclick=()=>{planB=plan;plan.minutes=minutes;plan.canBook=minutes===60;void planSearch(name,types)};grid.appendChild(b)});
+ (snack||need.full?[...MEAL_KINDS].reverse():MEAL_KINDS).forEach(([name,types,minutes])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=name;b.onclick=()=>{planB=plan;plan.minutes=minutes;plan.canBook=minutes===60;void planSearch(name,types)};grid.appendChild(b)});
  card.appendChild(grid);
  planLinks(card,['No, thanks',()=>{if(plan.added){planB=null;plan.root.innerHTML='';return}localStorage.setItem('lw-meals-no',JSON.stringify([...mealsDeclined(),mealKey(need)].slice(-40)));planB=null;refreshTimes()}]);
 }

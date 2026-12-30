@@ -67,3 +67,6 @@ window.lwActivateApp=()=>{
  setTimeout(()=>{if(onWalkScreen())map.invalidateSize();else fitMap()},150);
 };
 
+// The panels from the bottom open in two levels. The walk's own menu hangs from the top and stays as it is.
+twoLevels(document.getElementById('sheetBox'),()=>closeSheet());
+document.querySelectorAll('.drop:not(#walkSheet)>.drop-box').forEach(box=>twoLevels(box,()=>closeDrop()));
