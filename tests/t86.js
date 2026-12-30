@@ -1,0 +1,23 @@
+// The page for creators: everything it needs is its own, every link leads somewhere, it fits every screen, and it does not pretend to take applications.
+const {chromium}=require('playwright-core'),http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..')+'/';
+const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};let form='';
+const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]).replace(/^\/walks\//,'');if(!p||p.endsWith('/'))p+='index.html';const f=R+p;if(!q.url.startsWith('/walks/')||!fs.existsSync(f))return r.writeHead(404,{'content-type':'text/html'}).end('Not found');
+ r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(p==='creators/index.html'?fs.readFileSync(f,'utf8').replace('data-form=""','data-form="'+form+'"'):fs.readFileSync(f))});
+server.listen(0,async()=>{const O='http://localhost:'+server.address().port,U=O+'/walks/creators/',br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const pg=await br.newPage({viewport:{width:393,height:852}}),bad=[],away=[];pg.on('console',m=>['error','warning'].includes(m.type())&&bad.push(m.text()));pg.on('pageerror',e=>bad.push(e.message));pg.on('response',r=>r.status()>=400&&bad.push(r.url()));pg.on('request',r=>r.url().startsWith(O)||away.push(r.url()));
+ await pg.goto(U,{waitUntil:'networkidle'});ok('no errors and no missing files',!bad.length,bad);ok('nothing comes from other sites',!away.length,away);ok('the type of the app is there',await pg.evaluate(()=>document.fonts.check('800 20px Overpass')&&[...document.fonts].some(f=>f.status==='loaded')));
+ ok('all six parts',await pg.evaluate(()=>['how','content','earnings','example','join'].every(i=>document.getElementById(i)?.querySelector('h2'))&&document.querySelectorAll('h1').length===1));
+ const links=await pg.evaluate(()=>[...document.links].map(a=>a.getAttribute('href')));ok('there are links',links.length>5,links);
+ for(const l of new Set(links)){if(l[0]==='#')ok('link '+l,await pg.$(l)!==null);else ok('link '+l,(await pg.request.get(new URL(l,U).href)).ok())}
+ for(const [w,h] of [[320,568],[393,852],[768,1024],[844,390],[1280,800],[1920,1080]]){await pg.setViewportSize({width:w,height:h});await pg.waitForTimeout(80);
+  const r=await pg.evaluate(()=>{const W=innerWidth,box=e=>e.getBoundingClientRect(),texts=[...document.querySelectorAll('h1,h2,h3,p,a,b,li span')].filter(e=>e.checkVisibility()),signs=[...document.querySelectorAll('.city span')].filter(e=>e.checkVisibility()).map(box),low=box(document.querySelector('.hero .now')).bottom;
+   return {wide:document.documentElement.scrollWidth-W,out:texts.filter(e=>box(e).left<0||box(e).right>W+.5).map(e=>e.textContent.slice(0,30)),over:signs.some((a,i)=>signs.some((b,j)=>j>i&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)),onText:signs.some(s=>s.top<low||s.left<4||s.right>W-4),onPin:[...document.querySelectorAll('.pin')].filter(e=>e.checkVisibility()).map(box).some(p=>signs.some(s=>s.left<p.right&&p.left<s.right&&s.top<p.bottom-1&&p.top+1<s.bottom)),small:[...document.links].filter(a=>a.checkVisibility()&&box(a).height<43.5).map(a=>a.textContent)}});
+  ok('fits '+w+' × '+h,r.wide<=0&&!r.out.length&&!r.over&&!r.onText&&!r.onPin&&!r.small.length,r)}
+ await pg.setViewportSize({width:393,height:852});await pg.evaluate(()=>scrollTo(0,0));ok('"Become a creator" is seen at once',await pg.evaluate(()=>{const r=document.querySelector('.hero .button').getBoundingClientRect();return r.bottom<innerHeight}));
+ await pg.click('.hero .button');await pg.waitForTimeout(900);ok('and leads to the programme',await pg.evaluate(()=>Math.abs(document.getElementById('join').getBoundingClientRect().top)<200));
+ const words=async()=>pg.innerText('body');let t=await words();ok('without a form: says that applications are not open, and has no form',/not ready yet/.test(t)&&!/Apply as a creator/.test(t)&&!await pg.$('form,input,textarea'));
+ ok('no shares in per cent, no sums, no promise',!/\d\s*%|[£€$]\s*\d/.test(t)&&/can’t guarantee/.test(t)&&/does not exist yet/.test(t));
+ form='https://forms.example/apply';await pg.goto(U);ok('with a form: a button that leads there',await pg.getAttribute('#apply .button','href')===form&&!/not ready yet/.test(await words()));
+ form='javascript:alert(1)';await pg.goto(U);ok('anything but https is not a form',await pg.$('#apply .button')===null);
+ await br.close();server.close();process.exit()});
