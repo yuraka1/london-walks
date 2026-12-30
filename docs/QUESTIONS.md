@@ -314,7 +314,21 @@ Found while building step 2. None of them stops the review; the present behaviou
 
 ### Answers N to P
 
-*(empty)*
+**N. A captain who later becomes a `member` of a family**
+
+Keep the current captain in place. A later family-role change to `member` does not automatically remove captaincy or take away that captain's ability to invite for the existing crew. This is different from selecting a successor: a person with the `member` role remains ineligible to become a new captain, and cannot be granted delegated invitation permissions. The rule must be explicit in the design and tests so the existing captain exception is not accidentally removed by a broad use of `trip_grown_up`.
+
+**O. Somebody who is `member` in one family and admin in another**
+
+Keep the strict rule from J: if the account has role `member` in any family, it is ineligible for invitation acceptance, captain succession and delegated invitation permission, even if it is owner/admin in another family. Do not choose the most favourable role or rely on whichever family membership happens to be returned first. The family owner/admin permissions for managing that family's own crew remain separate.
+
+**P. Names that stay**
+
+When an account is deleted, if an ordinary trip crew was created by that account and its current crew name was supplied as part of the join request, replace that name with the neutral **"Crew"**. Do this atomically as part of account deletion, before the creator identity is lost; do not try to infer the name after the foreign key has been set to NULL. Keep a separately chosen crew name only if the product can reliably distinguish it from the requester's personal name. For this implementation, where that provenance is not stored, use "Crew" for every surviving crew whose `created_by` account is deleted.
+
+Keep withdrawn requests in the same private history as declined requests until the trip or the requesting account is deleted. They remain visible only to the organiser/authorised trip admins, the issuing crew's authorised invitation managers, and the requester. Hiding remains personal presentation only. Account deletion removes the request and its name; do not retain a shadow copy.
+
+**Implementation boundary:** These answers settle N to P as product rules. They do not approve any Supabase application, production configuration change, merge or deployment. The branch implementation still needs the corrections and tests identified in `REVIEW_STEP2.md` before step 3 starts.
 
 
 **Review of the page copy in PR #4, commit `64ede76`**
@@ -365,7 +379,15 @@ No change is required to **"How it will work"**. Keep the application CTA closed
 
 ### Answers D to F
 
-*(empty)*
+**Q2. E. Review of the new creator-page text**
+
+Approve the new heading **"For people who know a place by heart"** and the section's four audience descriptions. They are specific, understandable and do not promise that a person needs formal guide qualifications. Approve **"See what we’ll ask"** as the early-interest CTA: it accurately previews the four questions and does not imply that applications are open. Keep the existing no-guaranteed-income language and the three qualified royalty statements.
+
+One small wording correction: replace **"If a paid one uses yours, you may earn a royalty."** with **"If your content is selected for and used in a paid tour or experience, you may earn royalties under the creator terms."** The current wording is too vague about what "a paid one" means and could imply automatic payment.
+
+**Q2. F. Links from the app at launch**
+
+**Yes** to a **"Become a creator"** link on the sign-in screen and in the app menu. Both should open the public `/creators/` page, not a form or an unfinished creator workflow. Keep the link hidden until the creator page is genuinely public and all its launch gates are met: approved Privacy Notice at a stable public URL, live owner-controlled form, successful end-to-end submission test, and version 127 compatibility verified on a clean install and a returning iPhone/device. This approves the placement and destination, not publication, merge or deployment.
 
 ### Answers A to C
 
