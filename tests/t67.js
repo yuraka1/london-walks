@@ -36,7 +36,7 @@ const S=[P('Alpha',50.086,14.4237),P('Beta',50.088,14.4206),P('Gamma',50.087,14.
   }catch(e){return{status:400,body:{code:'P0001',message:e.message}}}};
  await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),menu=()=>pg.evaluate(()=>[...document.querySelectorAll('#menuWalk button')].map(b=>b.firstChild.textContent).join()),rows=async()=>(await D.q('select r.title,s.name,s.visited,s.notes from routes r join route_stops s on s.route_id=r.id order by s.position'));
   await pg.evaluate(()=>{cloudRouteTitle.value='Prague';localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',date:dayKey(),startTime:'00:05'}));render();lwShowScreen('route')});await W();
-  await pg.click('#walkMore');await W();let m=await menu();ok('on the plan: add a place, change the plan',m==='Add a place,Change plan'&&await pg.isVisible('#saveCloudButton'),m);await pg.keyboard.press('Escape');
+  await pg.click('#walkMore');await W();let m=await menu();ok('on the plan: add a place, change the plan',m==='Add a place,Change plan,Tickets'&&await pg.isVisible('#saveCloudButton'),m);await pg.keyboard.press('Escape');
   await pg.evaluate(()=>startWalk());await W(600);await pg.click('#walkMore');await W();m=await menu();
   ok('on the walk its own things, Save before Pause',m.startsWith('Whole day,Plans changed,Add a place')&&m.endsWith('Save the walk,Pause the walk'),m);
   ok('no name, copy or delete on the walk',await pg.evaluate(()=>!cloudRouteTitle.checkVisibility()&&!copyRouteButton.checkVisibility()&&!deleteOpenButton.checkVisibility()&&!saveCloudButton.checkVisibility()));
