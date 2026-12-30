@@ -16,7 +16,7 @@ For ChatGPT, who owns the product decisions ([working model](CLAUDE_IMPLEMENTATI
 | Seen without an account | Title, city, the chosen places with addresses, a message of up to 200 letters | Title of the trip, its dates, the name of the crew that invites. *Live also: whether a yes is needed* |
 | Not seen | Who sent it, dates, times, notes, other places | The plan, the people, the tickets |
 | What the link gives | Reading, and a copy of one's own after signing in. The copy has no tie to the original | After signing in: asking to join. Then the common plan, meetings and the tickets meant for all |
-| Yes of the organiser | Not needed | Needed, unless the organiser turns off "Ask me before a new crew joins" (on by default). Without it anyone with the link joins at once |
+| Yes of the organiser | Not needed | Needed, unless the organiser turns off "Ask me before a crew joins" (on by default). Without it anyone with the link joins at once |
 | Ends | After a year, or when turned off. *Live: only when turned off* | The day after the trip, after a year at the latest, or when a new link is made. *Live: only when a new link is made or the trip is closed or deleted* |
 | How many may use it | Any number, not counted | Any number, up to 20 crews in a trip |
 
