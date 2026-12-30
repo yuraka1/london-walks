@@ -29,7 +29,7 @@ const S=['Castle','Museum','Tower','Garden'].map((name,i)=>({name,address:name.t
  ok('only the code of the money went out',asked.length>0&&asked.every(u=>u==='https://api.frankfurter.dev/v1/latest?base=CZK'),asked);
  await pg.selectOption('#ownCurrency','USD');await W();t=await card();ok('another money: the rate from ChatGPT stands in',t.includes('≈ $63')||t.includes('≈ US$63'),t.slice(0,300));ok('and it says whose rate',t.includes(', ChatGPT.'));
  await pg.selectOption('#ownCurrency','UAH');await W();t=await card();ok('no rate: nothing is made up',!t.includes('≈')&&t.includes('The bank has no rate for it'),t.slice(0,200));
- await pg.selectOption('#ownCurrency','CZK');await W();t=await card();ok('the same money is not shown twice',!t.includes('≈')&&t.includes('in the same money'));
+ await pg.selectOption('#ownCurrency','CZK');await W();t=await card();ok('the same money is not shown twice',!t.includes('≈')&&t.includes('in the same currency'));
  await pg.selectOption('#ownCurrency','GBP');await W();ok('before leaving both are said',await pg.evaluate(()=>{setMeta({date:addDays(dayKey(),1)});render();const r=readyPlan();return !r||/about CZK 1,250 \(£43\)/.test(readyChecks(r).find(c=>c.name==='Tickets').text)}));
  const q=await pg.evaluate(()=>ticketsPrompt(ticketStops(),ticketPeople(),true));ok('the question asks for local money, our rate and the size of a family',q.includes('currency is the money of the country')&&q.includes('worth in GBP today')&&q.includes('The size of a family is different'));
  // whose money: any country, and nothing is made up when it is not known
