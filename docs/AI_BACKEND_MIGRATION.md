@@ -174,6 +174,8 @@ Implement in this order:
 3. `revalidate-trip`: refresh opening hours, ticket prices and travel assumptions near the visit date.
 4. Analytics / usage events: generation started/succeeded/failed, latency, provider, model, estimated token cost, validation errors, itinerary accepted, ticket link clicked and purchase confirmed (where partner reporting allows).
 
+> **Audio is apart from this:** these events are statistics and never decide about a charge. Audio fragments are not kept in the guide tables, which hold one text for a place. See [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md).
+
 All endpoints must require a verified caller: a valid Supabase user session or, for guest planning, a guest capability as described in [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md). Until that capability exists they accept a session only. Saving always needs a session. Add per-user and per-trip quotas, request-size caps, abuse protection, idempotency and structured error responses. Never expose raw provider errors or secrets.
 
 ## 8. Data model migration

@@ -13,6 +13,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Questions | [QUESTIONS.md](QUESTIONS.md) | What waits for a product decision, with the facts, and the answers |
 | Working rules | [CLAUDE_IMPLEMENTATION_PROMPT.md](CLAUDE_IMPLEMENTATION_PROMPT.md) | Priorities and what is never done without the word of the owner |
 | Plan and design | [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md), [DESIGN_INVITES.md](DESIGN_INVITES.md) | Sharing a walk, inviting to a trip, the page for creators |
+| Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Nothing is built. Where an older document differs about audio, credits or royalties, its section 1 counts |
 | Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
@@ -96,6 +97,15 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Access to the API, terms, commission | Not asked for yet. Nothing may be built on them |
 | No platform for many providers | Kept |
 
+### Family audio, credits, creators
+
+| Requirement | State |
+|---|---|
+| Audio fragments, several for a place, by several creators | Planned. No sound, player or storage anywhere. The guides are texts, one for a place |
+| One balance of credits for a family, charged once for a person and fragment | Planned. No wallet, no payment, no ledger |
+| Royalties that can be traced | Planned. No rate and no rule is approved |
+| What there is to build on | Places with a common number, families and roles, closed tables, functions that answer the same question once, tests on a real PostgreSQL |
+
 ### The page
 
 | Requirement | State |
@@ -103,7 +113,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
 | Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. Live since version 127 |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
-| Screens, families, trips, tickets, map, messages still work | 2857 checks in 97 runs, on GitHub after every push |
+| Screens, families, trips, tickets, map, messages still work | 2889 checks in 97 runs, on GitHub after every push |
 
 ## Decisions the owner has to make
 
@@ -112,6 +122,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
 5. **Viator:** ask for access or not. No code before that.
+6. **Audio and credits:** [Q3](QUESTIONS.md#q3-family-audio-and-credits), the threshold first.
 
 ## What only the owner can do
 

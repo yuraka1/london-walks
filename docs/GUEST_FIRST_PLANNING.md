@@ -61,6 +61,8 @@ Opening a valid public shared route should not require sign-in. The share token 
 
 > **Decided on 30 December 2026, not built:** sharing a walk and inviting to a trip have rules of their own. A walk: public, read-only, one year, without the sender's name unless wanted. An invitation: for one person, used once, always with a yes of the organiser, and next to nothing is shown before signing in. Rules: [QUESTIONS.md](QUESTIONS.md#q1-sharing-a-walk-and-inviting-somebody-along-are-two-different-things), design: [DESIGN_INVITES.md](DESIGN_INVITES.md).
 
+> **Open since 30 December 2026:** credits for audio belong to a family, so somebody without an account has none. What a guest hears is question M in [Q3](QUESTIONS.md#q3-family-audio-and-credits). The decision above stays as it is.
+
 A public shared route is read-only by default. Editing, saving a personal copy or joining a collaborative trip must use the relevant authenticated flow and explicit permissions.
 
 ## API and implementation requirements
