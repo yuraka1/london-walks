@@ -97,7 +97,7 @@ A server cannot know that somebody heard something. It knows what it handed out,
 | 4. At the end | Fairest for the listener | The same as 3, stronger |
 | **5. A free start, then the rest** | The first 30 seconds are free. The rest is handed out **in return for** the charge, so nothing depends on what a phone says | The sound is kept as two files, cut at a pause. Needs a connection at second 30 |
 
-**Recommended: 5.** Free for the first 30 seconds, or half of a fragment shorter than a minute. The first file runs on to the next pause, up to some 15 seconds more, so there is time to fetch the rest. In words for a visitor: "The first 30 seconds are free. Then 1 fragment is used."
+**Recommended: 5.** Free for the first 30 seconds, or half of a fragment shorter than a minute. The first file runs on to the next pause, up to some 15 seconds more, so there is time to fetch the rest. In words for a visitor: "The first 30 seconds are free. Then it takes 1 credit."
 
 The number stands in a table with a date, not in the code, and each charge notes the rule it was made under.
 
