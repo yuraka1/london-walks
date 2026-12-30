@@ -2,7 +2,7 @@
 const F=process.argv[2]||require('path').join(__dirname,'..','index.html'),run=require('./run.js');
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const S=['Castle','Museum','Tower','Garden'].map((name,i)=>({name,address:name.toLowerCase()+' street',lat:50.08,lon:14.42+i*.003,visitMinutes:60,arrivalTime:(10+i*2)+':00',openingHours:'',notes:'',fixed:false,kind:'museum'}));
-(async()=>{await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),card=()=>pg.evaluate(()=>ticketsCard.innerText.replace(/\s+/g,' '));const asked=[];
+(async()=>{await run(F,async(pg,{errs,reqs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),card=()=>pg.evaluate(()=>ticketsCard.innerText.replace(/\s+/g,' '));const asked=[];
  await pg.route('https://api.frankfurter.dev/**',r=>{asked.push(r.request().url());return r.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({amount:1,base:'CZK',date:'2026-12-29',rates:{GBP:.034,EUR:.04}})})});
  const group=g=>pg.evaluate(g=>localStorage.setItem('lw-ticket-group',JSON.stringify(g)),g);
  await pg.evaluate(()=>{localStorage.setItem('lw-currency','GBP');localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',city:'Prague',date:addDays(dayKey(),2),startTime:'10:00'}));render();lwShowScreen('route')});
@@ -37,8 +37,20 @@ const S=['Castle','Museum','Tower','Garden'].map((name,i)=>({name,address:name.t
  r=[await guess('Europe/Paris',['en-US']),await guess('America/Sao_Paulo',['pt']),await guess('Asia/Bangkok',['en-US']),await guess('Africa/Nairobi',['en']),await guess('UTC',['uk-UA']),await guess('UTC',['en'])];ok('the money of any country, by the clock and then the language',JSON.stringify(r)==='["EUR","BRL","THB","KES","UAH",""]',r);
  r=await pg.evaluate(()=>{const z=Intl.supportedValuesOf('timeZone'),of=l=>{const x=new Intl.Locale('und-'+l);return x.getTimeZones?.()||x.timeZones||[]},known=new Set(Object.keys(MONEY).flatMap(of));return z.filter(t=>!known.has(t)&&!/^(Etc|UTC|Antarctica|Indian|Atlantic|Pacific)/.test(t))});ok('no country with people is missing',!r.length,r);
  await pg.evaluate(()=>{Object.defineProperty(navigator,'languages',{value:['en'],configurable:true});window.phoneLand=()=>'';localStorage.removeItem('lw-currency');localStorage.removeItem('lw-tickets');openTickets()});await W();t=await pg.evaluate(()=>[ownCurrency.selectedOptions[0].textContent,ticketsPrompt(ticketStops(),ticketPeople(),true)]);ok('not known: it is asked, and the question goes without a rate',t[0]==='Choose'&&t[1].includes('"rate":null')&&!t[1].includes('worth in'),t[0]);
-await pg.selectOption('#ownCurrency','THB');await W();t=await pg.evaluate(()=>[ownCurrency.value,localStorage.getItem('lw-currency'),ticketsPrompt(ticketStops(),ticketPeople(),true).includes('worth in THB')]);ok('chosen once, it is kept and goes into the question',t[0]==='THB'&&t[1]==='THB'&&t[2],t);
- await pg.evaluate(()=>ownCurrency.scrollIntoView({block:'center'}));await W();await pg.screenshot({path:__dirname+'/out/money-form.png'});
+await pg.selectOption('#ownCurrency','THB');await W();t=await pg.evaluate(()=>[homeCurrency(),localStorage.getItem('lw-currency'),ticketsPrompt(ticketStops(),ticketPeople(),true).includes('worth in THB')]);ok('chosen once, it is kept and goes into the question',t[0]==='THB'&&t[1]==='THB'&&t[2],t);
+ // one setting in the menu, kept in the account
+ const puts=()=>reqs.filter(q=>q.m==='PUT'&&q.url.includes('/auth/v1/user')).map(q=>JSON.parse(q.body).data.home_currency);
+ const first=puts();ok('a new account takes it from the phone, and only the money is sent',first.length>0&&reqs.filter(q=>q.m==='PUT'&&q.url.includes('/auth/v1/user')).every(q=>Object.keys(JSON.parse(q.body).data).join()==='home_currency'),first);
+ ok('what was chosen goes to the account',puts().at(-1)==='THB',puts());ok('known: the form does not ask again',await pg.evaluate(()=>!document.getElementById('ownCurrency')));
+ await pg.keyboard.press('Escape');await W();await pg.evaluate(()=>scrollTo(0,0));await pg.click('#menuToggle');await W();ok('it stands in the menu',await pg.evaluate(()=>menuCurrency.checkVisibility()&&menuCurrency.selectedOptions[0].textContent)==='Thai Baht, THB');
+ await pg.selectOption('#menuCurrency','GBP');await W(500);ok('and is changed there',puts().at(-1)==='GBP'&&await pg.evaluate(()=>homeCurrency())==='GBP',puts());await pg.screenshot({path:__dirname+'/out/money-menu.png'});
+ await pg.click('#menuToggle');await pg.evaluate(()=>openTickets());await W();
  await pg.screenshot({path:__dirname+'/out/family.png'});await pg.setViewportSize({width:320,height:568});await W();r=await pg.evaluate(()=>{const b=ticketsSheet.querySelector('.drop-box');return b.scrollWidth<=b.clientWidth?[]:[b.scrollWidth,b.clientWidth,...[...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>b.getBoundingClientRect().right).map(e=>e.tagName+'.'+e.className+'#'+e.id+' '+Math.round(e.getBoundingClientRect().right))]});ok('no sideways scroll on a small phone',!r.length,r);
  ok('no page errors',!errs.length,errs);
-},{stops:S})})().catch(e=>{console.error(e);process.exit(1)});
+},{stops:S});
+ // the same account on another phone, with another clock and language
+ await run(F,async(pg,{errs,reqs})=>{await pg.waitForTimeout(500);const r=await pg.evaluate(()=>[homeCurrency(),menuCurrency.value,localStorage.getItem('lw-currency-new')]);ok('another phone takes the money of the account',r[0]==='GBP'&&r[1]==='GBP'&&!r[2],r);ok('and sends nothing',!reqs.some(q=>q.m==='PUT'&&q.url.includes('/auth/v1/user')));
+  // chosen without a connection: it is sent later and not lost
+  await pg.evaluate(()=>{Object.defineProperty(navigator,'onLine',{value:false,configurable:true});menuCurrency.value='PLN';menuCurrency.onchange()});await pg.waitForTimeout(300);const off=!reqs.some(q=>q.m==='PUT');await pg.evaluate(async()=>{Object.defineProperty(navigator,'onLine',{value:true,configurable:true});await lwKeepCurrency()});await pg.waitForTimeout(300);
+  ok('a choice made offline goes later',off&&JSON.parse(reqs.find(q=>q.m==='PUT').body).data.home_currency==='PLN'&&await pg.evaluate(()=>homeCurrency()==='PLN'&&!localStorage.getItem('lw-currency-new')));ok('no page errors there',!errs.length,errs)},{stops:S});
+})().catch(e=>{console.error(e);process.exit(1)});

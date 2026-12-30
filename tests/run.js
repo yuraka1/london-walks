@@ -17,7 +17,7 @@ module.exports=async(file,fn,{signedIn='hash',stops=[],query=''}={})=>{
   const h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
   if(url.includes('/functions/v1/meet-push')&&!global.pushHere)return r.fulfill({status:404,headers:h,contentType:'application/json',body:'{}'});
   if(url.includes('supabase.co')){reqs.push({m:q.method(),url:url.replace(/https:\/\/[^/]+/,''),body:q.postData()});if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:h});
-   let d=[];if(url.includes('/auth/v1/user'))d=u;else if(url.includes('family_members'))d=[{family_id:fam,role:'owner',user_id:uid,joined_at:'2026-01-01'}];
+   let d=[];if(url.includes('/auth/v1/user')){if(q.method()==='PUT')u.user_metadata={...u.user_metadata,...JSON.parse(q.postData()).data};d=u}else if(url.includes('family_members'))d=[{family_id:fam,role:'owner',user_id:uid,joined_at:'2026-01-01'}];
    else if(url.includes('create_family_route'))d='33333333-3333-4333-8333-333333333333';else if(url.includes('/rpc/'))d=1;
    return r.fulfill({headers:h,contentType:'application/json',body:JSON.stringify(d)})}
   if(url.includes('valhalla')&&global.valhalla){return r.fulfill({headers:h,contentType:'application/json',body:JSON.stringify(global.valhalla(url,JSON.parse(q.postData()||'{}')))})}

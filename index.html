@@ -34,7 +34,7 @@ body:not(.simple) .menu-place{position:static!important;z-index:2;pointer-events
 #menuHint{display:none}.head-named.menu-new:not(.simple):not(.head-small) #menuHint{display:block;order:2;align-self:flex-end;margin-right:12px;margin-top:8px;min-height:44px;padding:8px 16px;border:0;border-radius:14px;background:#12262b;color:#fff;font-size:15px;font-weight:600;pointer-events:auto;box-shadow:0 5px 20px #0b1b3340}
 .simple #accountMenu{max-height:calc(100vh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
 body:not(.simple) #accountMenu{position:fixed!important;left:16px!important;right:16px!important;top:calc(88px + env(safe-area-inset-top))!important;width:auto!important;max-width:460px;margin:0 auto;max-height:calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:10px!important;border:1px solid #ffffffd9!important;border-radius:26px!important;background:#fffffff0!important;box-shadow:0 14px 44px #0b1b3340!important}body.menu-open:not(.simple) #menuBack{display:block;position:fixed;z-index:-1;inset:0;background:#eef1f066;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);pointer-events:auto}.menu-open #menuHint{visibility:hidden}
-body:not(.simple) #accountMenu>button{margin:0!important;min-height:50px;padding:12px 14px;border:0;border-top:1px solid #12262b1a;border-radius:0;background:none;color:var(--ink);text-align:left;font-size:16px;font-weight:500}body:not(.simple) #accountMenu>.note{margin:0!important;padding:10px 14px 6px;border-top:1px solid #12262b1a}body:not(.simple) #mapsAppChoice{margin:0!important;padding:10px 4px 12px;border-top:1px solid #12262b1a}body:not(.simple) #mapsAppChoice .note{margin:0 10px 8px!important;font-size:16px;color:var(--ink)}body:not(.simple) #accountMenu>#authStatus{order:9}body:not(.simple) #accountMenu>#familyButton{order:-2}body:not(.simple) #accountMenu>#pushButton{order:-1}body:not(.simple) #accountMenu>.lw-bottom-nav{order:-3}
+body:not(.simple) #accountMenu>button{margin:0!important;min-height:50px;padding:12px 14px;border:0;border-top:1px solid #12262b1a;border-radius:0;background:none;color:var(--ink);text-align:left;font-size:16px;font-weight:500}body:not(.simple) #accountMenu>.note{margin:0!important;padding:10px 14px 6px;border-top:1px solid #12262b1a}body:not(.simple) #mapsAppChoice{margin:0!important;padding:10px 4px 12px;border-top:1px solid #12262b1a}body:not(.simple) #mapsAppChoice .note{margin:0 10px 8px!important;font-size:16px;color:var(--ink)}#moneyChoice label{display:flex;align-items:center;gap:10px;font-size:16px;white-space:nowrap}#moneyChoice select{flex:1 1 0;width:0;min-width:0;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;font-size:16px;text-overflow:ellipsis}body:not(.simple) #moneyChoice{padding:10px 14px;border-top:1px solid #12262b1a}body:not(.simple) #accountMenu>#authStatus{order:9}body:not(.simple) #accountMenu>#familyButton{order:-2}body:not(.simple) #accountMenu>#pushButton{order:-1}body:not(.simple) #accountMenu>.lw-bottom-nav{order:-3}
 h1{font-size:23px;margin:0 0 4px;letter-spacing:-.5px}
 main{max-width:900px;margin:auto;padding:14px}
 #map{height:42vh;min-height:270px;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #15231a14}
@@ -92,7 +92,7 @@ body:not(.simple) #appShell>main{padding-top:calc(86px + env(safe-area-inset-top
 .stop .name{cursor:pointer}.stop .addr:empty{display:none}
 .order-card{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}.order-card .note{margin:0}#startPick{width:100%;min-height:46px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px}.order-card ol{margin:0;padding-left:22px;line-height:1.5}#smartStartResults:empty,#routeExtraResults:empty{display:none}#smartStartResults{font-size:14px;line-height:1.45}
 @media(pointer:coarse){.leaflet-control-zoom{display:none}}
-#kidScreen{display:none;max-width:600px;margin:0 auto;padding:4px 0 30px}.simple #kidScreen{display:block}.simple #lwScreens,.simple .lw-bottom-nav,.simple #notice,.simple #sheet,.simple #routeActionStatus,.simple #mapsAppChoice{display:none!important}
+#kidScreen{display:none;max-width:600px;margin:0 auto;padding:4px 0 30px}.simple #kidScreen{display:block}.simple #lwScreens,.simple .lw-bottom-nav,.simple #notice,.simple #sheet,.simple #routeActionStatus,.simple #mapsAppChoice,.simple #moneyChoice{display:none!important}
 .simple header{min-height:158px;align-items:flex-start}.simple header .skyline{display:block}.kid-title{font-size:21px;margin:0 0 2px;line-height:1.25;overflow-wrap:anywhere}.kid-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 12px}.kid-head .note{margin:0;font-size:14px}.kid-head .link{flex:none}
 .kid-next{background:var(--accent);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px;font-size:16px;line-height:1.4}.kid-next strong{font-size:25px;line-height:1.2;overflow-wrap:anywhere}.kid-next .button{background:#fff;color:var(--accent);margin-top:6px}
 .kid-stops{list-style:none;margin:14px 0 0;padding:0}.kid-stops li{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}.kid-stops li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.kid-stops .note{margin:0;font-size:14px;font-weight:400}.kid-stops .done{color:var(--muted);font-weight:400}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -321,6 +321,7 @@ body:not(.simple) #suggestionTitle{width:calc(100% - 100px);min-height:48px;marg
   <button type="button" id="mapsAppApple" aria-pressed="false" onclick="setMapsApp('apple')">Apple Maps</button>
  </div>
 </div>
+   <div id="moneyChoice"></div>
    <button class="secondary" id="refreshAppButton" type="button" onclick="refreshApp(this)" style="width:100%;margin-bottom:8px">Refresh the app</button>
    <button class="secondary" id="familyButton" type="button" onclick="lwToggleAccountMenu(false);lwShowScreen('family')" style="display:none;width:100%;margin-bottom:8px">My family</button>
    <button class="secondary" id="pushButton" type="button" style="display:none;width:100%;margin-bottom:8px"></button>
@@ -1809,7 +1810,7 @@ function homeCurrency(){
  let own=localStorage.getItem('lw-currency');if(/^[A-Z]{3}$/.test(own||''))return own;
  own=MONEY[phoneLand()]||'';if(own)localStorage.setItem('lw-currency',own);return own;
 }
-homeCurrency();
+homeCurrency();addEventListener('load',showMoney);
 // Rates of the European Central Bank, once a day. Only the code of the money goes out. The rate from ChatGPT stands in where the bank has none.
 let ratesAsked='';
 function rateFor(set){
@@ -1822,13 +1823,16 @@ async function askRates(base){
  try{const res=await fetch('https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(base),{signal:AbortSignal.timeout?.(8000)});if(!res.ok)return;const d=await res.json();if(d?.base!==base||!d.rates)return;localStorage.setItem('lw-rates',JSON.stringify({base,at:Date.now(),date:/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:dayKey(),rates:d.rates}));if(openedDrop()?.id==='ticketsSheet'&&ticketsOf()&&!ticketDraft&&!ticketsHave&&!ticketsAgain)showTickets();showReady()}catch(e){ratesAsked=''}
 }
 const ownMoney=(v,set=ticketsOf())=>{const rate=rateFor(set);return rate&&v>0?'≈ '+moneyText(v*rate.value>=10?Math.round(v*rate.value):v*rate.value,rate.to):''};
+// One setting for the whole app: it stands in the menu, and belongs to the account.
+function showMoney(){const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},label=make('label','','Your own money '),pick=currencyPick(make,()=>{});pick.id='menuCurrency';label.append(pick);moneyChoice.replaceChildren(label)}
+function moneyChanged(){ratesAsked='';showMoney();const set=ticketsOf();if(set)void askRates(set.currency);if(openedDrop()?.id==='ticketsSheet'&&!ticketDraft&&!ticketsHave)showTickets();showReady()}
 function currencyPick(make,then){
  const pick=make('select'),home=homeCurrency(),names=(()=>{try{return new Intl.DisplayNames('en',{type:'currency'})}catch(e){return null}})();pick.id='ownCurrency';if(!home){pick.add(new Option('Choose','',true,true));pick.options[0].disabled=true}
- [...new Set([...(home?[home]:[]),...Object.values(MONEY)])].map(c=>({c,name:names?.of(c)||c})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({c,name})=>pick.add(new Option(name===c?c:name+', '+c,c,false,c===home)));pick.onchange=()=>{localStorage.setItem('lw-currency',pick.value);ratesAsked='';then()};return pick;
+ [...new Set([...(home?[home]:[]),...Object.values(MONEY)])].map(c=>({c,name:names?.of(c)||c})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({c,name})=>pick.add(new Option(name===c?c:name+', '+c,c,false,c===home)));pick.onchange=()=>{localStorage.setItem('lw-currency',pick.value);void window.lwKeepCurrency?.(true);moneyChanged();then()};return pick;
 }
 function currencyLine(make,set){
  const box=make('div','ticket-money'),label=make('label','','Also show in '),home=homeCurrency(),rate=rateFor(set);let bank=null;try{bank=JSON.parse(localStorage.getItem('lw-rates')||'null')}catch(e){}
- label.append(currencyPick(make,()=>{void askRates(set.currency);showTickets()}));
+ label.append(currencyPick(make,()=>{}));
  box.append(label,make('small','',!home?'Choose your own money to see both prices.':home===set.currency?'Prices here are in the same money.':rate?'Rate of '+new Date(rate.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+', '+rate.from+'. Your bank may take a little more.':bank?.base===set.currency?'The bank has no rate for it. Ask for prices again, and ChatGPT looks it up.':'No rate found yet. It needs a connection.'));return box;
 }
 function openTickets(){ticketsSaid='';codeSaid='';if(!ticketDraft?.busy)ticketDraft=null;ticketsHave=false;ticketsByHand=false;ticketsAgain=!!readTicketsAsk()&&!!ticketsOf();showTickets();openDrop('ticketsSheet')}
@@ -1881,7 +1885,7 @@ function ticketForm(root,make,old,set){
  [['adult','Adults'],['student','Students'],['senior','Over 65']].forEach(([k,name])=>root.append(step(name,g[k],()=>g[k]--,()=>g[k]++)));root.append(step('Children',g.child.length,()=>g.child.pop(),()=>g.child.push(10),6));
  if(g.child.length){const ages=make('div','ticket-ages');g.child.forEach((age,i)=>{const l=make('label','','Age '),s=make('select');s.setAttribute('aria-label','Age of child '+(i+1));for(let a=0;a<18;a++){const o=make('option','',a?String(a):'under 1');o.value=a;o.selected=a===age;s.append(o)}s.onchange=()=>{g.child[i]=Number(s.value);keep()};l.append(s);ages.append(l)});root.append(ages)}
  const ride=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.checked=g.ride;tick.onchange=()=>{g.ride=tick.checked;keep()};ride.append(tick,make('span','','We use city transport'));root.append(ride);
- const own=make('div','ticket-money'),ownLabel=make('label','','Your own money ');ownLabel.append(currencyPick(make,keep));own.append(ownLabel,make('small','','Prices are shown in the money of the country and in yours.'));root.append(own);
+ if(!homeCurrency()){const own=make('div','ticket-money'),ownLabel=make('label','','Your own money ');ownLabel.append(currencyPick(make,keep));own.append(ownLabel,make('small','','Prices are shown in the money of the country and in yours.'));root.append(own)}
  const copy=make('a','button'+(asked?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',asked?'':'secondary','2. Paste the answer'),said=make('div','note',ticketsSaid);copy.id='ticketsCopy';paste.id='ticketsPaste';said.setAttribute('role','status');externalLink(copy,'https://chatgpt.com/');
  copy.onclick=e=>{if(!people.length){e.preventDefault();ticketsSaid='Add at least one person.';showTickets();return}const text=ticketsPrompt(list,people,g.ride),done='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-tickets-ask',JSON.stringify({at:Date.now(),keys:list.map(placeKey),people,ride:g.ride,copied:true}));
   if(copyNow(text)){ticketsSaid=done;setTimeout(showTickets,300);return}e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{ticketsSaid=done;showTickets()}).catch(()=>{ticketsSaid='Could not copy the question. Tap the button again.';showTickets()})};
@@ -6019,6 +6023,16 @@ function openOffline(){
  status('No connection. Your saved routes will load when you are back online.');
  if(tripToken())void openTripInvite();
 }
+// The money belongs to the account, so another phone knows it too. A new account takes it from the phone it signed up on.
+let moneySent='';
+window.lwKeepCurrency=async chosen=>{
+ if(!user)return;if(chosen)localStorage.setItem('lw-currency-new',user.id);
+ const good=v=>/^[A-Z]{3}$/.test(v||''),theirs=user.user_metadata?.home_currency,before=localStorage.getItem('lw-currency'),of=localStorage.getItem('lw-currency-of'),fresh=localStorage.getItem('lw-currency-new')===user.id;
+ if(!fresh&&good(theirs))localStorage.setItem('lw-currency',theirs);else if(!fresh&&of&&of!==user.id)localStorage.removeItem('lw-currency');
+ localStorage.setItem('lw-currency-of',user.id);const own=homeCurrency();if(own!==before)moneyChanged();if(!own||own===theirs){if(own===theirs)localStorage.removeItem('lw-currency-new');return}
+ if(!navigator.onLine||moneySent===user.id+own)return;moneySent=user.id+own;
+ try{const {error}=await db.auth.updateUser({data:{home_currency:own}});if(error)throw error;if(localStorage.getItem('lw-currency')===own)localStorage.removeItem('lw-currency-new')}catch(e){moneySent=''}
+};
 async function applySession(session){
  if(applyingSession)return;
  // No session, but the user is still remembered: the check failed, the user did not sign out.
@@ -6040,7 +6054,7 @@ async function applySession(session){
   el('loginGoogle').disabled=!!user;
   if(user){
    loginStatus('Signed in. Loading the app…');
-   window.lwActivateApp();
+   window.lwActivateApp();void window.lwKeepCurrency();
    await loadFamily();
    comeBack();
    loginStatus('Signed in.');
@@ -6070,6 +6084,7 @@ window.addEventListener('online',async()=>{
  if(data.session)await applySession(data.session);
 });
 db.auth.onAuthStateChange((_event,session)=>{
+ if(_event==='USER_UPDATED'){if(session?.user&&session.user.id===user?.id)user=session.user;return} // only our own money setting changes the user
  setTimeout(()=>{
   void applySession(session);
  },0);
