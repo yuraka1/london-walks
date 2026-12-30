@@ -2,6 +2,8 @@
 
 Continues [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md). Every function, policy and grant in `supabase/` was read and compared with the live database on 30 December 2026: the functions are the same, seven of them differ only in line endings. This is a review with tests, not a penetration test and not a certificate.
 
+"Live" was looked up again, reading only, on the afternoon of 30 December 2026: only S1 has changed there. The advisor of Supabase now counts 82 functions with the rights of the owner (67 callable after signing in, 2 without), 38 tables, 19 of them without policies.
+
 ## Findings
 
 | | Finding | Result | What was done | Live |
@@ -52,7 +54,9 @@ The exact list of rights stands in `tests/access.mjs`. A new table, a wider righ
 
 ## Left open
 
-- **Wrong tokens are not counted.** Guessing one of 2^128 is not possible at any speed. Counting them would mean writing to the database for people without an account, which is a better way to do harm than the guessing. If the app gets its own domain, a limit per address belongs there.
+- **Wrong tokens are not counted.** Guessing one of 2^128 is not possible at any speed. Counting them would mean writing to the database for people without an account, which is a better way to do harm than the guessing. If the app gets its own domain, a limit per address belongs there. [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) and the working rules do ask for a limit, so this stays a decision for the owner.
+- **Tokens of links are kept as they are, not as a fingerprint**, unlike those of family invitations: the app shows the same link again to the person who shared it. Nobody but the family or the crew can read them; whoever has a copy of the database has the walks themselves anyway.
+- **Guests are not in this review.** It takes for granted that everybody who is signed in has a Google account. Anonymous accounts of Supabase have the same role `authenticated` and would get every right in the table above: see the proposal in [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md#proposal-for-the-technical-design).
 - **Shared knowledge can be spoiled.** One signed-in person can say "this guide is wrong" three times and hide a guide, or add many places. To stop that, the database would have to keep who said what. A decision for the owner.
 - **Who has a link can pass it on.** That is what links are for; turning it off is the answer.
 - The address of a device for messages can be claimed by whoever knows it. Only the phone itself does.

@@ -2,7 +2,9 @@
 
 ## Database
 
-1. Apply the SQL migrations in `supabase/migrations/` in filename order.
+The live database: only the steps in [docs/RUNBOOK.md](../docs/RUNBOOK.md). What follows is for a new, empty project.
+
+1. In this order, as `tests/db.js` does it: `schema.sql`, `family-collaboration.sql`, `fix-family-membership-check.sql`, `fix-route-insert-rls.sql`, `fix-routes-rls-recursion.sql`, the column `route_stops.priority` (`text not null default 'desired'`), then everything in `supabase/migrations/` in filename order. `add-visit-progress.sql` and `fix-route-stops-rls.sql` are older steps that the migrations contain.
 2. Do not rerun `supabase/schema.sql` on a database containing live data. It is a destructive bootstrap/reset script.
 3. Confirm the following tables have RLS enabled:
    - `route_track_sessions`
@@ -14,6 +16,23 @@
    - `replace_family_route_stops(uuid,jsonb)`
    - `replace_route_day_plan(uuid,jsonb)`
 5. Run Supabase Database Advisors / Issues after migrations.
+
+### Numbers of the migrations
+
+Compared on 30 December 2026, reading only: a database built from the files (without the four new migrations) and the live one have the same policies and the same functions. Two things differ. Some files do not have the number the live database knows them by. `supabase db push` would take them for new ones, so it must not be used until the files are renamed.
+
+| File | Number in the live database |
+| --- | --- |
+| `20261229100000_known_places.sql` | 20261229224702 |
+| `20261229140000_usual_visit.sql` | 20261229231941 |
+| `20261230090000_walk_tickets.sql` | 20261230104818 |
+| `20261230120000_crew_people.sql` | 20261230104839 |
+| `20261230200000_trip_ends.sql` | 20261230114649 |
+| no file | 20261226003048 `multi_day_trip_and_gps_tracking`, applied by hand before the migrations were kept here |
+
+Not applied yet: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`.
+
+And eight rules exist only in the live database, because the migration without a file made its tables first and `p0_p1_reliability` found them there: the lists of allowed words in `route_stops.priority`, `route_day_stops.status`, `route_track_sessions.source`, `route_visit_events.source` and `.confidence`; 30 to 1440 for `route_days.time_budget_minutes`; and in `route_day_stops` one row for a stop and one for a position in a day. A new project would run without them, and the tests do not see them. Suggested: a small migration that adds them where they are missing, and renaming the files, both with the word of the owner.
 
 ## Reminders before a walk (`meet-push`)
 
@@ -47,8 +66,10 @@ Run these after the GitHub Pages deployment is complete:
 4. Sign out, then sign in again.
 5. Open a family route, reorder two stops, save, reload, and confirm the stop IDs and order remain correct.
 6. Mark a stop visited, save the route, reload, and confirm actual arrival/departure timestamps remain intact.
-7. Start a walk, record a GPS point, check in at a stop, continue, and finish the walk.
+7. Start a walk, mark a stop as visited, continue, and finish the walk. The app does not record the way: positions stay on the phone.
 8. Save a multi-day plan, reload it, then save a replacement plan. Confirm no partial plan is left if a save fails.
 9. Repeat route access using a second family member account and confirm the intended family sharing permissions.
+10. Set a reminder for a walk of today and lock the phone. It arrives once.
+11. Open a shared walk in a private window: it opens without signing in. Install the app on the home screen, turn the connection off, and open it.
 
-GPS collection on iOS is foreground-oriented. Keep the app open during a walk; background/screen-off tracking is not guaranteed by a browser PWA.
+The position is only known while the app is open; a browser app on iOS gets none in the background.

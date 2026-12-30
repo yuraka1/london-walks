@@ -2,7 +2,7 @@
 
 **Status (2026-12-30):** live. The secret stands in both places, the migration and version 4 of the function are in production.
 Checked there with pg_net: `due` without a secret and with a wrong one 401, a request with an extra field 400, the public key without a session 401,
-`due` from the clock 200. A reminder arriving on a real phone is checked by hand.
+`due` from the clock 200. **Still open:** nobody has seen a reminder arrive on a real phone with the new version yet.
 Exposed schemas are only `public` and `graphql_public` (seen in the Dashboard on the same day).
 
 ## Who calls the function

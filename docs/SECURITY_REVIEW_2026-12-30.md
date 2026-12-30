@@ -3,6 +3,8 @@
 **Date:** 2026-12-30  
 **Scope:** Supabase project `mvszvfehmexshvolvwnk`, current active Edge Functions, public-schema RLS/policies and selected database functions. Repository source search was also attempted, but GitHub code search returned no matches for the tested terms; therefore this is not a complete source-code secret scan or penetration test.
 
+> **Kept as written.** This is the state on the morning of 30 December 2026, before anything was changed. What became of each finding is in [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md), what is live in [STATUS.md](STATUS.md). The numbers below have changed since.
+
 ## Executive summary
 
 **Overall status: not ready for a public launch until the high-priority items below are addressed.**

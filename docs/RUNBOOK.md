@@ -1,14 +1,14 @@
 # Putting the security changes live
 
-Nothing in this file has been done yet, except the clock of the reminders ([MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md)). Each step needs the word of the owner. The steps work with the version of the app that is live now, in this order.
+Nothing in this file has been done yet, except the clock of the reminders ([MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md)). The planner is not part of this: [PLAN_TRIP.md](PLAN_TRIP.md). Each step needs the word of the owner. The steps work with the version of the app that is live now, in this order.
 
 ## Order
 
 1. Take a backup or note the time: Supabase → Database → Backups.
 2. Deploy the function `nearby-places` with both files, `index.ts` and `guard.ts`, `verify_jwt` off. **Before** the migrations: the old one does not know the answer "you" and would say "could not be checked".
-3. Apply, one by one: `20261231100000_links_expire.sql`, `20261231110000_least_access.sql`, `20261231120000_search_limit_per_person.sql`. Then rename each file to the number the database gave it.
+3. Apply, one by one: `20261231100000_links_expire.sql`, `20261231110000_least_access.sql`, `20261231120000_search_limit_per_person.sql`. Never with `supabase db push`: the numbers of some older files differ from those in the database, see [the checklist](../supabase/DEPLOYMENT_CHECKLIST.md#numbers-of-the-migrations). Write the new numbers there.
 4. Check: open a shared walk, open an invitation, search for a café, open a family walk, save it.
-5. Publish the app. Old family invitations with `?invite=` still open.
+5. Publish the app, if it is not there yet: it works before and after these steps. Old family invitations with `?invite=` still open.
 
 After a week, look at Supabase → Edge Functions → nearby-places → Logs for lines "nearby-places": the number in brackets is the one the person saw.
 
@@ -42,7 +42,7 @@ Way back: the same with `create extension pg_net;`. Worth doing together with ot
 | Name | For | Where |
 |---|---|---|
 | `GOOGLE_MAPS_API_KEY` | `nearby-places` | Edge Functions → Secrets, is there |
-| `APP_ORIGINS` | `nearby-places`, `plan-trip`: more pages of the app, `https://` with commas. Empty: only the page on GitHub | not needed yet |
+| `APP_ORIGINS` | `nearby-places`, `plan-trip`: more pages of the app, `https://` with commas. Empty: only the page on GitHub | not needed yet. `meet-push` does not read it: its page stands in `index.ts` and has to be changed there when the app moves |
 | `MEET_PUSH_SCHEDULER_SECRET` | `meet-push` | Secrets and Vault, is there |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | `plan-trip` | not there; [PLAN_TRIP.md](PLAN_TRIP.md) |
 
