@@ -1,6 +1,6 @@
 # Any Walks: guest-first planning and account-based persistence
 
-**Status:** product / architecture requirement  
+**Status:** product / architecture requirement. What is built: [STATUS.md](STATUS.md#guest-first)  
 **Date:** 2026-12-30  
 **Scope:** Smart Form, trip planning, AI generation, recalculation, route sharing and persistence.
 
@@ -99,3 +99,28 @@ This is an architecture and product requirement, not an instruction to interrupt
 5. Add collaboration only after owner/member permissions and share-token security are verified.
 
 Do not deploy or change production Supabase settings, secrets, policies or database state without explicit approval.
+
+## Proposal for the technical design
+
+*Not decided and not built. It fills in how the requirements above could be met with what is there.*
+
+**What there is to build on.** "Save a copy" of a shared walk already does it on a small scale: the walk waits on the phone (`lw-shared-copy`), the person signs in, and it is saved with the usual functions. The answers of the form also lie on the phone (`lw-new-walk`). Neither is ever on a server before signing in.
+
+**Three ways to know a guest:**
+
+| Way | For | Against |
+|---|---|---|
+| A. The plan stays on the phone. The server gets only a signed pass that says "a guest, until then", and forgets the plan once it is given back | Nothing of a guest is stored, so there is no guest trip to steal, to clean up or to take over twice. Works without a connection | Another phone does not have the plan before signing in. A cleared browser loses it |
+| B. Anonymous accounts of Supabase, turned into real ones by linking Google | Ready-made; the number of the person stays the same when the account becomes a real one | They have the role `authenticated`: all 67 functions and all policies would be open to anybody without an account. Every one would need a second look and most a new check |
+| C. Guest trips on the server with a pass for each, as the text above describes | A guest could open the plan on another phone | New tables, functions, cleaning up and a takeover to protect, for a plan that nobody has asked to keep |
+
+**Suggested: A.** The "guest trip" to be claimed is then the one on the phone, and taking it over is an ordinary save by a signed-in person. This reads two sentences above more simply than they are written: there is no trip on the server that must be bound to a pass, and nothing to invalidate after the save. So it needs the word of the owner.
+
+For A:
+
+1. **Page, without the server.** The app opens without an account. What needs one (family, trips with friends, sending links, shared tickets, search through Google) says so at the place where it is used. Save asks to sign in, the plan and the form wait on the phone and are there afterwards.
+2. **Exactly once.** The save carries a number made up on the phone, and the database refuses the second walk with the same number. Today a save has no such number.
+3. **An account without a family.** Walks are saved into a family, so the first save has to make one.
+4. **Pass for search and planner.** A function gives out a random pass that lives for some hours; the database keeps only its fingerprint, the end and what was used. `plan-trip` and `nearby-places` take either a session or a pass, as two separate checks. `ai_runs` and `places_usage_people` count by person today and would need a second column for the pass.
+5. **Limits.** A share of the limits of their own for all guests together, so that they can never use up what signed-in people have. New passes are limited by address. The numbers are settings, not code.
+6. **Order.** The migrations in [RUNBOOK.md](RUNBOOK.md) go live first.
