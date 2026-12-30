@@ -6,7 +6,7 @@ function allGuides(){try{return JSON.parse(localStorage.getItem('lw-guides')||'{
 function guideOf(s){return s?allGuides()[placeKey(s)]||null:null}
 function keepGuide(s,guide){const all=allGuides();if(guide)all[placeKey(s)]=guide;else delete all[placeKey(s)];localStorage.setItem('lw-guides',JSON.stringify(all))}
 // Making one is for those who change the walk; reading it is for everybody.
-function mayGuide(s){return !!guideOf(s)||canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&!isMeal(s)}
+function mayGuide(s){return !!guideOf(s)||!LW_CONFIG.planner&&canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&!isMeal(s)}
 function guideLang(){
  const own=localStorage.getItem('lw-language');if(LANGUAGES.includes(own))return own;const said=(navigator.language||'').toLowerCase().split(/[-_]/)[0],phone={no:'nb',nn:'nb',iw:'he',in:'id'}[said]||said;if(phone!=='en'&&LANGUAGES.includes(phone))return phone;
  const text=stops.map(s=>s.name+' '+(s.notes||'')).join(' '),cyrillic=(text.match(/[а-яёіїєґ]/gi)||[]).length;return cyrillic>(text.match(/[a-z]/gi)||[]).length*.5?/[іїєґ]/i.test(text)?'uk':'ru':'en';

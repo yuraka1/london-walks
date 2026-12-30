@@ -46,6 +46,7 @@
  }
  window.lwShowScreen=function(name){closeDrop();
   window.lwToggleAccountMenu?.(false);moveScreens();
+  if(document.body.classList.contains('guest')&&(name==='ideas'||name==='family')){void window.lwSignIn();return}
   // Ideas belong to a family, so without one the way to create it is shown.
   if(name==='ideas'&&document.getElementById('suggestionTools').style.display==='none')name='family';
   document.querySelectorAll('.lw-screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));

@@ -38,6 +38,9 @@ ok('the sums are the sums of the stops', p.budget.estimatedTotal > 0 && Math.abs
 let run = (await rows())[0]; ok('written down: who, with what, how long, and no question', run.user_id === ME && run.guest_id === null && run.address === null && run.provider === 'mock' && run.state === 'done' && run.ms >= 0 && !JSON.stringify({ ...run, answer: 0 }).includes('Prague') && !('question' in run), run);
 r = await send(a); ok('the same question again: the same plan, not counted', r.status === 200 && r.json.again && isDeepStrictEqual(r.json.plan, p) && (await rows())[0].tries === 1, r);
 r = await send({ ...a, days: 1 }); ok('its number with another question: refused', r.status === 409 && r.json.code === 'other', r); r = await send(a, 'you'); ok('its number from another person: a plan of their own', r.status === 200 && !r.json.again && (await rows()).length === 2, r);
+// ---- in their own words ----
+{ const said = checkAsk(ASK({ wishes: '  my son   loves trains ' })); ok('wishes in their own words go to the model, tidied', said.wishes === 'my son loves trains' && JSON.stringify(question(said, PRAGUE.places)).includes('my son loves trains'), said);
+  r = await send(ASK({ wishes: 'x'.repeat(301) })); ok('and have a limit', r.status === 400 && /300/.test(r.json.error), r); await fresh() }
 // ---- who ----
 for (const [w, who, h] of [['nobody', ''], ['the public key of the app alone', 'anon'], ['an old session', 'old'], ['another kind', '', { Authorization: 'Basic me' }], ['a made-up pass', 'f'.repeat(64)]]) { r = await send(ASK(), who, h); ok(w + ': refused, nothing counted', r.status === 401 && !r.counted, r) }
 auth = () => J({}, 503); r = await send(ASK()); ok('sign-in does not answer: nobody gets in', r.status === 503 && !r.counted, r); auth = () => J({}); r = await send(ASK()); ok('sign-in without a person: refused', r.status === 401 && !r.counted, r); auth = null;

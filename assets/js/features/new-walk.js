@@ -40,7 +40,7 @@ function findAsk(found,instead=false){
 }
 function setAsk(change){localStorage.setItem('lw-new-walk',JSON.stringify({...readAsk(),...change}));showAsk()}
 function showAsk(){
- const a=walkAsk(),ideas=!!ideaPick().length,at=id=>document.getElementById(id),chips=(id,list,on,pick)=>at(id).replaceChildren(...list.map(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',key===on);b.onclick=()=>{pick(key);[...at(id).children].find(x=>x.textContent===text)?.focus({preventScroll:true})};return b}));
+ if(LW_CONFIG.planner)showPlanForm();const a=walkAsk(),ideas=!!ideaPick().length,at=id=>document.getElementById(id),chips=(id,list,on,pick)=>at(id).replaceChildren(...list.map(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',key===on);b.onclick=()=>{pick(key);[...at(id).children].find(x=>x.textContent===text)?.focus({preventScroll:true})};return b}));
  at('walkAsk').hidden=ideas;at('askSum').textContent=ideas||!a.where.trim()&&!a.near?'':askTimes(a);
  if(document.activeElement!==at('askPlace'))at('askPlace').value=a.near?'Near me':a.where;
  chips('askWhen',[['today','Today'],['tomorrow','Tomorrow'],['date',a.when==='date'?dayWords(a.date):'Another day']],a.when,key=>{setAsk(key==='date'?{when:key,date:a.date,start:''}:{when:key,start:''})});

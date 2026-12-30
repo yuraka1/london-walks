@@ -45,7 +45,7 @@ function wayDays(){
 }
 const wayWanted=()=>!savedMeta().noWay&&wayDays().some(d=>!d.car&&!d.here);
 // With a hotel, or far from home, it is one journey: there on the first day and back on the last one. Otherwise there and back every day.
-function wayTrips(){
+function wayTrips(){if(LW_CONFIG.planner)return[]; // the planner has no train tickets yet
  const home=homeFrom(),days=wayDays();if(!home||savedMeta().noWay||!days.length)return[];const first=days[0],last=days.at(-1),nights=days.length>1&&(stops.some(s=>baseKind(s)==='hotel')||savedMeta().sleep==='hotel'||metres(home,first.first)>150000);
  return (nights?first.car||first.here?[]:[[first,last]]:days.filter(d=>!d.car&&!d.here).map(d=>[d,d])).filter(([a,b])=>b.date>=dayKey()&&metres(home,a.first)<1e6&&Math.max(metres(home,a.first),metres(home,b.back))>1800).slice(0,10)
   .map(([a,b])=>({n:a.n,backN:b.n,out:{date:a.date,at:a.at,to:a.first},back:{date:b.date,at:b.left,from:b.back}}));

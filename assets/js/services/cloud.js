@@ -20,7 +20,10 @@ window.lwUsualTimes=async()=>{
  const was=JSON.stringify(ids.map(id=>storedMap('lw-usual')[id]||0)),all={...storedMap('lw-usual')};ids.forEach(id=>{delete all[id];if(Number(data[id])>0)all[id]=Number(data[id])});localStorage.setItem('lw-usual',JSON.stringify(Object.fromEntries(Object.entries(all).slice(-400))));
  if(JSON.stringify(ids.map(id=>all[id]||0))!==was&&!editForm)render();
 };
+// The key of the signed-in person for the planner, empty for a guest.
+window.lwSession=async()=>{if(!user||offline)return '';const {data}=await db.auth.getSession();return data.session?.access_token||''};
 window.lwSearchPlaces=async(body)=>{
+ if(LW_CONFIG.trial)throw new Error('Searching for more places is not a part of this trial.');
  const {data,error}=await db.auth.getSession();
  if(error)throw error;
  if(!data.session?.access_token)throw new Error('Sign in to your family account before searching Google Places.');
@@ -63,9 +66,11 @@ function hasUnsaved(){
 }
 function openName(){return el('cloudRouteTitle').value.trim()||savedMeta().title||'This route'}
 let saving=false;
+// With the planner a guest, or somebody without a family yet, may tap Save too: then the app asks to sign in and makes the rest.
+const maySaveHere=()=>!!user&&!!familyId||LW_CONFIG.planner&&!offline&&!cloudRouteId;
 // On the walk Save stands before Pause.
 function showWalkSave(unsaved){
- const pause=document.getElementById('pauseWalk');let b=document.getElementById('walkSave');if(!pause||!user||!familyId||!stops.length||!mayEdit()){b?.remove();return}
+ const pause=document.getElementById('pauseWalk');let b=document.getElementById('walkSave');if(!pause||!maySaveHere()||!stops.length||!mayEdit()){b?.remove();return}
  if(!b){b=document.createElement('button');b.type='button';b.id='walkSave';pause.before(b)}
  const small=document.createElement('small');small.textContent=saving?'One moment':unsaved?'Not saved yet':'Your family sees it';b.replaceChildren(saving?'Saving…':unsaved?'Save the walk':'Saved',small);b.classList.toggle('unsaved',unsaved&&!saving);b.disabled=saving||!unsaved;
  b.onclick=()=>{closeDrop();void window.lwSaveCloud(true)};
@@ -75,10 +80,10 @@ function showSaveState(){
  const unsaved=hasUnsaved(),button=el('saveCloudButton');
  el('cloudEditMode').textContent=!stops.length?'This walk is empty.':!cloudRouteId?'Only on this device so far. Save it and your family can open it too.':unsaved?'You have changes your family does not see yet.':'Saved. Your family sees this version.';
  if(familyRole==='member')el('cloudEditMode').textContent='You can look at family walks. The family owner and admins save changes.';
- el('saveNote').hidden=!(unsaved&&familyId&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
- el('openRoute').hidden=!(user&&familyId&&stops.length);el('deleteOpenButton').style.display=cloudRouteId&&mayEdit()?'':'none';
+ el('saveNote').hidden=!(unsaved&&maySaveHere()&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
+ el('openRoute').hidden=!(maySaveHere()&&stops.length);if(LW_CONFIG.planner)showPlanBox();el('deleteOpenButton').style.display=cloudRouteId&&mayEdit()?'':'none';
  {const more=el('walkMore'),news=unsaved&&familyRole!=='member';more.classList.toggle('unsaved',news);nameMore();if(!stops.length&&openedDrop()?.id==='walkSheet')closeDrop()}
- button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':'Save for the family';
+ button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':familyId?'Save for the family':'Save';
  showShareButton();showWalkSave(unsaved);
  el('copyRouteButton').style.display=cloudRouteId&&stops.length?'':'none';
 }
@@ -97,7 +102,16 @@ function authUI(){
  el('suggestionTools').style.display=user&&familyId?'block':'none';
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
  el('inviteNote').style.display=familyRole==='member'?'block':'none';
+ if(LW_CONFIG.planner)showGuest();
  showSimpleView();
+}
+// Without an account the app opens as it is; what belongs to an account says so.
+function showGuest(){
+ const guest=!user&&!offline;document.body.classList.toggle('guest',guest);
+ if(guest)el('authStatus').textContent='No account yet. Your plan is kept on this phone.';else if(user&&LW_CONFIG.trial)el('authStatus').textContent='Signed in: '+crewName('')+(offline?'. No connection.':'');
+ el('googleSignIn').textContent='Sign in';el('googleSignIn').onclick=()=>{lwToggleAccountMenu(false);void window.lwSignIn()};
+ let card=el('guestWalks');if(!card){card=document.createElement('div');card.id='guestWalks';card.className='planner';const words=document.createElement('p'),go=document.createElement('button');words.textContent='Sign in to keep walks and open them again, here or on another phone.';go.type='button';go.textContent='Sign in';go.onclick=()=>void window.lwSignIn();card.append(words,go);el('screen-library').prepend(card)}card.hidden=!guest;
+ if(LW_CONFIG.trial){el('familySetup').style.display='none';el('inviteControls').style.display='none';el('inviteNote').style.display=user?'block':'none';el('inviteNote').textContent='Inviting people is switched off in this trial.'}
 }
 async function loadFamily(){
  familyId=null;familyChecked=false;
@@ -108,10 +122,12 @@ async function loadFamily(){
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
  await loadTrips();void loadMeets();void lwSendPlaces().then(lwSendVisits).then(lwUsualTimes).then(lwSharedGuides).catch(()=>{});learnSoon();
- if(!familyId)window.lwShowScreen?.(trips.length?'library':'family');
+ if(!familyId&&!LW_CONFIG.planner)window.lwShowScreen?.(trips.length?'library':'family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
 }
-window.lwSignIn=async()=>{
+// The planner asks in a window of its own, so the plan stays where it is.
+window.lwSignIn=async()=>{if(LW_CONFIG.planner)return askSignIn();return window.lwGoogle()};
+window.lwGoogle=async()=>{
  const button=el('loginGoogle');
  try{
   loginStatus('Connecting to Google…');
@@ -131,11 +147,25 @@ window.lwSignIn=async()=>{
   if(button)button.disabled=false;
  }
 };
+// Only the trial: a made-up name and a password. Resolves when the app knows who it is.
+window.lwTrialSignIn=async(name,password,fresh)=>{
+ if(fresh){
+  let r;try{r=await fetch(SUPABASE_URL+'/functions/v1/trial-account',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({name,password})})}catch(e){throw Error('No connection. Try again.')}
+  const said=await r.json().catch(()=>({}));if(!r.ok)throw Error(said.error||'The account could not be made. Try again.');
+ }
+ const {data,error}=await db.auth.signInWithPassword({email:name+'@trial.anywalks.test',password});
+ if(error)throw Error(error.status===400?'This name and password do not fit together.':'Signing in did not work. Try again.');
+ for(let i=0;i<300&&(user?.id!==data.user.id||applyingSession);i++)await new Promise(next=>setTimeout(next,50));
+ if(user?.id!==data.user.id)throw Error('Signing in takes too long. Try again.');
+};
 window.lwSignOut=async()=>{
+ if(LW_CONFIG.planner&&!await window.lwMayReplace())return;
  await dropDevice();
  const {error}=await db.auth.signOut();
  if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
+ // The next person on this phone is a guest and finds nothing of this account.
+ else if(LW_CONFIG.planner){const keep=/^lw-(currency|language|maps-app|menu-seen|guest-pass)$/;Object.keys(localStorage).map(k=>k.slice(k.startsWith(LW_CONFIG.store)?LW_CONFIG.store.length:0)).filter(k=>k.startsWith('lw-')&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}
 };
 window.lwCreateFamily=async()=>{
  const name=el('familyName').value.trim();
@@ -205,7 +235,7 @@ async function refreshCloud(note=''){
   // The open route may have been deleted here or by another family member.
   familyRoutes=data||[];
   const openRouteGone=!!cloudRouteId&&!(data||[]).some(r=>r.id===cloudRouteId);
-  if(openRouteGone)window.lwDetachCloudRoute();
+  if(openRouteGone)window.lwDetachCloudRoute(true);
   const goneNote=openRouteGone&&!deleting?' The route you had open is no longer in the library. Its stops are still on this device; saving will create a new route.':'';
   const select=el('cloudRouteSelect');select.innerHTML='';
   const top=el('familyRouteTopSelect');if(top)top.innerHTML='';
@@ -384,7 +414,7 @@ function showFamilyIdeas(){
   }
   card.append(top,line);box.append(card);
  });
- if(mayEdit()&&list.some(i=>!ideaWalk(i))){const go=make('button');go.type='button';go.id='makeWalks';go.style.width='100%';go.onclick=makeWalks;box.append(go);showMakeWalks();}
+ if(!LW_CONFIG.planner&&mayEdit()&&list.some(i=>!ideaWalk(i))){const go=make('button');go.type='button';go.id='makeWalks';go.style.width='100%';go.onclick=makeWalks;box.append(go);showMakeWalks();}
 }
 function showMakeWalks(){const b=el('makeWalks');if(!b)return;b.disabled=!pickedIdeas.size;b.textContent=pickedIdeas.size?'Make walks from '+(pickedIdeas.size===1?'this idea':'these '+pickedIdeas.size+' ideas'):'Tick ideas to make walks'}
 async function voteIdea(id,on){
@@ -605,6 +635,7 @@ function closeShared(){history.replaceState({},'',location.origin+location.pathn
 function sharedCopy(data){return {title:String(data.title||'Shared walk').slice(0,160),city:String(data.city||''),stops:(data.stops||[]).filter(s=>s?.name&&Number.isFinite(s.lat)&&Number.isFinite(s.lon)).map(s=>({name:String(s.name),address:String(s.address||s.name),lat:s.lat,lon:s.lon,arrivalTime:'',visitMinutes:Number(s.minutes)||'',openingHours:'',hoursSource:'',notes:'',fixed:false,slack:10}))}}
 async function keepShared(button,said){
  const copy=sharedCopy(sharedWalk);if(!copy.stops.length){said.textContent='These places have no position on the map, so they cannot be copied.';return}
+ if(!user&&LW_CONFIG.planner){closeShared();await openCopy(copy);return}
  if(!user){localStorage.setItem('lw-shared-copy',JSON.stringify(copy));closeShared();loginStatus('Sign in to keep your copy of “'+copy.title+'”.');return}
  if(familyId&&mayEdit()){
   button.disabled=true;button.textContent='Saving…';
@@ -640,6 +671,7 @@ function tripDates(from,to){
 function crewName(family){const mine=ideaPeople[user?.id]||user?.user_metadata?.full_name||user?.user_metadata?.name||(user?.email||'').split('@')[0]||'';const first=mine.split(/[\s@]/)[0];return first?first+(family?'’s family':''):''}
 async function callTrip(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 async function loadTrips(){
+ if(LW_CONFIG.trial){trips=[];return} // trips with friends need invitations, and those are switched off
  if(!user||offline)return;
  const {data,error}=await db.rpc('my_trips');
  if(error){if(error.code)el('tripSection').hidden=true;return} // the functions may not be there yet; without a connection the trips stay as last seen
@@ -1284,6 +1316,7 @@ function showFit(){
  const root=el('fitCard'),fit=readFit(),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
  const old=document.getElementById('fitText')?.value||'';root.innerHTML='';if(!mayEdit()||chooseBox()!=='walk'||!ideaRoute||document.body.classList.contains('simple'))return;
  const mine=fit&&fit.routeId===ideaRoute&&cloudRouteId===ideaRoute&&!fit.opening?fit:null;
+ if(LW_CONFIG.planner)return; // wishes are written into the plan itself
  if(!mine){
   if(!openIdeas.length)return;
   const go=make('button',openIdeas.length===1?'secondary':'',(openIdeas.length===1?'Find places for this idea':openIdeas.length===2?'Fit both ideas in':'Fit all '+openIdeas.length+' ideas in')+' with ChatGPT');go.id='fitAll';go.style.cssText='width:100%;margin-top:12px';go.onclick=()=>void startFit();root.append(go);if(fitSaid)root.append(make('div','note',fitSaid));return;
@@ -1537,7 +1570,30 @@ async function saveKinds(routeId,list){
   for(const row of data||[]){const kind=list[row.position]?.kind||null;if((row.place_kind||null)!==kind)await db.from('route_stops').update({place_kind:kind}).eq('id',row.id).eq('route_id',routeId)}
  }catch(e){console.warn('Kinds of places were not saved:',e)}
 }
+// A walk that is not in the list yet, with the planner. The number of this save is kept until it is done: tapped twice, or sent again
+// after the connection was lost, it still makes one walk. Nobody has to write anything again after signing in.
+let savingFirst=null;
+function saveFirst(){return savingFirst||=saveFirstNow().finally(()=>{savingFirst=null})}
+async function saveFirstNow(){
+ if(!stops.length||!user&&!await askSignIn('Sign in to save'))return;
+ const feedback=el('cloudActionFeedback'),button=el('saveCloudButton'),say=t=>{feedback.textContent=t;status(t);if(document.getElementById('screen-route').classList.contains('active')&&t)routeActionMessage(t)};
+ try{
+  const meta=savedMeta(),title=(el('cloudRouteTitle').value||meta.title||meta.city||'My walk').trim().slice(0,160),list=stops.map(s=>({...s})),sign=routeSign(),key=localStorage.getItem('lw-save-key')||crypto.randomUUID(),plan=readStore('lw-plan');
+  localStorage.setItem('lw-save-key',key);saving=true;button.disabled=true;button.textContent='Saving…';showWalkSave(true);
+  const days=hasDays()?dayPlan.map(d=>({day_number:d.n,travel_date:d.date||null,title:d.title||'Day '+d.n,start_time:clock(d.startTime)||'10:00',end_time:'18:00',time_budget_minutes:d.budget||480,positions:list.flatMap((s,i)=>s.day===d.n?[i]:[])})):[];
+  const {data,error}=await db.rpc('save_walk_once',{p_key:key,p_title:title,p_city:meta.city||null,p_date:meta.date||null,p_start:clock(meta.startTime)||null,p_stops:list.map((s,i)=>stopRow(s,i,null)),p_days:days,p_plan:plan?.ask?{ask:plan.ask}:null});
+  if(error)throw error;
+  cloudRouteId=data.route;localStorage.setItem('lw-cloud-route-id',data.route);localStorage.removeItem('lw-save-key');el('cloudRouteTitle').value=title;
+  try{storeStopIds(list,await resolveStopIds(data.route,list))}catch(e){console.warn('Stop ids will be matched on the next save:',e)}
+  localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),title}));
+  // Sent once more after a change: the walk in the list is the one of before, so what is new is still shown as not saved.
+  if(!data.again)markSaved(sign);await loadFamily();
+  if(data.again)await window.lwSaveCloud(true);else say('Saved: '+title+'.');
+ }catch(e){say('Could not save: '+(e?.message||e)+'. Your walk is still on this phone.')}
+ finally{saving=false;button.disabled=false;showSaveState()}
+}
 window.lwSaveCloud=async(quiet=false)=>{
+ if(LW_CONFIG.planner&&!cloudRouteId)return saveFirst();
  const button=el('saveCloudButton'), feedback=el('cloudActionFeedback');
  const stage=t=>{feedback.textContent=t;status(t);};
  try{
@@ -1569,6 +1625,7 @@ window.lwSaveCloud=async(quiet=false)=>{
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
   let daysNote='';
   if(hasDays()||localStorage.getItem('lw-days-cleared')===routeId){try{await window.lwPersistDayPlan(daysForCloud());localStorage.removeItem('lw-days-cleared');}catch(e){daysNote=' The split into days was not saved: '+(e?.message||e)+'.';}}
+  if(LW_CONFIG.planner){const plan=readStore('lw-plan');if(plan?.ask){const {error}=await db.from('route_plans').upsert({route_id:routeId,data:{ask:plan.ask},updated_at:new Date().toISOString()});if(error)console.warn('The answers to the form were not saved:',error)}}
   localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),title}));markSaved(sign);
   void syncGuides();await refreshCloud('Saved: '+title+'.'+daysNote);if(document.getElementById('screen-route').classList.contains('active'))routeActionMessage('Saved: '+title+'.'+daysNote);
  }catch(err){const message='Could not save: '+(err?.message||String(err))+'.';status(message);feedback.textContent=message;}
@@ -1716,6 +1773,7 @@ window.lwLoadCloud=async()=>{
  localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:String(route.travel_date||'').slice(0,10),startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
+ if(LW_CONFIG.planner){localStorage.removeItem('lw-plan');localStorage.removeItem('lw-save-key');const {data}=await db.from('route_plans').select('data').eq('route_id',id).maybeSingle();if(data?.data?.ask)localStorage.setItem('lw-plan',JSON.stringify({ask:data.data.ask}))}
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);localStorage.setItem('lw-screen','route');
  el('cloudRouteTitle').value=route.title||'';
  markSaved('opened');
@@ -1724,7 +1782,7 @@ window.lwLoadCloud=async()=>{
 // Before another walk takes its place: save, do not save, or stay. True when the other one may be opened.
 window.lwMayReplace=async()=>{
  if(!hasUnsaved())return true;const box=el('askSave');if(box.open)return false;
- const able=!!user&&!!familyId&&mayEdit(),yes=el('askSaveYes'),no=el('askSaveNo'),cancel=el('askSaveCancel'),said=el('askSaveSaid');
+ const able=!!user&&!!familyId&&mayEdit()||LW_CONFIG.planner&&maySaveHere(),yes=el('askSaveYes'),no=el('askSaveNo'),cancel=el('askSaveCancel'),said=el('askSaveSaid');
  el('askSaveTitle').textContent=able?'Save “'+openName()+'” first?':'Leave “'+openName()+'”?';
  el('askSaveText').textContent=able?cloudRouteId?'It has changes that are not saved.':'It is only on this phone so far.':'It has changes that cannot be saved'+(user&&familyId?': only the family owner and admins save.':' until you sign in.');
  yes.hidden=!able;no.textContent=able?'Don’t save':'Leave without saving';said.textContent='';yes.textContent='Save';[yes,no,cancel].forEach(b=>b.disabled=false);
@@ -1736,7 +1794,8 @@ window.lwMayReplace=async()=>{
   box.showModal();
  });
 };
-window.lwDetachCloudRoute=()=>{
+window.lwDetachCloudRoute=(keepPlan=false)=>{
+ if(!keepPlan)['lw-plan','lw-plan-wish'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('lw-save-key');
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');
  el('cloudRouteTitle').value='';
  showSaveState();
@@ -1749,7 +1808,7 @@ window.lwNewRoute=async()=>{
  startOwn=false;window.lwShowScreen('route');return true;
 };
 window.lwCopyRoute=async()=>{
- const id=cloudRouteId,title=openName();if(!id)return;
+ const id=cloudRouteId,title=openName();if(!id)return;localStorage.removeItem('lw-save-key');
  cloudRouteId=null;localStorage.removeItem('lw-cloud-route-id');el('cloudRouteTitle').value=title+' (copy)';
  await window.lwSaveCloud();
  // Not saved: the original stays open.
@@ -1800,7 +1859,7 @@ async function applySession(session){
    // Keep the token only when the server was not reached, so it can be retried.
    if(!joinError||joinError.code){localStorage.removeItem('lw-pending-invite');history.replaceState({},'',window.location.origin+window.location.pathname);}
   }
-  document.body.classList.toggle('authenticated',!!user);
+  document.body.classList.toggle('authenticated',!!user||LW_CONFIG.planner);
   el('loginGoogle').disabled=!!user;
   if(user){
    loginStatus('Signed in. Loading the app…');
@@ -1811,7 +1870,8 @@ async function applySession(session){
    if(inviteError)alert(inviteError);
    await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();if(!document.body.classList.contains('simple')){resumeGuide();resumeTickets();void lwSyncGuides()}
   }else{
-   familyId=null;
+   familyId=null;familyRole=null;
+   if(LW_CONFIG.planner){document.body.classList.add('authenticated');window.lwActivateApp()}
    authUI();
    loginStatus(inviteToken&&!window.lwInviteConsumed?'You have a family invitation. Sign in with the Google account it was sent to.':'Sign in with Google to use Any Walks.');
   }
@@ -1871,6 +1931,7 @@ try{
  ]);
 }catch(authError){
  if(rememberedUser()){openOffline();return;}
+ if(LW_CONFIG.planner){await applySession(null);return}
  loginStatus('Could not check sign-in: '+authError.message);
  const signIn=el('googleSignIn');if(signIn)signIn.style.display='block';
  const button=el('loginGoogle');if(button)button.disabled=false;

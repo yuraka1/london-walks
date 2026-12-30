@@ -20,6 +20,7 @@ export type Ask = {
   pace: typeof PACES[number];
   food: string;
   access: string;
+  wishes: string; // anything else, in their own words
   start: { lat: number; lon: number } | null;
   language: string;
 };
@@ -63,11 +64,11 @@ const tidy = (s: string) => s.replace(/[\p{C}\s]+/gu, " ").trim();
 export function checkAsk(b: unknown): Ask | string {
   if (!isObject(b)) return "The question could not be read.";
   if (b.schemaVersion !== 1) return "This version of the app is too old or too new for the planner.";
-  if (!only(b, ["schemaVersion", "ask", "destination", "startDate", "days", "startTime", "endTime", "group", "interests", "budget", "pace", "food", "access", "start", "language"])) return "The question has something the planner does not know.";
+  if (!only(b, ["schemaVersion", "ask", "destination", "startDate", "days", "startTime", "endTime", "group", "interests", "budget", "pace", "food", "access", "wishes", "start", "language"])) return "The question has something the planner does not know.";
   if (typeof b.ask !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.ask)) return "The question has no number.";
   if (!words(b.destination, 100) || tidy(b.destination).length < 2) return "Say where you go.";
   if (!whole(b.days, 1, MAX_DAYS)) return `Choose one to ${MAX_DAYS} days.`;
-  const { startDate = "", startTime = "10:00", endTime = "18:00", interests = [], budget = null, pace = "normal", food = "", access = "", start = null, language = "en" } = b;
+  const { startDate = "", startTime = "10:00", endTime = "18:00", interests = [], budget = null, pace = "normal", food = "", access = "", wishes = "", start = null, language = "en" } = b;
   if (startDate !== "" && !realDate(startDate)) return "The date is not a date.";
   if (!clock(startTime) || !clock(endTime) || endTime <= startTime) return "The day has to end after it starts.";
   const g = b.group;
@@ -83,6 +84,7 @@ export function checkAsk(b: unknown): Ask | string {
   }
   if (!PACES.includes(pace as Ask["pace"])) return "Choose how much to walk.";
   if (!words(food, 200) || !words(access, 200)) return "Write food and other needs in up to 200 letters.";
+  if (!words(wishes, 300)) return "Write your wishes in up to 300 letters.";
   let from: Ask["start"] = null;
   if (start !== null) {
     if (!isObject(start) || !only(start, ["lat", "lon"]) || typeof start.lat !== "number" || typeof start.lon !== "number" || !(Math.abs(start.lat) <= 90) || !(Math.abs(start.lon) <= 180)) return "The start is not on the map.";
@@ -92,7 +94,7 @@ export function checkAsk(b: unknown): Ask | string {
   if (typeof language !== "string" || !/^[a-z]{2}$/.test(language)) return "The language is not known.";
   return {
     schemaVersion: 1, ask: b.ask, destination: tidy(b.destination), startDate, days: b.days, startTime, endTime, group: { adults: g.adults, children: (g.children ?? 0) as number },
-    interests: (interests as string[]).map(tidy).filter(Boolean), budget: money, pace: pace as Ask["pace"], food: tidy(food), access: tidy(access), start: from, language,
+    interests: (interests as string[]).map(tidy).filter(Boolean), budget: money, pace: pace as Ask["pace"], food: tidy(food), access: tidy(access), wishes: tidy(wishes), start: from, language,
   };
 }
 

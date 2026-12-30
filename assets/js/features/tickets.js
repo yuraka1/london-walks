@@ -59,6 +59,7 @@ function toBuyAt(s){
 const buyWords=b=>(b.lines.length?b.lines.map(shortWords).join(', '):'With the pass')+': '+(b.unknown?b.cost?'over '+ticketMoney(b.cost):'price not found':ticketMoney(b.cost))+(b.tickets?.length===1&&b.tickets[0].offers.length>1&&b.tickets[0].offers[b.tickets[0].pick].name?', '+b.tickets[0].offers[b.tickets[0].pick].name.replace(/^./,c=>c.toLowerCase()):'')+(b.check?', check it':'');
 // The official seller. Without a link of one, a search for it.
 function buyLink(b,make){
+ if(ticketsOf()?.demo&&b.pass)return make('span'); // an example of a pass: there is nothing to look for
  if(b.tickets?.length>1){const more=make('button','button buy-go','Buy');more.type='button';more.setAttribute('aria-label',b.tickets.length+' tickets for '+b.name);(more.firstElementChild||more).append(' '+b.tickets.length+' ›');more.onclick=()=>openTickets(b.key);return more}
  const u=guideLink(b.buy)||guideLink(b.source),a=make('a','button buy-go',guideLink(b.buy)?'Buy':u?'Prices':'Find');a.setAttribute('aria-label',(guideLink(b.buy)?'Buy tickets for '+b.name+' on '+shopName(b.buy):u?'Prices for '+b.name+' on '+shopName(b.source):'Find where to buy tickets for '+b.name));(a.firstElementChild||a).append(' ↗');externalLink(a,u?u.href:'https://www.google.com/search?q='+encodeURIComponent(b.name+' '+(savedMeta().city||'')+' official tickets'));return a;
 }
@@ -251,7 +252,7 @@ function showTickets(){
  if(set.discounts.length){const box=make('div','ticket-other');box.append(make('h3','','Discounts and vouchers'));set.discounts.forEach(d=>{const row=make('div','ticket-text',d.text+' ');if(d.source)row.append(site(d.source));box.append(row)});root.append(box)}
  if(r.missing.length)root.append(make('div','note','Not checked yet: '+r.missing.map(s=>s.name).join(', ')+'.'));
  const unknown=r.best.rows.filter(x=>!x.x.ride&&x.unknown);if(unknown.length)root.append(make('div','note','Not in the sum, no price found: '+unknown.map(x=>x.x.name).join(', ')+'.'));
- const again=make('button','secondary','Ask for prices again');again.onclick=ask;root.append(currencyLine(make,set),make('div','note','ChatGPT found these prices on '+new Date(set.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'. They can be wrong: check them on the official site before you pay.'),again);
+ const again=make('button','secondary','Ask for prices again');again.onclick=ask;root.append(currencyLine(make,set),make('div','note',set.demo?DEMO_PRICES:'ChatGPT found these prices on '+new Date(set.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'. They can be wrong: check them on the official site before you pay.'),again);
 }
 // One list to tick: passes, tickets for city transport and places. When a pass began is asked only for what is ticked.
 function ticketHaveForm(root,make,set){
@@ -275,6 +276,7 @@ function ticketForm(root,make,old,set){
  const ride=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.checked=g.ride;tick.onchange=()=>{g.ride=tick.checked;keep()};ride.append(tick,make('span','','We use city transport'));root.append(ride);
  if(wayDays().some(d=>!d.car&&!d.here)){const want=make('label','idea-tick'),on=make('input');on.type='checkbox';on.checked=!savedMeta().noWay;on.onchange=()=>{setMeta({noWay:on.checked?undefined:true});keep();showTrain()};want.append(on,make('span','','Tickets to get there and back'));root.append(want);if(on.checked)root.append(fromPart(make));if(on.checked&&wayFarHome())root.append(make('div','note','That is too far for one day. Say where you stay.'))}
  if(!homeCurrency()){const own=make('div','ticket-money'),ownLabel=make('label','','Your currency ');ownLabel.append(currencyPick(make,keep));own.append(ownLabel,make('small','','Prices are shown in the local currency and in yours.'));root.append(own)}}
+ if(LW_CONFIG.planner){ticketsInApp(root,make,list,people,g,set);return}
  const copy=make('a','button'+(asked?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',asked?'':'secondary','2. Paste the answer'),said=make('div','note',ticketsSaid);copy.id='ticketsCopy';paste.id='ticketsPaste';said.setAttribute('role','status');externalLink(copy,'https://chatgpt.com/');
  copy.onclick=e=>{if(!again&&!people.length){e.preventDefault();ticketsSaid='Add at least one person.';showTickets();return}const more=otherTypes(people),trips=wayTrips(),text=again?checkPrompt(again):ticketsPrompt(list,[...people,...more.map(type=>({type,count:1}))],g.ride),done='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-tickets-ask',JSON.stringify(again?{...again.ask,question:again.question,at:Date.now(),check:true,copied:true}:{at:Date.now(),question:text,keys:list.map(placeKey),people,more,ride:g.ride,...(trips.length?{way:{from:homeFrom(),trips:trips.map(t=>({to:{name:wayPlace(t.out.to),lat:t.out.to.lat,lon:t.out.to.lon},back:{name:wayPlace(t.back.from),lat:t.back.from.lat,lon:t.back.from.lon}}))}}:{}),copied:true}));
   if(copyNow(text)){ticketsSaid=done;setTimeout(showTickets,300);return}e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{ticketsSaid=done;showTickets()}).catch(()=>{ticketsSaid='Could not copy the question. Tap the button again.';showTickets()})};
@@ -285,10 +287,10 @@ function ticketForm(root,make,old,set){
 // ---- The tickets themselves: a photo, a screenshot or a PDF, kept on this phone only. ----
 // The code is found once, when a ticket is added, and then shown large from the picture itself, also without a connection.
 let ticketFiles=[],ticketDraft=null,codeSaid='',codeLock=null;
-const ticketBase=()=>new Promise((done,fail)=>{const ask=indexedDB.open('any-walks-tickets',1);ask.onupgradeneeded=()=>ask.result.createObjectStore('files',{keyPath:'id'});ask.onsuccess=()=>done(ask.result);ask.onerror=()=>fail(ask.error)});
+const ticketBase=()=>new Promise((done,fail)=>{const ask=indexedDB.open('any-walks-tickets'+(LW_CONFIG.store&&'-trial'),1);ask.onupgradeneeded=()=>ask.result.createObjectStore('files',{keyPath:'id'});ask.onsuccess=()=>done(ask.result);ask.onerror=()=>fail(ask.error)});
 async function ticketStore(mode,work){const db=await ticketBase();try{return await new Promise((done,fail)=>{const t=db.transaction('files',mode),ask=work(t.objectStore('files'));t.oncomplete=()=>done(ask?.result);t.onerror=t.onabort=()=>fail(t.error||Error('The phone could not keep it.'))})}finally{db.close()}}
 // Another account on the same phone does not see these tickets.
-function ticketOwner(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){const id=JSON.parse(localStorage.getItem(k))?.user?.id;if(id)return id}}}catch(e){}return ''}
+function ticketOwner(){try{return JSON.parse(localStorage.getItem('sb-'+new URL(LW_CONFIG.url).hostname.split('.')[0]+'-auth-token'))?.user?.id||''}catch(e){return ''}}
 async function loadTicketFiles(){try{ticketFiles=(await ticketStore('readonly',s=>s.getAll())||[]).sort((a,b)=>a.at-b.at)}catch(e){ticketFiles=[]}if(ticketFiles.length){render();showReady()}}
 const ticketsLoaded=new Promise(done=>addEventListener('load',()=>void loadTicketFiles().then(done)));
 // Who sees a ticket: on a trip our crew or all crews, on a saved walk everyone who walks it. A place of our own is never shown to the other crews.
