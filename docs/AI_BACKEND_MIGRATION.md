@@ -67,6 +67,25 @@ Structured itinerary returned to existing Any Walks UI
 - Restaurants: Places data for candidates, with opening hours and distance revalidated.
 - Keep all provider adapters replaceable.
 
+## 3A. Activities / ticket provider abstraction
+
+Treat Viator as the first candidate activities and experiences provider, not as a dependency of the planner's core business logic. The application must be able to add, replace or combine providers without changing the Smart Form, itinerary schema or user-facing booking flow.
+
+Introduce a provider-neutral activities interface at the backend boundary. Keep the first implementation deliberately small: define the contract and implement only the provider that has actually been approved and whose API / affiliate access has been obtained. Do not build speculative integrations for multiple providers.
+
+The abstraction should support, where available from the provider:
+- Search by destination / geographic area, date, party composition and relevant filters.
+- Normalised activity data: provider ID, title, description, images, location / coordinates, duration, category, language, rating / review metadata, price and currency.
+- Availability and cancellation information with explicit source and checked-at timestamp.
+- A provider-specific product URL and a tracked affiliate URL where the partner programme permits it.
+- Clear distinction between live provider facts, estimates and unavailable fields.
+
+Keep provider-specific payloads and identifiers in the adapter boundary. Map results into a versioned Any Walks internal activity / offer model before the planner or frontend consumes them. Do not let the LLM invent, modify or verify provider prices, availability, cancellation terms, ratings or URLs. The backend should calculate totals and apply deterministic validation.
+
+The initial Viator integration should prefer an affiliate/API flow that sends the traveller to Viator to complete the booking, unless a more integrated booking capability is explicitly approved and available to the account. Do not assume that API access, commercial terms or a particular commission rate are guaranteed. Record partner attribution requirements and disclose affiliate relationships to users. Commercial ranking must not silently override relevance or user benefit.
+
+Keep the boundary open for later providers such as GetYourGuide and Tiqets, but add them only after validating demand and access. Avoid a generic multi-provider orchestration platform until a second provider is genuinely needed.
+
 ## 4. Smart Form contract
 
 The form should collect only what materially changes the itinerary:
