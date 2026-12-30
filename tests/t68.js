@@ -3,7 +3,7 @@ const F=process.argv[2]||require('path').join(__dirname,'..','index.html'),run=r
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const P=(name,day,t,x={})=>({name,address:name.toLowerCase()+' street',lat:50.08+day/100,lon:14.42,visitMinutes:60,arrivalTime:t,day,openingHours:'',notes:'',fixed:false,...x});
 const S=[P('Castle',1,'10:00'),P('Town Hall',1,'14:00'),P('Lunch: Café',1,'13:00'),P('Tower',2,'09:30'),P('Synagogue',2,'12:00'),P('City Museum',3,'10:30')];
-(async()=>{await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),txt=()=>pg.evaluate(()=>ticketsCard.innerText.replace(/\s+/g,' '));
+(async()=>{await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),txt=()=>pg.evaluate(()=>{document.querySelectorAll('.buy-words[aria-expanded=false]').forEach(b=>b.click());return ticketsCard.innerText.replace(/\s+/g,' ')});
  const D=await pg.evaluate(()=>[0,1,2].map(n=>addDays(dayKey(),3+n)));
  await pg.evaluate(D=>{localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',city:'Prague',date:D[0],startTime:'10:00'}));setDays(D.map((date,i)=>({n:i+1,date,startTime:'10:00'})));render();lwShowScreen('route')},D);await W();
  await pg.click('#walkMore');await W();await pg.click('#ticketsTile');await W();
@@ -27,7 +27,7 @@ const S=[P('Castle',1,'10:00'),P('Town Hall',1,'14:00'),P('Lunch: Café',1,'13:0
  ok('the sums are right',Math.round(r.best)===1920*2+1120&&Math.round(r.none)===2410*2+1150-250,r);
  ok('three days of rides are cheaper with one ticket for the child',r.buy.includes('72 hours|72|child 10|150|10:00'),r.buy);
  ok('the longer pass is shown as dearer',r.others.some(o=>o.startsWith('City Pass|72|')&&Number(o.split('|')[2])>0),r.others);
- let t=await txt();ok('said in plain words',t.includes('Take City Pass')&&t.includes('You save about CZK 760')&&t.includes('City Pass, 48 hours CZK 3,000 2 × adult CZK 1,500 each')&&t.includes('In the pass for 2 adults')&&t.includes('City Museum')&&t.includes('Not worth it for you')&&t.includes('check them on the official site'),t);
+ let t=await txt();ok('said in plain words',t.includes('Take City Pass')&&t.includes('You save about CZK 760')&&t.includes('City Pass, 48 hours 2 adults: CZK 3,000')&&t.includes('In the pass for 2 adults')&&t.includes('City Museum')&&t.includes('Not worth it for you')&&t.includes('check them on the official site'),t);
  ok('a wrong link is not a link',await pg.evaluate(()=>!ticketsCard.querySelector('a[href^="javascript"]')&&ticketsCard.querySelectorAll('a[href^="https://"]').length>1));
  await pg.screenshot({path:__dirname+'/out/tickets.png'});
  // a dear pass: tickets one by one, the family ticket and the cheap hour

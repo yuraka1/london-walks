@@ -17,7 +17,7 @@ const S=[P('Castle',1,'10:00'),P('Town Hall',1,'14:00'),P('Tower',2,'09:30'),P('
  await take(facts());let r=await sums();ok('nothing is bought: the pass and the rest',r.buy.includes('City Pass|adult')&&r.sum===3840+300+300+170+200+180,r);
  c=await ready();ok('before leaving: what to buy for this day',c?.state==='look'&&c.text.startsWith('To buy: City Pass, 48 hours; ')&&c.text.includes('Castle for a child aged 10')&&!c.text.includes('Tower'),c);
  // bought, straight from the advice
- await pg.evaluate(()=>openTickets());await W();await pg.click('.ticket-buy:has-text("City Pass") button');await W();r=await sums();
+ await pg.evaluate(()=>openTickets());await W();await pg.click('.buy-card:has-text("City Pass") .buy-words');await pg.click('.buy-card:has-text("City Pass") .buy-more button');await W();r=await sums();
  ok('a pass we have costs nothing more',!r.buy.some(b=>b.startsWith('City Pass'))&&r.sum===840+300+300+170+200+180,r);
  let t=await txt();ok('the screen says what we have',t.includes('You have City Pass, 48 hours for 2 adults, not used yet')&&t.includes('still to pay'),t);
  await pg.screenshot({path:__dirname+'/out/bought.png'});

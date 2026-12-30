@@ -2,7 +2,7 @@
 const F=process.argv[2]||require('path').join(__dirname,'..','index.html'),run=require('./run.js');
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const S=['Castle','Museum','Tower','Garden'].map((name,i)=>({name,address:name.toLowerCase()+' street',lat:50.08,lon:14.42+i*.003,visitMinutes:60,arrivalTime:(10+i*2)+':00',openingHours:'',notes:'',fixed:false,kind:'museum'}));
-(async()=>{await run(F,async(pg,{errs,reqs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),card=()=>pg.evaluate(()=>ticketsCard.innerText.replace(/\s+/g,' '));const asked=[];
+(async()=>{await run(F,async(pg,{errs,reqs})=>{const W=(ms=300)=>pg.waitForTimeout(ms),card=()=>pg.evaluate(()=>{document.querySelectorAll('.buy-words[aria-expanded=false]').forEach(b=>b.click());return ticketsCard.innerText.replace(/\s+/g,' ')});const asked=[];
  await pg.route('https://api.frankfurter.dev/**',r=>{asked.push(r.request().url());return r.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({amount:1,base:'CZK',date:'2026-12-29',rates:{GBP:.034,EUR:.04}})})});
  const group=g=>pg.evaluate(g=>localStorage.setItem('lw-ticket-group',JSON.stringify(g)),g);
  await pg.evaluate(()=>{localStorage.setItem('lw-currency','GBP');localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',city:'Prague',date:addDays(dayKey(),2),startTime:'10:00'}));render();lwShowScreen('route')});
@@ -25,7 +25,7 @@ const S=['Castle','Museum','Tower','Garden'].map((name,i)=>({name,address:name.t
  r=await pg.evaluate(()=>{const p=ticketPeople();return groupCost(p,p.map(x=>x.type==='adult'?100:50),familyTickets({family:430})).sum});ok('an answer from before still counts',r===430,r);
  // the money
  await group({adult:3,child:[8,16],ride:true});await pg.evaluate(()=>{localStorage.removeItem('lw-rates');ratesAsked=''});await take({rate:{to:'USD',value:.05}});await pg.evaluate(()=>openTickets());await W(500);t=await card();
- ok('the money of the country first, ours beside it',t.includes('About CZK 1,250 in all ≈ £43')&&t.includes('CZK 420 ≈ £14 ')&&t.includes('Rate of 29 December, European Central Bank'),t);
+ ok('the money of the country first, ours beside it',t.includes('About CZK 1,250 in all ≈ £43')&&t.includes('CZK 420 in all, ≈ £14.')&&t.includes('Rate of 29 December, European Central Bank'),t);
  ok('only the code of the money went out',asked.length>0&&asked.every(u=>u==='https://api.frankfurter.dev/v1/latest?base=CZK'),asked);
  await pg.selectOption('#ownCurrency','USD');await W();t=await card();ok('another money: the rate from ChatGPT stands in',t.includes('≈ $63')||t.includes('≈ US$63'),t.slice(0,300));ok('and it says whose rate',t.includes(', ChatGPT.'));
  await pg.selectOption('#ownCurrency','UAH');await W();t=await card();ok('no rate: nothing is made up',!t.includes('≈')&&t.includes('The bank has no rate for it'),t.slice(0,200));
