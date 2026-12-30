@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..')+'/';
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)));if(!c)process.exitCode=1};
 const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.webmanifest':'application/json'};
-const server=http.createServer((q,r)=>{const f=R+(decodeURIComponent(q.url.split('?')[0]).slice(1)||'index.html');if(!fs.existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))});
+const server=http.createServer((q,r)=>{const f=R+(decodeURIComponent(q.url.split('?')[0]).slice(1)||'index.html');if(!fs.existsSync(f))return r.writeHead(404,{'content-type':'text/html'}).end('<h1>Not found</h1>');r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))});
 const S=JSON.stringify([{name:'Old Mill',address:'Mill Lane',lat:51.5,lon:-.1,day:1},{name:'Tall Tower',address:'Tower Street',lat:51.51,lon:-.1,day:2}]),D=JSON.stringify([{n:1,date:'2027-03-01'},{n:2,date:'2027-03-02'}]);
 server.listen(0,async()=>{const U='http://localhost:'+server.address().port+'/',br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
  const start=async(kept={},missing='')=>{const c=await br.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),pg=await c.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
