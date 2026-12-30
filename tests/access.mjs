@@ -5,8 +5,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) process.exitCode = 1 };
 const D = await createRequire(import.meta.url)('./db.js')(), WORD = 'Zebrafinch'; // stands in every text of the first family
 const MUM = '11111111-1111-4111-8111-111111111111', KID = '33333333-3333-4333-8333-333333333333', AUNT = '44444444-4444-4444-8444-444444444444',
-  FRIEND = '55555555-5555-4555-8555-555555555555', OTHER = '66666666-6666-4666-8666-666666666666', NOBODY = '77777777-7777-4777-8777-777777777777';
-const MAIL = { [MUM]: 'mum@e.com', [KID]: 'kid@e.com', [AUNT]: 'aunt@e.com', [FRIEND]: 'friend@e.com', [OTHER]: 'other@e.com', [NOBODY]: 'nobody@e.com' };
+  FRIEND = '55555555-5555-4555-8555-555555555555', OTHER = '66666666-6666-4666-8666-666666666666', NOBODY = '77777777-7777-4777-8777-777777777777', ASKER = '88888888-8888-4888-8888-888888888888';
+const MAIL = { [MUM]: 'mum@e.com', [KID]: 'kid@e.com', [AUNT]: 'aunt@e.com', [FRIEND]: 'friend@e.com', [OTHER]: 'other@e.com', [NOBODY]: 'nobody@e.com', [ASKER]: 'asker@e.com' };
 await D.db.exec(`reset role; grant usage on schema auth to anon;
  create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;
  create or replace function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('t.e',true))$$;
@@ -33,7 +33,9 @@ await as(MUM, 'insert into family_ideas(family_id,proposed_by,title) values($1,$
 await root(`insert into family_idea_votes(idea_id,user_id) select id,'${MUM}' from family_ideas`);
 const walkLink = await one(MUM, 'share_route($1,$2::uuid[],$3)', route, stops, WORD);
 const trip = await one(MUM, "create_trip($1,current_date+5,current_date+7,true,$2)", WORD + ' trip', WORD + ' crew');
-const crew = (await root('select id from trip_crews'))[0].id, invite = (await root('select token from trip_links'))[0].token;
+const crew = (await root('select id from trip_crews'))[0].id, invitation = async (label = WORD) => (await one(MUM, "make_invites($1,'new',$2::jsonb)", crew, JSON.stringify([{ label, shown_name: WORD }]))).invites[0];
+await one(MUM, "set_trip_place($1,$2,'Europe/Prague')", trip, WORD);
+await one(ASKER, 'ask_to_join($1,false,$2)', (await invitation()).token, WORD + ' asker'); const invite = await invitation();
 await one(MUM, 'save_trip_plan($1,0,$2::jsonb)', trip, JSON.stringify([{ name: WORD + ' tower', address: WORD, lat: 50, lon: 14, day: 1 }]));
 await one(MUM, 'add_own_trip_stop($1,$2::jsonb)', trip, { name: WORD + ' secret stop', lat: 50, lon: 14 });
 await one(MUM, 'add_trip_wish($1,$2)', trip, WORD + ' wish');
@@ -56,7 +58,7 @@ ok('everything the family has is there', [route, trip, crew, meet, ids.wish, ids
 
 // ---- 1. rights on the tables: exactly these, so a new table or a wider right has to be written here first ----
 const CLOSED = ['ai_runs', 'itinerary_proposals', 'leave_reminders', 'meet_answers', 'meets', 'place_guides', 'places', 'places_usage', 'places_usage_people', 'push_devices', 'push_keys', 'route_track_points', 'route_track_sessions', 'route_versions', 'route_visit_events',
-  'trip_away', 'trip_crews', 'trip_ends', 'trip_guides', 'trip_links', 'trip_people', 'trip_stops', 'trip_wish_votes', 'trip_wishes', 'trips', 'walk_tickets'];
+  'trip_away', 'trip_crews', 'trip_ends', 'trip_guides', 'trip_invites', 'trip_links', 'trip_people', 'trip_requests', 'trip_requests_hidden', 'trip_stops', 'trip_wish_votes', 'trip_wishes', 'trips', 'walk_tickets'];
 const OPEN = { families: 'SELECT', family_idea_votes: 'SELECT DELETE', family_ideas: 'SELECT DELETE', family_invites: 'SELECT', family_members: 'SELECT', profiles: 'SELECT', route_access: 'SELECT INSERT UPDATE DELETE', route_day_stops: 'SELECT INSERT UPDATE DELETE',
   route_days: 'SELECT INSERT UPDATE DELETE', route_guides: 'SELECT', route_shares: 'SELECT DELETE', route_stops: 'SELECT INSERT UPDATE DELETE', route_suggestions: 'SELECT INSERT UPDATE', routes: 'SELECT INSERT UPDATE' };
 const tables = await root(`select relname n,relrowsecurity rls,(select count(*)::int from pg_policy where polrelid=c.oid) policies,
@@ -76,8 +78,8 @@ ok('the app asks for no closed table', used.length > 10 && used.every(t => OPEN[
 // ---- 2. rights on the functions ----
 const fns = await root(`select p.oid,proname n,prosecdef def,proconfig::text cfg,prosrc src,has_function_privilege('anon',p.oid,'execute') anybody,has_function_privilege('authenticated',p.oid,'execute') person,
   coalesce(proargnames[1:pronargs],'{}') names,(select array_agg(format_type(t,null) order by i) from unnest(proargtypes) with ordinality x(t,i)) types from pg_proc p where pronamespace='public'::regnamespace and not exists(select 1 from pg_depend where objid=p.oid and deptype='e') order by 2`);
-const INSIDE = 'begin_ai_run finish_ai_run guard_route_scope guide_due guides_alike meet_is_mine meet_name plain_guide push_for_meet put_trip_stop sees_walk_ticket set_updated_at sync_profile_from_auth take_leave_reminders ticket_until trip_away_mine trip_can_run trip_common_place trip_crew_of trip_link_crew trip_my_crew trip_my_state trip_over trip_stop_json usual_stay walks_route';
-ok('without signing in: only the two kinds of links', fns.filter(f => f.anybody).map(f => f.n).join(' ') === 'open_shared_walk open_trip_invite', fns.filter(f => f.anybody).map(f => f.n));
+const INSIDE = 'begin_ai_run finish_ai_run forget_shown_name guard_route_scope guide_due guides_alike meet_is_mine meet_name plain_guide push_for_meet put_trip_stop sees_walk_ticket set_updated_at sync_profile_from_auth take_leave_reminders ticket_until trip_away_mine trip_can_invite trip_can_run trip_captain_left trip_common_place trip_crew_comes_in trip_crew_ends trip_crew_of trip_first_captain trip_grown_up trip_invite_until trip_invite_works trip_link_crew trip_my_crew trip_my_state trip_next_captain trip_over trip_person_in_since trip_request_goes trip_request_state trip_sees_invite trip_stop_json usual_stay walks_route';
+ok('without signing in: only the two kinds of links, and the old one that is closed', fns.filter(f => f.anybody).map(f => f.n).join(' ') === 'open_invite open_shared_walk open_trip_invite', fns.filter(f => f.anybody).map(f => f.n));
 ok('the helpers cannot be called by anybody', fns.filter(f => !f.person).map(f => f.n).join(' ') === INSIDE, fns.filter(f => !f.person).map(f => f.n));
 ok('every function has a fixed search path', fns.every(f => /search_path=/.test(f.cfg || '')), fns.filter(f => !/search_path=/.test(f.cfg || '')).map(f => f.n));
 ok('no function builds SQL from text', fns.every(f => !/\bexecute\b/i.test(f.src)), fns.filter(f => /\bexecute\b/i.test(f.src)).map(f => f.n));
@@ -108,13 +110,13 @@ const VALUE = { p_family_id: D.fam, p_route_id: route, p_route: route, p_trip: t
   p_stop_ids: stops, p_token: 'f'.repeat(32), p_yes: true, p_go: false, p_day: 1, p_kind: 'car', p_place: WORD.slice(0, 5), p_title: 'x', p_name: 'x', p_answer: 'no', p_state: 'lost', p_hint: 'x', p_lat: 1, p_lon: 1, p_accuracy: 1, p_code: 0, p_who: 'x', p_used: true,
   p_rev: 1, p_count: 1, p_needs_ok: false, p_seen: 'all', p_until: null, p_from: null, p_to: null, p_at: null, p_role: 'admin', p_email: 'other@e.com', p_note: '', p_picture: PICTURE, p_city: '', p_codes: '[]', p_marks: '{}', p_endpoint: 'https://web.push.apple.com/' + WORD,
   p_p256dh: 'q'.repeat(87), p_auth: 'b'.repeat(22), p_body: 'x', p_with_family: true, p_radius: 100, p_lang: 'en', p_osm: '[]', p_points: '[{"lat":50,"lon":14}]', p_places: '[]', p_visits: '[]', p_people: '[{"type":"adult","count":1}]', p_guide: '{"rooms":[]}',
-  p_stops: '[]', p_days: '[]', p_start_time: null, p_travel_date: null, p_travel_mode: 'walking' };
+  p_invite: invite.id, p_request: (await root('select id from trip_requests'))[0].id, p_list: '[{"label":"x"}]', p_zone: 'Asia/Tokyo', p_stops: '[]', p_days: '[]', p_start_time: null, p_travel_date: null, p_travel_mode: 'walking' };
 const callable = fns.filter(f => f.person), missing = [...new Set(callable.flatMap(f => f.names).filter(n => n !== 'p_stop' && !(n in VALUE)))];
 ok('the sweep knows a value for every argument', !missing.length, missing);
 const sweep = async who => {
   const told = [], moved = [];
   for (const f of callable) for (const change of f.n === 'drop_own_trip_stop' || f.n === 'go_to_trip_stop' ? [ids.own, ids.stop] : [null]) {
-    const before = await state(), args = f.names.map((n, i) => { const v = n === 'p_stop' ? (change || '{"name":"x","lat":1,"lon":1}') : n === 'p_osm' && f.types[i] === 'text' ? 'W1' : n === 'p_away' && f.types[i] === 'jsonb' ? '{"from":"10:00","to":"11:00"}' : n === 'p_day' ? 1 : n === 'p_at' && /timestamp/.test(f.types[i]) ? '2100-01-01' : VALUE[n]; return typeof v === 'object' && v && !Array.isArray(v) ? JSON.stringify(v) : v });
+    const before = await state(), args = f.names.map((n, i) => { const v = n === 'p_stop' ? (change || '{"name":"x","lat":1,"lon":1}') : n === 'p_osm' && f.types[i] === 'text' ? 'W1' : n === 'p_away' && f.types[i] === 'jsonb' ? '{"from":"10:00","to":"11:00"}' : f.types[i] === 'boolean' ? VALUE[n] !== false : n === 'p_day' ? 1 : n === 'p_at' && /timestamp/.test(f.types[i]) ? '2100-01-01' : VALUE[n]; return typeof v === 'object' && v && !Array.isArray(v) ? JSON.stringify(v) : v });
     const r = await as(who, `select ${f.n}(${f.names.map((n, i) => `${n}=>$${i + 1}::${f.types[i]}`).join()}) v`, args);
     if (JSON.stringify(r).replaceAll(PICTURE, WORD).includes(WORD)) told.push(f.n);
     if (JSON.stringify(await state()) !== JSON.stringify(before)) moved.push([f.n, diff(before, await state())]);
@@ -133,7 +135,7 @@ r = await ran(OTHER, fns.filter(f => !f.person)); ok('the helpers refuse a direc
 // ---- 4. inside the family: a member, an admin, the owner ----
 ok('a member sees the walk', (await as(KID, 'select title from routes')).length === 1);
 { const before = await state(); await as(KID, "update routes set title='x'"); await as(KID, "update route_stops set name='x'"); await as(KID, 'delete from route_stops'); for (const f of ["replace_family_route_stops($1,'[]')", "share_route($1,array[]::uuid[])", "replace_route_day_plan($1,'[]')", "save_route_guide($1,'x','{}')"]) await one(KID, f, route);
-  for (const [f, ...a] of [['create_family_invite($1,$2)', D.fam, 'x@e.com'], ['remove_family_member($1,$2)', D.fam, AUNT], ['delete_trip($1)', trip], ["update_trip($1,'x',null,null,false)", trip], ["save_trip_plan($1,1,'[]')", trip], ['new_trip_link($1)', crew], ['approve_trip($1)', trip], ['cancel_family_invite($1)', ids.invite], ['drop_walk_ticket($1)', TICKET], ['end_meet($1)', meet]]) await one(KID, f, ...a);
+  for (const [f, ...a] of [['create_family_invite($1,$2)', D.fam, 'x@e.com'], ['remove_family_member($1,$2)', D.fam, AUNT], ['delete_trip($1)', trip], ["update_trip($1,'x',null,null,false)", trip], ["save_trip_plan($1,1,'[]')", trip], ["make_invites($1,'new','[{}]')", crew], ['revoke_invite($1)', invite.id], ['revoke_trip_invites($1)', trip], ["set_trip_place($1,'x','UTC')", trip], ['set_trip_preview($1,true,true)', trip], ['set_can_invite($1,$2,true)', crew, KID], ['approve_trip($1)', trip], ['cancel_family_invite($1)', ids.invite], ['drop_walk_ticket($1)', TICKET], ['end_meet($1)', meet]]) await one(KID, f, ...a);
   ok('but changes neither it, nor the trip, nor the family', JSON.stringify(await state()) === JSON.stringify(before), diff(before, await state())); }
 ok('a member does not see who is invited', (await as(KID, 'select * from family_invites')).length === 0);
 ok('an admin cannot remove the owner', refused(await one(AUNT, 'remove_family_member($1,$2)', D.fam, MUM)));
@@ -146,7 +148,8 @@ ok('and not after a week', refused(await one(NOBODY, 'accept_family_invite($1)',
 ok('only its fingerprint is kept', !JSON.stringify(await root('select * from family_invites')).includes(token));
 
 // ---- 5. a friend in the trip: the common things, not those of the family ----
-ok('a friend asks to join', await one(FRIEND, "join_trip($1,'me','Friends')", invite) === 'asking');
+ok('a friend asks to join', (await one(FRIEND, "ask_to_join($1,false,'Friends')", invite.token)).state === 'pending');
+const nextInvite = await invitation();
 ok('until the answer they see only the title', JSON.stringify(Object.keys((await one(FRIEND, 'my_trips()'))[0]).sort()) === '["from","id","mine","title","to"]' && JSON.stringify(await one(FRIEND, 'my_trip_plans()')) === '[]' && JSON.stringify(await one(FRIEND, "my_walk_tickets(null,$1)", trip)) === '[]');
 const friends = (await root("select id from trip_crews where name='Friends'"))[0].id; ok('they cannot say yes to themselves', refused(await one(FRIEND, 'answer_trip_crew($1,true)', friends)) && (await root('select status from trip_crews where id=$1', [friends]))[0].status === 'asking');
 await one(MUM, 'answer_trip_crew($1,true)', friends); let plan = JSON.stringify(await one(FRIEND, 'my_trip_plans()'));
@@ -154,35 +157,29 @@ ok('in the trip: the common plan, not the stops of the other crew', plan.include
 ok('the time apart without its place', JSON.stringify(await one(FRIEND, 'my_trip_away()')).includes('"from":"10:00"') && !JSON.stringify(await one(FRIEND, 'my_trip_away()')).includes('hotel'));
 ok('a ticket for all is seen', (await one(FRIEND, 'my_walk_tickets(null,$1)', trip)).length === 1); await one(MUM, "set_walk_ticket($1,'crew',null,$2,null)", TICKET, trip);
 ok('one for the crew is not, nor its picture', (await one(FRIEND, 'my_walk_tickets(null,$1)', trip)).length === 0 && await one(FRIEND, 'walk_ticket_picture($1)', TICKET) === null);
-{ const before = await state(); for (const [f, ...a] of [['delete_trip($1)', trip], ["update_trip($1,'x',null,null,false)", trip], ["save_trip_plan($1,1,'[]')", trip], ['new_trip_link($1)', crew], ['remove_trip_crew($1)', crew], ['drop_own_trip_stop($1)', ids.own], ['drop_trip_away($1)', ids.away], ['drop_walk_ticket($1)', TICKET], ['drop_trip_wish($1)', ids.wish], ["save_trip_guide($1,$2,'{}')", trip, `${WORD} tower|${WORD}`], ['end_meet($1)', meet], ["replace_family_route_stops($1,'[]')", route]]) await one(FRIEND, f, ...a);
+{ const before = await state(); for (const [f, ...a] of [['delete_trip($1)', trip], ["update_trip($1,'x',null,null,false)", trip], ["save_trip_plan($1,1,'[]')", trip], ["make_invites($1,'new','[{}]')", crew], ['revoke_invite($1)', nextInvite.id], ['revoke_trip_invites($1)', trip], ["set_trip_place($1,'x','UTC')", trip], ['set_trip_preview($1,true,true)', trip], ['set_can_invite($1,$2,true)', crew, FRIEND], ['confirm_invite_delegates($1)', crew], ['hide_request($1)', VALUE.p_request], ['answer_trip_crew($1,true)', (await root("select id from trip_crews where status='asking'"))[0].id], ['remove_trip_crew($1)', crew], ['drop_own_trip_stop($1)', ids.own], ['drop_trip_away($1)', ids.away], ['drop_walk_ticket($1)', TICKET], ['drop_trip_wish($1)', ids.wish], ["save_trip_guide($1,$2,'{}')", trip, `${WORD} tower|${WORD}`], ['end_meet($1)', meet], ["replace_family_route_stops($1,'[]')", route]]) await one(FRIEND, f, ...a);
   ok('a friend cannot do what the organiser or the other crew does', JSON.stringify(await state()) === JSON.stringify(before), diff(before, await state())); }
 ok('no walk, idea or person of the family', (await as(FRIEND, 'select * from routes')).length + (await as(FRIEND, 'select * from family_ideas')).length + (await as(FRIEND, 'select * from family_members')).length === 0 && (await as(FRIEND, 'select * from profiles')).length === 1);
 await one(MUM, 'remove_trip_crew($1)', friends); ok('taken out: nothing of the trip is left', JSON.stringify(await one(FRIEND, 'my_trips()')) === '[]' && JSON.stringify(await one(FRIEND, 'my_trip_plans()')) === '[]');
 await root('delete from family_members where user_id=$1', [KID]); ok('and out of the family: nothing of the family', (await as(KID, 'select * from routes')).length + (await as(KID, 'select * from families')).length + (await as(KID, 'select * from route_stops')).length === 0 && JSON.stringify(await one(KID, 'my_trips()')) === '[]' && JSON.stringify(await one(KID, 'my_meets()')) === '[]');
 
 // ---- 6. links: who has one sees little, and not for ever ----
-const look = t => one(null, 'open_shared_walk($1)', t), ask = (t, who = null) => one(who, 'open_trip_invite($1)', t);
+const look = t => one(null, 'open_shared_walk($1)', t), ask = (t, who = null) => one(who, 'open_invite($1)', t);
 const src = readdirSync(new URL('../supabase/migrations/', import.meta.url)).map(f => readFileSync(new URL('../supabase/migrations/' + f, import.meta.url), 'utf8')).join('\n');
 const made = await root("select table_name t,column_default d from information_schema.columns where column_name='token' and table_schema='public'");
 ok('a link is 128 random bits from pgcrypto, and unique', made.length === 2 && made.every(m => /gen_random_bytes\(16\)/.test(m.d)) && !/random\(\)/.test(src.replace(/gen_random_uuid\(\)/g, '')) && (await root("select count(*)::int n from pg_constraint where contype='u' and conrelid in ('route_shares'::regclass,'trip_links'::regclass) and pg_get_constraintdef(oid)='UNIQUE (token)'"))[0].n === 2, made);
 let w = await look(walkLink); ok('the walk shows title, city, words and places', JSON.stringify(Object.keys(w).sort()) === '["city","note","stops","title"]' && JSON.stringify(Object.keys(w.stops[0]).sort()) === '["address","lat","lon","minutes","name"]' && !JSON.stringify(w).includes('Zebrafinch note'), w);
-w = await ask(invite); ok('an invitation without an account: the trip, its days and who invites', JSON.stringify(Object.keys(w).sort()) === '["from","invited_by","title","to"]', w);
-w = await ask(invite, NOBODY); ok('with an account: also what is needed to answer', JSON.stringify(Object.keys(w).sort()) === '["crews","from","invited_by","mine","needs_ok","role","title","to","trip_id"]' && JSON.stringify(w.crews) === '[]', w);
-for (const [n, t] of [['a wrong one', 'a'.repeat(32)], ['a part', walkLink.slice(0, 31)], ['nothing', ''], ['null', null], ['a pattern', '%'.repeat(32)], ['one of the other kind', invite]]) ok('walk, ' + n + ': nothing', await look(t) === null);
-for (const [n, t] of [['a wrong one', 'a'.repeat(32)], ['a part', invite.slice(0, 31)], ['null', null], ['one of the other kind', walkLink]]) ok('trip, ' + n + ': nothing', await ask(t) === null && refused(await one(NOBODY, "join_trip($1,'me','X')", t)));
-ok('a new link lives for a year', (await root("select expires_at between now()+interval '364 days' and now()+interval '367 days' y from route_shares union all select expires_at between now()+interval '364 days' and now()+interval '367 days' from trip_links")).every(r => r.y));
+w = await ask(nextInvite.token); ok('an invitation without an account: the name of the inviter, because it was allowed, and nothing else', JSON.stringify(w) === JSON.stringify({ by: WORD }), w);
+w = await ask(nextInvite.token, NOBODY); ok('with an account: what is needed to decide, no list of crews', JSON.stringify(Object.keys(w).sort()) === '["city","crew","from","grown_up","kind","organiser","title","to"]', w);
+for (const [n, t] of [['a wrong one', 'a'.repeat(32)], ['a part', walkLink.slice(0, 31)], ['nothing', ''], ['null', null], ['a pattern', '%'.repeat(32)], ['one of the other kind', nextInvite.token]]) ok('walk, ' + n + ': nothing', await look(t) === null);
+for (const [n, t] of [['a wrong one', 'a'.repeat(32)], ['a part', nextInvite.token.slice(0, 31)], ['null', null], ['one of the other kind', walkLink]]) ok('trip, ' + n + ': nothing', await ask(t) === null && (await one(NOBODY, "ask_to_join($1,false,'X')", t)).problem === 'gone');
+ok('a new link lives for a year', (await root("select expires_at between now()+interval '364 days' and now()+interval '367 days' y from route_shares")).every(r => r.y));
 await root("update route_shares set expires_at=now()-interval '1 minute'"); ok('after that the walk does not open', await look(walkLink) === null);
 let next = await one(MUM, 'share_route($1,$2::uuid[])', route, stops); ok('sharing again makes a new one, the old one stays off', next !== walkLink && await look(walkLink) === null && !!(await look(next)));
 ok('while it works, sharing again keeps it', await one(MUM, 'share_route($1,$2::uuid[])', route, stops) === next);
 await as(MUM, 'delete from route_shares where route_id=$1', [route]); ok('turned off: nothing', await look(next) === null);
 next = await one(MUM, 'share_route($1,$2::uuid[])', route, stops); await root('update routes set deleted_at=now() where id=$1', [route]); ok('a deleted walk is not shown', await look(next) === null);
-next = await one(MUM, 'new_trip_link($1)', crew); ok('a new invitation turns the old one off', await ask(invite) === null && refused(await one(NOBODY, "join_trip($1,'me','X')", invite)) && !!(await ask(next)));
-await root("update trip_links set expires_at=now()-interval '1 minute'"); ok('an old invitation ends', await ask(next) === null && refused(await one(NOBODY, "join_trip($1,'me','X')", next))); next = await one(MUM, 'new_trip_link($1)', crew); ok('and can be made anew', !!(await ask(next)));
-const shown = async () => (await one(MUM, 'my_trips()'))[0].crews.find(c => c.id === crew).token;
-ok('the crew sees its link', await shown() === next); await root('update trips set starts_on=current_date-9,ends_on=current_date-1'); ok('the day after the trip it still works', !!(await ask(next)));
-await root('update trips set ends_on=current_date-2'); ok('later it is over: no invitation, no joining, no link to send', await ask(next) === null && refused(await one(NOBODY, "join_trip($1,'me','X')", next)) && await shown() === null);
-await root('update trips set ends_on=null'); ok('one day only: its first day counts', await ask(next) === null); await root('update trips set starts_on=null'); ok('without days it is never over', !!(await ask(next)));
-await root("update trips set status='waiting'"); ok('not opened by a grown-up yet: nothing', await ask(next) === null);
+// How long an invitation lives and who sees what of it: tests/invites.mjs.
 
 // ---- 7. one person cannot use up the searches of all ----
 await root('delete from places_usage; delete from places_usage_people'); let got = []; for (let i = 0; i < 9; i++) got.push(await one(OTHER, 'reserve_places_requests(5)'));
@@ -195,8 +192,8 @@ for (const n of [0, 6, -1, null]) ok('a wrong number is refused: ' + n, refused(
 async function state() {
   const mine = { families: `id='${D.fam}'`, family_members: `family_id='${D.fam}'`, family_invites: `family_id='${D.fam}'`, family_ideas: `family_id='${D.fam}'`, profiles: `user_id in ('${MUM}','${KID}','${AUNT}')`, leave_reminders: `user_id='${MUM}'`, push_devices: `endpoint like '%${WORD}'`,
     routes: `family_id='${D.fam}' or owner_id='${MUM}'`, trips: `id='${trip}'`, meets: `id='${meet}'`, walk_tickets: `id='${TICKET}'` }, rows = {};
-  for (const t of ['family_idea_votes', 'route_stops', 'route_days', 'route_day_stops', 'route_guides', 'route_shares', 'route_suggestions', 'route_access', 'route_track_sessions', 'trip_crews', 'trip_people', 'trip_links', 'trip_stops', 'trip_wishes', 'trip_wish_votes', 'trip_away', 'trip_ends', 'trip_guides', 'meet_answers', 'push_keys', ...Object.keys(mine)])
-    rows[t] = (await root(`select coalesce(string_agg(x::text,'|' order by x::text),'') s from (select * from ${t} where ${mine[t] || (/^trip_(crews|people|stops|wishes|away|guides)$/.test(t) ? `trip_id='${trip}'` : /^trip_(links|ends)$/.test(t) ? `crew_id='${crew}'` : 'true')}) x`))[0].s;
+  for (const t of ['family_idea_votes', 'route_stops', 'route_days', 'route_day_stops', 'route_guides', 'route_shares', 'route_suggestions', 'route_access', 'route_track_sessions', 'trip_crews', 'trip_people', 'trip_links', 'trip_invites', 'trip_requests', 'trip_requests_hidden', 'trip_stops', 'trip_wishes', 'trip_wish_votes', 'trip_away', 'trip_ends', 'trip_guides', 'meet_answers', 'push_keys', ...Object.keys(mine)])
+    rows[t] = (await root(`select coalesce(string_agg(x::text,'|' order by x::text),'') s from (select * from ${t} where ${mine[t] || (/^trip_(crews|people|invites|requests|stops|wishes|away|guides)$/.test(t) ? `trip_id='${trip}'` : /^trip_(links|ends)$/.test(t) ? `crew_id='${crew}'` : 'true')}) x`))[0].s;
   return rows;
 }
 function diff(a, b) { return Object.keys(a).filter(k => a[k] !== b[k]) }

@@ -116,6 +116,8 @@ create or replace function public.set_can_invite(p_crew uuid, p_user uuid, p_yes
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare v_crew public.trip_crews%rowtype; v_yes boolean := coalesce(p_yes, false);
 begin
+  -- The trip first, as in every function that changes people: so nobody waits for each other.
+  perform 1 from public.trips where id = (select c.trip_id from public.trip_crews c where c.id = p_crew) for update;
   select * into v_crew from public.trip_crews where id = p_crew and status = 'in' and family_id is null for update;
   if not found or not coalesce(v_crew.captain = auth.uid(), false) then raise exception 'Only the captain of the crew decides who invites'; end if;
   update public.trip_people set can_invite = v_yes, can_invite_by = case when v_yes then v_crew.captain end
@@ -129,6 +131,8 @@ create or replace function public.confirm_invite_delegates(p_crew uuid)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare v_crew public.trip_crews%rowtype; v_n integer;
 begin
+  -- The trip first, as in every function that changes people: so nobody waits for each other.
+  perform 1 from public.trips where id = (select c.trip_id from public.trip_crews c where c.id = p_crew) for update;
   select * into v_crew from public.trip_crews where id = p_crew and status = 'in' and family_id is null for update;
   if not found or not coalesce(v_crew.captain = auth.uid(), false) then raise exception 'Only the captain of the crew decides who invites'; end if;
   update public.trip_people set can_invite_by = v_crew.captain

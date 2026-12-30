@@ -5,13 +5,14 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)));mkdirSync('out',{recu
 // A throwaway certificate for the two tests that serve the page over https on this computer.
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout','out/k.pem','-out','out/c.pem','-days','2','-subj','/CN=localhost'],{stdio:'ignore'});
 const wanted=process.argv.slice(2).map(n=>'t'+n+'.js'),files=readdirSync('.').filter(f=>/^t\d+\.js$/.test(f)).sort((a,b)=>a.slice(1,-3)-b.slice(1,-3)).filter(f=>!wanted.length||wanted.includes(f));
-if(!wanted.length)files.push('push.mjs','push-auth.mjs','access.mjs','nearby.mjs','plan-trip.mjs');
+if(!wanted.length)files.push('push.mjs','push-auth.mjs','access.mjs','invites.mjs','race.mjs','nearby.mjs','plan-trip.mjs');
 // These two listen on the same port, so they go alone at the end.
 const alone=['t9.js','t22.js'],queue=files.filter(f=>!alone.includes(f)),failed=[];let passed=0;
 const run=file=>new Promise(done=>{
  const p=spawn(process.execPath,[...(file.endsWith('.mjs')?['--experimental-strip-types']:[]),file]);let out='';const add=d=>out+=d;p.stdout.on('data',add);p.stderr.on('data',add);
  const stop=setTimeout(()=>{out+='\nFAIL stopped after 5 minutes';p.kill('SIGKILL')},300000);
- p.on('close',code=>{clearTimeout(stop);writeFileSync('out/'+file+'.txt',out);const good=(out.match(/^PASS/gm)||[]).length,bad=(out.match(/^FAIL.*/gm)||[]);passed+=good;const broken=code||bad.length||!good;
+ p.on('close',code=>{clearTimeout(stop);writeFileSync('out/'+file+'.txt',out);const good=(out.match(/^PASS/gm)||[]).length,bad=(out.match(/^FAIL.*/gm)||[]);passed+=good;if(!code&&!good&&/^SKIP/m.test(out)){console.log('– '+file+': '+out.match(/^SKIP (.*)/m)[1]+', skipped');return done()}
+  const broken=code||bad.length||!good;
   console.log((broken?'✗ ':'✓ ')+file+': '+good+' passed'+(bad.length?', '+bad.length+' failed':'')+(code&&!bad.length?', stopped with an error':''));if(broken){failed.push(file);console.log((bad.length?bad.join('\n'):out.slice(-1500)).slice(0,4000))}done()});
 });
 const width=Number(process.env.JOBS)||Math.max(1,Math.min(3,os.cpus().length-1||1));
