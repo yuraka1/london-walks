@@ -1,7 +1,9 @@
 # The clock of `meet-push`: set-up, change of the secret, way back
 
-**Status (2026-12-30):** written and tested in the repository only. Nothing below has been done in production.
-Until it is, finding S1 of `SECURITY_REVIEW_2026-12-30.md` stays open on the live project.
+**Status (2026-12-30):** live. The secret stands in both places, the migration and version 4 of the function are in production.
+Checked there with pg_net: `due` without a secret and with a wrong one 401, a request with an extra field 400, the public key without a session 401,
+`due` from the clock 200. A reminder arriving on a real phone is checked by hand.
+Exposed schemas are only `public` and `graphql_public` (seen in the Dashboard on the same day).
 
 ## Who calls the function
 
@@ -31,7 +33,7 @@ Each step works together with the old version of the next one, so no reminder is
 1. Make a value on your own computer: `openssl rand -hex 32`.
 2. Put it into the function secrets as `MEET_PUSH_SCHEDULER_SECRET`.
 3. Put the same value into the Vault as `meet_push_scheduler_secret` (Dashboard → Vault → New secret).
-4. Apply `supabase/migrations/20261231090000_push_scheduler_secret.sql`. It replaces the job `leave-reminders`.
+4. Apply `supabase/migrations/20261230143945_push_scheduler_secret.sql`. It replaces the job `leave-reminders`.
    Without the Vault secret it stops with an error and changes nothing. The old function ignores the new header.
 5. Deploy `meet-push` with all three files (`index.ts`, `guard.ts`, `webpush.ts`) and **keep `verify_jwt` off** (`--no-verify-jwt`).
 6. Check:
@@ -67,5 +69,5 @@ So the setting stays off on purpose, and the function checks every caller. The t
 
 - pg_net keeps a request, with its headers, in `net.http_request_queue` until it is sent. On this project the roles `anon` and
   `authenticated` hold `SELECT` on that table (read on 2026-12-30). It is out of reach as long as the schema `net` is not among
-  **Settings → API → Exposed schemas**. Check this before step 3, and never add `net` or `vault` there.
+  **Integrations → Data API → Settings → Exposed schemas**. Never add `net` or `vault` there.
 - There is no limit on how often a stranger may knock; each knock costs one refused call of the function and touches no data.

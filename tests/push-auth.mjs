@@ -41,7 +41,7 @@ const pre=await handler(new Request('http://f',{method:'OPTIONS'}));ok('a web pa
 fail='take_leave';r=await ask({kind:'due'},clock);fail='';ok('trouble inside: a general answer',r.status===500&&r.text==='{"error":"The phones could not be told."}',r);
 ok('no secret and no address in the log',!logs.some(l=>l.includes(CLOCK)||l.includes('service-key')||l.includes('secret-address')),logs);
 // ---- the job of the clock, with a stand-in for the clock, the Vault and the sender ----
-const D=await createRequire(import.meta.url)('./db.js')(),sql=readFileSync(new URL('../supabase/migrations/20261231090000_push_scheduler_secret.sql',import.meta.url),'utf8'),q=async s=>(await D.db.query(s)).rows,run=async()=>{try{await D.db.exec(sql);return ''}catch(e){return e.message}};await D.db.exec('reset role');
+const D=await createRequire(import.meta.url)('./db.js')(),sql=readFileSync(new URL('../supabase/migrations/20261230143945_push_scheduler_secret.sql',import.meta.url),'utf8'),q=async s=>(await D.db.query(s)).rows,run=async()=>{try{await D.db.exec(sql);return ''}catch(e){return e.message}};await D.db.exec('reset role');
 ok('without a clock the migration does nothing',await run()==='');
 await D.db.exec(`create schema cron;create schema net;create schema vault;create table cron.job(jobname text primary key,schedule text,command text);create table vault.decrypted_secrets(name text primary key,decrypted_secret text);create table net.sent(url text,headers jsonb,body jsonb);
  create function cron.schedule(a text,b text,c text) returns bigint language sql as $$insert into cron.job values(a,b,c) on conflict(jobname) do update set schedule=excluded.schedule,command=excluded.command;select 1::bigint$$;
