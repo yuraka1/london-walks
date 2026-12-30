@@ -143,6 +143,16 @@ The intended workflow is: **ChatGPT defines the business outcome and acceptance 
 
 ## Immediate production-facing app incident - startup ReferenceError
 
+> **Result, 30 December 2026: cause found and fixed in this branch (version 127), not live yet.** Live is version 123 from `main`, where the error comes in exactly these words with line 533.
+>
+> - **What happened.** Somebody who has the app on the phone opened an address of the site that does not exist yet, most likely `/creators/`: its pull request was opened at 17:04, the report came at 17:09, and the address gives 404. The service worker of the app answers *every* page of the site that is not found with the stored page of the app. There the page looks for its files beside itself, in `/creators/lib/` and `/creators/icon-192.png`, and finds none. Done again with the files of version 123 this gives the same screen: sign-in, the missing icon, the error with line 533. The app at its own address starts without an error, also with walks kept on the phone.
+> - **Call path.** `lib/leaflet.js` is missing, so the one large script stops at `L.map(...)` with `L is not defined`, before the line `let dayPlan`. Functions exist by then, so the next event calls `render` or `isAhead`, then `inDay`, `hasDays`, and that reads `dayPlan` too early. The page showed only the last error, so the first one was hidden. Line 498 is where `hasDays` stood in version 94: that phone had an older version.
+> - **The icon** itself is right: file, sizes and manifest were checked.
+> - **Second way to the same error:** a damaged list of stops (`lw-stops`) on the phone.
+> - **Fix.** The service worker gives the page of the app only at the address of the app. A missing file is said once, in plain words, with "Try again"; sign-in is not offered to half an app. The first error is shown, not the last. A damaged list is put aside under `lw-stops-damaged` and the app starts. Nothing on the phone is reset.
+> - **Order of publishing.** Version 127 has to go live before or together with any other page of the site. Version 123 would store such a page in place of the app and open it when there is no connection.
+> - **Shown by** `tests/t85.js`: first visit, returning visit, four missing files, another address of the site, no connection, damaged data under every key the app keeps, icons. A real iPhone was not tried.
+
 A user has reported that the published GitHub Pages app displays the Google sign-in gate together with:
 
 `JavaScript error: ReferenceError: Cannot access 'dayPlan' before initialization`

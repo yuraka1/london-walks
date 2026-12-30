@@ -42,7 +42,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | `verify_jwt` off, with a check of our own in each function | Tested | Yes, on purpose: [MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md) |
 | Links: 128 random bits, unique, can be turned off | Tested: `access.mjs` | Yes |
 | Links end; less is told without an account | Tested | **No** |
-| Wrong tokens are counted and slowed down | Contradicted: left out on purpose, see "Decisions" | No |
+| Wrong tokens are counted and slowed down | Planned: [question 1](QUESTIONS.md) | No |
 | Family invitation does not reach the server in the address | Tested: `t3` | **No**, comes with the page |
 | A stranger, a member, a friend in the trip see and change only their own | Tested: `access.mjs`, every table and every callable function | Compared on 30 December: every policy and every function there is the same as in the files before the four new migrations. No test runs against the live project itself |
 | Functions with the rights of the owner: fixed search path, check of the caller | Tested | Yes: 82 functions, none without a path |
@@ -98,12 +98,13 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Requirement | State |
 |---|---|
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
+| Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. **Not live:** in version 123 any other address of the site opens a broken app |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
 | Screens, families, trips, tickets, map, messages still work | 2322 checks in 85 files, on GitHub after every push |
 
 ## Decisions the owner has to make
 
-1. **Wrong tokens.** The guest document and the working rules ask for a limit; [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md#left-open) explains why there is none. Suggested: leave it so until the app has its own domain, where a limit per address costs nothing. Asked together with the difference between sharing a walk and inviting to a trip: [question 1](QUESTIONS.md).
+1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. Five questions are left: [QUESTIONS.md](QUESTIONS.md).
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
@@ -118,7 +119,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## Next steps, in this order
 
-1. Publish the page (127 works with the database of today). Look at it on an iPhone.
+1. Publish the page (127 works with the database of today). It has to come before or together with the page for creators: [why](CLAUDE_IMPLEMENTATION_PROMPT.md#immediate-production-facing-app-incident---startup-referenceerror). Look at it on an iPhone.
 2. The runbook: function `nearby-places`, then three migrations. **Before any guest gets in:** guests make the open rights and the missing limit per person matter.
 3. Guest part 1, without the server: the app opens without an account, the plan and the form stay on the phone, Save asks to sign in and puts them into the account.
 4. Decide on the AI provider and places; put `ai_runs` and `plan-trip` live with the stand-in, then with a real model for signed-in people.
