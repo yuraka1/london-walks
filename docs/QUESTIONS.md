@@ -277,7 +277,7 @@ Do not send routine notifications at this stage. Add an owner notification only 
 
 ### Follow-up questions J to M
 
-30 December 2026, from the [technical design](DESIGN_INVITES.md#8-conflicts-with-the-decisions). All four are needed before step 2.
+30 December 2026, from the [technical design](DESIGN_INVITES.md#8-conflicts-with-the-decisions-and-resolutions). All four are needed before step 2.
 
 - **J. Who counts as an adult?** The app keeps no age. It knows only the family role: `member` is treated as a child when an invitation is opened, everybody else as a grown-up. *Suggested:* the same rule for the next captain: anybody but a family `member`. A grown-up who is only `member` can be made admin by the family. *Otherwise:* ask for "I am 18 or older", which means keeping one more personal fact.
 - **K. Permissions to invite after a change of captain.** *Suggested:* they stop working until the new captain confirms them with one tap. Invitations already sent go on working and can be turned off. *Otherwise:* they go on and the new captain can take them away.
