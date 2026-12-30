@@ -1029,7 +1029,7 @@ function showHow(){
   if(now.note)add(make('div','note',now.note));add(close('Not now',()=>setMeta({sleep:savedMeta().sleep||'later'})));
  }else if(now.step==='how'||now.step==='place'){
   const kind=now.kind||(dayStops().some(s=>baseKind(s)==='car')?'car':dayStops().some(s=>baseKind(s)==='station')?'train':ofDay('how')),foot=hasDays()&&hotelOf(dayView-1)||baseKind(activeStopsNow()[0])==='hotel',row=make('div','how-three');
-  [['car','Car',()=>void findBases('car')],['train','Train or bus',()=>void findBases('train')],['here',foot?'On foot':'Start from here',()=>void(foot?planChange(dayChange('foot')):startHere())]].forEach(([id,text,click])=>{const b=button(text,'',click);b.dataset.i=id;b.setAttribute('aria-pressed',String(kind===id||id==='here'&&kind==='foot'));row.append(b)});
+  [['car','Car',()=>void findBases('car')],['train','Public transport',()=>void findBases('train')],['here',foot?'On foot':'Start from here',()=>void(foot?planChange(dayChange('foot')):startHere())]].forEach(([id,text,click])=>{const b=button(text,'',click);b.dataset.i=id;b.setAttribute('aria-pressed',String(kind===id||id==='here'&&kind==='foot'));row.append(b)});
   add(asked('How do you get there?',now.auto?close('Not sure yet',leaveIt):null),row);
   if(now.step==='place'){
    if(now.kind==='train')add(fromPart(make));
@@ -1055,6 +1055,15 @@ function showHow(){
   add(close('Cancel'));
  }
 }
+// Stations and stops of every kind. Trains, metro and trams come first; when none of them is close, also buses. A stop that is no railway station says so in its name.
+const STOP_KINDS=[['train_station',''],['subway_station',''],['light_rail_station','tram'],['bus_station','bus'],['bus_stop','bus'],['ferry_terminal','boat'],['transit_station','stop']],stopKind=name=>/\((tram|bus|boat|stop)\)$/.exec(name||'')?.[1]||'',stopWords=name=>{const k=stopKind(name),bare=name.replace(/ \((tram|bus|boat|stop)\)$/,'');return k==='boat'?bare+' pier':k==='bus'&&/bus station$/i.test(bare)?bare:k?bare+(k==='stop'?' stop':' '+k+' stop'):name+' station'},rideWord=name=>({tram:'Tram',bus:'Bus',stop:'Bus',boat:'Boat'}[stopKind(name)]||'Train');
+async function stopsNear(point){
+ const key=['stops',Number(point.lat).toFixed(3),Number(point.lon).toFixed(3)].join();if(foundPlaces.has(key))return foundPlaces.get(key).map(p=>({...p}));
+ const at=[{latitude:Number(point.lat),longitude:Number(point.lon)}],read=data=>(data?.places||[]).map(p=>{const kinds=p.types||[],kind=STOP_KINDS.find(([t])=>kinds.includes(t))?.[1]||'',name=p.displayName?.text||'';return{name:name&&kind&&!stopKind(name)?name+' ('+kind+')':name,kind,address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true}}).filter(p=>p.name&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({...p,away:metres(p,point)})).sort((a,b)=>a.away-b.away).filter((p,i,l)=>l.findIndex(x=>x.name===p.name)===i),ask=(includedTypes,radius,customQuery='')=>window.lwSearchPlaces({points:at,includedTypes,customQuery,radius}).then(read);
+ const near=await ask(['train_station','subway_station','light_rail_station','bus_station','ferry_terminal'],2000),rail=near.filter(p=>!p.kind||p.kind==='tram');let other=near.filter(p=>p.kind&&p.kind!=='tram');
+ if(!(rail[0]?.away<900))other=[...other,...(await ask(['bus_stop','transit_station'],1000).catch(()=>[])).filter(p=>p.kind&&!near.some(x=>x.name===p.name||metres(x,p)<30))].sort((a,b)=>a.away-b.away);
+ const far=rail.length?[]:(await ask([],2000,'railway station').catch(()=>[])).filter(p=>p.away<40000).slice(0,other.length?1:3),list=[...rail.slice(0,3),...far,...other.slice(0,2)];foundPlaces.set(key,list);return list.map(p=>({...p}));
+}
 // Car parks and stations near the first place, from Google. Prices and free spaces are not known.
 async function findBases(kind){
  const first=sights()[0],now={step:'place',kind,options:[],note:'Looking around…'};openHow(now);if(!first)return;
@@ -1068,7 +1077,7 @@ async function findBases(kind){
    if(kind==='car'){
     const [parks,rides]=await Promise.all([ask({includedTypes:['parking'],radius:1500}),ask({customQuery:'park and ride',radius:2000}).catch(()=>[])]);
     list=[...near(parks.filter(p=>!parkRide(p))).slice(0,3),...near(rides.filter(p=>/park\W+(and|&)?\W*ride/i.test(p.name)&&p.away<20000)).slice(0,1).map(p=>({...p,name:parkRide(p)?p.name:p.name+' (Park and Ride)'}))];
-   }else{list=near(await ask({includedTypes:['train_station','subway_station','light_rail_station'],radius:2000})).slice(0,3);if(!list.length)list=near(await ask({customQuery:'railway station',radius:2000})).filter(p=>p.away<40000).slice(0,3);}
+   }else list=await stopsNear(first);
    foundPlaces.set(key,list);
   }
   now.options=foundPlaces.get(key).map(p=>({...p,note:upper(awayText(p,first))+(parkRide(p)?': leave the car, then bus or train':' to '+first.name)}));
@@ -1114,9 +1123,7 @@ function finishChoices(){
 }
 async function stationNear(last){
  if(!window.lwSearchPlaces)throw Error('Search is not ready yet');
- const ask=body=>window.lwSearchPlaces({points:[{latitude:Number(last.lat),longitude:Number(last.lon)}],radius:2000,includedTypes:[],customQuery:'',...body});
- let places=(await ask({includedTypes:['train_station','subway_station','light_rail_station']})).places||[];if(!places.length)places=(await ask({customQuery:'railway station'})).places||[];
- const best=places.map(p=>({name:p.displayName?.text,address:p.formattedAddress||'',lat:Number(p.location?.latitude),lon:Number(p.location?.longitude),google:true})).filter(p=>p.name&&Number.isFinite(p.lat)).sort((a,b)=>metres(a,last)-metres(b,last))[0];
+ const best=(await stopsNear(last))[0];
  if(!best)throw Error('No station found nearby.');return best;
 }
 async function stationAtEnd(last){
@@ -1663,17 +1670,17 @@ function townName(p={}){
  return [part,town].filter(Boolean).map(x=>plain(x).slice(0,60)).join(', ');
 }
 const bareStation=t=>plain(t).slice(0,80).replace(/ (railway |train |underground |tube |metro |rail )?station$/i,'')||plain(t).slice(0,80);
-async function townAt(path){const r=await fetch('https://photon.komoot.io/'+path+'&limit=1&lang=en',{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('HTTP '+r.status);const f=(await r.json()).features?.[0],c=f?.geometry?.coordinates,name=townName(f?.properties)||bareStation(f?.properties?.name||'');return name&&c?{name,...(/^(station|halt)$/.test(f.properties.osm_value)&&f.properties.osm_key==='railway'&&f.properties.name?{station:bareStation(f.properties.name)}:{}),...(f.properties.type==='city'?{wide:true}:{}),land:plain(f.properties.country).slice(0,60),lat:+Number(c[1]).toFixed(2),lon:+Number(c[0]).toFixed(2)}:null}
+const stopTag=p=>({station:'',halt:'',tram_stop:'tram',bus_stop:'bus',bus_station:'bus',ferry_terminal:'boat'}[p.osm_value]??null);
+async function townAt(path){const r=await fetch('https://photon.komoot.io/'+path+'&limit=1&lang=en',{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('HTTP '+r.status);const f=(await r.json()).features?.[0],c=f?.geometry?.coordinates,name=townName(f?.properties)||bareStation(f?.properties?.name||'');return name&&c?{name,...(f.properties.name&&stopTag(f.properties)!==null?{station:stopTag(f.properties)?plain(f.properties.name).slice(0,80)+' ('+stopTag(f.properties)+')':bareStation(f.properties.name)}:{}),...(f.properties.type==='city'?{wide:true}:{}),land:plain(f.properties.country).slice(0,60),lat:+Number(c[1]).toFixed(2),lon:+Number(c[0]).toFixed(2)}:null}
 function fromDrawn(){showHow();if(openedDrop()?.id==='ticketsSheet')showTickets();showTrain()}
 function setFrom(f){localStorage.setItem('lw-from',JSON.stringify(f));localStorage.removeItem('lw-tickets-ask');fromAsk={};setMeta({noWay:undefined});render();fromDrawn()}
-// The name of a big city says nothing about the fare zone, the station does. The nearest one is taken from the place of the phone; for a whole city it is asked.
+// The name of a big city says nothing about the fare zone, the station or the stop does. The nearest one is taken from the place of the phone; for a whole city it is asked.
 // spot: the exact place, only to compare the distances here on the phone.
 async function askStation(town,ask,spot=town){
- if(town.station)return setFrom(town);fromAsk={busy:true};fromDrawn();const mine=fromAsk;let list=[];
- try{const near={points:[{latitude:town.lat,longitude:town.lon}],radius:3000,customQuery:''},read=d=>(d?.places||[]).map(p=>({station:bareStation(p.displayName?.text||''),lat:Number(p.location?.latitude),lon:Number(p.location?.longitude)})).filter(p=>p.station&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({...p,away:metres(p,spot)})).sort((a,b)=>a.away-b.away);
-  list=read(await window.lwSearchPlaces({...near,includedTypes:['train_station','subway_station','light_rail_station']}));if(!list.length)list=read(await window.lwSearchPlaces({...near,includedTypes:[],customQuery:'railway station'})).filter(p=>p.away<30000)}catch(e){}
- if(fromAsk!==mine)return;list=list.filter((p,i)=>list.findIndex(x=>x.station===p.station)===i).slice(0,4);const use=p=>({name:town.name,land:town.land,station:p.station,lat:+p.lat.toFixed(2),lon:+p.lon.toFixed(2)});
- if(!list.length){const {wide,...rest}=town;setFrom(rest);if(ask){fromAsk={edit:true,note:'No station was found there. Write its name.'};fromDrawn()}return}
+ if(town.station&&!ask)return setFrom(town);fromAsk={busy:true};fromDrawn();const mine=fromAsk;let list=[];
+ try{list=(await stopsNear(town)).map(p=>({station:p.kind?p.name:bareStation(p.name),rail:!p.kind||p.kind==='tram',lat:p.lat,lon:p.lon,away:metres(p,spot)})).sort((a,b)=>b.rail-a.rail||a.away-b.away)}catch(e){}
+ if(fromAsk!==mine)return;list=list.filter((p,i)=>list.findIndex(x=>x.station===p.station)===i);const use=p=>({name:town.name,land:town.land,station:p.station,lat:+p.lat.toFixed(2),lon:+p.lon.toFixed(2)});
+ if(!list.length){const {wide,...rest}=town;if(ask){fromAsk={edit:true};fromDrawn()}else setFrom(rest);return}
  if(!ask&&!town.wide)return setFrom(use(list[0]));fromAsk={edit:true,town,list:list.map(use)};fromDrawn();
 }
 function fromHere(){
@@ -1682,17 +1689,17 @@ function fromHere(){
 }
 async function fromText(text){
  const near=fromAsk.town||sights()[0],bias=near?'&lat='+Number(near.lat).toFixed(1)+'&lon='+Number(near.lon).toFixed(1):'',q='api/?q='+encodeURIComponent(text)+bias;fromAsk={busy:true,text};fromDrawn();
- let town=null,off=false;const part='&layer=city&layer=district&layer=locality';try{town=/station|gare|bahnhof/i.test(text)?await townAt(q)||await townAt(q+part):await townAt(q+part)||await townAt(q)}catch(e){off=true}if(!fromAsk.busy)return;if(town)void askStation(town);else{fromAsk={edit:true,text,note:off?'The map does not answer now. Try again in a minute.':'Not found. Write the station, the town or the postcode.'};fromDrawn()}
+ let town=null,off=false;const part='&layer=city&layer=district&layer=locality';try{town=/station|gare|bahnhof|stop\b|haltestelle|arrêt/i.test(text)?await townAt(q)||await townAt(q+part):await townAt(q+part)||await townAt(q)}catch(e){off=true}if(!fromAsk.busy)return;if(town)void askStation(town);else{fromAsk={edit:true,text,note:off?'The map does not answer now. Try again in a minute.':'Not found. Write the station, the town or the postcode.'};fromDrawn()}
 }
 // The same question in the card “How do you get there?” and before the prices are asked.
 function fromPart(make){
  const home=homeFrom(),box=make('div','from-part'),line=make('div','how-edge'),link=(text,click)=>{const b=make('button','link',text);b.onclick=click;return b};
- line.append(make('span','',fromAsk.list?'Which station do you use?':home&&!fromAsk.edit?'You come from':'Where do you come from?'));
+ line.append(make('span','',fromAsk.list?'Which station or stop do you use?':home&&!fromAsk.edit?'You come from':'Where do you come from?'));
  if(fromAsk.busy){line.append(make('div','','Looking…'));box.append(line);return box}
- if(home&&!fromAsk.edit){const change=link('Change',()=>{fromAsk={edit:true};fromDrawn()});change.setAttribute('aria-label','Change where you come from');const place=make('div','',home.station?home.station+' station':home.name);if(home.station&&home.name!==home.station)place.append(make('small','',home.name));line.append(place,change);box.append(line);if(!home.station){box.append(make('div','note','Fares depend on the zone, and the zone on the station.'),link('Choose the station',()=>void askStation(home,true)))}return box}
- if(fromAsk.list){box.append(line);fromAsk.list.forEach(p=>{const b=make('button','how-option'),t=make('span','',p.station);b.append(t);b.onclick=()=>setFrom(p);box.append(b)});const more=make('div','note','Fares depend on the zone, and the zone on the station.');box.append(more)}
+ if(home&&!fromAsk.edit){const change=link('Change',()=>void askStation(home,true));change.setAttribute('aria-label','Change where you come from');const place=make('div','',home.station?stopWords(home.station):home.name);if(home.station&&home.name!==home.station)place.append(make('small','',home.name));line.append(place,change);box.append(line);if(!home.station){box.append(make('div','note','Fares depend on the zone, and the zone on the station or stop.'),link('Choose the station',()=>void askStation(home,true)))}return box}
+ if(fromAsk.list){box.append(line);fromAsk.list.forEach(p=>{const b=make('button','how-option'),t=make('span','',stopWords(p.station));b.append(t);b.setAttribute('aria-pressed',String(p.station===home?.station));b.onclick=()=>setFrom(p);box.append(b)});const more=make('div','note','Fares depend on the zone, and the zone on the station or stop.');box.append(more)}
  const here=make('button','secondary from-here','Use my location'),two=make('div','from-two');here.onclick=fromHere;two.append(here);if(!fromAsk.list)box.append(line,two);
- if(fromAsk.edit){const form=make('form','how-field'),input=make('input'),go=make('button','secondary','Find');go.type='submit';input.id='fromField';input.placeholder=fromAsk.list?'Another station':'Station, town or postcode';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';input.value=fromAsk.text||'';form.append(input,go);form.onsubmit=e=>{e.preventDefault();input.value.trim()?void fromText(input.value.trim()):input.focus()};box.append(form)}
+ if(fromAsk.edit){const form=make('form','how-field'),input=make('input'),go=make('button','secondary','Find');go.type='submit';input.id='fromField';input.placeholder=fromAsk.list?'Another station, stop or town':'Station, stop, town or postcode';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';input.value=fromAsk.text||'';form.append(input,go);form.onsubmit=e=>{e.preventDefault();input.value.trim()?void fromText(input.value.trim()):input.focus()};box.append(form);if(fromAsk.list)box.append(here)}
  else{const write=link('Write it',()=>{fromAsk={edit:true};fromDrawn();document.getElementById('fromField')?.focus()});write.className='secondary';two.append(write)}
  if(fromAsk.note)box.append(make('div','note',fromAsk.note));if(home)box.append(link('Keep '+(home.station||home.name),()=>{fromAsk={};fromDrawn()}));
  box.append(make('div','note','Only the station and the town are used.'+(otherCrews().length?' The other crews do not see it.':'')));return box;
@@ -1711,14 +1718,15 @@ function wayTrips(){
  return (nights?first.car||first.here?[]:[[first,last]]:days.filter(d=>!d.car&&!d.here).map(d=>[d,d])).filter(([a,b])=>b.date>=dayKey()&&metres(home,a.first)<1e6&&Math.max(metres(home,a.first),metres(home,b.back))>1800).slice(0,10)
   .map(([a,b])=>({n:a.n,backN:b.n,out:{date:a.date,at:a.at,to:a.first},back:{date:b.date,at:b.left,from:b.back}}));
 }
-const wayPlace=s=>baseKind(s)==='station'?stationName(s)+' station':s.name,wayFarHome=()=>{const h=homeFrom(),d=wayDays()[0];return !!h&&!!d&&metres(h,d.first)>=1e6};
-const shortTown=()=>{const h=homeFrom();return h?.station||h?.name.split(', ')[0]||''},homeWords=h=>[h.station?h.station+' station':'',h.name,h.land].filter(Boolean).join(', ');
+const wayPlace=s=>baseKind(s)==='station'?stopWords(stationName(s)):s.name,wayFarHome=()=>{const h=homeFrom(),d=wayDays()[0];return !!h&&!!d&&metres(h,d.first)>=1e6};
+const shortTown=()=>{const h=homeFrom();return h?.station?.replace(/ \((tram|bus|boat|stop)\)$/,'')||h?.name.split(', ')[0]||''},homeWords=h=>[h.station?stopWords(h.station):'',h.name,h.land].filter(Boolean).join(', ');
 function wayQuestion(trips,home){return trips.length?`
 
-Getting there and back: ${home.station?'our own station is '+homeWords(home):'we live in '+homeWords(home)}, and we go by train, metro or bus. Our ways:
+Getting there and back: ${home.station?'our own station is '+homeWords(home):'we live in '+homeWords(home)}, and we go by public transport of any kind. Our ways:
 ${trips.map((t,i)=>(i+1)+'. '+JSON.stringify({there:t.out.date,arriveBy:t.out.at,to:wayPlace(t.out.to),address:t.out.to.address||undefined,back:t.back.date,leaveAbout:t.back.at||undefined,backFrom:wayPlace(t.back.from)})).join('\n')}`:''}
-const wayShape=people=>`,"ways":[{"name":"Short name, like: Day return and metro tickets","kind":"return","trips":[1],"withinDays":1,"length":1,"unit":"days","starts":"any","city":false,"zones":"1-5","minutes":60,"parts":[{"name":"Name of the ticket as it is sold","count":1,"prices":[${people.map((_,i)=>i?'7.5':'15').join(',')}],"family":[],"tap":false,"buy":"https://...","source":"https://..."}],"note":"Only what we must know"}]`;
-const wayRules=home=>`- ways: the tickets for our ways from door to door, there and back, with the metro or bus on our own side. Give all kinds that are on sale: one ticket for everything, like a day ticket with the train and the metro of both sides; a train return with separate metro tickets; two singles; and a day ticket or a pass for several days when it covers the way. trips are the numbers of our ways it is good for.
+const wayShape=people=>`,"ways":[{"name":"Short name, like: Day return and metro tickets","kind":"return","by":["train","metro"],"trips":[1],"withinDays":1,"length":1,"unit":"days","starts":"any","city":false,"zones":"1-5","minutes":60,"parts":[{"name":"Name of the ticket as it is sold","count":1,"prices":[${people.map((_,i)=>i?'7.5':'15').join(',')}],"family":[],"tap":false,"buy":"https://...","source":"https://..."}],"note":"Only what we must know"}]`;
+const wayRules=home=>`- ways: the tickets for our ways from door to door, there and back, with the metro, tram or bus on our own side. Give all kinds that are on sale: one ticket for everything, like a day ticket with the train and all city transport of both sides; a train or coach return with separate metro, tram or bus tickets; two singles; and a day ticket or a pass for several days when it covers the way. trips are the numbers of our ways it is good for.
+  Look at every kind of transport: train, metro, tram, city bus, trolleybus, ferry and long-distance coach. Buses and trams often have their own cheaper ticket or their own rules for children, and a coach may cost less than the train: give such ways too. by says what is ridden with that entry, from "train", "metro", "tram", "bus", "coach" and "boat". A ticket that is not valid in a tram or a bus we need does not cover the way.
   kind is "single" for one direction, "return" for there and back within withinDays calendar days (1 when it is for the same day only), or "pass" for any number of rides during length and unit ("days" or "hours"). starts is "any", or "monday" when a pass always runs from Monday to Sunday, or "month" for a calendar month.
   city is true only when it also covers all rides between our places on those days. minutes is about how long one direction takes from door to door.
   zones: first find in which fare zones our own station, the place where we arrive and our places are. A ticket counts only when it is valid in all the zones we travel through; write them in zones, and leave it empty when there are none. ${home?.station?'':'We did not name our station: take the main station of the town, and say in note that the price depends on the zone. '}
@@ -1727,7 +1735,7 @@ const wayRules=home=>`- ways: the tickets for our ways from door to door, there 
 `;
 function shapeWays(t,ask,{arr,text,prices,families,link}){
  if(!ask.way?.trips?.length)return null;const n=ask.way.trips.length,whole=(v,low,high,none)=>Number.isFinite(v)?Math.min(high,Math.max(low,Math.round(v))):none;
- return{from:ask.way.from,trips:ask.way.trips,ways:arr(t.ways,12).map(w=>({name:text(w?.name,90),kind:['return','pass'].includes(w?.kind)?w.kind:'single',trips:arr(w?.trips,12).map(Number).filter(i=>i>=1&&i<=n),within:whole(w?.withinDays,1,400,1),length:whole(w?.length,1,400,1),unit:w?.unit==='hours'?'hours':'days',starts:['monday','month'].includes(w?.starts)?w.starts:'any',city:w?.city===true,zones:text(w?.zones,30).replace(/^zones?\s*/i,''),minutes:whole(w?.minutes,1,1440,0),note:text(w?.note),
+ return{from:ask.way.from,trips:ask.way.trips,ways:arr(t.ways,12).map(w=>({name:text(w?.name,90),kind:['return','pass'].includes(w?.kind)?w.kind:'single',trips:arr(w?.trips,12).map(Number).filter(i=>i>=1&&i<=n),within:whole(w?.withinDays,1,400,1),length:whole(w?.length,1,400,1),unit:w?.unit==='hours'?'hours':'days',starts:['monday','month'].includes(w?.starts)?w.starts:'any',city:w?.city===true,by:[...new Set(arr(w?.by,6).filter(x=>['train','metro','tram','bus','coach','boat'].includes(x)))],zones:text(w?.zones,30).replace(/^zones?\s*/i,''),minutes:whole(w?.minutes,1,1440,0),note:text(w?.note),
   parts:arr(w?.parts,5).map(p=>({name:text(p?.name,90),count:whole(p?.count,1,9,1),prices:prices(p?.prices),families:families(p?.family),tap:p?.tap===true,buy:link(p?.buy),source:link(p?.source)})).filter(p=>p.name)})).filter(w=>w.name&&w.trips.length&&w.parts.length)};
 }
 const partKey=p=>plain(p.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
@@ -1769,13 +1777,13 @@ const transitLink=(from,to)=>'https://www.google.com/maps/dir/?api=1&origin='+en
 function wayPart(root,make,set,money,ask){
  if(!wayWanted())return;const state=wayState(set),home=homeFrom(),box=make('div','way-part'),line=t=>box.append(make('div','note',t));box.append(make('h3','buy-title','Getting there and back'));root.append(box);
  if(!home||fromAsk.edit||fromAsk.busy){box.append(fromPart(make));return}
- if(wayFarHome()){box.append(fromPart(make));line('That is too far for a day by train. Say where you stay.');return}if(!state.trips.length){box.append(fromPart(make));line('It is near: no tickets are needed.');return}
+ if(wayFarHome()){box.append(fromPart(make));line('That is too far for one day. Say where you stay.');return}if(!state.trips.length){box.append(fromPart(make));line('It is near: no tickets are needed.');return}
  box.append(fromPart(make));const plan=state.chosen;
  if(!plan){const go=make('button','secondary','Ask for these tickets');go.onclick=ask;line(set.way&&!state.unseen.length?'ChatGPT found no tickets for this way.':'Tickets from '+shortTown()+' are not asked yet.');box.append(go);return}
  const cityWords=p=>!set.ride?'':p.extra>.005?'With '+money(p.extra)+' for city transport':p.city.length>=state.cityDays.length?'City transport is in it':!set.transport.length?'City transport is not in it':'';
- const zoneWords=p=>{const z=[...new Set(p.uses.map(u=>u.way.zones).filter(Boolean))];return z.length?'Zones '+z.join(', '):''};
- if(state.plans.length>1){const list=make('div','way-options');list.setAttribute('role','group');list.setAttribute('aria-label','Ways to pay');state.plans.forEach(p=>{const b=make('button','way-option'),words=make('span');words.append(make('b','',p.names.join(' and ')),...[[zoneWords(p),cityWords(p)].filter(Boolean).join('. ')].filter(Boolean).map(t=>make('small','',t)));b.append(words,make('strong','',wayMoney(p,money)));b.setAttribute('aria-pressed',String(p===plan));b.onclick=()=>{set.way.pick=p.id;keepTickets(set)};list.append(b)});box.append(list)}
- else{const one=make('div','way-one');one.append(make('span','',[zoneWords(plan),cityWords(plan)].filter(Boolean).join('. ')||'For all of you'),make('strong','',wayMoney(plan,money)));box.append(one)}
+ const byWords=p=>upper([...new Set(p.uses.flatMap(u=>u.way.by||[]))].join(', ')),zoneWords=p=>{const z=[...new Set(p.uses.map(u=>u.way.zones).filter(Boolean))];return z.length?'Zones '+z.join(', '):''};
+ if(state.plans.length>1){const list=make('div','way-options');list.setAttribute('role','group');list.setAttribute('aria-label','Ways to pay');state.plans.forEach(p=>{const b=make('button','way-option'),words=make('span');words.append(make('b','',p.names.join(' and ')),...[[byWords(p),zoneWords(p),cityWords(p)].filter(Boolean).join('. ')].filter(Boolean).map(t=>make('small','',t)));b.append(words,make('strong','',wayMoney(p,money)));b.setAttribute('aria-pressed',String(p===plan));b.onclick=()=>{set.way.pick=p.id;keepTickets(set)};list.append(b)});box.append(list)}
+ else{const one=make('div','way-one');one.append(make('span','',[byWords(plan),zoneWords(plan),cityWords(plan)].filter(Boolean).join('. ')||'For all of you'),make('strong','',wayMoney(plan,money)));box.append(one)}
  const many=state.trips.length>1;
  wayBuy(set,plan).forEach(b=>{const id='way|'+partKey(b.p),card=make('div','buy-card'),pin=make('span','buy-pin rail'),words=make('button','buy-words'),more=make('div','buy-more');pin.setAttribute('aria-hidden','true');
   words.append(make('b','',b.name),make('span','',b.had?'You have it':buyWords(b)));words.setAttribute('aria-expanded',String(buyOpen.has(id)));more.hidden=!buyOpen.has(id);words.onclick=()=>{more.hidden=!more.hidden;more.hidden?buyOpen.delete(id):buyOpen.add(id);words.setAttribute('aria-expanded',String(!more.hidden))};
@@ -1785,7 +1793,7 @@ function wayPart(root,make,set,money,ask){
   card.append(pin,words);if(!b.had)card.append(b.p.tap&&!guideLink(b.buy)?make('span','train-have','Card at the gate'):buyLink({...b,name:b.name+' '+home.name},make));card.append(more);box.append(card)});
  const other=plan.uses.find(u=>u.way.kind==='return'&&metres(u.legs[0].t.out.to,u.legs[0].t.back.from)>3000);if(other)box.append(make('div','note guide-warn','You go back from '+wayPlace(other.legs[0].t.back.from)+', not from '+wayPlace(other.legs[0].t.out.to)+': check that the return is good from there.'));
  if(plan.gaps||state.unseen.length)line((state.unseen.length?'Not checked yet: '+names2(state.unseen.map(t=>dayWords(t.out.date)))+'.':'No ticket was found for a part of the way.')+' Ask for prices again.');
- const minutes=plan.uses.find(u=>u.way.minutes)?.way.minutes,t=state.trips[0],go=make('a','link way-times','Trains and times ↗');externalLink(go,transitLink(homeWords(home),pointWords(t.out.to)));const foot=make('div','way-foot');if(minutes)foot.append(make('span','','About '+longText(minutes)+' one way'));foot.append(go);box.append(foot);
+ const minutes=plan.uses.find(u=>u.way.minutes)?.way.minutes,t=state.trips[0],go=make('a','link way-times','Routes and times ↗');externalLink(go,transitLink(homeWords(home),pointWords(t.out.to)));const foot=make('div','way-foot');if(minutes)foot.append(make('span','','About '+longText(minutes)+' one way'));foot.append(go);box.append(foot);
 }
 // The same on the plan: before the first stop and after the last one.
 function wayTicket(n,back){const set=ticketsOf(),trip=wayTrips().find(t=>(back?t.backN:t.n)===n);if(!trip)return null;const state=set?wayState(set):null,plan=state?.chosen,use=plan?.uses.find(u=>u.legs.some(l=>l.t.n===trip.n&&!!l.out===!back));if(!use)return{trip};const buy=wayBuy(set,{uses:[use]}),left=buy.filter(b=>!b.had);return{trip,use,buy,left,plan,both:back&&use.legs[0].t.n===trip.n&&use.legs[0].out||back&&use.way.kind==='pass'}}
@@ -1801,7 +1809,7 @@ function showWay(){
  if(out&&!walkOn()){const way=out.use?.way,at=out.trip.out.at,leave=way?.minutes?hourText(Math.floor((Date.parse('2020-01-02T'+at+':00')-way.minutes*MIN)/(5*MIN))*5*MIN):'';
   list.prepend(wayCard('way-out',shortTown()+' to '+wayPlace(out.trip.out.to).replace(/ station$/,''),[(leave?'Leave home by about '+leave+', be':'Be')+' there by '+at+'.',wayWords(out)||'Find the best ticket'],make=>waySide(out,false,make),()=>openTickets()))}
  else if(!homeFrom()&&!walkOn()&&wayWanted()){const d=wayDays().find(d=>d.n===n);if(d&&!d.car&&!d.here&&baseKind(d.first)==='station')list.prepend(wayCard('way-out','Tickets to '+wayPlace(d.first).replace(/ station$/,''),['Say where you come from, and we find the best ones.'],null,()=>openTickets()))}
- const back=wayTicket(n,true);if(back&&!trainEnd()){const last=sights().pop();if(last)list.append(wayCard('way-back','Back to '+shortTown(),['Choose the station, and we say when to leave.',back.both?'':wayWords(back)],make=>waySide(back,true,make),()=>void stationAtEnd(last)))}
+ const back=wayTicket(n,true);if(back&&!trainEnd()){const last=sights().pop();if(last)list.append(wayCard('way-back','Back to '+shortTown(),['Choose the station or stop, and we say when to leave.',back.both?'':wayWords(back)],make=>waySide(back,true,make),()=>void stationAtEnd(last)))}
 }
 // ---- Tickets: what to buy for the places of this walk and what not ----
 // ChatGPT only brings facts: prices, what a pass covers, cheaper hours. What is worth buying is worked out here,
@@ -1836,7 +1844,7 @@ How to fill it in:
 - family: every family or group ticket on sale, for places, passes and transport alike: its price, how many adults and how many children it lets in at most, and up to which age somebody counts as a child. For a ticket for a group of any age put the number of people in adults and 0 in children. The size of a family is different in every country and place: take it from the rules of that very ticket, and when it allows several sizes, like 2 adults with 2 children or 1 adult with 4, give one entry for each. Leave the list empty when there is none.
 - cheaper: other hours or dates between ${ticketDates(list).join(' and ')} when it costs less or nothing. Leave date empty when it is so every day, and from and to empty when it is so all day.
 - passes: the official city pass, other city cards and combined tickets that cover at least one of our places. unit is "hours" from the first use, "days" for calendar days, or "visits" when we choose that many places. covers only when the entry is fully included; partly for a reduction in percent. Give every length on sale.
-- transport: ${ride?'tickets for all public transport of the city for a day and longer, valid in all the fare zones where our places are.':'leave it empty.'}
+- transport: ${ride?'tickets for all public transport of the city together, metro, trams and buses, for a day and longer, valid in all the fare zones where our places are.':'leave it empty.'}
 ${trips.length?wayRules(homeFrom()):''}${hasBought(ticketsOf())&&ticketsOf().have?.length?'- We already have: '+ticketsOf().have.map(h=>h.p.name+' ('+lengthWords(h.o)+')').join(', ')+'. Give them too, with exactly these names and with all they cover.\n':''}- buy is the official website of the place or the pass, never a reseller. source is the exact page with the price.
 - currency is the money of the country where these places are, as a three-letter code, even when a website shows other money too. All amounts are plain numbers in it.${homeCurrency()?` rate.value is how much one unit of it is worth in ${homeCurrency()} today; null when you do not know.`:''} Write texts in ${planLanguage()}, short.`}
 function ticketDates(list){const d=[...new Set(list.map(visitDate))].sort();return d.length>1?[d[0],d.at(-1)]:[d[0]||dayKey()]}
@@ -2127,7 +2135,7 @@ function ticketForm(root,make,old,set){
  [['adult','Adults'],['student','Students'],['senior','Over 65']].forEach(([k,name])=>root.append(step(name,g[k],()=>g[k]--,()=>g[k]++)));root.append(step('Children',g.child.length,()=>g.child.pop(),()=>g.child.push(10),6));
  if(g.child.length){const ages=make('div','ticket-ages');g.child.forEach((age,i)=>{const l=make('label','','Age '),s=make('select');s.setAttribute('aria-label','Age of child '+(i+1));for(let a=0;a<18;a++){const o=make('option','',a?String(a):'under 1');o.value=a;o.selected=a===age;s.append(o)}s.onchange=()=>{g.child[i]=Number(s.value);keep()};l.append(s);ages.append(l)});root.append(ages)}
  const ride=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.checked=g.ride;tick.onchange=()=>{g.ride=tick.checked;keep()};ride.append(tick,make('span','','We use city transport'));root.append(ride);
- if(wayDays().some(d=>!d.car&&!d.here)){const want=make('label','idea-tick'),on=make('input');on.type='checkbox';on.checked=!savedMeta().noWay;on.onchange=()=>{setMeta({noWay:on.checked?undefined:true});keep();showTrain()};want.append(on,make('span','','Tickets to get there and back'));root.append(want);if(on.checked)root.append(fromPart(make));if(on.checked&&wayFarHome())root.append(make('div','note','That is too far for a day by train. Say where you stay.'))}
+ if(wayDays().some(d=>!d.car&&!d.here)){const want=make('label','idea-tick'),on=make('input');on.type='checkbox';on.checked=!savedMeta().noWay;on.onchange=()=>{setMeta({noWay:on.checked?undefined:true});keep();showTrain()};want.append(on,make('span','','Tickets to get there and back'));root.append(want);if(on.checked)root.append(fromPart(make));if(on.checked&&wayFarHome())root.append(make('div','note','That is too far for one day. Say where you stay.'))}
  if(!homeCurrency()){const own=make('div','ticket-money'),ownLabel=make('label','','Your currency ');ownLabel.append(currencyPick(make,keep));own.append(ownLabel,make('small','','Prices are shown in the local currency and in yours.'));root.append(own)}
  const copy=make('a','button'+(asked?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',asked?'':'secondary','2. Paste the answer'),said=make('div','note',ticketsSaid);copy.id='ticketsCopy';paste.id='ticketsPaste';said.setAttribute('role','status');externalLink(copy,'https://chatgpt.com/');
  copy.onclick=e=>{if(!people.length){e.preventDefault();ticketsSaid='Add at least one person.';showTickets();return}const more=otherTypes(people),trips=wayTrips(),text=ticketsPrompt(list,[...people,...more.map(type=>({type,count:1}))],g.ride),done='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-tickets-ask',JSON.stringify({at:Date.now(),keys:list.map(placeKey),people,more,ride:g.ride,...(trips.length?{way:{from:homeFrom(),trips:trips.map(t=>({to:{name:wayPlace(t.out.to),lat:t.out.to.lat,lon:t.out.to.lon},back:{name:wayPlace(t.back.from),lat:t.back.from.lat,lon:t.back.from.lon}}))}}:{}),copied:true}));
@@ -3746,8 +3754,8 @@ async function askRail(s){
  try{const r=await fetch('https://photon.komoot.io/reverse?limit=1&lat='+Number(s.lat).toFixed(2)+'&lon='+Number(s.lon).toFixed(2),{signal:AbortSignal.timeout(6000)});if(!r.ok)return;const code=String((await r.json()).features?.[0]?.properties?.countrycode||'').toLowerCase();if(!/^[a-z]{2}$/.test(code))return;localStorage.setItem('lw-rail',JSON.stringify(Object.fromEntries([...Object.entries(savedRail()),[key,code]].slice(-20))));showTrain()}catch(e){}
 }
 function trainLink(s,to){
- const site=RAIL[savedRail()[railKey(s)]],a=document.createElement('a');a.className='button buy-go';a.textContent=(site?'Buy':'Find')+' ↗';a.setAttribute('aria-label',site?'Buy train tickets on '+site[0]:'Find where to buy train tickets');
- return externalLink(a,site?site[1]:'https://www.google.com/search?q='+encodeURIComponent('official train tickets from '+stationName(s)+(to?' to '+to:'')));
+ const stop=s.station||stationName(s),word=rideWord(stop),site=word==='Train'?RAIL[savedRail()[railKey(s)]]:null,a=document.createElement('a');a.className='button buy-go';a.textContent=(site?'Buy':'Find')+' ↗';a.setAttribute('aria-label',site?'Buy train tickets on '+site[0]:'Find where to buy '+word.toLowerCase()+' tickets');
+ return externalLink(a,site?site[1]:'https://www.google.com/search?q='+encodeURIComponent('official '+word.toLowerCase()+' tickets from '+stopWords(stop)+(to?' to '+to:'')));
 }
 // When to leave the last stop, ten minutes for the platform included; and whether the day as planned is in time.
 function trainTimes(end,train){
@@ -3756,14 +3764,14 @@ function trainTimes(end,train){
  return {last,leave,late:Number.isFinite(done)?Math.max(0,Math.ceil((done+way+10*MIN-at)/(5*MIN))*5):0};
 }
 function trainCard(end){
- const n=dayN(),train=ofDay('train'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},keep=v=>{setOfDay('train',v);trainForm=null;window.lwTripBar?.();showTrain();refreshTimes()},card=make('div','buy-card train-card'),pin=make('span','buy-pin rail'),words=make('button','buy-words'),b=make('b'),small=make('span'),times=trainTimes(end,train),open=trainForm?.n===n,way=wayTicket(n,true);
- pin.setAttribute('aria-hidden','true');b.textContent=train?.at||train?.to?'Train'+(train.at?' at '+train.at:'')+(train.to?' to '+train.to:''):'Train from '+stationName(end)+(way?' to '+shortTown():'');
- small.textContent=times?.late?'You may be about '+times.late+' min late with this plan.':times?'Leave '+times.last.name+' by '+timeText(times.leave)+'.':'Add your train, and we say when to leave.';if(times?.late)small.className='guide-warn';words.append(b,small);if(way?.use&&!way.both)words.append(make('span','',wayWords(way)));
+ const word=rideWord(stationName(end)),n=dayN(),train=ofDay('train'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},keep=v=>{setOfDay('train',v);trainForm=null;window.lwTripBar?.();showTrain();refreshTimes()},card=make('div','buy-card train-card'),pin=make('span','buy-pin rail'),words=make('button','buy-words'),b=make('b'),small=make('span'),times=trainTimes(end,train),open=trainForm?.n===n,way=wayTicket(n,true);
+ pin.setAttribute('aria-hidden','true');b.textContent=train?.at||train?.to?word+(train.at?' at '+train.at:'')+(train.to?' to '+train.to:''):word+' from '+stationName(end).replace(/ \((tram|bus|boat|stop)\)$/,'')+(way?' to '+shortTown():'');
+ small.textContent=times?.late?'You may be about '+times.late+' min late with this plan.':times?'Leave '+times.last.name+' by '+timeText(times.leave)+'.':'Add your '+word.toLowerCase()+', and we say when to leave.';if(times?.late)small.className='guide-warn';words.append(b,small);if(way?.use&&!way.both)words.append(make('span','',wayWords(way)));
  words.setAttribute('aria-expanded',String(open));words.onclick=()=>{trainForm=open?null:{n,to:train?.to||(way?shortTown():''),at:train?.at||''};showTrain()};if(!canPlan())words.disabled=true;
  card.append(pin,words,train?.have?make('span','train-have','Bought'):canPlan()?way?.use?waySide(way,true,make):trainLink(end,train?.to||(way?shortTown():'')):'');if(!open||!canPlan())return card;
  const form=make('form','buy-more train-form'),field=(text,type,key)=>{const l=make('label','',text),i=make('input');i.type=type;i.value=trainForm[key];i.maxLength=80;i.id='train-'+key;i.oninput=()=>{trainForm[key]=i.value};l.append(i);return l},ok=make('button','','Save'),row=make('div','train-links'),link=(text,click)=>{const x=make('button','link',text);x.onclick=click;row.append(x)};
- ok.type='submit';form.append(field('Where to?','text','to'),field('Leaves at','time','at'),ok,row,make('div','note','Only on this phone. Check the time and the platform with the railway.'));form.onsubmit=e=>{e.preventDefault();const to=trainForm.to.trim(),at=clock(trainForm.at)||'';keep(to||at||train?.have?{to,at,...(train?.have?{have:true}:{})}:null)};
- link(train?.have?'Not bought yet':'We have the tickets',()=>keep({to:trainForm.to.trim(),at:clock(trainForm.at)||'',...(train?.have?{}:{have:true})}));if(train)link('Remove this train',()=>keep(null));card.append(form);return card;
+ ok.type='submit';form.append(field('Where to?','text','to'),field('Leaves at','time','at'),ok,row,make('div','note','Only on this phone. Check the time and the platform with the '+(word==='Train'?'railway':'operator')+'.'));form.onsubmit=e=>{e.preventDefault();const to=trainForm.to.trim(),at=clock(trainForm.at)||'';keep(to||at||train?.have?{to,at,...(train?.have?{have:true}:{})}:null)};
+ link(train?.have?'Not bought yet':'We have the tickets',()=>keep({to:trainForm.to.trim(),at:clock(trainForm.at)||'',...(train?.have?{}:{have:true})}));if(train)link('Remove this '+word.toLowerCase(),()=>keep(null));card.append(form);return card;
 }
 function showTrain(){
  const old=document.querySelector('#stops .train-card:not(.way-out):not(.way-back)'),end=trainEnd(),row=document.querySelector('#stops .leg.home,#stops .edge.home'),typing=document.activeElement?.closest?.('.train-card')&&document.activeElement.id;if(!end||!row){old?.remove();showWay();return}
@@ -3771,7 +3779,7 @@ function showTrain(){
 }
 // The same in one line for the walk screen, at the last stop and after it.
 function trainLine(){
- const end=trainEnd(),train=end&&ofDay('train');if(!train?.at)return '';const t=trainTimes(end,train),left=activeStopsNow().some(s=>!baseKind(s));return 'Train at '+train.at+(train.to?' to '+train.to:'')+(t&&left?'. Leave by '+timeText(t.leave)+'.':'.');
+ const end=trainEnd(),train=end&&ofDay('train');if(!train?.at)return '';const t=trainTimes(end,train),left=activeStopsNow().some(s=>!baseKind(s));return rideWord(stationName(end))+' at '+train.at+(train.to?' to '+train.to:'')+(t&&left?'. Leave by '+timeText(t.leave)+'.':'.');
 }
 // At the last stop and after it: our train, and where the other crews go.
 function partWays(progress){
@@ -3997,7 +4005,7 @@ function legStart(a){
  return d.getTime();
 }
 function showLegs(){
- if(startRow){const {node,base,next}=startRow,foot=next?footMinutes(base,next):NaN,time=clockMs(next?.arrivalTime),kind=baseKind(base);node.textContent=[kind==='car'?'By car':kind==='station'?'By train or bus':'',next?foot>TOO_FAR?'Then about '+kmText(metres(base,next)*1.2)+' to the first place':Number.isFinite(time)&&kind!=='hotel'?'Be there at about '+about(time-foot*MIN):'About '+Math.max(1,Math.round(foot))+' min on foot to the first place':''].filter(Boolean).join('. ');}
+ if(startRow){const {node,base,next}=startRow,foot=next?footMinutes(base,next):NaN,time=clockMs(next?.arrivalTime),kind=baseKind(base);node.textContent=[kind==='car'?'By car':kind==='station'?'By public transport':'',next?foot>TOO_FAR?'Then about '+kmText(metres(base,next)*1.2)+' to the first place':Number.isFinite(time)&&kind!=='hotel'?'Be there at about '+about(time-foot*MIN):'About '+Math.max(1,Math.round(foot))+' min on foot to the first place':''].filter(Boolean).join('. ');}
  legRows.forEach(({node,a,b,home,from,last})=>{
   const minutes=footMinutes(a,b),ride=rideOf(a,b),key=legKey(a,b);node.innerHTML='';node.hidden=minutes<=LONG_WALK&&!ride&&!home&&!from;if(node.hidden)return;
   const text=document.createElement('span');text.textContent=ride?ride.name+', about '+ride.minutes+' min':'About '+Math.round(minutes)+' min on foot';node.appendChild(text);
