@@ -1712,13 +1712,13 @@ function ticketFacts(){
 }
 // What a place costs all of us at a given hour: null when the hour makes no difference.
 function ticketClock(list,date){
- const set=ticketsOf();if(!set||!date)return null;const r=ticketSums(set),fixed=(set.have||[]).map(h=>({h,from:passStart(h)})).filter(x=>x.from).map(x=>({...x,until:passEnd(x.h.o,x.from)})),day=Date.parse(date+'T00:00:00');
+ const set=ticketsOf();if(!set||!date)return null;const r=ticketSums(set),fixed=(set.have||[]).map(h=>({h,from:passStart(h)})).filter(x=>x.from).map(x=>({...x,until:passEnd(x.h.o,x.from)})),day=Date.parse(date+'T00:00:00');let top=0; // the dearest of these places: a small ticket weighs little next to a big one
  const all=list.map(s=>{const key=placeKey(s),row=r.best.rows.find(w=>!w.x.ride&&w.x.key===key),info=set.places[key];if(!row||!info||set.paid?.[key])return null;const k=r.items.indexOf(row.x);
   const price=ms=>{let part=false;const sum=set.people.reduce((a,who,i)=>{
     if(r.best.takes[i].some(u=>!u.fixed&&u.inside[k])){part=true;return a}
     const cost=[info.prices[i],...info.cheaper.filter(c=>fitsCheaper(c,{date,at:ms,time:true})).map(c=>c.prices[i])].filter(v=>v!==null),off=Math.max(0,...fixed.filter(f=>f.h.who.includes(who.type)&&ms>=f.from&&ms<f.until).map(f=>passPart(f.h.p,{key})));if(off)part=true;
     return a+(cost.length?Math.min(...cost):0)*(1-off)*who.count},0);return !part&&info.family!==null&&info.prices.every(v=>v!==null)?Math.min(sum,info.family):sum};
-  const hours=Array.from({length:33},(_,i)=>price(day+(360+i*30)*MIN)),low=Math.min(...hours),high=Math.max(...hours);return high-low<.005?null:ms=>{const d=new Date(ms),money=price(day+(d.getHours()*60+d.getMinutes())*MIN);return{money,share:Math.min(1,Math.max(0,money-low)/high)}}});
+  const hours=Array.from({length:33},(_,i)=>price(day+(360+i*30)*MIN)),low=Math.min(...hours),high=Math.max(...hours);if(high-low<.005)return null;top=Math.max(top,high);return ms=>{const d=new Date(ms),money=price(day+(d.getHours()*60+d.getMinutes())*MIN);return{money,share:Math.min(1,Math.max(0,money-low)/top)}}});
  return all.some(Boolean)?all:null;
 }
 const ticketMoney=v=>moneyText(v,ticketsOf()?.currency||'EUR'),ticketSign=()=>{const t=ticketsOf();return t?JSON.stringify([t.at,t.have?.map(h=>[productKey(h.p,h.o),h.from,h.who]),t.paid]):''};
