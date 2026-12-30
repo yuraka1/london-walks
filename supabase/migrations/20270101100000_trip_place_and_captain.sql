@@ -86,11 +86,11 @@ begin
 end;
 $$;
 -- Decision P: the name of a crew may be the name of the person who made it, and nobody can tell. So it goes with the account,
--- in the same step in which the database forgets who it was.
+-- in the same step in which the database forgets who it was. Decision Q: a family stays recognisable as one, without a name.
 create or replace function public.trip_crew_forgets_name()
 returns trigger language plpgsql set search_path = '' as $$
 begin
-  new.name := 'Crew';
+  new.name := case when new.family_id is null then 'Crew' else 'Family' end;
   return new;
 end;
 $$;

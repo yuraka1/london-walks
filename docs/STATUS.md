@@ -117,12 +117,12 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for two answers and a fresh one](REVIEW_STEP2.md#12-second-corrections). The screens (step 3) are not started. Nothing may be applied.
+1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for the design of handing over a family and a fresh review](REVIEW_STEP2.md#after-this-review). The screens (step 3) are not started. Nothing may be applied.
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
 5. **Viator:** ask for access or not. No code before that.
-6. **Audio and credits:** [Q3](QUESTIONS.md#q3-family-audio-and-credits), the threshold first.
+6. ~~Audio and credits~~: [answered](QUESTIONS.md#answers-q3) on 30 December. Steps 0 and 1 (free audio) may be prepared in the branch; credits, prices and rates of royalties not.
 
 ## What only the owner can do
 

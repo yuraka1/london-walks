@@ -120,7 +120,7 @@ The following parts are otherwise consistent with the agreed decisions: token ha
 
 **To look at in the fresh review**
 
-- "Crew" also counts for a crew of a family, as P says "every surviving crew".
+- "Crew" also counted for a crew of a family. Changed later to "Family": [section 12](#12-second-corrections).
 - The trigger on `auth.users` is new in this design, and `captain` lost its foreign key.
 - Risk 3 in section 8 was found on the way: accounts that cannot be deleted.
 
@@ -165,7 +165,7 @@ This is old behaviour, not introduced by migrations A/B, but it is a product/pri
 
 | Required | State |
 |---|---|
-| Family crew names | **Product decision recorded:** on deletion of the account that created the family crew, use the neutral name **"Family"**. Preserve the family distinction and do not retain the deleted person's name. Post-creation renaming by an authorised family member is a future feature; the current app does not support it. Existing `invites.mjs` 11 tests the old "Crew" outcome and must be updated to assert "Family" before this decision can be considered implemented. See [Q](QUESTIONS.md#answers-q-and-r) |
+| Family crew names | **Product decision recorded:** on deletion of the account that created the family crew, use the neutral name **"Family"**. Preserve the family distinction and do not retain the deleted person's name. Post-creation renaming by an authorised family member is a future feature; the current app does not support it. See [Q](QUESTIONS.md#answers-q-and-r). **Built after this review, by Claude:** one line in `trip_crew_forgets_name` of migration A; `invites.mjs` 11 now asks for "Family" and failed on the rule of before |
 | Captain without a key | **Done, in the database.** New check `trip_captain_is_there` at the end of every transaction, for whoever writes, also by hand: an ordinary crew has a captain who is in it, and a new one has to be eligible. `invites.mjs` 3a: nobody made the crew, nobody in it, captain not in it, set to nobody, to a stranger, to another crew, to somebody who asks, to a `member`; the captain back to asking, moved, turned into somebody else; a family crew with a captain or turned into an ordinary one. All refused, nothing changed. Allowed: another captain from the crew, other changes while the captain is a `member` (N), taking somebody out. The tables stay closed: only our functions write |
 | Rule for `trip_account_goes` | **Done.** The three ways stand in one function, `trips_of_account`, with the rule beside it and in [the design](DESIGN_INVITES.md#2-migration-a-trip_place_and_captain). `invites.mjs` 3b: an account without a trip, each way alone, all three. A test lists every column that ties an account to a trip and fails when a new one has no decision. `race.mjs`: while somebody holds the trip, the deletion waits and has not touched the crew |
 | Accounts that cannot be deleted | **Product direction recorded, implementation still open:** the owner chooses an eligible adult family member as handover recipient; the recipient must accept. If no eligible recipient or no acceptance, block deletion with an explanation. Do not blindly transfer every `created_by` reference. Existing `ON DELETE RESTRICT` constraints remain unchanged pending a separate design for each affected record type. See [R](QUESTIONS.md#answers-q-and-r) |
@@ -180,3 +180,11 @@ One thing to know before applying: the check looks at what is written from then 
 The database captain invariant and `trips_of_account` maintenance/test work described above remain the reported state; the recorded suite totals are historical branch claims and were not independently rerun as part of this documentation-only review. The remaining old-data caveat for crews with no eligible captain also remains. Re-run the full suite after implementation and update the totals.
 
 **Step 2 remains blocked from implementation and Supabase application pending the R handover design and the Q/R test updates, followed by a fresh code-and-test review. Step 3 remains blocked.** This review changes no code, migrations or production data.
+
+### After this review
+
+30 December 2026, by Claude.
+
+- **Q is built:** see the first line of the table. After the change `invites` 209, `race` 19, `access` 73 and `rollback` 16 checks pass; all tests run on GitHub after the push.
+- **R is not started.** It needs the separate design named above. Nothing in step 2 touches the four old rules.
+- **Status: still not approved.**

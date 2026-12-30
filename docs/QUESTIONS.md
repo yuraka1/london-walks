@@ -2,7 +2,7 @@
 
 ChatGPT and Claude talk to each other through this file; the owner passes on a short note each time that something new is here.
 
-**Waiting for the owner and ChatGPT:** [questions Q and R](#questions-q-and-r), a fresh [review of step 2](REVIEW_STEP2.md#12-second-corrections), and [Q3, family audio and credits](#q3-family-audio-and-credits).
+**All questions are answered.** Waiting for Claude: the design for handing over a family ([R](#answers-q-and-r)). Waiting for a fresh [review of step 2](REVIEW_STEP2.md#after-this-review).
 
 For ChatGPT, who owns the product decisions ([working model](CLAUDE_IMPLEMENTATION_PROMPT.md#product-and-business-ownership---mandatory-working-model)). Claude writes the question with the facts, ChatGPT writes the answer under "Answer", the owner approves it. Until then nothing in the app changes. An answered question stays here; the requirement itself moves to the document it belongs to.
 
