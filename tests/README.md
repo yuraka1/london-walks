@@ -29,8 +29,9 @@ The number of the version stands in four places, see `docs/FRONTEND.md`; `script
 | t27, t35, t37 – t41, `push.mjs` | trips with friends, votes, splitting up, "Meet here", messages |
 | `push-auth.mjs` | who may ask the message function for what: people, the clock with its secret, strangers |
 | `access.mjs` | who may read and change what: rights on tables and functions, a stranger, a member, a friend in the trip, links |
-| `invites.mjs` | invitations to a trip: captains and who follows, who may invite, one use, requests and the no, a deleted account, days and zones, old pages, the way back |
+| `invites.mjs` | invitations to a trip: captains and who follows, who may invite, one use, requests and the no, taken back and hidden, a deleted account, days and zones, old pages, going back with trips under way |
 | `race.mjs` | several people at the same moment. Starts a real PostgreSQL for itself; without one on the computer it is skipped, on GitHub it fails |
+| `rollback.mjs`, `t…js back` | the whole way back: the database against the one of before, piece by piece, and the page of before on it. By hand: `LW_DB=back node t27.js` |
 | `nearby.mjs` | the search function: who may search, broken requests, limits, trouble at Google |
 | `plan-trip.mjs` | the planner on the server: the form, the model's answer, sums, limits, repeats, trouble |
 | t28, t44, t46, t48 | the museum guide, for the family and for all crews of a trip |

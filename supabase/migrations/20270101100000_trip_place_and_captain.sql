@@ -9,7 +9,10 @@ alter table public.trips
   add column if not exists preview_city boolean not null default false;
 
 -- An ordinary crew has one captain. A family crew has none here: its owner and admins speak for it, as everywhere in the app.
-alter table public.trip_crews add column if not exists captain uuid references auth.users(id) on delete set null;
+-- captain has no foreign key on purpose. It is always somebody of the crew: trip_captain_left changes it in the step in which that
+-- person goes, also when the account is deleted. A key would make the choice of the next captain wait for the account of that
+-- person, and two people who go at once would wait for each other.
+alter table public.trip_crews add column if not exists captain uuid;
 alter table public.trip_crews drop constraint if exists trip_crews_family_has_no_captain;
 alter table public.trip_crews add constraint trip_crews_family_has_no_captain check (family_id is null or captain is null);
 -- A crew does not end any more because the person who made it deletes the account.
@@ -42,6 +45,8 @@ returns uuid language sql stable security definer set search_path = '' as $$
 $$;
 
 -- May this person invite for this crew? Family: owner and admins. Otherwise the captain, or somebody the present captain has allowed.
+-- Decision N: the present captain is asked for nothing else. Whoever becomes a "member" of a family later stays captain and may invite;
+-- do not add trip_grown_up to that line. It counts for becoming captain and for being allowed by one.
 create or replace function public.trip_can_invite(p_crew uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.trip_crews c where c.id = p_crew and c.status = 'in' and (
@@ -49,6 +54,37 @@ returns boolean language sql stable security definer set search_path = '' as $$
     or (c.family_id is null and c.captain = auth.uid())
     or (c.family_id is null and public.trip_grown_up(auth.uid()) and exists (select 1 from public.trip_people p
       where p.crew_id = c.id and p.user_id = auth.uid() and p.status = 'in' and p.can_invite and p.can_invite_by = c.captain))));
+$$;
+
+-- One order for everything that changes who is in a trip: the own account, the trip, the crew, the invitation. So nobody waits for
+-- somebody who waits for them. The own account comes first because rows that name it need it, and deleting it holds it already.
+create or replace function public.trip_lock(p_trip uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from auth.users where id = auth.uid() for key share;
+  if not found then raise exception 'Authentication required'; end if;
+  perform 1 from public.trips where id = p_trip for no key update;
+end;
+$$;
+-- An account is deleted: its trips come next, before the database goes through the crews by itself.
+create or replace function public.trip_account_goes()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from public.trips t where t.created_by = old.id
+    or t.id in (select p.trip_id from public.trip_people p where p.user_id = old.id)
+    or t.id in (select c.trip_id from public.trip_crews c where c.created_by = old.id)
+    order by t.id for no key update;
+  return old;
+end;
+$$;
+-- Decision P: the name of a crew may be the name of the person who made it, and nobody can tell. So it goes with the account,
+-- in the same step in which the database forgets who it was.
+create or replace function public.trip_crew_forgets_name()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.name := 'Crew';
+  return new;
+end;
 $$;
 
 -- The rules stand at the tables and not in each function: they hold for leaving, for taking out and for a deleted account.
@@ -79,8 +115,9 @@ create or replace function public.trip_captain_left()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare v_crew public.trip_crews%rowtype; v_next uuid;
 begin
-  -- The lock comes first: when two people leave at the same moment, the second sees whom the first has chosen.
-  select * into v_crew from public.trip_crews where id = old.crew_id for update;
+  -- The locks come first, trip before crew: when two people leave at the same moment, the second sees whom the first has chosen.
+  perform 1 from public.trips where id = old.trip_id for no key update;
+  select * into v_crew from public.trip_crews where id = old.crew_id for no key update;
   if not found or v_crew.family_id is not null or (v_crew.captain is not null and v_crew.captain <> old.user_id) then return null; end if;
   v_next := public.trip_next_captain(v_crew.id);
   if v_next is null then
@@ -102,6 +139,10 @@ update public.trip_crews c set captain = coalesce(
     public.trip_next_captain(c.id))
   where c.family_id is null and c.captain is null;
 
+drop trigger if exists trip_account_goes on auth.users;
+create trigger trip_account_goes before delete on auth.users for each row execute function public.trip_account_goes();
+drop trigger if exists trip_crew_forgets_name on public.trip_crews;
+create trigger trip_crew_forgets_name before update of created_by on public.trip_crews for each row when (old.created_by is not null and new.created_by is null) execute function public.trip_crew_forgets_name();
 drop trigger if exists trip_first_captain on public.trip_crews;
 create trigger trip_first_captain before insert on public.trip_crews for each row execute function public.trip_first_captain();
 drop trigger if exists trip_person_in_since on public.trip_people;
@@ -116,9 +157,8 @@ create or replace function public.set_can_invite(p_crew uuid, p_user uuid, p_yes
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare v_crew public.trip_crews%rowtype; v_yes boolean := coalesce(p_yes, false);
 begin
-  -- The trip first, as in every function that changes people: so nobody waits for each other.
-  perform 1 from public.trips where id = (select c.trip_id from public.trip_crews c where c.id = p_crew) for update;
-  select * into v_crew from public.trip_crews where id = p_crew and status = 'in' and family_id is null for update;
+  perform public.trip_lock((select c.trip_id from public.trip_crews c where c.id = p_crew));
+  select * into v_crew from public.trip_crews where id = p_crew and status = 'in' and family_id is null for no key update;
   if not found or not coalesce(v_crew.captain = auth.uid(), false) then raise exception 'Only the captain of the crew decides who invites'; end if;
   update public.trip_people set can_invite = v_yes, can_invite_by = case when v_yes then v_crew.captain end
     where crew_id = p_crew and user_id = p_user and user_id <> v_crew.captain and status = 'in' and (not v_yes or public.trip_grown_up(user_id));
@@ -131,9 +171,8 @@ create or replace function public.confirm_invite_delegates(p_crew uuid)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare v_crew public.trip_crews%rowtype; v_n integer;
 begin
-  -- The trip first, as in every function that changes people: so nobody waits for each other.
-  perform 1 from public.trips where id = (select c.trip_id from public.trip_crews c where c.id = p_crew) for update;
-  select * into v_crew from public.trip_crews where id = p_crew and status = 'in' and family_id is null for update;
+  perform public.trip_lock((select c.trip_id from public.trip_crews c where c.id = p_crew));
+  select * into v_crew from public.trip_crews where id = p_crew and status = 'in' and family_id is null for no key update;
   if not found or not coalesce(v_crew.captain = auth.uid(), false) then raise exception 'Only the captain of the crew decides who invites'; end if;
   update public.trip_people set can_invite_by = v_crew.captain
     where crew_id = p_crew and status = 'in' and can_invite and can_invite_by is null and public.trip_grown_up(user_id);
@@ -165,7 +204,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.trip_grown_up(uuid), public.trip_next_captain(uuid), public.trip_can_invite(uuid), public.trip_first_captain(),
+revoke execute on function public.trip_grown_up(uuid), public.trip_next_captain(uuid), public.trip_can_invite(uuid), public.trip_first_captain(), public.trip_lock(uuid), public.trip_account_goes(), public.trip_crew_forgets_name(),
   public.trip_person_in_since(), public.trip_crew_comes_in(), public.trip_captain_left() from public, anon, authenticated;
 revoke execute on function public.set_can_invite(uuid, uuid, boolean), public.confirm_invite_delegates(uuid), public.set_trip_place(uuid, text, text),
   public.set_trip_preview(uuid, boolean, boolean) from public, anon;

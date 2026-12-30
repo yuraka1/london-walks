@@ -136,7 +136,8 @@ begin
     raise exception 'Say whom you invite';
   end if;
   -- One after another for the whole trip, so that the number of open ones is right.
-  select t.* into v_trip from public.trips t join public.trip_crews c on c.trip_id = t.id where c.id = p_crew for update of t;
+  perform public.trip_lock((select c.trip_id from public.trip_crews c where c.id = p_crew));
+  select t.* into v_trip from public.trips t join public.trip_crews c on c.trip_id = t.id where c.id = p_crew;
   -- Asked again behind the lock: a captain may have left while this waited.
   if not found or not public.trip_can_invite(p_crew) then raise exception 'Only the captain of the crew, or somebody the captain has allowed, can invite'; end if;
   select family_id into v_family from public.trip_crews where id = p_crew;
@@ -162,6 +163,7 @@ create or replace function public.revoke_invite(p_invite uuid)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare v_n integer;
 begin
+  perform public.trip_lock((select i.trip_id from public.trip_invites i where i.id = p_invite));
   if not public.trip_sees_invite(p_invite) then raise exception 'Only the crew that invited or the organiser can turn this off'; end if;
   update public.trip_invites set revoked_at = now() where id = p_invite and used_at is null and revoked_at is null;
   get diagnostics v_n = row_count;
@@ -173,7 +175,7 @@ returns integer language plpgsql security definer set search_path = '' as $$
 declare v_n integer;
 begin
   if not public.trip_can_run(p_trip) then raise exception 'Only the organiser can turn off all invitations'; end if;
-  perform 1 from public.trips where id = p_trip for update;
+  perform public.trip_lock(p_trip);
   update public.trip_invites set revoked_at = now() where trip_id = p_trip and used_at is null and revoked_at is null;
   get diagnostics v_n = row_count;
   return v_n;
@@ -230,8 +232,8 @@ begin
   if p_token is null or char_length(p_token) <> 32 then return jsonb_build_object('problem', 'gone'); end if;
   select * into v_i from public.trip_invites where token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex');
   if not found then return jsonb_build_object('problem', 'gone'); end if;
-  -- Always the trip first, then the crew, then the invitation: so two people never wait for each other.
-  perform 1 from public.trips where id = v_i.trip_id for update;
+  -- Always in this order, see trip_lock.
+  perform public.trip_lock(v_i.trip_id);
   perform 1 from public.trip_crews where id = v_i.crew_id for share;
   select * into v_i from public.trip_invites where id = v_i.id for update;
   if not found then return jsonb_build_object('problem', 'gone'); end if;
@@ -268,7 +270,7 @@ create or replace function public.my_requests()
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'title', t.title, 'state', s.state, 'asked', r.asked_at) order by r.asked_at desc, r.id), '[]'::jsonb)
   from public.trip_requests r join public.trips t on t.id = r.trip_id cross join lateral (select public.trip_request_state(r.id) as state) s
-  where auth.uid() is not null and r.user_id = auth.uid() and s.state in ('pending','declined','closed','expired')
+  where auth.uid() is not null and r.user_id = auth.uid() and s.state in ('pending','declined','withdrawn','closed','expired')
     and not exists (select 1 from public.trip_requests_hidden h where h.request_id = r.id and h.user_id = auth.uid());
 $$;
 -- Only for the person who hides it. Nothing is deleted and nobody else sees less.
@@ -278,6 +280,7 @@ begin
   if auth.uid() is null or not exists (select 1 from public.trip_requests r where r.id = p_request and (r.user_id = auth.uid() or public.trip_sees_invite(r.invite_id))) then
     raise exception 'This request is not here';
   end if;
+  perform public.trip_lock((select r.trip_id from public.trip_requests r where r.id = p_request));
   if public.trip_request_state(p_request) = 'pending' then return false; end if;
   insert into public.trip_requests_hidden(request_id, user_id) values (p_request, auth.uid()) on conflict do nothing;
   return true;
@@ -324,8 +327,8 @@ begin
   select trip_id into v_trip from public.trip_crews where id = p_crew;
   if not found then return false; end if;
   if not public.trip_can_run(v_trip) then raise exception 'Only the organiser can answer'; end if;
-  perform 1 from public.trips where id = v_trip for update;
-  perform 1 from public.trip_crews where id = p_crew and status = 'asking' for update;
+  perform public.trip_lock(v_trip);
+  perform 1 from public.trip_crews where id = p_crew and status = 'asking' for no key update;
   if not found then return false; end if;
   update public.trip_requests set state = case when p_yes then 'approved' else 'declined' end, answered_at = now(), answered_by = auth.uid() where crew_id = p_crew and state = 'pending';
   if p_yes then update public.trip_crews set status = 'in' where id = p_crew;
@@ -341,8 +344,8 @@ declare v_trip uuid;
 begin
   select trip_id into v_trip from public.trip_crews where id = p_crew;
   if not found or not public.trip_can_run(v_trip) then raise exception 'Only the organiser can answer'; end if;
-  perform 1 from public.trips where id = v_trip for update;
-  perform 1 from public.trip_crews where id = p_crew and status = 'in' for update;
+  perform public.trip_lock(v_trip);
+  perform 1 from public.trip_crews where id = p_crew and status = 'in' for no key update;
   if not found then return false; end if;
   perform 1 from public.trip_people where crew_id = p_crew and user_id = p_user and status = 'asking' for update;
   if not found then return false; end if;
@@ -360,7 +363,7 @@ returns boolean language plpgsql security definer set search_path = public as $$
 declare v_crew public.trip_crews%rowtype;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  perform 1 from public.trips where id = p_trip for update;
+  perform public.trip_lock(p_trip);
   select c.* into v_crew from public.trip_people p join public.trip_crews c on c.id = p.crew_id where p.trip_id = p_trip and p.user_id = auth.uid();
   if found then
     -- Friends in the crew of the organiser may go; only the organiser may not.
@@ -383,7 +386,7 @@ returns boolean language plpgsql security definer set search_path = public as $$
 declare v_trip uuid := (select trip_id from public.trip_crews where id = p_crew);
 begin
   if not public.trip_can_run(v_trip) then raise exception 'Only the organiser can remove a crew'; end if;
-  perform 1 from public.trips where id = v_trip for update;
+  perform public.trip_lock(v_trip);
   delete from public.trip_crews where id = p_crew and not organiser;
   return found;
 end;

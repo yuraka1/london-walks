@@ -26,14 +26,14 @@ Not approved yet: [REVIEW_STEP2.md](REVIEW_STEP2.md). Only after the steps above
 
 **Forth:** look at the number of trips, crews and links, reading only. Backup. Apply `20270101100000_trip_place_and_captain.sql`, then `20270101110000_trip_invites.sql`. Look at Database → Advisors. Publish the page. Then with two accounts: invite, open signed out, ask, say yes; invite again, say no.
 
-**Back**, in the SQL editor, each file as a whole:
+**Back.** Only all four steps together are the way back; the first file alone leaves an app that can neither invite nor join. In the SQL editor, each file as a whole, one directly after the other:
 
 1. `supabase/rollback/20270101_invites.sql`: closes everything new; invitations that were sent open nothing.
 2. `supabase/migrations/20261227003900_trips_and_crews.sql`: the functions of before.
 3. `supabase/migrations/20261231100000_links_expire.sql`: their newest text, and sharing a walk.
 4. The page of before, with a new version number.
 
-Nothing is deleted. Captains and the rule about who follows stay and do no harm. Requests that wait are still there: the organiser answers them as before. Going forth again: the two migrations once more, and invitations that were sent work again.
+Afterwards every function, right, policy, index and trigger of before is as it was (`tests/rollback.mjs`), and the page of before works. What stays: three closed tables, new columns, closed functions, and the triggers for captains and deleted accounts, one of them on `auth.users`. They do no harm. `trip_crews.created_by` may be empty. Requests that wait are still there: the organiser answers them as before. Going forth again: the two migrations once more, and invitations that were sent work again.
 
 ## Only the owner of the project can check
 

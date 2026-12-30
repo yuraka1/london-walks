@@ -27,10 +27,10 @@ try {
   const together = async list => { const at = (Date.now() + 260) / 1000; return Promise.all(list.map(([n, call]) => sql(`select set_config('t.u','${n ? id(n) : ''}',false)\\g /dev/null\n${n ? 'set role authenticated;' : ''}\nselect pg_sleep(greatest(0,${at}-extract(epoch from clock_timestamp())))\\g /dev/null\n${call};`, false))) };
   const as = async (n, call) => sql(`select set_config('t.u','${id(n)}',false)\\g /dev/null\nset role authenticated;\n${call};`);
   await sql(`insert into auth.users(id,email) select (lpad(n::text,8,'0')||'-0000-4000-8000-000000000000')::uuid,n||'@e.com' from generate_series(1,400) n`);
-  const world = async () => { const trip = await as(1, "select create_trip('T',null,null,false,'One')"); return { trip, crew: await sql(`select id from trip_crews where trip_id='${trip}'`) } };
+  const world = async () => { await sql(`update trips set created_by='${id(2)}'`); /* nobody may have more than 50 */ const trip = await as(1, "select create_trip('T',null,null,false,'One')"); return { trip, crew: await sql(`select id from trip_crews where trip_id='${trip}'`) } };
   const invite = async (n, crew, kind) => JSON.parse(await as(n, `select make_invites('${crew}','${kind}','[{}]')`)).invites[0].token;
   const seen = [], count = async s => +(await sql('select count(*) from ' + s)), ask = (t, x = 'X') => `select ask_to_join('${t}',false,'${x}')`;
-  let person = 100, good = true, bad = [], crossed = 0; const watch = r => { seen.push(...r); return r }, check = (c, x) => { if (!c) { good = false; bad.push(x) } }, tell = n => { ok(n, good, bad); good = true; bad = [] };
+  let person = 100, good = true, bad = []; const watch = r => { seen.push(...r); return r }, check = (c, x) => { if (!c) { good = false; bad.push(x) } }, tell = n => { ok(n, good, bad); good = true; bad = [] };
 
   for (let i = 0; i < 4; i++) { const w = await world(), t = await invite(1, w.crew, 'new'), r = watch(await together(Array.from({ length: 8 }, () => [person++, ask(t)]))); check(r.filter(x => x.includes('pending')).length === 1 && r.filter(x => x.includes('gone')).length === 7 && await count(`trip_requests where trip_id='${w.trip}'`) === 1, r) }
   tell('eight people with one invitation: one request, seven times "gone"');
@@ -46,11 +46,22 @@ try {
   const captain = c => sql(`select captain from trip_crews where id='${c}'`);
   for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4), r = watch(await together([0, 1, 2].map(k => [first + k, `select leave_trip('${w.trip}')`]))); check(await captain(c) === id(first + 3), [r, await captain(c)]) }
   tell('the captain and the two next leave at once: the fourth is captain');
-  for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4), all = [0, 1, 2].map(k => [null, `delete from auth.users where id='${id(first + k)}'`]), r = await together(all); if (r.some(x => x.includes('deadlock'))) crossed++;
-    // The database may refuse one of them because they wait for each other. Then that account is untouched and the second try works.
-    check(r.every(x => !x || x.includes('deadlock')) && await count(`trip_crews c where id='${c}' and exists(select 1 from trip_people p where p.crew_id=c.id and p.user_id=c.captain and p.status='in')`) === 1, [r, await captain(c)]);
-    for (const [k, x] of r.entries()) { const there = await count(`auth.users where id='${id(first + k)}'`), inTrip = await count(`trip_people where user_id='${id(first + k)}'`); check(there === inTrip && there === (x ? 1 : 0), [k, x, there, inTrip]); if (there) await sql(all[k][1]) } check(await captain(c) === id(first + 3), await captain(c)) }
-  tell(`three accounts deleted at once: always a captain who is there, nothing done by half, the end is right (${crossed} of 6 rounds needed a second try)`);
+  for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4), all = [0, 1, 2].map(k => [null, `delete from auth.users where id='${id(first + k)}'`]), r = watch(await together(all));
+    check(r.every(x => !x) && await captain(c) === id(first + 3) && await count(`auth.users where id in ('${id(first)}','${id(first + 1)}','${id(first + 2)}')`) === 0, [r, await captain(c)]) }
+  tell('three accounts of a crew deleted at once: all three are gone, the fourth is captain, nobody needed a second try');
+  // Everything at the same moment: the captain goes, in one of two ways, while invitations are made, used and turned off.
+  const calm = r => !r.some(x => /deadlock|duplicate key|could not|violates/.test(x)), fine = async (w, c) => await count(`trip_crews k where trip_id='${w.trip}' and family_id is null and not exists(select 1 from trip_people p where p.crew_id=k.id and p.user_id=k.captain and p.status='in')`) === 0
+    && await count(`trip_invites where trip_id='${w.trip}' and used_at is null and revoked_at is null and crew_id is null`) === 0 && await count(`trip_people where crew_id='${c}' and can_invite_by is not null and can_invite_by<>(select captain from trip_crews where id='${c}')`) === 0;
+  for (const [how, go] of [['leaves', (n, w) => [n, `select leave_trip('${w.trip}')`]], ['deletes the account', n => [null, `delete from auth.users where id='${id(n)}'`]]]) {
+    for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4); await as(first, `select set_can_invite('${c}','${id(first + 2)}',true)`); const a = JSON.parse(await as(first, `select make_invites('${c}','crew','[{},{}]')`)).invites, n = person++;
+      const r = watch(await together([go(first, w), [first, `select make_invites('${c}','new','[{}]') ? 'invites'`], [first + 2, `select make_invites('${c}','new','[{}]') ? 'invites'`], [first, `select revoke_invite('${a[0].id}')`], [1, `select revoke_trip_invites('${w.trip}')`], [n, ask(a[1].token)], [first + 1, `select confirm_invite_delegates('${c}')`]]));
+      check(calm(r) && await fine(w, c) && await captain(c) === id(first + 1), [r, await captain(c)]) }
+    tell(`the captain ${how} while inviting, an allowed person invites, invitations are used and turned off, the next one confirms`);
+    for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 3), t = JSON.parse(await as(first, `select make_invites('${c}','crew','[{}]')`)).invites[0], n = person++;
+      const r = watch(await together([go(first, w), go(first + 1, w), [first + 1, `select make_invites('${c}','new','[{}]') ? 'invites'`], [n, ask(t.token)], [null, `delete from auth.users where id='${id(n)}'`], [1, `select revoke_invite('${t.id}')`]]));
+      check(calm(r) && await fine(w, c) && await captain(c) === id(first + 2), [r, await captain(c)]) }
+    tell(`the captain and the next one: both at once ${how}, and the one who asks deletes the account too`);
+  }
   for (let i = 0; i < 6; i++) { const w = await world(), { c, first } = await crew(w, 4); watch(await together([[first + 2, `select leave_trip('${w.trip}')`], [first, `select set_can_invite('${c}','${id(first + 2)}',true)`], [first, `select confirm_invite_delegates('${c}')`], [first + 3, `select leave_trip('${w.trip}')`]])); check(await count(`trip_people where crew_id='${c}'`) === 2, w) }
   tell('people leave while the captain allows them to invite');
   for (let i = 0; i < 4; i++) { const w = await world(), { c, first } = await crew(w, 3), t = await invite(first, c, 'crew'), n = person++, r = watch(await together([...[0, 1, 2].map(k => [first + k, `select leave_trip('${w.trip}')`]), [n, ask(t)]])); check(await count(`trip_crews where id='${c}'`) === 0 && await count(`trip_people where user_id='${id(n)}'`) === 0 && await count(`trip_requests where trip_id='${w.trip}' and state='pending'`) === 0 && await count(`trip_invites where trip_id='${w.trip}' and used_at is null and revoked_at is null`) === 0, r) }
@@ -59,6 +70,8 @@ try {
   tell('the last one leaves while the organiser says yes to the next: either no crew or a crew with its captain');
   for (let i = 0; i < 4; i++) { const w = await world(), { c, first } = await crew(w, 3); await as(first, `select set_can_invite('${c}','${id(first + 2)}',true)`); const r = watch(await together([[first, `select leave_trip('${w.trip}')`], [first + 2, `select make_invites('${c}','new','[{}]') ? 'invites'`]])); check(await captain(c) === id(first + 1) && !(await sql(`select can_invite_by from trip_people where user_id='${id(first + 2)}'`)) && (await together([[first + 2, `select make_invites('${c}','new','[{}]')`]]))[0].includes('ERROR'), r) }
   tell('the captain leaves while an allowed person invites: afterwards that person is stopped');
+  for (const f0 of ['rollback/20270101_invites.sql', 'migrations/20261227003900_trips_and_crews.sql', 'migrations/20261231100000_links_expire.sql', 'migrations/20270101100000_trip_place_and_captain.sql', 'migrations/20270101110000_trip_invites.sql']) await sql(f(f0));
+  ok('the whole way back, and forth again, also runs in a real PostgreSQL with these trips in it', await sql("select to_regprocedure('public.share_route(uuid,uuid[],text,text)') is not null and to_regprocedure('public.share_route(uuid,uuid[],text)') is null") === 't');
   ok('nobody has waited for each other for ever', !seen.some(x => /deadlock|duplicate key|could not/.test(x)), seen.filter(x => /deadlock|duplicate key|could not/.test(x)));
   ok('no ordinary crew without a captain who is in it', await count("trip_crews c where family_id is null and status='in' and not exists(select 1 from trip_people p where p.crew_id=c.id and p.user_id=c.captain and p.status='in')") === 0);
 } catch (e) { console.log('FAIL ' + e.message); process.exitCode = 1 } finally {

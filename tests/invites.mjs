@@ -78,6 +78,15 @@ ok('they cannot confirm themselves, nor the old captain, nor a stranger', (await
 await as(3, 'set_can_invite($1,$2,false)', x.c, id(6)); ok('the new captain confirms those who are left on the list', await as(3, 'confirm_invite_delegates($1)', x.c) === 1 && await may(4, x.c) && !await may(6, x.c));
 await root(`insert into family_members values('${fam}','${id(4)}','member')`); ok('who becomes a member of a family cannot invite any more', !await may(4, x.c)); await root(`delete from family_members where user_id='${id(4)}'`);
 await root(`update trip_people set can_invite_by='${id(2)}' where crew_id='${x.c}' and user_id='${id(4)}'`); ok('permission of another captain counts for nothing', !await may(4, x.c));
+// N and O: becoming a member later takes nothing from the present captain, and opens nothing new.
+const member = (n, role = 'member') => root(`insert into family_members values('${fam}','${id(n)}','${role}') on conflict (family_id,user_id) do update set role=excluded.role`), noFamily = n => root(`delete from family_members where user_id='${id(n)}'`);
+await member(3); ok('N: the present captain becomes a member: still captain, still invites, still decides who else may', await crewOf(x.c) === 3 && await may(3, x.c) && await as(3, 'set_can_invite($1,$2,true)', x.c, id(6)) === true && await may(6, x.c) && await as(3, 'set_can_invite($1,$2,false)', x.c, id(6)) === true);
+await as(3, 'leave_trip($1)', x.trip); await root(`insert into trip_people(trip_id,user_id,crew_id,in_since) values('${x.trip}','${id(3)}','${x.c}','2020-01-01')`); ok('N: once gone, never captain again while a member, however long in the crew', await crewOf(x.c) === 4 && !await may(3, x.c));
+ok('N: nor allowed by a captain', await as(4, 'set_can_invite($1,$2,true)', x.c, id(3)) === false && !await may(3, x.c)); await root(`update trip_people set can_invite=true where crew_id='${x.c}' and user_id='${id(3)}'`); ok('N: nor confirmed by one', await as(4, 'confirm_invite_delegates($1)', x.c) === 0 && !await may(3, x.c));
+await as(4, 'leave_trip($1)', x.trip); ok('N: the next is somebody else', await crewOf(x.c) === 6); await noFamily(3);
+await root(`insert into families(id,name,created_by) values('${id(51)}','Other','${id(9)}')`); await root(`insert into family_members values('${id(51)}','${id(3)}','owner')`); await member(3);
+ok('O: owner of one family and member of another counts as a member, whichever came first', await as(6, 'set_can_invite($1,$2,true)', x.c, id(3)) === false && (await root('select trip_grown_up($1) g', [id(3)]))[0].g === false && (await root(`update family_members set joined_at='2000-01-01' where user_id='${id(3)}' and role='member'`), (await root('select trip_grown_up($1) g', [id(3)]))[0].g === false));
+await as(6, 'leave_trip($1)', x.trip); ok('O: and does not follow a captain, so a crew with nobody else ends', await crewOf(x.c) === undefined); await noFamily(3);
 ok('family crews have no such list', refused(await as(1, 'set_can_invite($1,$2,true)', famCrew, id(7))));
 
 // ---- 4. Place and zone ----
@@ -183,6 +192,34 @@ i = await inv(2, w.crew); await as(44, "ask_to_join($1,true,'Vernons')", i.token
 i = await inv(2, w.crew, 'crew', { shown_name: 'x' }); await as(45, "ask_to_join($1,false,'Wanda')", i.token); await yes(w, 45); await as(2, 'set_can_invite($1,$2,true)', w.crew, id(45)); i = await inv(45, w.crew, 'new', { shown_name: 'Wanda' }); await gone(45);
 ok('the inviter deletes the account: the name is off the invitation, the invitation stays', !(await everywhere('wanda')).length && same(await as(null, 'open_invite($1)', i.token), {}));
 
+// The name of a crew may be the name of the person who made it (P).
+w = await world(); i = await inv(2, w.crew); await as(46, "ask_to_join($1,false,'Xanthippe')", i.token); let cx = (await one("select id from trip_crews where name='Xanthippe'")).id; await as(2, 'answer_trip_crew($1,true)', cx);
+i = await inv(46, cx, 'crew'); await as(47, "ask_to_join($1,false,'Fortyseven')", i.token); await yes(w, 47, cx); ok('before: the name is the name of the crew and of the request', (await everywhere('xanthippe')).sort().join() === 'trip_crews,trip_requests', await everywhere('xanthippe'));
+await gone(46); r = await one('select name,captain,created_by from trip_crews where id=$1', cx); ok('the founder deletes the account, the crew lives on: it is called "Crew", in every table, and has its next captain', r.name === 'Crew' && num(r.captain) === 47 && r.created_by === null && !(await everywhere('xanthippe')).length && !(await everywhere(id(46))).length, [r, await everywhere('xanthippe'), await everywhere(id(46))]);
+ok('nobody reads the name anywhere', !/xanthippe/i.test(JSON.stringify([await as(2, 'my_trips()'), await as(47, 'my_trips()'), await invitesOf(2, w), await invitesOf(47, w), await as(47, 'my_requests()')])) && (await as(47, 'my_trips()'))[0].crews.some(c => c.name === 'Crew'));
+i = await inv(2, w.crew); await as(48, "ask_to_join($1,false,'Yolanda')", i.token); cx = (await one("select id from trip_crews where name='Yolanda'")).id; await as(2, 'answer_trip_crew($1,true)', cx); i = await inv(48, cx, 'crew'); await as(49, "ask_to_join($1,false,'Fortynine')", i.token); await yes(w, 49, cx); await as(48, 'leave_trip($1)', w.trip);
+ok('leaving alone changes no name', (await one('select name n from trip_crews where id=$1', cx)).n === 'Yolanda'); await gone(48); ok('also when the founder had left the crew before', (await one('select name n from trip_crews where id=$1', cx)).n === 'Crew' && !(await everywhere('yolanda')).length);
+ok('somebody else deletes the account: the name stays', await (async () => { const y = await crew('52', '53'); await gone(53); return (await one('select name n from trip_crews where id=$1', y.c)).n === 'C' })());
+{ const y = await crew('54', '55'); await D.db.exec('begin'); await gone(54); await D.db.exec('rollback'); r = await one('select name n,captain c,created_by b from trip_crews where id=$1', y.c); ok('all or nothing: an account that is not deleted after all keeps crew and name', r.n === 'C' && num(r.c) === 54 && num(r.b) === 54, r) }
+
+// Requests that were taken back stay like declined ones (P).
+w = await world(); i = await inv(2, w.crew); await as(16, "ask_to_join($1,false,'Sixteen')", i.token); cx = (await one("select id from trip_crews where name='Sixteen' and trip_id=$1", w.trip)).id; await as(2, 'answer_trip_crew($1,true)', cx);
+for (const n of [17, 18]) { i = await inv(16, cx, 'crew'); await as(n, "ask_to_join($1,false,'Friend')", i.token); await yes(w, n, cx) } await as(16, 'set_can_invite($1,$2,true)', cx, id(18));
+i = await inv(18, cx, 'new', { label: 'Zebedee from school' }); await as(56, "ask_to_join($1,false,'Zebedee')", i.token); ok('taken back', await as(56, 'leave_trip($1)', w.trip) === true && !(await root("select 1 from trip_crews where name='Zebedee'")).length);
+const back = async n => { const l = await as(n, 'my_trip_invites($1)', w.trip); return Array.isArray(l) && l.some(x => x.id === i.id && x.state === 'withdrawn' && x.name === 'Zebedee') }, mine = async () => (await as(56, 'my_requests()')).some(q => q.state === 'withdrawn');
+await root(`insert into family_members values('${F}','${id(19)}','admin') on conflict do nothing`);
+for (const [n, who, want] of [[2, 'the organiser', true], [16, 'the captain of the crew that invited', true], [18, 'the person allowed to invite', true], [17, 'another person of that crew', false], [56, 'the person, in that list', false], [9, 'a stranger', false], [1, 'another trip', false]]) ok(`a request taken back, ${who}: ${want ? 'seen' : 'not seen'}`, await back(n) === want);
+ok('the person sees it in the own list, nobody else in theirs', await mine() && !(await as(17, 'my_requests()')).some(q => q.state === 'withdrawn') && same(await as(56, 'my_trips()'), []));
+const wq = (await as(56, 'my_requests()')).find(q => q.state === 'withdrawn').id; ok('a stranger cannot hide it', refused(await as(9, 'hide_request($1)', wq)) && refused(await as(17, 'hide_request($1)', wq)));
+await as(56, 'hide_request($1)', wq); ok('hidden by the person: the organiser and the crew still see it', !await mine() && await back(2) && await back(16) && await back(18));
+await as(16, 'hide_request($1)', wq); ok('hidden by the captain: the organiser still sees it', !await back(16) && await back(2) && await back(18)); await as(2, 'hide_request($1)', wq); ok('hidden by the organiser: the person allowed to invite still sees it, and nothing is deleted', !await back(2) && await back(18) && (await one('select state s from trip_requests where id=$1', wq)).s === 'withdrawn');
+await gone(56); ok('the account is deleted: request, name and note are gone everywhere', !(await everywhere('zebedee')).length && !(await everywhere(id(56))).length && !(await back(18)) && (await invitesOf(18, w)).find(x => x.id === i.id).state === 'used', [await everywhere('zebedee'), await everywhere(id(56))]);
+// An organiser that is a family: its admins see it too, its members do not.
+{ const t = await as(1, "create_trip('Fam trip',null,null,true,'Fam')"), c = (await one('select id from trip_crews where trip_id=$1', t)).id, v = await inv(1, c); await as(57, "ask_to_join($1,false,'Quill')", v.token); await as(57, 'leave_trip($1)', t); const see = async n => (await as(n, 'my_trip_invites($1)', t)).some?.(x => x.state === 'withdrawn' && x.name === 'Quill') || false; ok('a family organises: owner and admin see it, a member does not', await see(1) && await see(19) && !await see(5)) }
+await root(`delete from family_members where user_id='${id(19)}'`);
+// N with a real invitation.
+w = await world(); await root(`insert into family_members values('${F}','${id(2)}','member')`); i = await inv(2, w.crew); ok('N: a captain who became a member makes, sees and turns off invitations, but opens none', !!i.token && (await invitesOf(2, w)).length === 1 && await as(2, 'revoke_invite($1)', i.id) === 1); { const o = await (async () => { const t = await as(9, "create_trip('Nine',null,null,false,'Nine')"); return inv(9, (await one('select id from trip_crews where trip_id=$1', t)).id) })(); ok('N: opening one is refused as for every member', (await as(2, "ask_to_join($1,false,'Two')", o.token)).problem === 'child' && !await used(o)) } await root(`delete from family_members where user_id='${id(2)}'`);
+
 // ---- 12. Turning off ----
 w = await world(); i = await inv(2, w.crew); j = await inv(2, w.crew);
 ok('others cannot', refused(await as(9, 'revoke_invite($1)', i.id)) && refused(await as(9, 'revoke_trip_invites($1)', w.trip)) && refused(await as(null, 'revoke_invite($1)', i.id)));
@@ -231,25 +268,9 @@ await as(7, `share_route($1,array['${stop}']::uuid[],'','Zed')`, walk); await go
 
 // ---- 17. The way back, and forth again ----
 w = await world(); i = await inv(2, w.crew); await as(25, "ask_to_join($1,false,'TwentyFive')", i.token); j = await inv(2, w.crew, 'crew'); await as(26, "ask_to_join($1,false,'TwentySix')", j.token); const open = await inv(2, w.crew);
-// Rights, text and policies of everything there is.
-const all = async D => { await D.db.exec('reset role'); const o = {}, acl = a => a.replace(/[{}]/g, '').split(',').sort().join();
-  for (const r of (await D.db.query("select p.oid::regprocedure::text n,prosrc s,prosecdef d,coalesce(proacl::text,'') a from pg_proc p where pronamespace='public'::regnamespace")).rows) o['function ' + r.n] = [r.s, r.d, acl(r.a)].join('|');
-  for (const r of (await D.db.query("select relname n,relrowsecurity r,coalesce(relacl::text,'') a,(select json_agg(polname order by polname) from pg_policy where polrelid=c.oid)::text p from pg_class c where relnamespace='public'::regnamespace and relkind='r'")).rows) o['table ' + r.n] = [r.r, r.p, acl(r.a)].join('|');
-  return o };
-const was = await all(await connect({ before: A }));
-for (const f of ['rollback/20270101_invites.sql', 'migrations/20261227003900_trips_and_crews.sql', 'migrations/20261231100000_links_expire.sql']) await root(file(f));
+for (const f of connect.BACK) await root(file(f)); // what the database looks like afterwards: rollback.mjs
 ok('back: sent invitations are closed, the old functions work with the crews of now', refused(await as(9, 'open_invite($1)', open.token)) && refused(await inv(2, w.crew)) && /^[0-9a-f]{32}$/.test((await as(2, 'my_trips()')).find(x => x.id === w.trip).crews[0].token));
-const is = await all(D); ok('back: every function and table of before has its old text, rights and policies', Object.keys(was).length > 100 && Object.keys(was).every(k => was[k] === is[k]), Object.keys(was).filter(k => was[k] !== is[k]));
-ok('back: nothing of the new is open to anybody', Object.keys(is).filter(k => !(k in was)).length > 25 && Object.keys(is).filter(k => !(k in was)).every(k => !/anon|authenticated|\|=|,=/.test(is[k].split('|').at(-1))), Object.keys(is).filter(k => !(k in was) && /anon|authenticated/.test(is[k].split('|').at(-1))));
 const oldLink = (await as(2, 'my_trips()')).find(x => x.id === w.trip).crews[0].token; ok('an old link asks, and the organiser answers', await as(27, "join_trip($1,'me','TwentySeven')", oldLink) === 'asking' && await as(2, 'answer_trip_person($1,$2,true)', w.crew, id(26)) === true);
 ok('sharing a walk works, not for guests', await as(1, `share_route($1,array['${stop}']::uuid[],'Hi')`, walk) === t2 && refused(await as(null, `share_route($1,array['${stop}']::uuid[],'Hi')`, walk)));
 await root(file('migrations/' + A)); await root(file('migrations/' + B)); ok('forth again: answers given in between are known, sent invitations open again', (await as(26, 'open_invite($1)', j.token)).state === 'approved' && (await as(25, 'open_invite($1)', i.token)).state === 'pending' && !!(await as(9, 'open_invite($1)', open.token)) && await as(9, 'open_trip_invite($1)', oldLink) === null);
-
-// ---- 18. Supabase opens every new function and table to everybody unless a migration says no ----
-D = await connect({ before: A }); await setUp(); const had = new Set(Object.keys(await all(D)));
-await root('alter default privileges in schema public grant execute on functions to anon, authenticated; alter default privileges in schema public grant all on tables to anon, authenticated');
-await root(file('migrations/' + A)); await root(file('migrations/' + B)); const now = Object.entries(await all(D)).filter(([k]) => !had.has(k)).map(([k, v]) => [k, v.split('|').at(-1)]);
-const to = role => now.filter(([, a]) => a.split(',').some(x => x.startsWith(role + '=') || x.startsWith('='))).map(([k]) => k.replace('function ', '').split('(')[0]).sort().join(' ');
-ok('also there: guests get one new function', to('anon') === 'open_invite', to('anon'));
-ok('also there: signed-in people get these and no table', to('authenticated') === 'ask_to_join confirm_invite_delegates hide_request make_invites my_requests my_trip_invites new_share_link open_invite revoke_invite revoke_trip_invites set_can_invite set_trip_place set_trip_preview share_route', to('authenticated'));
 process.exit();

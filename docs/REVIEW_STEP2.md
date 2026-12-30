@@ -1,6 +1,6 @@
 # Step 2 for review: migrations A and B
 
-30 December 2026, by Claude. Built in the branch `feature/backend-ai-modularisation-plan` only. **Nothing is applied to Supabase, merged or deployed.** The rules come from [DESIGN_INVITES.md](DESIGN_INVITES.md) and answers F to M in [QUESTIONS.md](QUESTIONS.md).
+30 December 2026, by Claude. Built in the branch `feature/backend-ai-modularisation-plan` only. **Nothing is applied to Supabase, merged or deployed. Not approved: the corrections of section 9 are made, see [section 10](#10-corrections-made), and wait for a fresh review.** The rules come from [DESIGN_INVITES.md](DESIGN_INVITES.md) and answers F to M in [QUESTIONS.md](QUESTIONS.md).
 
 ## 1. Files
 
@@ -8,8 +8,8 @@
 |---|---|
 | [`20270101100000_trip_place_and_captain.sql`](../supabase/migrations/20270101100000_trip_place_and_captain.sql) | Migration A, exact SQL |
 | [`20270101110000_trip_invites.sql`](../supabase/migrations/20270101110000_trip_invites.sql) | Migration B, exact SQL |
-| [`rollback/20270101_invites.sql`](../supabase/rollback/20270101_invites.sql) | First step of the way back |
-| `tests/invites.mjs`, `tests/race.mjs` | New tests: the rules; several people at once |
+| [`rollback/20270101_invites.sql`](../supabase/rollback/20270101_invites.sql) | First of the three files of the way back, not a way back by itself |
+| `tests/invites.mjs`, `tests/race.mjs`, `tests/rollback.mjs` | New tests: the rules; several people at once; the whole way back |
 | `tests/access.mjs`, `tests/db.js`, `tests/all.mjs` | Every new table and function is on the lists; a database "as before migration X" can be built |
 | `tests/t27.js`, `t35`, `t37`, `t39`, `t41`, `t46` | One line each: they stay on the database before B until the screens change (step 3) |
 
@@ -17,10 +17,10 @@
 
 | Point | How it is enforced | Shown by |
 |---|---|---|
-| **One eligibility rule** | One function, `trip_grown_up`: no family role `member` anywhere. Used for asking to join, for the next captain, for allowed inviters and for `create_trip`. No age is asked or stored | `invites.mjs` 2, 3, 5, 13 |
+| **One eligibility rule** | One function, `trip_grown_up`: no family role `member` anywhere. Used for asking to join, for the next captain, for allowed inviters and for `create_trip`. Not for the present captain (N). No age is asked or stored | `invites.mjs` 2, 3, 5, 13 |
 | **Allowed inviters stop when the captain changes** | The trigger that sets the new captain empties `can_invite_by` in the same step. The right to invite needs `can_invite_by` = present captain, so even a forgotten row counts for nothing. Only the new captain can call `confirm_invite_delegates` | 3, 10, race |
 | **Already in the trip** | Checked before the invitation is touched, also for somebody who is in through the family. `used_at` stays empty. Without signing in nothing of this is told | 7 |
-| **Account deleted after a no** | The request goes with the account. A trigger also empties the note "for whom" on that invitation, because it may hold the name. The test looks for the name and the ID in **every** table | 11 |
+| **Account deleted after a no** | The request goes with the account. A trigger also empties the note "for whom" on that invitation, because it may hold the name. A crew the person made and that lives on is called "Crew" (P). The test looks for the name and the ID in **every** table | 11 |
 | **When somebody came in** | There is no trustworthy time in the present tables. `in_since` is new: set at the moment of the yes. Everybody who is in already gets one and the same moment, that of the migration, and the smaller ID decides. `created_at` is not used | 1, 2 |
 
 ## 3. Functions
@@ -34,7 +34,7 @@ All `security definer`, with a fixed `search_path`. Refused: an error. "Problem"
 | `make_invites(p_crew uuid, p_kind text, p_list jsonb)` | captain, confirmed inviter, owner and admins of a family crew | `{invites: [{id, label, token}]}`, 1 to 20 at a time, or `{problem}`: `zone`, `family_crew`, `too_many` (20 open for a crew), `over` (the trip has ended), `waiting` (a grown-up has not said yes to the trip) |
 | `my_trip_invites(p_trip uuid)` | organiser: all; captain and confirmed inviter: own crew | List of `id, label, kind, crew, made, until, state, request, name`. Never a token |
 | `revoke_invite(p_invite uuid)`, `revoke_trip_invites(p_trip uuid)` | those who see it; organiser | How many were turned off. A request that was made stays |
-| `my_requests()` | the person | `id, title, state, asked` for pending, declined, closed, expired |
+| `my_requests()` | the person | `id, title, state, asked` for pending, declined, withdrawn, closed, expired |
 | `hide_request(p_request uuid)` | everybody who may see it | `true`; `false` while it waits. Hides for this person only |
 | `set_can_invite(p_crew uuid, p_user uuid, p_yes boolean)` | present captain, ordinary crew | `true`, or `false` if the person is not in the crew or not eligible |
 | `confirm_invite_delegates(p_crew uuid)` | present captain, ordinary crew | How many work again |
@@ -52,22 +52,25 @@ All `security definer`, with a fixed `search_path`. Refused: an error. "Problem"
 - `anon` gets one new function, `open_invite`. `authenticated` gets the ones in the table above. Helpers and triggers: nobody. Checked also with the defaults of Supabase, which open every new function to everybody.
 - **Less than before:** somebody of a crew can no longer let a person into the trip, and does not see who asks. That was possible until now.
 - No existing policy or table right changes.
+- **A trigger on `auth.users`**, before an account is deleted: it only locks the trips of that person. The live database lets our role make it, and has one of the app's triggers there already (looked at, reading only).
 - `trip_crews.created_by` may be empty now and no longer deletes the crew with the account.
 
 ## 5. Tests
 
 | Test | Result |
 |---|---|
-| `invites.mjs` | 151 checks |
+| `invites.mjs` | 178 checks |
 | `access.mjs` | 73 checks |
-| `race.mjs` | 13 checks on a real PostgreSQL 16: eight people with one token, asking while it is turned off, captains leaving at once, accounts deleted at once |
+| `race.mjs` | 18 checks on a real PostgreSQL 16, see section 10, point 3 |
+| `rollback.mjs` | 17 checks |
+| Page of before after the way back: t26, t27, t35, t37, t39, t41, t46 | 243 checks |
 | All tests of the project | RESULT |
 
 GitHub fails, and does not skip, if PostgreSQL is missing there.
 
 ## 6. Way back
 
-[RUNBOOK.md](RUNBOOK.md#invitations-steps-2-and-3). Three files, one after the other, and the page of before. Nothing is deleted. The test compares the database before with the one after the way back: every function, right and policy of before is the same, and nothing new can be called. Going forth again works too.
+[RUNBOOK.md](RUNBOOK.md#invitations-steps-2-and-3). Three files, one after the other, **and** the page of before: only all of it together is the way back. Nothing is deleted. What is compared and what stays: section 10, point 5.
 
 ## 7. What was decided while building
 
@@ -80,11 +83,11 @@ GitHub fails, and does not skip, if PostgreSQL is missing there.
 
 1. **The page cannot invite between steps 2 and 3.** Database and page go live together, the database first. Old links stop working at that moment. Today there are no trips in the live database.
 2. **Wrong tokens are not counted.** They find nothing (128 random bits), but anybody can send many. That is step 4.
-3. **Accounts deleted at the very same moment** in one crew can make the database refuse one of them ("deadlock"). Nothing is done by half, the second try works. Tested.
+3. **Some accounts cannot be deleted at all.** Not new and not changed here: the live tables refuse to delete an account that founded a family, sent a family invitation, gave a right on a walk or changed a walk (`on delete restrict` in `families`, `family_invites`, `route_access`, `route_versions`). The app has no button to delete an account. So everything said here about deleted accounts counts for accounts that can be deleted. It needs its own decision before the Privacy Notice promises deletion.
 4. **Names outside the tables.** Our functions write no names or tokens to logs. Backups of Supabase keep a deleted name until they run out; that belongs into the Privacy Notice.
 5. **PostgreSQL 16 in the tests, 17 live.** Nothing here is known to differ. Before applying: look at the live schema again, reading only.
 6. **Not tried on Supabase itself.** Only local databases were used.
-7. **Open product points:** [N to P](QUESTIONS.md#questions-n-to-p).
+7. **The trigger on `auth.users`** stands in the way of every deletion of an account: if it failed, the account would stay. It does one thing, locking, and is tested with accounts deleted at once.
 
 
 ## 9. Product review findings and required corrections
@@ -100,3 +103,25 @@ Reviewed against the migrations and rollback file in this branch. **Step 2 is no
 The following parts are otherwise consistent with the agreed decisions: token hashes rather than stored tokens; one token per request; organiser-only approval; generic unavailable responses; pre-auth preview minimisation; destination time-zone expiry; family crews not accepting friends into family membership; account-cascade deletion of request records; and explicit RPC grants/RLS closure.
 
 **Review status:** corrections required in the branch. Do not apply either migration to Supabase. Do not start step 3 screens until these corrections are committed and the updated tests pass, followed by a fresh review.
+
+## 10. Corrections made
+
+30 December 2026, by Claude. Same order as section 9.
+
+| | What changed | Shown by |
+|---|---|---|
+| **1. N** | The rule was right already; now it is written at the line in `trip_can_invite` and in [the design](DESIGN_INVITES.md#2-migration-a-trip_place_and_captain) | `invites.mjs` 3 and 11: the captain becomes a `member`, stays captain, makes, sees and turns off invitations, decides who else may. The same person never follows as captain again, cannot be allowed or confirmed, and cannot open an invitation. O: owner in one family and `member` in another counts as `member`, whichever came first |
+| **2. P** | New trigger `trip_crew_forgets_name`: when `created_by` becomes empty, the name becomes "Crew" in the same step | 11: a name that came with the request, founder still in the crew or gone before; searched for in **every** table and every answer; leaving alone changes no name; somebody else's account changes no name; a deletion that is taken back changes nothing |
+| **3. Locks** | `trip_captain_left` locks the trip, then the crew. That alone was not enough: when an account is deleted, the database goes through the crews by itself first. So a trigger on `auth.users` takes the trips before that, all functions use one `trip_lock` (own account, trip), and `captain` has no foreign key any more | `race.mjs`, 24 rounds of the mixed case: captain leaves or deletes the account, while the captain and an allowed person invite, somebody uses an invitation, one and all are turned off, the next captain confirms, leaves too or deletes the account. No deadlock, no second try. **The same test fails with the migrations of before**, also three accounts deleted at once, where a second try was needed in 6 of 6 rounds |
+| **4. Taken back** | `my_requests` did not show a request that was taken back to the person; now it does | 11: organiser, owner and admin of an organising family, captain, allowed person and the person see it; member of the family, other person of the crew, other trip, stranger do not. Hidden by each of three: only for that one. Account deleted: request, name and note gone from every table |
+| **5. Way back** | The runbook says that only all steps together are the way back. New test for all of it | `rollback.mjs`: 95 functions (text, rights, owner, parameters), 40 tables (rights, RLS), 50 policies (whole text), 101 indexes and 3 triggers are as before. Of 317 columns and 217 rules only `trip_crews.created_by` differs, on purpose. Everything that stays is listed and closed, also with the defaults of Supabase. The page of before is used on that database by seven tests. The way back and forth also runs in the real PostgreSQL with trips under way |
+
+**To look at in the fresh review**
+
+- "Crew" also counts for a crew of a family, as P says "every surviving crew".
+- The trigger on `auth.users` is new in this design, and `captain` lost its foreign key.
+- Risk 3 in section 8 was found on the way: accounts that cannot be deleted.
+
+Also in this branch, from Q2 E: the approved royalty sentence on the page for creators.
+
+**Status: waiting for a fresh review. Step 3 is not started, nothing is applied.**

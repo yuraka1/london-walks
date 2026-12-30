@@ -21,7 +21,7 @@ alter table trips add column city text check (char_length(city) <= 120),
   add column preview_title boolean not null default false,
   add column preview_city boolean not null default false;
 
-alter table trip_crews add column captain uuid references auth.users(id) on delete set null;
+alter table trip_crews add column captain uuid;   -- no key on purpose, see "One order" below
 update trip_crews set captain = created_by where family_id is null;
 alter table trip_crews alter column created_by drop not null;   -- and its key: on delete set null, was cascade
 
@@ -33,6 +33,12 @@ alter table trip_people add column in_since timestamptz,        -- when membersh
 ```
 
 **Captain.** A crew without a family has one, in `captain`. For a family crew it stays empty, and the owner and admins of the family are authorised to manage invitations. Captain eligibility is a product rule based on the app's existing family role, not a verified age claim: a family `member` is ineligible; a family owner/admin is eligible. Accounts with no family `member` role are eligible. Do not collect or infer a date of birth.
+
+**The present captain is an exception (N).** Whoever is captain stays captain and may go on inviting, also when a family makes them a `member` later. The rule above counts for becoming captain, for being allowed to invite and for opening an invitation, not for the captain who is there. In `trip_can_invite` the line of the captain must not ask `trip_grown_up`.
+
+**Name of a crew (P).** When the account that made a crew is deleted and the crew lives on, it is called "Crew". A trigger does it in the same step in which `created_by` becomes empty. Nobody can tell a chosen name from the name of a person, so it counts for every crew, also one of a family.
+
+**One order.** Whatever changes who is in a trip locks the own account, the trip, the crew, the invitation, in this order (`trip_lock`). Deleting an account holds the account already, so a trigger on `auth.users` takes its trips next. `captain` has no foreign key: with one, choosing the next captain would wait for the account of that person, and two people who go at once would wait for each other. It is always somebody of the crew, because it changes in the step in which that person goes.
 
 **Succession**, a trigger after a person leaves `trip_people`: only for crews without a family, only when the captain went. Next is whoever is in, is captain-eligible under the rule above, and has the earliest `in_since`, then the smallest user ID. Nobody: the crew is deleted. For existing memberships without a trustworthy join timestamp, use one migration-time cohort timestamp so the stable user-ID tie-break applies; do not pretend `trip_people.created_at` is the join time. On transfer, set `can_invite_by = NULL` for every currently delegated member in that crew; keep the existing `can_invite` flag so the new captain can see which delegations await confirmation. A second trigger, before a crew is deleted, turns off its open invitations and closes requests that wait for it.
 
