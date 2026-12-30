@@ -39,4 +39,90 @@ Both links end in a random code of 128 bits that cannot be guessed. The real ris
 
 ### Answer
 
-*(empty)*
+**Product decision: keep public walk sharing and private trip invitations as two separate products, with different privacy, permissions and expiry rules.** A link to a walk is for discovery. An invitation is for joining a private group trip.
+
+#### 1. Purpose and button labels
+
+Use these labels consistently:
+- **Share walk** - creates a public, read-only preview of a walk. The recipient can explore it and make their own copy.
+- **Invite to trip** - invites a specific person to request membership of a private trip. It must never look or behave like public walk sharing.
+
+In explanatory copy, use: "Share a walk for inspiration" and "Invite someone to join your trip". Do not use the generic label "Share" for both actions.
+
+#### 2. Shared walk identity and copying
+
+- Sharing a walk does not reveal the sender's account identity by default. This is a privacy-preserving default.
+- The sender may explicitly opt in to display a chosen public display name (not email address or account name). This is optional and off by default.
+- A recipient can create an independent personal copy. The copy is no longer synchronised with the sender's itinerary, edits or private trip data.
+- Independence of the itinerary copy must not erase content provenance or creator rights. Any creator-authored guide, narration, research, image or other licensed contribution must retain its creator attribution and applicable licence/royalty metadata when reused. Copying a route must not turn licensed creator material into uncredited, royalty-free material.
+- The shared preview must distinguish user-authored notes from licensed creator content. Do not expose private notes, dates, crew, people, tickets or other trip data.
+
+#### 3. What an invite recipient sees before signing in
+
+Before authentication, show only a minimal invitation landing:
+- "You've been invited to join a trip."
+- Trip title and destination/city, if the organiser has chosen to include them in the invitation preview.
+- The inviter's chosen display name, only if they have opted to show it.
+
+Do **not** show trip dates, crew/member names, detailed itinerary, meeting points, tickets, accommodation or other private information before sign-in. Do not reveal whether a particular person is a member of the trip.
+
+After sign-in and before the recipient submits a join request, show the information needed to make an informed decision: trip title, destination, dates, inviting crew/organiser display name, and a concise explanation of what joining allows them to see and do.
+
+#### 4. Organiser approval
+
+Organiser approval is **always required**. Remove the "anyone with the link joins at once" behaviour and do not offer an opt-out toggle.
+
+The invite link permits a person to submit a join request; it does not grant membership. The organiser (or explicitly authorised trip owner/admin) must approve the request. Show pending, approved, declined and expired states clearly. Repeated requests from the same account should not create duplicate membership or duplicate pending requests.
+
+#### 5. One link or one per friend
+
+Use **a separate, single-use invitation token for each invited person/crew**. The UI may let the organiser create and copy several invitations in one operation, but each recipient gets an independently revocable token.
+
+- A token can create at most one join request.
+- A forwarded or already-used token cannot be used to create another request.
+- The organiser can revoke one invitation without invalidating the others.
+- The organiser can also revoke all outstanding invitations (for example, if the trip is cancelled or the invite list has been exposed).
+- Do not expose an invitee's email or identity in the URL.
+
+This is a little more work than one shared link, but it materially reduces uncontrolled forwarding of an invitation to a private trip.
+
+#### 6. Link lifetime
+
+- **Shared walk:** expires one year after creation. The owner can revoke it at any time. Regenerating the link revokes the previous token.
+- **Trip invitation:** expires at the end of the trip's final local calendar day, with a 24-hour grace period for late requests, and no later than one year after creation. The organiser can revoke it earlier. Cancelling/deleting the trip or removing the inviting crew revokes its outstanding invitations.
+- Expired, revoked and used tokens must fail closed and return a generic message that does not disclose trip or account information.
+
+#### 7. Guests and joining
+
+Guests may open and read a shared walk preview and may follow the normal sign-in flow to create their own copy.
+
+An account is required to submit a trip join request and to become a member. Do not allow anonymous guests to join or see private trip data. After successful sign-in, return the person to the invitation they opened so they do not lose the flow.
+
+#### 8. Invalid and guessed codes
+
+Do not make rate limiting a prerequisite for fixing the current startup issue, but do not leave the invitation endpoint indefinitely unprotected before public launch.
+
+- Keep at least 128 bits of cryptographically random token entropy.
+- Apply coarse request throttling at the edge/function boundary, including unauthenticated requests. This does not require a custom domain; use the available gateway/hosting controls where possible.
+- Use generic responses for invalid, expired, revoked and unknown tokens. Do not reveal whether a token prefix, trip or account exists.
+- Add monitoring for unusual invalid-token volume and a configurable temporary block/cooldown.
+- Avoid retaining raw IP addresses longer than operationally necessary. Prefer short-lived, privacy-minimised abuse signals.
+- If the current hosting layer cannot reliably rate-limit, document the residual risk and add the control before opening invitations to broad public traffic. Do not claim that 128-bit entropy makes all abuse controls unnecessary.
+
+#### Acceptance criteria
+
+1. The UI presents distinct **Share walk** and **Invite to trip** actions, with explanatory copy that makes their different outcomes clear.
+2. A shared walk preview is read-only and contains no private trip, crew, ticket, meeting or date data.
+3. Sender identity is hidden by default; an explicit public display-name option is available only if the user chooses it.
+4. A copied walk is independent from the source itinerary, while creator attribution, licence and royalty provenance remain intact for every reused creator contribution.
+5. An unauthenticated invite preview reveals no trip dates, crew/member list, itinerary, meeting points, tickets or accommodation.
+6. A signed-in recipient can submit a join request, but cannot see private trip details or become a member until approval.
+7. There is no automatic-join mode or setting. Only an authorised organiser/admin can approve or decline a request.
+8. Each invitation token is single-use for creating one join request, individually revocable, and cannot be reused to create another request.
+9. Shared-walk and trip-invitation expiry rules match section 6, including revocation and fail-closed behaviour.
+10. Guest users can read shared walks; authentication is required for copying/saving to an account and for all trip join requests.
+11. Invalid-token responses are generic; basic unauthenticated throttling and abuse monitoring are in place before broad public invitation launch.
+12. Automated tests cover token reuse, forwarding, revocation, expiry, unauthenticated preview data, pending/approved/declined states, two-user isolation, guest access and rate limiting.
+13. No production schema, auth, hosting or deployment changes are made without explicit approval.
+
+**Implementation status:** These are product requirements, not approval to implement or deploy. Claude should first compare them with the current code, schema and existing link behaviour, identify migration/backward-compatibility implications, then propose a small implementation plan and tests for approval.
