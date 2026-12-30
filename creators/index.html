@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <meta name="description" content="Turn your local knowledge, research and stories into travel experiences. Create original content for Any Walks and earn when travellers experience it in person.">
+  <title>Any Walks for Creators — Your knowledge. Their journey.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#17251f;--muted:#65736b;--paper:#f7f7f1;--green:#c9f36a;--forest:#10251f;--line:#e3e7df;--white:#fff;--radius:24px;--max:1160px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,a{-webkit-tap-highlight-color:transparent}.wrap{width:min(var(--max),calc(100% - 48px));margin:auto}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6e825e}.display{font-family:Manrope,sans-serif;letter-spacing:-.055em;line-height:1.02;font-weight:800}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;border-radius:999px;background:var(--green);color:#14251b;font-weight:700;border:1px solid transparent;transition:transform .2s,background .2s}.btn:hover{transform:translateY(-2px);background:#d8ff83}.btn.secondary{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}.btn.dark{background:var(--forest);color:#fff}.arrow{font-size:18px;line-height:1}
+    header{position:absolute;z-index:5;top:0;left:0;right:0;color:#fff}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.18)}.brand{font:800 22px Manrope,sans-serif;letter-spacing:-1.2px}.brand span{color:var(--green)}.navlinks{display:flex;gap:28px;align-items:center;font-size:13px;color:rgba(255,255,255,.82)}.navlinks a:hover{color:var(--green)}
+    .hero{min-height:760px;background:linear-gradient(90deg,rgba(10,28,23,.9) 0%,rgba(10,28,23,.72) 48%,rgba(10,28,23,.22) 100%),url("https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=2200&q=85") center/cover;display:flex;align-items:center;color:#fff;padding:140px 0 90px;position:relative}.hero:after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(transparent,var(--paper))}.hero-content{position:relative;z-index:1;max-width:700px}.hero .eyebrow{color:var(--green);margin-bottom:24px}.hero h1{font-size:clamp(54px,8vw,94px);margin:0 0 26px;max-width:760px}.hero h1 em{font-style:normal;color:var(--green)}.hero p{font-size:19px;line-height:1.65;color:rgba(255,255,255,.83);max-width:570px;margin:0 0 32px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.hero-note{font-size:12px!important;margin-top:18px!important;color:rgba(255,255,255,.62)!important}
+    section{padding:105px 0}.section-head{max-width:700px;margin-bottom:48px}.section-head h2{font-size:clamp(38px,5vw,62px);margin:13px 0 18px}.section-head p{font-size:17px;color:var(--muted);max-width:610px;margin:0}.intro-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}.intro-art{min-height:470px;border-radius:var(--radius);overflow:hidden;position:relative;background:linear-gradient(145deg,rgba(16,37,31,.05),rgba(16,37,31,.2)),url("https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=85") center/cover}.art-label{position:absolute;bottom:22px;left:22px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:16px;padding:16px 18px;max-width:250px}.art-label strong{display:block;font:700 15px Manrope}.art-label span{font-size:12px;color:var(--muted)}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:280px;display:flex;flex-direction:column}.card-img{height:145px;background-size:cover;background-position:center}.card-body{padding:20px}.card h3{font:700 18px Manrope;margin:0 0 8px;letter-spacing:-.03em}.card p{font-size:13px;color:var(--muted);margin:0}.topic-1{background-image:url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=80")}.topic-2{background-image:url("https://images.unsplash.com/photo-1489599849927-2ee91侨b3?auto=format&fit=crop&w=700&q=80")}.topic-3{background-image:url("https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=700&q=80")}.topic-4{background-image:url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80")}
+    .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid var(--line)}.step{padding:25px 20px 10px 0;position:relative}.step:not(:last-child):after{content:"";position:absolute;top:-5px;right:20px;width:9px;height:9px;border-radius:50%;background:#91b64a}.step-num{font:700 12px Manrope;color:#91a47a}.step h3{font:700 18px Manrope;line-height:1.25;margin:15px 0 10px}.step p{font-size:13px;color:var(--muted);margin:0;max-width:190px}
+    .dark-section{background:var(--forest);color:#fff}.dark-section .eyebrow{color:var(--green)}.dark-section .section-head p{color:rgba(255,255,255,.65)}.earn-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.earn-visual{background:#203b30;border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:30px}.earn-visual h3{font:700 20px Manrope;margin:0 0 6px}.earn-visual>p{font-size:13px;color:rgba(255,255,255,.58);margin:0 0 28px}.bar-row{margin:18px 0}.bar-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}.bar{height:9px;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;border-radius:20px;background:var(--green)}.bar-row:nth-of-type(3) .bar i{background:#8fc4a0}.bar-row:nth-of-type(4) .bar i{background:#9d9bcf}.fine{font-size:11px!important;color:rgba(255,255,255,.48)!important;margin-top:22px!important}.earn-copy h2{font-size:clamp(38px,5vw,58px);margin:14px 0 20px}.earn-copy p{color:rgba(255,255,255,.68)}.checklist{list-style:none;padding:0;margin:26px 0}.checklist li{padding:10px 0 10px 30px;position:relative;color:rgba(255,255,255,.86);font-size:14px}.checklist li:before{content:"✓";position:absolute;left:0;top:9px;color:var(--green);font-weight:700}
+    .voice-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}.voice-image{height:440px;border-radius:var(--radius);background:url("https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=85") center/cover}.voice-copy h2{font-size:clamp(38px,5vw,58px);margin:14px 0 20px}.voice-copy p{color:var(--muted)}.pill-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:600;background:#fff}
+    .control{background:#edf1e8}.control-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.control-card{padding:24px;background:#fff;border-radius:18px;border:1px solid #e0e7da}.control-card .symbol{width:38px;height:38px;border-radius:12px;background:#eff6e2;display:grid;place-items:center;color:#45652c;font-size:18px}.control-card h3{font:700 16px Manrope;margin:18px 0 8px}.control-card p{font-size:13px;color:var(--muted);margin:0}
+    .example{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}.example-photo{height:450px;border-radius:var(--radius);background:url("https://images.unsplash.com/photo-1541849546-216549ae216d?auto=format&fit=crop&w=1200&q=85") center/cover;position:relative}.floating-tag{position:absolute;bottom:20px;left:20px;background:var(--green);color:#20331f;padding:12px 15px;border-radius:12px;font-size:12px;font-weight:700}.example h2{font-size:clamp(38px,5vw,58px);margin:14px 0 20px}.example p{color:var(--muted)}.example-list{padding:0;list-style:none;margin:25px 0}.example-list li{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.example-list li:before{content:"↗";color:#769c42;margin-right:12px;font-weight:700}
+    .faq{max-width:820px}.faq details{border-bottom:1px solid var(--line);padding:20px 0}.faq summary{cursor:pointer;list-style:none;font:700 16px Manrope;display:flex;justify-content:space-between;gap:20px}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";font-size:22px;color:#78974d}.faq details[open] summary:after{content:"−"}.faq details p{color:var(--muted);font-size:14px;max-width:720px;margin:14px 0 0}
+    .final{padding:0 0 100px}.final-panel{background:linear-gradient(100deg,rgba(10,30,23,.94),rgba(10,30,23,.62)),url("https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1800&q=85") center/cover;border-radius:30px;padding:70px;color:#fff}.final-panel h2{font-size:clamp(40px,5vw,64px);max-width:700px;margin:14px 0 18px}.final-panel p{max-width:570px;color:rgba(255,255,255,.76);margin-bottom:28px}.final-panel .eyebrow{color:var(--green)}
+    footer{background:#0b1b16;color:rgba(255,255,255,.6);padding:28px 0;font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center}.foot .brand{color:#fff;font-size:18px}
+    @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(3,1fr);row-gap:28px}.control-grid{grid-template-columns:repeat(2,1fr)}.intro-grid,.earn-grid,.voice-grid,.example{gap:38px}.hero{min-height:700px}}
+    @media(max-width:640px){.wrap{width:min(100% - 36px,var(--max))}.nav{height:70px}.navlinks a:not(.btn){display:none}.navlinks{gap:0}.navlinks .btn{padding:10px 15px;font-size:12px}.hero{min-height:690px;padding:120px 0 80px;background-position:58% center}.hero h1{font-size:clamp(48px,14vw,70px)}.hero p{font-size:16px}.hero-actions .btn{width:100%}section{padding:76px 0}.intro-grid,.earn-grid,.voice-grid,.example{grid-template-columns:1fr}.intro-art{min-height:330px;order:2}.cards{gap:10px}.card{min-height:255px}.card-img{height:115px}.card-body{padding:15px}.card h3{font-size:15px}.card p{font-size:12px}.steps{grid-template-columns:1fr 1fr;row-gap:25px}.step{padding-right:12px}.step p{max-width:none}.earn-visual{padding:22px}.voice-image{height:320px;order:2}.control-grid{gap:10px}.control-card{padding:17px}.control-card h3{font-size:14px}.control-card p{font-size:12px}.example-photo{height:320px;order:2}.final{padding-bottom:65px}.final-panel{padding:36px 25px;border-radius:22px}.foot{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="../" aria-label="Any Walks home"><span>&lt;</span>Any<span>&gt;</span> Walks</a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a href="#how">How it works</a>
+      <a href="#earn">Royalties</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn" href="#join">Become a creator <span class="arrow">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-content">
+      <div class="eyebrow">The Any Walks creator marketplace</div>
+      <h1 class="display">Your knowledge.<br><em>Their journey.</em><br>Your earnings.</h1>
+      <p>Turn the stories, discoveries and local knowledge you know best into travel experiences people can explore around the world.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#join">Become a founding creator <span class="arrow">↗</span></a>
+        <a class="btn secondary" href="#how">See how it works <span class="arrow">↓</span></a>
+      </div>
+      <p class="hero-note">You don't need to be a professional tour guide. You just need a story worth sharing.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap intro-grid">
+      <div>
+        <div class="eyebrow">Knowledge makes the difference</div>
+        <h2 class="display" style="font-size:clamp(38px,5vw,60px);margin:14px 0 20px">The best stories aren't always in guidebooks.</h2>
+        <p style="font-size:17px;color:var(--muted)">A hidden detail on a historic building. A local expression that says more than a plaque ever could. The café where a film scene was shot. A story passed down by people who know the neighbourhood.</p>
+        <p style="color:var(--muted)">Any Walks brings together local experts, researchers and curious storytellers to make this knowledge part of personal travel experiences.</p>
+      </div>
+      <div class="intro-art">
+        <div class="art-label"><strong>Go beyond the obvious.</strong><span>Discover the stories behind the places.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:35px">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">What you can create</div>
+        <h2 class="display">Your niche is your strength.</h2>
+        <p>One remarkable landmark, an entire neighbourhood or a subject you know inside out. Start with what makes your knowledge different.</p>
+      </div>
+      <div class="cards">
+        <article class="card"><div class="card-img topic-1"></div><div class="card-body"><h3>Hidden local stories</h3><p>Little-known details, legends, people and places most visitors miss.</p></div></article>
+        <article class="card"><div class="card-img topic-2"></div><div class="card-body"><h3>Film & TV locations</h3><p>Real places behind famous scenes, productions and stories.</p></div></article>
+        <article class="card"><div class="card-img topic-3"></div><div class="card-body"><h3>History & research</h3><p>Original discoveries, architecture, archives and fascinating facts.</p></div></article>
+        <article class="card"><div class="card-img topic-4"></div><div class="card-body"><h3>Local life & culture</h3><p>Traditions, food, expressions and the character of a place.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">How it works</div>
+        <h2 class="display">From your knowledge to someone's journey.</h2>
+        <p>You create the original contribution. Any Walks helps the right travellers discover it in the right place.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="step-num">01 / CREATE</span><h3>Make it original</h3><p>Write a story, record your narration, add photographs and supporting sources.</p></div>
+        <div class="step"><span class="step-num">02 / PUBLISH</span><h3>Submit for review</h3><p>Choose the place, topic, language and format for your contribution.</p></div>
+        <div class="step"><span class="step-num">03 / DISCOVER</span><h3>Get discovered</h3><p>Any Walks matches your content with relevant personalised experiences.</p></div>
+        <div class="step"><span class="step-num">04 / EXPERIENCE</span><h3>Meet travellers</h3><p>Travellers visit the location and consume your content in context.</p></div>
+        <div class="step"><span class="step-num">05 / EARN</span><h3>Receive royalties</h3><p>Qualifying, verified use of your work is recorded for creator earnings.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark-section" id="earn">
+    <div class="wrap earn-grid">
+      <div class="earn-copy">
+        <div class="eyebrow">A contribution that can travel</div>
+        <h2 class="display">One story.<br>Many journeys.</h2>
+        <p>Your content doesn't have to belong to one fixed tour. A story about a Prague landmark could appear in a family walk, a history route or an experience exploring film locations.</p>
+        <ul class="checklist">
+          <li>Your work stays attributed to you.</li>
+          <li>You earn from the part of an experience linked to your content.</li>
+          <li>Qualifying usage combines content consumption with a verified visit.</li>
+          <li>You can see where your contributions are used.</li>
+        </ul>
+      </div>
+      <div class="earn-visual">
+        <h3>One experience. Three creators.</h3>
+        <p>Illustrative example of an experience using six contributions.</p>
+        <div class="bar-row"><div class="bar-meta"><span>Creator A · 3 contributions</span><strong>50%</strong></div><div class="bar"><i style="width:50%"></i></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Creator B · 2 contributions</span><strong>33%</strong></div><div class="bar"><i style="width:33%"></i></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Creator C · 1 contribution</span><strong>17%</strong></div><div class="bar"><i style="width:17%"></i></div></div>
+        <p class="fine">Illustrative allocation by contribution count only. Royalty rates, eligible usage and allocation rules will be set out in the creator terms. No earnings are guaranteed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap voice-grid">
+      <div class="voice-image"></div>
+      <div class="voice-copy">
+        <div class="eyebrow">Your voice matters</div>
+        <h2 class="display">AI can translate a story. It can't replace the person behind it.</h2>
+        <p>A local expression, a regional accent or a phrase that only makes sense in your hometown can make a travel experience memorable. We encourage creators to publish in the language they know best.</p>
+        <div class="pill-list"><span class="pill">Original language</span><span class="pill">Local dialects</span><span class="pill">Your own voice</span><span class="pill">First-hand knowledge</span><span class="pill">Original research</span></div>
+        <p>AI-assisted translations may help more travellers discover your work. Your original contribution remains attributed to you, with permitted adaptations governed by the creator licence.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="control">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Creator-first by design</div>
+        <h2 class="display">Your content. Your contribution.</h2>
+        <p>Build a body of work and understand how it contributes to travellers' experiences.</p>
+      </div>
+      <div class="control-grid">
+        <article class="control-card"><div class="symbol">✎</div><h3>Keep your authorship</h3><p>Your contributions remain attributed to you and linked to the versions used.</p></article>
+        <article class="control-card"><div class="symbol">↻</div><h3>Update your work</h3><p>Revise text, replace recordings and add original language versions.</p></article>
+        <article class="control-card"><div class="symbol">◎</div><h3>See where it's used</h3><p>Understand which experiences include your contributions and qualifying usage.</p></article>
+        <article class="control-card"><div class="symbol">↗</div><h3>Track your royalties</h3><p>Follow eligible uses and your earnings in one creator dashboard.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap example">
+      <div>
+        <div class="eyebrow">Imagine the possibilities</div>
+        <h2 class="display">Prague, seen through the stories behind the screen.</h2>
+        <p>A themed experience about film and TV locations could bring together independent contributions from several creators.</p>
+        <ul class="example-list">
+          <li>A local creator identifies filming locations.</li>
+          <li>A researcher uncovers production stories and historical context.</li>
+          <li>A neighbourhood storyteller adds first-hand local knowledge.</li>
+          <li>Any Walks combines relevant contributions into a route.</li>
+        </ul>
+        <p>Different creators. Different expertise. One richer experience.</p>
+      </div>
+      <div class="example-photo"><div class="floating-tag">A city has more than one story.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Who can contribute?</div>
+        <h2 class="display">You don't need to be a tour guide.</h2>
+        <p>You might be a local resident, historian, journalist, photographer, filmmaker, architecture enthusiast or simply someone with a unique connection to a place. What matters is the originality, care and value of your contribution.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:25px">
+    <div class="wrap faq">
+      <div class="section-head">
+        <div class="eyebrow">Good to know</div>
+        <h2 class="display">Questions, answered.</h2>
+      </div>
+      <details><summary>Do I need to create a complete walking tour?</summary><p>No. You can contribute a single story about a landmark, a neighbourhood, a theme or a specific point of interest. Any Walks can combine individual contributions into personalised experiences.</p></details>
+      <details><summary>How do I earn royalties?</summary><p>Creator royalties are intended to be linked to qualifying use of your content by travellers at the relevant location. The applicable revenue share, attribution rules and payment terms will be explained in the creator agreement before you publish.</p></details>
+      <details><summary>Does opening a story count as a paid use?</summary><p>Not by itself. The intended model combines meaningful content consumption with a verified physical visit. Simply appearing in a generated itinerary or being opened away from the location does not qualify.</p></details>
+      <details><summary>Can I publish in my own language or dialect?</summary><p>Yes. Original language contributions, local expressions and authentic voice recordings are encouraged. AI-assisted translations may help make your work available to more travellers.</p></details>
+      <details><summary>Can I update or withdraw my content?</summary><p>You will be able to submit updated versions and manage future licensing in line with the creator agreement. Usage and earnings already recorded for previous versions remain in the historical record.</p></details>
+      <details><summary>How do you verify a visit?</summary><p>Any Walks plans to use permission-based, location-aware verification together with content-consumption events. The goal is to confirm a visit to a specific place without building a detailed history of a traveller's movements.</p></details>
+      <details><summary>How much can I earn?</summary><p>Earnings will depend on traveller demand, qualifying usage, experience pricing and the applicable royalty allocation. We do not promise a fixed income or guaranteed number of uses.</p></details>
+      <details><summary>Do I need to be a professional researcher?</summary><p>No, but content must be original, responsibly presented and supported where factual claims need evidence. Personal memories and local perspectives should be clearly distinguished from documented facts and legends.</p></details>
+    </div>
+  </section>
+
+  <section class="final" id="join">
+    <div class="wrap">
+      <div class="final-panel">
+        <div class="eyebrow">Founding creators</div>
+        <h2 class="display">The world is full of stories. Some of them are yours.</h2>
+        <p>We're shaping the first creator community and looking for original local knowledge, niche research and stories that make people see familiar places differently.</p>
+        <a class="btn" href="../">Explore Any Walks <span class="arrow">↗</span></a>
+        <p class="hero-note" style="margin-bottom:0!important">The creator programme is in development. Creator applications and royalty terms will open once the programme is ready.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../"><span>&lt;</span>Any<span>&gt;</span> Walks</a>
+    <span>Stories make places come alive.</span>
+    <span>© <span id="year">2026</span> Any Walks</span>
+  </div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
