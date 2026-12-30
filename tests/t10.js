@@ -24,7 +24,7 @@ const S=[['A',-.0984],['B',-.1100],['C',-.1200]].map(([n,lon])=>({name:n,address
   // The clock of the record is moved back instead of waiting.
   await pg.evaluate(()=>{keepStay({...stay,at:Date.now()-20*60000,came:true})});await cx.setGeolocation({latitude:51.5138,longitude:-.103,accuracy:10});await W(600);await pg.evaluate(()=>{awaySince-=50000});await cx.setGeolocation({latitude:51.5138,longitude:-.1031,accuracy:10});await W(2600);
   let r=await db();ok('left: visited and both hours are in the database without Save',r[0].v&&r[0].a&&r[0].d&&Math.abs(new Date(r[0].d)-new Date(r[0].a)-20*60000)<60000&&!r[1].v,r);
-  ok('no track and no points are written',(await D.q('select (select count(*)::int from route_track_points) p,(select count(*)::int from route_track_sessions) s'))[0].p===0&&(await D.q('select count(*)::int n from route_track_sessions'))[0].n===0);
+  ok('no track and no points are written',await (async()=>{await D.db.exec('reset role');const x=(await D.db.query('select (select count(*)::int from route_track_points)+(select count(*)::int from route_track_sessions) n')).rows[0].n;await D.db.exec('set role authenticated');return x===0})());
   await pg.evaluate(()=>undoLate());await W(2000);r=await db();ok('Undo takes them back there too',!r[0].v&&!r[0].a&&!r[0].d,r);
   await pg.evaluate(()=>toggleVisited(1));await W(2000);r=await db();ok('a mark from the list: visited, no hours',r[1].v&&!r[1].a&&!r[1].d,r);
   ok('no page or database errors',!errs.length&&!errsDb.length,{errs,errsDb});
