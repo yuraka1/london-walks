@@ -350,7 +350,15 @@ From the [review at 9295937](REVIEW_STEP2.md#11-fresh-review-at-9295937). Both n
 
 ### Answers Q and R
 
-*(empty)*
+**Q. Family crew name after the account that created it is deleted**
+
+Use the neutral name **"Family"** rather than "Crew" or the creator's original personal name when the creator account is deleted. This preserves the distinction between a family crew and an ordinary trip crew without retaining the deleted person's first name. Family members should be able to rename the family crew later, but the current app does not support renaming after creation. Treat post-creation renaming as a separately designed feature; do not imply it already exists or block the anonymising default on that future feature.
+
+**R. Account deletion and handover**
+
+The person requesting deletion should be able to **choose the person to whom their family responsibilities are handed over**, rather than having the system silently select the longest-serving admin. The recipient must be an existing, eligible adult family member who can accept the handover. Show a clear pre-deletion summary of the families and records affected and obtain confirmation from the selected recipient before completing the handover.
+
+If there is no eligible recipient, or the selected recipient does not accept, block the deletion path that would orphan family ownership and explain what must happen first. Do not silently delete the family or assign ownership to an arbitrary person. Preserve necessary invitation, access and change-history records with the minimum personal data required; define and test their transfer or anonymisation individually rather than blindly changing every `created_by` reference. The current schema does not establish adult eligibility or implement this handover flow, so this is a product decision for a separate design and implementation. Existing `ON DELETE RESTRICT` constraints remain unchanged until that design is reviewed.
 
 
 **Review of the page copy in PR #4, commit `64ede76`**
