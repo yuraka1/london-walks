@@ -12,6 +12,8 @@
 | `tests/invites.mjs`, `tests/race.mjs`, `tests/rollback.mjs` | New tests: the rules; several people at once; the whole way back |
 | `tests/access.mjs`, `tests/db.js`, `tests/all.mjs` | Every new table and function is on the lists; a database "as before migration X" can be built |
 | `tests/t27.js`, `t35`, `t37`, `t39`, `t41`, `t46` | One line each: they stay on the database before B until the screens change (step 3) |
+| `creators/index.html`, `tests/t86.js` | Not part of step 2: the approved royalty sentence from Q2 E |
+| `docs/`: this file, `DESIGN_INVITES`, `QUESTIONS`, `RUNBOOK`, `SECURITY_FINDINGS`, `STATUS`; `supabase/DEPLOYMENT_CHECKLIST.md`, `tests/README.md` | Brought up to date |
 
 ## 2. The five points of the approval
 
@@ -62,9 +64,9 @@ All `security definer`, with a fixed `search_path`. Refused: an error. "Problem"
 | `invites.mjs` | 178 checks |
 | `access.mjs` | 73 checks |
 | `race.mjs` | 18 checks on a real PostgreSQL 16, see section 10, point 3 |
-| `rollback.mjs` | 17 checks |
+| `rollback.mjs` | 16 checks |
 | Page of before after the way back: t26, t27, t35, t37, t39, t41, t46 | 243 checks |
-| All tests of the project | RESULT |
+| All tests of the project, those above included | 2857 checks in 97 runs, none failed |
 
 GitHub fails, and does not skip, if PostgreSQL is missing there.
 

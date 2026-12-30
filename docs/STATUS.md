@@ -103,7 +103,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
 | Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. Live since version 127 |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
-| Screens, families, trips, tickets, map, messages still work | 2355 checks in 86 files, on GitHub after every push |
+| Screens, families, trips, tickets, map, messages still work | 2857 checks in 97 runs, on GitHub after every push |
 
 ## Decisions the owner has to make
 
