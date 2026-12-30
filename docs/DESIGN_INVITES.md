@@ -26,7 +26,7 @@ update trip_crews set captain = created_by where family_id is null;
 alter table trip_crews alter column created_by drop not null;   -- and its key: on delete set null, was cascade
 
 alter table trip_people add column in_since timestamptz,        -- when membership began; never use request-created time as a proxy
-  add column can_invite_by uuid references auth.users(id) on delete set null;
+  add column can_invite_by uuid references auth.users(id) on delete set null; -- NULL while a delegation awaits new-captain confirmation
 -- Backfill legacy active members with a single migration-time cohort timestamp (or a
 -- verified existing membership-approval timestamp if the current schema has one).
 -- Do not use created_at: it records when they asked, not when they joined.
@@ -34,7 +34,7 @@ alter table trip_people add column in_since timestamptz,        -- when membersh
 
 **Captain.** A crew without a family has one, in `captain`. For a family crew it stays empty, and the owner and admins of the family are authorised to manage invitations. Captain eligibility is a product rule based on the app's existing family role, not a verified age claim: a family `member` is ineligible; a family owner/admin is eligible. Accounts with no family `member` role are eligible. Do not collect or infer a date of birth.
 
-**Succession**, a trigger after a person leaves `trip_people`: only for crews without a family, only when the captain went. Next is whoever is in, is captain-eligible under the rule above, and has the earliest `in_since`, then the smallest user ID. Nobody: the crew is deleted. For existing memberships without a trustworthy join timestamp, use one migration-time cohort timestamp so the stable user-ID tie-break applies; do not pretend `trip_people.created_at` is the join time. A second trigger, before a crew is deleted, turns off its open invitations and closes requests that wait for it.
+**Succession**, a trigger after a person leaves `trip_people`: only for crews without a family, only when the captain went. Next is whoever is in, is captain-eligible under the rule above, and has the earliest `in_since`, then the smallest user ID. Nobody: the crew is deleted. For existing memberships without a trustworthy join timestamp, use one migration-time cohort timestamp so the stable user-ID tie-break applies; do not pretend `trip_people.created_at` is the join time. On transfer, set `can_invite_by = NULL` for every currently delegated member in that crew; keep the existing `can_invite` flag so the new captain can see which delegations await confirmation. A second trigger, before a crew is deleted, turns off its open invitations and closes requests that wait for it.
 
 Tried in a throwaway database, outside the project: captain leaves, captain deletes the account, several leave at once, two accounts deleted at once, only a child left, somebody else leaves. The right person followed each time, and no crew was left without a captain.
 
@@ -49,7 +49,7 @@ create table trip_invites (
   kind text not null check (kind in ('crew','new')),
   token_hash text not null unique,                 -- SHA-256; the token has 16 random bytes
   label text check (char_length(label) <= 60),
-  shown_name text check (char_length(shown_name) between 1 and 60),   -- empty: not shown
+  shown_name text check (char_length(shown_name) between 1 and 60),   -- NULL: not shown; empty strings rejected
   created_at timestamptz not null default now(),
   revoked_at timestamptz,
   used_at timestamptz
@@ -87,13 +87,14 @@ All closed for `anon` and `authenticated`, RLS on. An index for every foreign ke
 
 | Function | Who | Answer |
 |---|---|---|
-| `open_invite(p_token)` | everybody | `null` for anything that does not work. Signed out: only the allowed ones of `title`, `city`, `by`. Signed in: `title`, `city`, `from`, `to`, `crew`, `organiser`, `kind`, `grown_up`. For the person who used it: `state` and `title` |
-| `ask_to_join(p_token, p_with_family, p_name)` | signed in | `state`, or `problem`: `gone`, `child`, `family`, `name`, `full`. Only success uses the token |
+| `open_invite(p_token)` | everybody | `null` for anything that does not work. Signed out: only the allowed ones of `title`, `city`, `by`. Signed in: `title`, `city`, `from`, `to`, the single inviting `crew`, `organiser`, `kind`, `grown_up`; if this signed-in user is already in the trip, return `already_in_trip` without consuming the token. For the person who used it: `state` and `title` |
+| `ask_to_join(p_token, p_with_family, p_name)` | signed in | `state`, or `problem`: `gone`, `child`, `family`, `already_in_trip`, `name`, `full`. Check existing trip membership before using the token; `already_in_trip` leaves it unused |
 | `make_invites(p_crew, p_kind, p_list)` | captain, allowed member | One token for each entry (`label`, `shown_name`), once. Or `problem`: `zone`, `family_crew`, `too_many` (over 20 open) |
 | `my_trip_invites(p_trip)` | captain and allowed member: own crew; organiser: all | Label, kind, state, end, name of the person asking. Never a token |
 | `revoke_invite(p_invite)`, `revoke_trip_invites(p_trip)` | issuing crew and organiser; all at once: organiser | How many were turned off |
 | `set_trip_place(p_trip, p_city, p_zone)`, `set_trip_preview(p_trip, p_title, p_city)` | organiser | yes or no |
-| `set_can_invite(p_crew, p_user, p_yes)` | current captain | yes or no. Not for family crews. A new captain cannot inherit old delegations until confirming them. |
+| `set_can_invite(p_crew, p_user, p_yes)` | current captain | yes or no. Not for family crews |
+| `confirm_invite_delegates(p_crew)` | new captain only | Re-activates existing delegates by setting `can_invite_by` to the new captain for rows whose `can_invite` flag remains true |
 | `my_requests()`, `hide_request(p_request)` | the person asking; hiding: everybody who may see it | Pending, declined, closed, expired |
 | `new_share_link(p_route)` | who may edit the walk | New token |
 | `share_route(…, p_name)` | the same | As today, with an optional name |
@@ -102,7 +103,7 @@ All closed for `anon` and `authenticated`, RLS on. An index for every foreign ke
 
 **Closed on purpose for old pages:** `open_trip_invite` and `new_trip_link` give nothing; `join_trip` says "Open the link again to update the app". `trip_links` stays, closed and unread, and is dropped in a later migration.
 
-**Two at once:** `ask_to_join` locks the trip, then the invitation, and uses it only if it is still unused. Second place gets `gone`.
+**Two at once:** `ask_to_join` locks the trip, then the invitation, checks existing membership before token use, and uses it only if it is still unused. Second place gets `gone`. A signed-in user already in the trip gets `already_in_trip`; the invitation remains unused.
 
 **Way back:** the old functions from the files, as in the runbook. New tables and columns stay and harm nothing. The changed key of `created_by` stays too.
 
