@@ -10,6 +10,7 @@ The one place that says what is done, what is live and what is only planned. The
 |---|---|---|
 | Product decision | [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) | What works without an account, and when to ask for one. Newer than the plan for the AI: where they differ about signing in, this one counts |
 | Product and technical plan | [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md) | The planner on the server, activities and tickets (3A), the split of the page |
+| Questions | [QUESTIONS.md](QUESTIONS.md) | What waits for a product decision, with the facts, and the answers |
 | Working rules | [CLAUDE_IMPLEMENTATION_PROMPT.md](CLAUDE_IMPLEMENTATION_PROMPT.md) | Priorities and what is never done without the word of the owner |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
@@ -102,7 +103,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## Decisions the owner has to make
 
-1. **Wrong tokens.** The guest document and the working rules ask for a limit; [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md#left-open) explains why there is none. Suggested: leave it so until the app has its own domain, where a limit per address costs nothing.
+1. **Wrong tokens.** The guest document and the working rules ask for a limit; [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md#left-open) explains why there is none. Suggested: leave it so until the app has its own domain, where a limit per address costs nothing. Asked together with the difference between sharing a walk and inviting to a trip: [question 1](QUESTIONS.md).
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
