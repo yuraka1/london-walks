@@ -40,7 +40,7 @@ const K=(osm,name,lat,lon,type)=>({osm,name,lat,lon,type});
   // Plan B
   await pg.evaluate(()=>{window.__g=0;window.lwSearchPlaces=async()=>{__g++;return{places:[]}};openPlanB(stops[2])});await W();s=await T('#planCard');
   ok('Plan B: known places under a roof, no garden, no Google',s.includes('Known places close by')&&s.includes('Dry Museum 🏛️ Museum · about')&&s.includes('Warm Cafe')&&!s.includes('Wet Garden')&&s.includes('Or search Google for')&&await pg.evaluate(()=>__g)===0,s);await pg.screenshot({path:__dirname+'/out/dry.png'});
-  await pg.click('#planCard >> text=Shopping');await W();await pg.click('#planCard >> text=Something else');await W(100);ok('back: they are still there',(await T('#planCard')).includes('Dry Museum'));
+  await pg.click('#planCard >> text=Shopping');await W();await pg.click('#planCard .back-icon');await W(100);ok('back: they are still there',(await T('#planCard')).includes('Dry Museum'));
   await pg.click('[aria-label="Go to Dry Museum instead of Gamma"]');await W();ok('one tap swaps',(await names()).replace(/\s/g,'')==='Alpha,Beta,DryMuseum,Gamma-',await names());
   ok('with its usual time and kind',await pg.evaluate(()=>{const s=stops.find(s=>s.name==='Dry Museum');return s.visitMinutes===50&&kindOf(s)==='museum'&&!isOutdoors(s)}));
   await pg.evaluate(()=>undoLate());ok('Undo takes it back',await names()==='Alpha,Beta,Gamma',await names());

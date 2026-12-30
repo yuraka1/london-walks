@@ -176,7 +176,7 @@
 </main>
 </div>
 <section id="guideScreen" aria-labelledby="guideTitle"><header><h1 id="guideTitle"></h1><button type="button" class="secondary" id="guideClose" onclick="closeGuide()">Close</button></header><main id="guideBody"></main></section>
-<section id="sharedScreen" aria-label="Shared walk"><header><h1 aria-label="Any Walks"><span class="logo"><em>&lt;</em><b>Any</b><em>&gt;</em><i>Walks</i></span></h1></header><main><div id="sharedWalk" aria-live="polite"></div><div id="sharedMap" hidden></div><div id="sharedPlaces"></div></main></section>
+<section id="sharedScreen" aria-label="Shared walk"><div id="sharedMap" hidden></div><div class="shared-top"><span id="sharedMark" class="glass" aria-hidden="true"></span><h1 id="sharedName" class="glass"><b>Any Walks</b><small></small></h1></div><button type="button" id="sharedApp" class="glass" onclick="closeShared()">Open the app</button><main><div id="sharedWalk" aria-live="polite"></div><div id="sharedPlaces"></div></main></section>
 <section id="loginScreen" aria-live="polite">
  <div class="login-card">
   <img class="login-mark" src="icon-192.png" alt="" width="104" height="104">

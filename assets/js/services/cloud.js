@@ -564,16 +564,21 @@ async function sendShareLink(title,status){
 // ---- Opening a shared walk: no sign-in, nothing on this device changes ----
 let sharedWalk=null,sharedMap=null,sharedLayer=null;
 function sharedToken(){return location.hash.match(/^#walk=([0-9a-f]{32})$/)?.[1]||''}
+// The top of a shared page is the one of the app: the man on his pin, the name in glass, and the map under them.
+function sharedHead(name,about=''){
+ if(!el('sharedMark').firstChild){const man=el('walkMore').querySelector('.menu-pin').cloneNode(true);man.setAttribute('class','menu-pin');el('sharedMark').append(man)}
+ el('sharedName').querySelector('b').textContent=name||'Any Walks';el('sharedName').querySelector('small').textContent=about;
+}
 async function openShared(){
  const token=sharedToken(),root=el('sharedWalk');document.body.classList.toggle('shared',!!token);if(!token)return;
- sharedWalk=null;el('sharedMap').hidden=true;root.textContent='Opening the walk…';el('sharedPlaces').innerHTML='';
+ sharedWalk=null;sharedHead();el('sharedMap').hidden=true;root.textContent='Opening the walk…';el('sharedPlaces').innerHTML='';
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const leave=()=>{const b=make('button','link','Open Any Walks');b.type='button';b.onclick=closeShared;return b};
  let data=null,error=null;try{({data,error}=await db.rpc('open_shared_walk',{p_token:token}))}catch(e){error=e}
  if(sharedToken()!==token)return;root.innerHTML='';
  if(error||!data){root.append(make('h2','kid-title',error?'The walk did not open':'This link is turned off'),make('div','note',error?'Check the connection and open the link again.':'Ask the person who sent it for a new one.'),leave());return}
  sharedWalk=data;const places=(data.stops||[]).filter(s=>s?.name);
- root.append(make('h2','kid-title',data.title),make('div','note',[data.city,places.length+(places.length===1?' place':' places')].filter(Boolean).join(' · ')));
+ sharedHead(data.title,[data.city,places.length+(places.length===1?' place':' places')].filter(Boolean).join(' · '));
  if(data.note)root.append(make('p','shared-note','“'+data.note+'”'));
  const box=el('sharedPlaces'),list=make('ol','kid-stops');
  places.forEach((s,i)=>{const row=make('li'),mark=make('span','num',String(i+1)),text=make('span');mark.setAttribute('aria-hidden','true');text.append(make('span','',s.name));if(s.address&&s.address!==s.name)text.append(make('span','addr',s.address));row.append(mark,text);list.append(row)});
@@ -581,19 +586,19 @@ async function openShared(){
  box.append(list,keep,said);
  const points=places.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));
  if(points.length){const way=externalLink(make('a','button plain','Open in '+mapsAppName()),directionsUrl(points));box.append(way);}
- box.append(leave());if(points.length)void drawShared(points,token);
+ if(points.length)void drawShared(points,token);
 }
 async function drawShared(points,token){
  const holder=el('sharedMap');holder.hidden=false;
  if(!sharedMap){sharedMap=L.map(holder,{scrollWheelZoom:false});void drawMap(sharedMap);sharedLayer=L.layerGroup().addTo(sharedMap);}
  sharedMap.invalidateSize();sharedLayer.clearLayers();
  points.forEach((s,i)=>L.marker([s.lat,s.lon],{icon:L.divIcon({className:'shared-pin',html:String(i+1),iconSize:[30,30]}),title:s.name}).addTo(sharedLayer));
- const bounds=L.latLngBounds(points.map(s=>[s.lat,s.lon])).pad(.18);points.length>1?sharedMap.fitBounds(bounds):sharedMap.setView([points[0].lat,points[0].lon],15);
+ const bounds=L.latLngBounds(points.map(s=>[s.lat,s.lon])).pad(.18);points.length>1?sharedMap.fitBounds(bounds,{paddingTopLeft:[10,Math.max(100,document.querySelector('.shared-top').offsetHeight)],paddingBottomRight:[10,10]}):sharedMap.setView([points[0].lat,points[0].lon],15);
  if(points.length<2)return;
  try{
   const trip=(await askWalkServer('route',{locations:points.map(s=>({lat:s.lat,lon:s.lon})),costing:'pedestrian',units:'kilometers',shape_format:'polyline6'},{stale:()=>sharedToken()!==token}))?.trip;if(sharedToken()!==token||!trip?.legs)return;
   L.polyline(trip.legs.flatMap(leg=>decodePolyline6(leg.shape)),{color:'#14684E',weight:7,opacity:.9}).addTo(sharedLayer);
-  el('sharedWalk').querySelector('.note').textContent+=' · '+trip.summary.length.toFixed(1)+' km · about '+Math.round(trip.summary.time/60)+' min walk';
+  const root=el('sharedWalk');root.querySelector('.shared-way')?.remove();const way=document.createElement('div');way.className='shared-way';way.textContent=trip.summary.length.toFixed(1)+' km, about '+Math.round(trip.summary.time/60)+' min on foot';root.prepend(way);
  }catch(e){}
 }
 function closeShared(){history.replaceState({},'',location.origin+location.pathname);document.body.classList.remove('shared');window.scrollTo(0,0);window.dispatchEvent(new Event('resize'));if(lwAppActivated)setTimeout(()=>map.invalidateSize(),60);}
@@ -1193,7 +1198,7 @@ window.lwNewTrip=()=>{tripForm=true;showTrips();document.getElementById('tripTit
 function tripToken(){return location.hash.match(/^#trip=([0-9a-f]{32})$/)?.[1]||''}
 async function openTripInvite(){
  const token=tripToken(),root=el('sharedWalk');document.body.classList.toggle('shared',!!token);if(!token)return;
- el('sharedMap').hidden=true;el('sharedPlaces').innerHTML='';root.textContent='Opening the invitation…';
+ sharedHead();el('sharedMap').hidden=true;el('sharedPlaces').innerHTML='';root.textContent='Opening the invitation…';
  // Somebody who is signed in is recognised first; applySession calls this again.
  if(!user){let known=null;try{known=(await db.auth.getSession()).data.session}catch(e){}if(known&&!user)return;}
  let data=null,error=null;try{({data,error}=await db.rpc('open_trip_invite',{p_token:token}))}catch(e){error=e}
@@ -1221,7 +1226,7 @@ async function pickUpTrip(){
 window.addEventListener('hashchange',()=>{if(tripToken())void openTripInvite()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!tripForm&&!tripBusy)void loadTrips()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!tripForm&&!ownForm&&!awayForm&&!tripBusy&&!document.body.classList.contains('shared'))void loadTrips()},120000);
-window.lwLoadTrips=loadTrips;
+window.lwLoadTrips=loadTrips;window.closeShared=closeShared;
 if(tripToken())void openTripInvite();
 // An idea always belongs to one walk, and the walk is named before and after sending.
 let familyRoutes=[],ideaRoute='',ideaStops={};
