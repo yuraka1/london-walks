@@ -17,7 +17,7 @@ const K=(osm,name,lat,lon,type)=>({osm,name,lat,lon,type});
  v=await call('known_places($1::jsonb,100)',[{lat:50.087,lon:14.4208}]);ok('the radius counts',v.length===1,v);
  ok('too many points are refused',String(await call('known_places($1::jsonb,100)',Array(26).fill({lat:50,lon:14}))).includes('Invalid points'));
  v=await call('(select count(*) from places)');ok('the table cannot be read directly',String(v).includes('permission denied'),v);
- await D.db.exec('reset role');const cols=(await D.q("select string_agg(column_name,',' order by ordinal_position) c from information_schema.columns where table_name='places' and table_schema='public'"))[0].c;ok('no word of who or when',cols==='osm,name,lat,lon,type,visits,minutes',cols);
+ await D.db.exec('reset role');const cols=(await D.q("select string_agg(column_name,',' order by ordinal_position) c from information_schema.columns where table_name='places' and table_schema='public'"))[0].c;ok('no word of who; of the time only the month',cols==='osm,name,lat,lon,type,visits,minutes,added,used',cols);
  const anon=(await D.q("select has_function_privilege('anon','known_places(jsonb,integer)','execute') a,has_function_privilege('anon','remember_places(jsonb)','execute') b"))[0];ok('not for people who are not signed in',!anon.a&&!anon.b,anon);
  for(let i=0;i<5;i++)await D.q('insert into places(osm,name,lat,lon,type) values($1,$2,$3,$4,$5)',['N9'+i,'Cafe '+'ABCDE'[i],50.0874+i*.0004,14.4225,'amenity=cafe']);await D.db.exec('set role authenticated');
  // the app
