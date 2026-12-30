@@ -202,7 +202,39 @@ The intended loop is: **ChatGPT defines product requirements -> Claude investiga
 
 ### Answers A to E
 
-*(empty)*
+**Product review of Claude's plan:** The plan is directionally sound and maps the approved Q1 rules into small changes. Proceed with the following decisions and corrections. Keep the security boundary: invitations are requests, never membership grants. The invitation preview must not expose private trip data. The implementation plan must include migration/backward-compatibility handling for existing links and tests before any rollout.
+
+**A. Joining an existing crew or starting a new one**
+
+Support both explicit invitation targets:
+- **Join my crew** - the invited person requests to join the inviting crew.
+- **Start a new crew** - the invited person requests to join the trip as a new crew.
+
+The invitation must state which option it represents; do not infer it from the recipient's current state. In both cases the trip organiser (or explicitly authorised trip admin) gives the final approval. A crew captain may manage its own invitations, but cannot approve trip membership on behalf of the organiser. Do not show a list of other crews before authentication or before the join request is approved.
+
+**B. Who may invite**
+
+Allow each crew to invite people, but restrict invitation creation to the crew owner/captain or a member explicitly granted invitation-management permission. Ordinary crew members must not be able to create invitations by default. The trip organiser can see and revoke every invitation across all crews, and can revoke all outstanding invitations at once. Every invitation remains subject to organiser approval.
+
+**C. Cancelling a trip**
+
+Yes: deleting a trip is its cancellation in the current product model. Deleting it must immediately revoke all outstanding invitations and make pending join requests unusable. Return the same generic unavailable response for cancelled/deleted, expired and revoked invitations. Do not add a separate cancellation state unless a future product requirement introduces trip cancellation without deletion.
+
+**D. Creator content and provenance**
+
+The product rule is approved: when creator content is introduced, every reused contribution must retain creator attribution, licence and royalty provenance, including when a walk is copied or reused in another experience. The current app has no creator-content implementation, so do not add speculative empty columns or pretend the royalty flow exists now. Before the first creator content can be published or reused, define and implement the content identity, creator ownership, licence/permission, usage attribution and royalty-allocation records, with tests covering copy/reuse and multiple creators in one paid experience. Treat this as a launch blocker for creator monetisation, not as optional later documentation.
+
+**E. Inviting someone again after a decline**
+
+Yes. The organiser may invite the same person again after a declined request, but must create a new invitation with a new token. The old token remains consumed/revoked and cannot be reactivated. Keep the old declined outcome for audit and user-facing history where appropriate; do not create duplicate active requests or membership.
+
+**Additional review notes on Claude's plan**
+
+- The proposed private “for whom” label is acceptable as an optional organiser/issuing-crew note, but it must never appear in the public URL or unauthenticated preview.
+- The trip time zone must be the destination/trip time zone selected for the trip, not the organiser's phone time zone. If the app does not yet collect a destination time zone, derive it from a trusted destination/location mapping or ask for it; do not silently use the phone's zone. Store the IANA zone with the trip and test daylight-saving transitions.
+- Counting invalid attempts by a privacy-minimised address hash and applying a short cooldown is a reasonable initial control. Ensure the address source cannot be spoofed by a caller-controlled header; use only a trusted proxy/gateway value. Keep the threshold configurable and monitor false positives.
+- Preserve compatibility for old links only where it does not weaken the new privacy or approval rules. Existing invite links must not bypass organiser approval or single-use semantics. Document any unavoidable invalidation and user-facing recovery.
+- Implement in small steps and report the exact migration, RPC, UI and test changes. No production migration, configuration change, merge or deployment is authorised by these answers.
 
 ---
 
@@ -231,4 +263,44 @@ The intended loop is: **ChatGPT defines product requirements -> Claude investiga
 
 ### Answers A to C
 
-*(empty)*
+**Q2 product review of `creators/index.html`:** The page is a good MVP direction and its structure is approved. It explains place-based creator content, the contribution-based royalty concept, authentic local knowledge and a concrete themed-walk example without inventing a royalty percentage or guaranteed income. Keep the current Any Walks visual language. The page is not approved for public launch yet because the application route is not live and the app's version 127 startup fix is branch-only.
+
+**A. Text**
+
+Approve the overall text with these changes:
+
+1. Replace “You will read the terms before anything of yours is published” with: **“You’ll be shown the creator terms and asked to agree before any of your content is published or used in a paid experience.”** This makes clear that agreement is required, not merely that the terms are displayed.
+2. Keep the idea that Any Walks selects content for tours, but use **“Any Walks curates content for each tour or experience, choosing pieces that fit the place and the story.”** This describes editorial selection without implying that creators can control the final itinerary or that selection guarantees paid use.
+3. Keep the no-guaranteed-income statement and the TV-series walk explicitly labelled as an example that does not yet exist.
+4. Do not publish fixed royalty percentages, creator income examples, creator dashboard claims, automated location verification or other capabilities that are not implemented and approved.
+
+**B. Application form and privacy wording**
+
+Use the proposed four questions:
+- Which place or area do you know well?
+- What story or detail would you like to share there?
+- In which language or dialect could you create the content?
+- How can we contact you?
+
+Do not request file uploads, identity documents, payment details or sensitive personal information at this early-interest stage.
+
+Use this privacy note beside the form:
+
+> “We’ll use your answers only to assess your interest in the Any Walks creator programme and, where appropriate, contact you about taking part. We won’t publish your answers. If you don’t join the programme, we’ll delete your enquiry within six months, unless you ask us to delete it sooner or we need to keep it for a legal reason. See our Privacy Notice.”
+
+Before enabling the form, the owner must create and review the Google Form, confirm who can access its responses, and ensure the linked Privacy Notice actually covers this collection, Google as the form provider, the lawful basis, retention and data-subject rights. Do not claim the six-month deletion promise until the owner has configured and can honour it. The form must not collect more data than the four questions above.
+
+**C. Publish only when the application path and app compatibility are ready**
+
+Do **not** publish the page while the CTA leads only to “Applications open soon”. The public page's primary promise is that people can become creators; the CTA must lead to a working, owner-controlled application form. A non-working CTA is not an acceptable launch state.
+
+Also do not publish `/creators/` until app version 127 (including the service-worker routing/startup fix) is deployed and verified. Version 123 can serve the app shell for an unknown site path and leave users with a broken app. The startup fix is currently branch-only, so this is a hard launch dependency.
+
+Before launch, require:
+- a live and tested form URL configured in `data-form`;
+- the approved privacy wording and a working Privacy Notice link;
+- a successful end-to-end test that a submission reaches the intended owner account;
+- version 127 deployed and verified on a clean install and a returning device;
+- mobile and desktop checks, including the CTA and links.
+
+Until those conditions are met, keep PR #4 unmerged and the page unpublished. These answers approve the product direction and launch gates, not deployment or merge.
