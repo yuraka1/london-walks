@@ -1,0 +1,49 @@
+# Putting the security changes live
+
+Nothing in this file has been done yet, except the clock of the reminders ([MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md)). Each step needs the word of the owner. The steps work with the version of the app that is live now, in this order.
+
+## Order
+
+1. Take a backup or note the time: Supabase → Database → Backups.
+2. Deploy the function `nearby-places` with both files, `index.ts` and `guard.ts`, `verify_jwt` off. **Before** the migrations: the old one does not know the answer "you" and would say "could not be checked".
+3. Apply, one by one: `20261231100000_links_expire.sql`, `20261231110000_least_access.sql`, `20261231120000_search_limit_per_person.sql`. Then rename each file to the number the database gave it.
+4. Check: open a shared walk, open an invitation, search for a café, open a family walk, save it.
+5. Publish the app. Old family invitations with `?invite=` still open.
+
+After a week, look at Supabase → Edge Functions → nearby-places → Logs for lines "nearby-places": the number in brackets is the one the person saw.
+
+## Way back
+
+- **Function:** deploy the files of the commit before (`git show 99e6f30:supabase/functions/nearby-places/index.ts`). It works with the old and the new database, only "you" reads as "could not be checked".
+- **Links:** `update route_shares set expires_at = 'infinity'; update trip_links set expires_at = 'infinity';` brings ended links back at once, only trips that are over stay closed. The columns can stay.
+- **Rights:** give back only what is missing, for example `grant select, insert on public.route_track_points to authenticated;`. The policies are still there.
+- **Limit per person:** run the function `reserve_places_requests` of `20261226150829_places_search_limits.sql` again.
+- **Owner stays owner:** there is no reason to go back.
+
+## Only the owner of the project can check
+
+- **Sign-in with a password.** Supabase → Authentication → Sign In / Providers. The app offers only Google. If *Email* is on, turn it off: then nobody can make an account with a password, and leaked-password protection has nothing to protect. The protection itself needs the Pro plan. Turning Email off does not change anything for people who sign in with Google.
+- **Addresses after signing in.** Authentication → URL Configuration: only the address of the app, no `*`.
+- **The Google Maps key.** Google Cloud → Credentials: the key may use *Places API (New)* only. A limit by web page would break it, because the request comes from Supabase.
+- **Logs.** Neither tokens nor places are written by our functions. How long Supabase keeps its own logs depends on the plan.
+
+## Moving pg_net out of public
+
+The warning is about where the extension is registered. Its functions are in the schema `net`, and the API shows only `public` and `graphql_public`, so there is no way in. The extension cannot be moved, only removed and added again; requests that wait at that moment are lost, and one reminder can come a minute late.
+
+1. Pause the clock: `select cron.alter_job(jobid, active := false) from cron.job where jobname = 'leave-reminders';`
+2. `drop extension pg_net; create extension pg_net with schema extensions;` If Supabase says that something depends on it, stop: do not add `cascade`.
+3. Turn the clock on with `active := true`, set a reminder for the next minutes on a phone, and look at `select status, return_message from cron.job_run_details order by start_time desc limit 3;`
+
+Way back: the same with `create extension pg_net;`. Worth doing together with other work on the database, not on its own.
+
+## Settings of the functions
+
+| Name | For | Where |
+|---|---|---|
+| `GOOGLE_MAPS_API_KEY` | `nearby-places` | Edge Functions → Secrets, is there |
+| `APP_ORIGINS` | `nearby-places`, `plan-trip`: more pages of the app, `https://` with commas. Empty: only the page on GitHub | not needed yet |
+| `MEET_PUSH_SCHEDULER_SECRET` | `meet-push` | Secrets and Vault, is there |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | `plan-trip` | not there; [PLAN_TRIP.md](PLAN_TRIP.md) |
+
+A value never goes into a file, a chat or a ticket.

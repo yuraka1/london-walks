@@ -5098,7 +5098,7 @@ window.lwInviteMember=async()=>{
  const {data:token,error}=await db.rpc('create_family_invite',{p_family_id:familyId,p_email:email,p_role:role});
  if(error){out.textContent='Could not create invitation: '+error.message;return}
  const link=new URL(window.location.pathname,window.location.origin);
- link.searchParams.set('invite',token);
+ link.hash='invite='+token; // the part after # is not sent to any server
  el('inviteLink').value=link.toString();
  el('inviteLinkWrap').style.display='block';
  el('inviteEmail').value='';
@@ -5307,7 +5307,7 @@ window.lwCanShare=()=>!!cloudRouteId&&!!familyId&&mayEdit();
 window.lwShareWalk=async()=>{
  const panel=el('sharePanel'),id=cloudRouteId;if(!panel.hidden){panel.hidden=true;return}
  if(!id)return;shareFor=id;panel.hidden=false;panel.textContent='Loading…';
- const [link,places,route]=await Promise.all([db.from('route_shares').select('token,content').eq('route_id',id),db.from('route_stops').select('id,name,address,skip_status').eq('route_id',id).order('position'),db.from('routes').select('title').eq('id',id).single()]);
+ const [link,places,route]=await Promise.all([db.from('route_shares').select('*').eq('route_id',id),db.from('route_stops').select('id,name,address,skip_status').eq('route_id',id).order('position'),db.from('routes').select('title').eq('id',id).single()]);
  if(cloudRouteId!==id)return;
  if(link.error||places.error||route.error){panel.textContent='Could not open sharing: '+(link.error||places.error||route.error).message;return}
  shareLink=link.data?.[0]||null;showSharePanel(route.data.title,places.data||[]);
@@ -5319,12 +5319,14 @@ function showSharePanel(title,places,said=''){
  panel.append(make('strong','','Share “'+title+'”'),label,note,make('div','','People with the link see these places. Untick your home or hotel.'));
  const list=make('div','share-places');places.forEach(s=>{const row=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.value=s.id;tick.checked=shared?was(s):!HOME_PLACE.test(s.name)&&s.skip_status!=='skipped';row.append(tick,make('span','',s.name));list.append(row)});panel.append(list);
  panel.append(make('div','note','They never see dates, times, your notes, names or GPS.'+(hasUnsaved()?' Your latest changes are not saved yet, so they are not in the link.':'')));
+ const until=new Date(shareLink?.expires_at||NaN);if(!isNaN(until))panel.append(make('div','note',until>new Date()?'The link works until '+until.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'. Updating it adds a year.':'The link has ended. Update it to get a new one.'));
  const status=make('div','note',said);status.setAttribute('role','status');
  const publish=async()=>{
   const chosen=[...list.querySelectorAll('input:checked')].map(x=>x.value);if(!chosen.length){status.textContent='Tick at least one place.';return false}
   const {data,error}=await db.rpc('share_route',{p_route_id:id,p_stop_ids:chosen,p_note:note.value.trim()});
   if(error){status.textContent='Could not make the link: '+error.message;return false}
-  shareLink={token:data,content:{note:note.value.trim(),stops:places.filter(s=>chosen.includes(s.id)).map(s=>({name:s.name,address:s.address}))}};return true;
+  const {data:row}=await db.from('route_shares').select('*').eq('route_id',id);
+  shareLink={token:data,expires_at:row?.[0]?.expires_at,content:{note:note.value.trim(),stops:places.filter(s=>chosen.includes(s.id)).map(s=>({name:s.name,address:s.address}))}};return true;
  };
  const press=(b,run)=>async()=>{if(shareBusy)return;shareBusy=true;b.disabled=true;try{await run()}finally{shareBusy=false;b.disabled=false}};
  const main=make('button','',shareLink?'Update the link':'Make the link');main.type='button';main.onclick=press(main,async()=>{const fresh=!shareLink;if(await publish()){showSharePanel(title,places,fresh?'The link is ready.':'The link shows the new version.');}});
@@ -6626,9 +6628,11 @@ window.lwPersistDayPlan=async(days)=>{
  if(error)throw error;
  return data===true;
 };
-// Google returns to a fixed URL without ?invite, so keep the token until it is used.
-const urlInvite=new URLSearchParams(window.location.search).get('invite');
-if(urlInvite)localStorage.setItem('lw-pending-invite',urlInvite);
+// Google returns to a fixed URL without the invitation, so keep the token until it is used. Links sent before 127 have it after ?invite=.
+const hashInvite=()=>location.hash.match(/^#invite=([\w-]+)$/)?.[1]||'';
+const urlInvite=hashInvite()||new URLSearchParams(window.location.search).get('invite');
+if(urlInvite){localStorage.setItem('lw-pending-invite',urlInvite);history.replaceState({},'',location.origin+location.pathname);}
+window.addEventListener('hashchange',()=>{if(hashInvite())location.reload()});
 const inviteToken=urlInvite||localStorage.getItem('lw-pending-invite');
 if(!navigator.onLine&&rememberedUser())openOffline();
 let authResult;
