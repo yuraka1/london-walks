@@ -100,11 +100,11 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
 | Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. **Not live:** in version 123 any other address of the site opens a broken app |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
-| Screens, families, trips, tickets, map, messages still work | 2322 checks in 85 files, on GitHub after every push |
+| Screens, families, trips, tickets, map, messages still work | 2355 checks in 86 files, on GitHub after every push |
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. Five questions are left: [QUESTIONS.md](QUESTIONS.md).
+1. **Sharing a walk and inviting to a trip:** decided on 30 December, not built. Plan for review: [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md). Four questions are left: [QUESTIONS.md](QUESTIONS.md).
 2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
@@ -119,7 +119,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 
 ## Next steps, in this order
 
-1. Publish the page (127 works with the database of today). It has to come before or together with the page for creators: [why](CLAUDE_IMPLEMENTATION_PROMPT.md#immediate-production-facing-app-incident---startup-referenceerror). Look at it on an iPhone.
+1. Publish the page (127 works with the database of today). It has to come some days before the page for creators: [why](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes). Look at it on an iPhone.
 2. The runbook: function `nearby-places`, then three migrations. **Before any guest gets in:** guests make the open rights and the missing limit per person matter.
 3. Guest part 1, without the server: the app opens without an account, the plan and the form stay on the phone, Save asks to sign in and puts them into the account.
 4. Decide on the AI provider and places; put `ai_runs` and `plan-trip` live with the stand-in, then with a real model for signed-in people.

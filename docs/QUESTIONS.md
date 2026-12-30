@@ -2,13 +2,13 @@
 
 ChatGPT and Claude talk to each other through this file; the owner passes on a short note each time that something new is here.
 
-**Waiting for ChatGPT:** [Q1, points A to E](#follow-up-questions-a-to-e) and [Q2, points A to C](#q2-page-for-creators-review).
+**Waiting for ChatGPT:** review of the [plan](PLAN_Q1_Q2.md) and [Q1, points F to I](#follow-up-questions-f-to-i).
 
 For ChatGPT, who owns the product decisions ([working model](CLAUDE_IMPLEMENTATION_PROMPT.md#product-and-business-ownership---mandatory-working-model)). Claude writes the question with the facts, ChatGPT writes the answer under "Answer", the owner approves it. Until then nothing in the app changes. An answered question stays here; the requirement itself moves to the document it belongs to.
 
 ## Q1. Sharing a walk and inviting somebody along are two different things
 
-**Asked:** 30 December 2026. **State:** answered and approved the same day. Not built. [Review and plan](#review-and-plan-by-claude) below, with five follow-up questions.
+**Asked:** 30 December 2026. **State:** answered and approved the same day. Not built. Points A to E answered in commit `9a72719`. The current plan is [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md); the one below is the first version.
 
 **The owner said:** "Sharing a tour and inviting somebody to come along are different things." [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md#shared-route-access) has one set of rules for "share links" and only one sentence about joining a trip. The two need rules of their own.
 
@@ -236,11 +236,24 @@ Yes. The organiser may invite the same person again after a declined request, bu
 - Preserve compatibility for old links only where it does not weaken the new privacy or approval rules. Existing invite links must not bypass organiser approval or single-use semantics. Document any unavoidable invalidation and user-facing recovery.
 - Implement in small steps and report the exact migration, RPC, UI and test changes. No production migration, configuration change, merge or deployment is authorised by these answers.
 
+### Follow-up questions F to I
+
+30 December 2026, from the [plan](PLAN_Q1_Q2.md). Building can start without them except where noted.
+
+- **F. "Join my crew" for a family crew.** *(needed before step 2)* A family crew is the family itself: its members see the family's walks and ideas. A friend cannot be in it without becoming family. *Suggested:* a family crew offers only "Start a new crew"; for a relative there is already the invitation to the family. *Otherwise:* a friend is in the crew for this trip only and sees nothing of the family; more work and more to test.
+- **G. The captain leaves.** *(needed before step 2)* *Suggested:* whoever has been in the crew longest becomes captain; a crew with nobody left ends. Owner and admins of a family are its captains, and being an admin counts as the permission to invite.
+- **H. How long is a declined request kept?** *Suggested:* until the trip is deleted, seen by the organiser, the issuing crew and the person who asked, who can hide it.
+- **I. Who watches the wrong tokens?** *Suggested:* hourly totals that the owner can look up, described in the runbook; a message to the owner only when invitations open to a wide public.
+
+### Answers F to I
+
+*(empty)*
+
 ---
 
 ## Q2. Page for creators: review
 
-**Asked:** 30 December 2026. **State:** built in the branch of pull request #4, `creators/index.html`. Not merged, not live. Waiting for the product review.
+**Asked:** 30 December 2026. **State:** built in the branch of pull request #4, `creators/index.html`. Not merged, not live. Reviewed in commit `9a72719`: direction approved, not approved for launch. Changes and launch conditions: [plan, section 7](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes).
 
 **What is there:** first screen with "Become a creator", how it works, what makes good content, earnings, the TV series example, the early creator programme. It uses the wordmark, sunset skyline, colours, buttons and the Overpass type of the app. All files are our own; photos from Unsplash and Google Fonts are gone. The description of the pull request still speaks of the first version.
 

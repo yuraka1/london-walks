@@ -1,0 +1,174 @@
+# Plan for Q1 (sharing and inviting) and Q2 (page for creators)
+
+30 December 2026, by Claude, after the answers of commit `9a72719`. **For review. Nothing here is built, applied or live.** The decisions are in [QUESTIONS.md](QUESTIONS.md); this file does not change them.
+
+## 1. What the answers change in the earlier plan
+
+| Subject | Earlier plan | Now |
+|---|---|---|
+| Kind of invitation | Suggested | Kept with the invitation: "join my crew" or "start a new crew". The recipient cannot choose the other one |
+| Yes to somebody joining a crew | Today that crew says yes | Only the organiser. The crew sees that a request is waiting, nothing to press |
+| Who may invite | Every grown-up of a crew | Captain of the crew, or a member the captain has allowed. The organiser sees and turns off all |
+| Time zone | Phone of the organiser | **Dropped.** Zone of the destination, stored with the trip, asked when it is not certain |
+| Declined | State shown | Also kept as history; a new invitation is needed |
+| Old invitation links | Old page could still ask to join | **Dropped.** They end. Section 5 says why that is safe |
+| Limit | 30 wrong tokens in 10 minutes | Same start values, but changeable without a new version, and false alarms are watched |
+| Page for creators | Live before or together with 127 | 127 first and alone, then the page. Section 7 has the test behind it |
+
+## 2. Database
+
+Live today, read only: 0 trips, 0 crews, 0 invitation links, 1 shared walk. The end date of links is **not** live either.
+
+Order: `links_expire`, `least_access`, `search_limit_per_person` (written, tested, not applied), then three new ones. Each can be run twice and has a way back that puts the old functions in place and keeps the data.
+
+**A. `trip_place_and_captain`**
+
+- `trips`: `city`, `time_zone` (checked against the list of the database), `preview_title`, `preview_city` (both off; only the organiser sets them).
+- `trip_crews.captain`: whoever made the crew. For a family crew the owner and admins of the family are the captains, as in the rest of the app.
+- `trip_people.can_invite`: off. Only the captain sets it.
+- `trips.needs_ok` stays as a column, always true, and nothing reads it any more.
+
+**B. `trip_invites`**
+
+| Column | For |
+|---|---|
+| `token_hash`, unique | SHA-256 of the token. The token itself is not stored |
+| `trip_id`, `crew_id`, `created_by` | Who invites. Gone with the trip |
+| `kind` | `crew` or `new` |
+| `label` | "For whom", at most 60 letters. Only for the issuing crew and the organiser |
+| `show_name`, `shown_name` | Name of the inviter in the preview, off |
+| `created_at`, `revoked_at`, `used_at`, `used_by` | One use, one owner |
+| `request_crew`, `state` | `open`, `pending`, `approved`, `declined`, `withdrawn` |
+
+- **End of an invitation** is worked out when it is opened, so new dates count at once: the earlier of one year after creation and 24 hours after the end of the last day in the zone of the trip. Without dates: one year.
+- Tried in PostgreSQL: with the change to summer time on 28 March 2027 in Prague, "24 hours after midnight" and "the next midnight" differ by an hour. The rule says 24 hours, so 24 hours it is.
+- **Expired** is not stored, it is worked out. A request nobody has answered by the end of the trip shows as expired.
+- Declined requests leave `trip_crews` and `trip_people`, as today, and stay only in `trip_invites`. So the other functions of a trip cannot take them for members.
+- Deleting a trip deletes its invitations and requests. A crew that leaves or is removed: its open invitations are turned off.
+- At most 20 open invitations per crew.
+- Shared walks: `shown_name` (off) and `created_at`. The end is one year after creation; "Update the link" no longer moves it. The one live link counts from its last change, because its creation was not recorded.
+
+**C. `link_guard`**
+
+- `link_tries`: keyed hash of the address, ten-minute window, number. Deleted after a day; the key changes daily. No address is stored.
+- `link_guard_settings`: on or off, number, window, length of the pause. `link_totals`: hourly numbers of wrong tokens and pauses, without addresses, kept 90 days.
+- Only wrong tokens count. During a pause every token from that address gets the general answer.
+- An error in the database takes back what was counted before it. So these functions answer with a value and never with an error.
+
+## 3. Functions and rights
+
+All in the database (`security definer`, fixed `search_path`, tables closed). **No Edge Function is needed**: the page already talks to the database directly, and a function in front would not protect the entrance behind it.
+
+| Function | Who | What |
+|---|---|---|
+| `open_invite(token)` | everybody | Signed out: general sentence plus what was allowed. Signed in: title, city, dates, who invites, kind. The person who used it: their own state. Anything wrong: nothing |
+| `ask_to_join(token, who, name)` | signed in | Uses the token and makes the request in one step. Two people at once: one wins, the other gets the general answer |
+| `make_invites(crew, kind, list)` | captain, allowed member | Returns each token once |
+| `trip_invites_of(trip)` | captain, allowed member: own crew. Organiser: all | Label, state, end. Never the token |
+| `revoke_invite(id)`, `revoke_all_invites(trip)` | issuing crew for its own; organiser for all | |
+| `set_trip_place`, `set_trip_preview` | organiser | City, zone; title and city in the preview |
+| `set_can_invite(crew, person, yes)` | captain | |
+| `my_requests()` | signed in | Own requests: pending, declined, expired |
+| `answer_trip_crew`, `answer_trip_person` | **organiser only** | Yes or no; also writes the state of the invitation |
+| `share_route`, `new_share_link`, `open_shared_walk` | as today; new link: who may edit the walk | Name if wanted; new link ends the old one |
+
+The organiser is, as today, the person who made the trip, or the owner and admins of the family it was made for. That is also the "authorised trip admin".
+
+Turning off a used invitation does not take back the request. The organiser says no to it.
+
+## 4. Screens
+
+- **Walk:** "Share walk", with "Share a walk for inspiration". Optional "Show a name" (empty, off). End date. "Send", "Update", "Make a new link", "Turn off".
+- **Trip:** "Invite to trip", with "Invite someone to join your trip". First time: destination, and the zone if the country has several. Then: "Join my crew" or "Start a new crew", "For whom (only you see it)", "Show my name". "Add another" makes several at once. Each has its own "Send"; after leaving the screen the link cannot be shown again, only replaced.
+- **List of invitations:** open, asked, in, declined, ended, with "Turn off" and, for the organiser, "Turn off all".
+- **Opened link, signed out:** "You've been invited to join a trip." and "Sign in to answer".
+- **Opened link, signed in:** title, city, dates, who invites, what joining lets you see and do, "Ask to join". Then waiting, in, declined, ended.
+- **Everything that does not work:** one sentence for wrong, used, turned off, ended and deleted: "This invitation can't be used. Ask the person who sent it for a new one."
+- Message sent along with a link: only what the preview may show. The "anyone with the link joins at once" tick goes away.
+- The person asking is told that the organiser also sees the name of their Google account.
+
+**Zone from the destination.** The place search the app already uses gives the country. One zone in the country: taken and shown, "Times are for Prague". Several, as in Spain, Portugal or the USA: the organiser chooses. The zone of the phone is never used.
+
+## 5. Old links and old pages
+
+| Case | After the change |
+|---|---|
+| The one live shared walk | Goes on working |
+| Old invitation links | End. They are for many people and cannot be made single-use. Today there are none; the check is repeated right before applying |
+| Page still open from version 127 or earlier | `open_trip_invite` finds nothing, `join_trip` answers "Open the link again to update the app", `update_trip` ignores the tick, `new_trip_link` gives none. Nobody gets in without the organiser |
+| New page, old database | Invitations are not offered |
+
+Order: database first, then the page. If a trip with crews has appeared by then, crews and people stay; only links have to be made again, and the trip screen says so.
+
+## 6. Tests
+
+| Acceptance criteria | Where |
+|---|---|
+| 1, 3 words, name off by default | new `t87.js`, `t26`, `t27` |
+| 2, 5 nothing private in either preview | new `invites.mjs`: the full answer is compared, not single fields |
+| 4 copy is independent | `t26`. The part about creators waits for creator content (decision D) and blocks paid creator content until then |
+| 6, 7 request only, organiser only | `invites.mjs`, `access.mjs`: stranger, member, captain, organiser, other trip, child |
+| 8 reuse, forwarding, two at once, turning off one and all, second invitation after a no | `invites.mjs` |
+| 9 end, summer and winter time, New Zealand, Los Angeles, new dates, no dates, deleted trip, crew gone | `invites.mjs` |
+| 10 guests read a walk, account for the rest | `t26`, `access.mjs` |
+| 11, 12 same answer for every wrong token, counting, pause, right tokens not counted, another address not blocked, deletion after a day | `invites.mjs` |
+| 13 nothing live | Git and the list of migrations |
+| Old pages | `t87.js`: old calls against the new database |
+
+Joining also happens inside `t35`, `t37`, `t39`, `t41`, `t46`, `t72`, `t76`, `t77`, `t78`, `t79`: they change with it. PGlite has one connection, so "two at once" is also tried on a real PostgreSQL. Not possible here: a real iPhone and the real gateway.
+
+## 7. Page for creators: exact changes
+
+In `creators/index.html`, branch of pull request #4:
+
+| Line | Now | Then |
+|---|---|---|
+| 126 | Any Walks chooses pieces that fit a tour or experience. | Any Walks curates content for each tour or experience, choosing pieces that fit the place and the story. |
+| 146 | You will read the terms before anything of yours is published. | You’ll be shown the creator terms and asked to agree before any of your content is published or used in a paid experience. |
+| 170 | What would you tell people there? | What story or detail would you like to share there? |
+| 170 | In which language or dialect? | In which language or dialect could you create the content? |
+| 170 | How can we reach you? | How can we contact you? |
+| 167 | `data-form` | `data-form` and `data-privacy`. The button appears only with **both** as https addresses |
+| 180 | "Four short questions:" | The same, and beside the button the approved privacy note word for word, with "Privacy Notice" as a link |
+
+The note stays hidden without a form, so the six months are not promised before anybody can keep them. The sentences about no guaranteed income and the example that does not exist stay. `t86.js`: the approved sentences word for word, no button with only one address, the note and its link.
+
+**Tried on a local copy:** a phone that still has version 123, after the site has 127 and the page.
+
+| Connection | First visit to `/creators/` | Later |
+|---|---|---|
+| Normal | The page | Right |
+| Page takes longer than 4 seconds | **The broken app with the `dayPlan` error** | Right after opening it again, by then the phone has 127 |
+
+The old service worker on the phone answers that first visit, so nothing on the site can prevent it. Therefore: 127 first, some days pause, then the page. A phone that has not opened the app in those days can still meet it once.
+
+**Before launch, in this order:** 127 live and checked, new and returning phone; Privacy Notice written and at a public address; form; both addresses in the page; test answer arrives; phone and computer; approval.
+
+**Form in Google:** exactly four questions, no files. "Collect email addresses" off, "Limit to 1 response" off, because both ask for a Google account. Nobody else has access to the answers. Deleting after six months covers the form, a linked sheet and e-mail notices.
+
+## 8. Conflicts and risks
+
+1. **The app has no Privacy Notice at all**, although it keeps accounts, walks, tickets and, for meetings, positions. The form needs one; the app does too before a wider public. The text and the name of the person responsible are for the owner, checked by somebody who knows the law.
+2. **"Any Walks lets people … publish"** on the first screen describes something that does not exist yet. The line below it says that paid tours are being prepared, not that publishing is. The text is approved, so it stays; a product answer is welcome.
+3. **Where the address of a sender comes from.** Supabase's own example takes the first value of `x-forwarded-for`. Whether its gateway replaces a value sent by the caller is not in the documents. Until that has been tried on the real gateway, C stays switched off. If the value can be faked: no block by address, only totals and the block per account, and the rest is written down as a risk before invitations are opened to a wide public.
+4. **People behind one address**, such as a hotel, share the limit. Only wrong tokens count, the number can be changed.
+5. **Deleting the account of a captain deletes the whole crew**, also for the others in it. That is so today. Suggested: step A hands the crew on, by the answer to point G.
+6. **Any person in a crew can speak for it today** (votes, places, guides). Only inviting becomes stricter.
+7. **An unused link that is passed on** shows title, dates and city to whoever signs in first. That is the approved rule; turning it off or saying no is the remedy.
+8. **Pull request #4 has no fix for the service worker** in its own branch. It must go in after 127, not before.
+
+## 9. Steps, each one reviewed and stopped after
+
+1. Texts and the two-address rule of the page for creators, with tests.
+2. Migration A, B and tests. Only in the branch.
+3. Screens and tests.
+4. Migration C, switched off.
+5. Documents: GUEST_FIRST_PLANNING, SECURITY_FINDINGS, RUNBOOK, STATUS.
+
+Live steps are separate and each needs a yes of the owner.
+
+Files: `supabase/migrations/` (3 new), `assets/js/services/cloud.js`, `index.html`, `assets/css/screens.css`, `trips.css`, `sw.js` and version numbers, the tests above, `creators/index.html`.
+
+## 10. Needs a decision
+
+Product, answers in [QUESTIONS.md, points F to I](QUESTIONS.md#follow-up-questions-f-to-i). Owner: publish 127; check the address header; apply migrations; form, Privacy Notice and who is named in it; publish the page.

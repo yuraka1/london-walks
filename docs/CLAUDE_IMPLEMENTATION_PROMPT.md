@@ -150,7 +150,7 @@ The intended workflow is: **ChatGPT defines the business outcome and acceptance 
 > - **The icon** itself is right: file, sizes and manifest were checked.
 > - **Second way to the same error:** a damaged list of stops (`lw-stops`) on the phone.
 > - **Fix.** The service worker gives the page of the app only at the address of the app. A missing file is said once, in plain words, with "Try again"; sign-in is not offered to half an app. The first error is shown, not the last. A damaged list is put aside under `lw-stops-damaged` and the app starts. Nothing on the phone is reset.
-> - **Order of publishing.** Version 127 has to go live before or together with any other page of the site. Version 123 would store such a page in place of the app and open it when there is no connection.
+> - **Order of publishing.** Version 127 has to go live some days before any other page of the site ([tried](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes)). Version 123 would store such a page in place of the app and open it when there is no connection.
 > - **Shown by** `tests/t85.js`: first visit, returning visit, four missing files, another address of the site, no connection, damaged data under every key the app keeps, icons. A real iPhone was not tried.
 
 A user has reported that the published GitHub Pages app displays the Google sign-in gate together with:
