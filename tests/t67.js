@@ -10,15 +10,15 @@ const S=[P('Alpha',50.086,14.4237),P('Beta',50.088,14.4206),P('Gamma',50.087,14.
 (async()=>{await run(F,async(pg,{errs})=>{const W=(ms=300)=>pg.waitForTimeout(ms);
  const box=()=>pg.evaluate(()=>({open:askSave.open,title:askSaveTitle.textContent,text:askSaveText.textContent,said:askSaveSaid.textContent,buttons:[...askSave.querySelectorAll('button')].filter(b=>b.checkVisibility()).map(b=>b.textContent).join()}));
  // a stand-in for the server: saving works or not
- await pg.evaluate(()=>{document.getElementById('cloudRouteTitle').value='Prague';window.__saves=0;window.__down=false;const real=window.lwSaveCloud;window.__real=real;window.lwSaveCloud=async q=>{__saves++;await new Promise(r=>setTimeout(r,150));if(__down){cloudActionFeedback.textContent='Could not save: no connection.';return}lwDetachCloudRoute();cloudRouteTitle.value='Prague';window.__keep=stops;stops=[];lwShowSaveState()}});
+ await pg.evaluate(()=>{document.getElementById('cloudRouteTitle').value='Prague';window.__saves=0;window.__down=false;const real=window.lwSaveCloud;window.__real=real;window.lwSaveCloud=async q=>{__saves++;await new Promise(r=>setTimeout(r,900));if(__down){cloudActionFeedback.textContent='Could not save: no connection.';return}lwDetachCloudRoute();cloudRouteTitle.value='Prague';window.__keep=stops;stops=[];lwShowSaveState()}});
  const ask=()=>pg.evaluate(()=>{window.__a='waiting';void lwMayReplace().then(a=>{__a=a})}),answer=()=>pg.evaluate(()=>__a);
  await ask();await W();let b=await box();ok('three plain answers',b.open&&b.title==='Save “Prague” first?'&&b.text==='It is only on this phone so far.'&&b.buttons==='Save,Don’t save,Cancel',b);await pg.screenshot({path:__dirname+'/out/ask-save.png'});
  await pg.click('#askSaveCancel');ok('Cancel: we stay',await answer()===false&&!(await box()).open);
  await ask();await W();await pg.keyboard.press('Escape');await W();ok('Escape is Cancel',await answer()===false);
  await ask();await W();ok('a second question does not open over the first',await pg.evaluate(()=>lwMayReplace())===false);await pg.click('#askSaveNo');ok('Do not save: the other walk may open, nothing is sent',await answer()===true&&await pg.evaluate(()=>__saves)===0);
- await pg.evaluate(()=>{__down=true});await ask();await W();await pg.click('#askSaveYes');b=await box();ok('while it saves the buttons wait',b.buttons.startsWith('Saving…')&&await pg.evaluate(()=>askSaveNo.disabled&&askSaveCancel.disabled),b);await W();b=await box();
+ await pg.evaluate(()=>{__down=true});await ask();await W();await pg.click('#askSaveYes');b=await box();ok('while it saves the buttons wait',b.buttons.startsWith('Saving…')&&await pg.evaluate(()=>askSaveNo.disabled&&askSaveCancel.disabled),b);await pg.waitForFunction(()=>askSaveYes.textContent!=='Saving…');b=await box();
  ok('not saved: said, nothing is lost, one may try again',b.open&&b.said==='Could not save: no connection.'&&b.buttons==='Try again,Don’t save,Cancel'&&await answer()==='waiting',b);
- await pg.evaluate(()=>{__down=false});await pg.click('#askSaveYes');await W();ok('saved: the other walk may open',await answer()===true&&!(await box()).open);
+ await pg.evaluate(()=>{__down=false});await pg.click('#askSaveYes');await pg.waitForFunction(()=>!askSave.open);ok('saved: the other walk may open',await answer()===true&&!(await box()).open);
  ok('a new question right after the last one stays open',await pg.evaluate(async()=>{const keep=stops;stops=__keep||keep;save();void lwMayReplace();askSaveCancel.click();void lwMayReplace();await new Promise(r=>setTimeout(r,200));const open=askSave.open;askSaveCancel.click();stops=keep;save();return open}));
  ok('nothing to lose: no question',await pg.evaluate(()=>lwMayReplace())===true);
  // it is asked where walks are opened
@@ -55,6 +55,13 @@ const S=[P('Alpha',50.086,14.4237),P('Beta',50.088,14.4206),P('Gamma',50.087,14.
   ok('every tile has its sign, words are not cut',await pg.evaluate(()=>[...menuWalk.children].every(b=>getComputedStyle(b,'::before').maskImage.includes('svg')&&b.scrollWidth<=b.clientWidth)));
   await pg.evaluate(()=>{urgentNotice=window.__real;updateNotice();closeDrop()});await W();ok('when it is over, nothing is left',await pg.evaluate(()=>walkNews.hidden&&walkCount.hidden));
   await pg.click('#menuToggle');await W();ok('the menu in the middle has the screens only',await pg.evaluate(()=>[...accountMenu.querySelectorAll('.lw-tab')].filter(b=>b.checkVisibility()).map(b=>b.querySelector('span').textContent).join()==='This walk,My walks,My ideas'&&!accountMenu.querySelector('#menuWalk')));
+  // the man is the walk, the burger is the app
+  await pg.click('#walkMore');await W();ok('the man closes the menu of the app and opens his own',await pg.evaluate(()=>walkSheet.open&&!accountMenu.checkVisibility()));
+  await pg.click('#menuToggle');await W();ok('and the burger the other way round',await pg.evaluate(()=>!walkSheet.open&&accountMenu.checkVisibility()));
+  await pg.click('.lw-tab[data-screen=library]');await W();await pg.click('#walkMore');await W();ok('in the list of walks the man still opens the walk, by its name',await pg.evaluate(()=>walkSheet.open&&walkSheetName.textContent==='Prague'));
+  await pg.click('#openPlan');await W(600);ok('and what is pressed there leads to the walk',await pg.evaluate(()=>screenNow()==='route'&&!sheet.hidden));await pg.evaluate(()=>closeSheet());
+  ok('the man is in the middle, the burger on the right, nothing covers them',await pg.evaluate(()=>{const m=walkMore.getBoundingClientRect(),b=menuToggle.getBoundingClientRect(),at=r=>document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return Math.abs(m.left+m.width/2-innerWidth/2)<2&&m.width===54&&m.height===54&&b.width===b.height&&b.right>innerWidth-20&&b.width>=44&&!!at(m).closest('#walkMore')&&!!at(b).closest('#menuToggle')}));
+  await pg.evaluate(()=>{stops=[];save();render()});await W();await pg.click('#walkMore');await W();ok('without a walk there is one menu',await pg.evaluate(()=>accountMenu.checkVisibility()&&!walkSheet.open));
   ok('no page errors',!errs.length,errs);
  },{stops:S});
 })().catch(e=>{console.error(e);process.exit(1)});
