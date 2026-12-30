@@ -14,6 +14,7 @@ alter table public.audio_versions enable trigger audio_version_stays;
 delete from public.audio_fragments f using demo_sound d where f.id = d.id;
 delete from public.creator_terms t where t.terms = 'Demo terms';
 delete from public.creators c where c.name = 'Demo voice' and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
+delete from public.places p where p.osm like 'N9000000000____' and not exists (select 1 from public.audio_fragments f where f.osm = p.osm);
 drop table demo_sound;
 
 -- 3. Passes of guests, and what the planner has counted.

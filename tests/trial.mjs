@@ -1,5 +1,6 @@
 // Saving a walk that was planned without an account, exactly once, and taking the demonstration away again without touching anybody else's things.
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x).slice(0, 1500))); if (!c) process.exitCode = 1 };
 const D = await createRequire(import.meta.url)('./db.js')(), S = '../supabase/', file = f => readFileSync(new URL(S + f, import.meta.url), 'utf8');
@@ -39,12 +40,15 @@ await root(`insert into places(osm,name,lat,lon,type) values('R1','Prague Castle
  insert into audio_fragments(osm,lang,audience,topic,title) values('R1','en','general','History','Real');
  insert into audio_versions(fragment_id,number,terms_id,seconds,file,sha256,published_at) select f.id,1,t.id,20,f.id||'/1.mp3',repeat('d',64),now() from audio_fragments f,creator_terms t where f.title='Real' and t.terms='Creator terms 1'`);
 await root(`select open_guest_pass('${'a'.repeat(64)}','${'b'.repeat(64)}');insert into ai_runs(user_id,ask,mark,provider,model) values('${REAL}','${KEY}','${'c'.repeat(64)}','x','x')`);
+await root(file('trial/audio.sql')); await root(file('trial/audio.sql')); const HERE = [JSON.stringify([{ name: 'Charles Bridge', lat: 50.0865, lon: 14.4114 }])], heard = (await as(OTHER, 'select audio_here($1) v', HERE))[0]?.v;
+ok('the demo sound is found at its place, called a demo, by a computer voice', heard?.length === 1 && /^Demo: /.test(heard[0].title) && heard[0].by === 'Demo voice', heard); r = await as(null, 'select audio_here($1) v', HERE); ok('and only by somebody who is signed in', /permission denied/.test(r), r);
+const sums = [...file('trial/audio.sql').matchAll(/0(\d)\/1\.mp3', '([0-9a-f]{64})'/g)]; ok('every file is there and is the one of the list', sums.length === 7 && sums.every(([, n, sum]) => createHash('sha256').update(readFileSync(new URL(`${S}trial/audio/${n}.mp3`, import.meta.url))).digest('hex') === sum && file('trial/functions/trial-audio/files.ts').includes(sum)), sums.length);
 const count = async t => (await root(`select count(*)::int n from ${t}`))[0].n, real = async () => JSON.stringify(await root(`select r.title,(select count(*) from route_stops s where s.route_id=r.id) n from routes r where r.owner_id in ('${REAL}','${OTHER}') order by 1,2`));
 const before = await real(), families = await count('families'); await root(file('trial/cleanup.sql'));
 ok('the demo places are gone, saved walks of others keep their stops', await count('demo_cities') === 0 && await count('demo_places') === 0 && await real() === before, [before, await real()]);
 ok('trial accounts are gone with everything of them', (await root("select id from auth.users where email like '%@trial.anywalks.test'")).length === 0 && await count('families') === families - 1 && (await root(`select 1 from routes where owner_id in ('${GUEST}','${MIXED}')`)).length === 0);
 ok('a real family that had one of them stays', (await root(`select user_id from family_members where family_id='${D.fam}'`)).map(x => x.user_id).join() === REAL);
-ok('the demo sound is gone, the real one stays', (await root('select title from audio_fragments')).map(x => x.title).join() === 'Real' && await count('audio_versions') === 1 && (await root('select name from creators')).map(x => x.name).join() === 'A real person');
+ok('the demo sound is gone, the real one stays', !(await root("select 1 from places where osm like 'N9000000000____'")).length && (await root('select title from audio_fragments')).map(x => x.title).join() === 'Real' && await count('audio_versions') === 1 && (await root('select name from creators')).map(x => x.name).join() === 'A real person');
 ok('what is published still cannot be deleted afterwards', await D.db.exec('delete from audio_versions').then(() => false, () => true));
 ok('passes are gone, what people with an account have used stays', await count('guest_passes') === 0 && await count('ai_runs') === 1);
 await root(file('trial/cleanup.sql')); ok('it can be run again', await real() === before); await root(file('trial/seed.sql')); ok('and the demo can come back', await count('demo_places') === 80);

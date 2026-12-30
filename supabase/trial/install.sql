@@ -51,7 +51,8 @@ begin
     'migrations/20270102100000_audio_fragments.sql',
     'migrations/20270103100000_guest_planner.sql',
     'trial/schema.sql',
-    'trial/seed.sql'
+    'trial/seed.sql',
+    'trial/audio.sql'
   ] loop
     v_answer := extensions.http_get('https://raw.githubusercontent.com/yuraka1/london-walks/' || v_commit || '/supabase/' || v_file);
     if v_answer.status <> 200 then raise exception '% could not be read: %', v_file, v_answer.status; end if;
