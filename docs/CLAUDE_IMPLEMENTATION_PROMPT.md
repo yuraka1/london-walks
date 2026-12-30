@@ -110,6 +110,64 @@ Do not introduce a framework migration or rewrite the application as part of thi
 4. Updated docs for secrets, scheduler setup, deployment and rollback.
 5. A final report listing files changed, tests run/results, remaining risks, manual steps and whether anything was deployed (expected: no production deployment).
 
+
+## Product and business ownership - mandatory working model
+
+This project uses a two-role operating model:
+
+### ChatGPT - business, product and requirements lead
+ChatGPT owns the business and product direction. It is responsible for:
+- Product vision, target customers, positioning, business model and monetisation strategy.
+- Prioritising the roadmap and deciding what should be built, for whom and why.
+- Defining user journeys, product behaviour, business rules, content/creator economics and trust requirements.
+- Writing implementation-ready requirements, acceptance criteria, edge cases and success metrics.
+- Reviewing Claude's implementation against the approved requirements and identifying gaps or unintended product changes.
+
+### Claude - engineering and implementation owner
+Claude owns technical investigation and implementation within the approved scope:
+- Inspect the repository and existing production-facing architecture before proposing code changes.
+- Recommend technical approaches, identify risks, estimate dependencies and explain trade-offs.
+- Implement approved requirements, tests, migrations and documentation on the assigned feature branch.
+- Report what changed, what was tested, what remains incomplete and any decisions that require product input.
+
+### Decision and change-control rules
+- Claude must not independently redefine product strategy, target audience, pricing, creator royalty economics, eligibility rules, UX flows or roadmap priorities. If implementation requires one of these decisions, present concise options, implications and a recommendation, then stop for product approval.
+- Claude may make routine engineering decisions that do not change product behaviour or commercial terms. Record material decisions in the PR.
+- If a product requirement is ambiguous, do not silently guess. State the ambiguity and ask for a decision. Safe, reversible technical assumptions may be made only when clearly documented.
+- ChatGPT's approved requirements and acceptance criteria are the source of truth for product scope. Repository docs are the source of truth for current implementation status and technical contracts; flag conflicts rather than silently choosing one.
+- Do not treat a request to investigate or prepare a plan as approval to implement, merge, deploy, change production data, or alter production configuration.
+- Work in small, reviewable increments. Before implementation, provide a short plan and acceptance criteria. After implementation, provide evidence against each criterion, tests, changed files, known limitations and a clear request for the next approval.
+- Keep business/product requirements separate from implementation detail. Update the relevant product/architecture docs when an approved decision changes, and keep this brief aligned.
+
+The intended workflow is: **ChatGPT defines the business outcome and acceptance criteria -> Claude investigates and implements -> ChatGPT reviews against the requirements -> user approves any material business decision or production action.**
+
+## Immediate production-facing app incident - startup ReferenceError
+
+A user has reported that the published GitHub Pages app displays the Google sign-in gate together with:
+
+`JavaScript error: ReferenceError: Cannot access 'dayPlan' before initialization`
+
+The reported source line changed between screenshots (498, then 533), so do not treat the displayed line number as a stable root-cause locator. The app also shows a broken/missing brand icon.
+
+Investigate this as a separate, high-priority startup regression. Do not assume that the login gate itself is password protection or that the guest-first feature is already implemented.
+
+Required investigation:
+1. Establish exactly which commit/ref is currently published by GitHub Pages and compare it with the intended feature branch. Do not assume that changes on a feature branch are live.
+2. Reproduce the error using the actual published build and the current feature branch. Inspect the complete script/module loading order and all top-level initialisers and callbacks that can run during startup.
+3. Trace every read/write of `dayPlan`, its declaration and the functions invoked before and during initialisation. Identify the actual temporal-dead-zone access and explain the call sequence. A line-number-only change, moving declarations blindly, wrapping the error, or suppressing the error message is not an acceptable fix.
+4. Check whether modular scripts are loaded in the required order and whether any feature initialises before its dependencies. Preserve existing data and backwards compatibility with localStorage.
+5. Investigate the missing icon separately: verify the referenced asset path, file existence, file format, dimensions, manifest references and deployed URL. Do not replace the brand asset with an emoji, generic placeholder or newly invented logo.
+6. Add a regression test or a repeatable browser smoke test that loads the app from a clean state and with existing localStorage data. Confirm that startup completes without uncaught exceptions and that the brand icon loads.
+7. Check the actual published build after an approved deployment. Until deployment is explicitly approved, report the fix as branch-only and do not claim the live site is fixed.
+
+Acceptance criteria:
+- Root cause and exact call path for the `dayPlan` temporal-dead-zone error are documented.
+- App starts without the ReferenceError in clean and returning-user browser states.
+- Existing trips/localStorage data remain readable and are not reset as a workaround.
+- The correct Any Walks icon loads in the app and PWA metadata.
+- Relevant automated tests and a browser smoke test pass.
+- No production deployment, migration, auth setting or secret change is made without explicit approval.
+
 ## Execution instruction
 
 *Done; kept as the record of how the work was ordered.*
