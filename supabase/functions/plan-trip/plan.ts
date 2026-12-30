@@ -14,11 +14,12 @@ A note says what is good there for this group, at most 20 words. Never write pri
 const CHANGE = `
 The group already has a plan: "walk". They ask for a change in "request". Do what they ask and leave everything else as it is: the same stops, order and minutes. Give the whole new plan back, not only the change.
 Stops with "done": true were visited: they are not in your answer, plan only what comes after them. Stops with "at" have a set time and have to stay.
-"startTime" and "endTime": a new time like "11:00" only when they ask to begin or end the day at another time, otherwise "".
-"reply": one or two plain sentences to the group about what you changed, without prices or times. When it cannot be done with "places", or is not about this plan, give the plan back as it is and say so in "reply".`;
+"start" of a day: when that day begins, like "11:00". Keep it as it is in "starts" unless they ask for another time. "endTime": when days end, "" unless they ask for another time.
+"done": true when you did what they asked. When it cannot be done with "places", or is not about this plan, give the plan back as it is with "done": false.
+"reply": one or two plain sentences to the group about what you really changed, or why it cannot be done, without prices or times.`;
 
 const week = (p: Place, ask: Ask) => p.hours && ask.startDate ? Array.from({ length: ask.days }, (_, i) => p.hours![weekday(addDays(ask.startDate, i))]).map((h) => h === undefined ? "unknown" : h && h.join("-")) : undefined;
-export function question(ask: Ask, places: Place[], change?: { walk: Spot[][]; request: string }): Message[] {
+export function question(ask: Ask, places: Place[], change?: { walk: Spot[][]; starts: string[]; request: string }): Message[] {
   const { ask: _number, schemaVersion: _version, ...wishes } = ask;
   const seen = change?.walk.flat() ?? [], done = new Set(seen.filter((s) => s.done).map((s) => s.place.id));
   return [
@@ -27,7 +28,7 @@ export function question(ask: Ask, places: Place[], change?: { walk: Spot[][]; r
       role: "user",
       content: JSON.stringify({
         ask: wishes,
-        ...(change ? { request: change.request, walk: change.walk.map((d) => d.map((s) => ({ id: s.place.id, minutes: s.minutes, ...(s.at ? { at: s.at } : {}), ...(s.done ? { done: true } : {}) }))) } : {}),
+        ...(change ? { request: change.request, starts: change.starts, walk: change.walk.map((d) => d.map((s) => ({ id: s.place.id, minutes: s.minutes, ...(s.at ? { at: s.at } : {}), ...(s.done ? { done: true } : {}) }))) } : {}),
         places: places.map((p) => ({ id: p.id, name: p.name, kind: p.kind, about: p.about, lat: p.lat, lon: p.lon, minutes: p.minutes, cost: costOf(p, ask.group) ?? undefined, open: week(p, ask), ...(done.has(p.id) ? { visited: true } : {}) })),
       }),
     },
@@ -42,7 +43,7 @@ export const repair = (before: Message[], text: string, wrong: string[]): Messag
 export function shape(places: Place[], change: boolean): Shape {
   const object = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false }), text = { type: "string" };
   const stop = object({ id: { type: "string", enum: places.map((p) => p.id) }, minutes: { type: "integer" }, note: text });
-  return { name: "plan", schema: object({ days: { type: "array", items: object({ title: text, stops: { type: "array", items: stop } }) }, assumptions: { type: "array", items: text }, ...(change ? { startTime: text, endTime: text, reply: text } : {}) }) };
+  return { name: "plan", schema: object({ days: { type: "array", items: object({ title: text, ...(change ? { start: text } : {}), stops: { type: "array", items: stop } }) }, assumptions: { type: "array", items: text }, ...(change ? { endTime: text, done: { type: "boolean" }, reply: text } : {}) }) };
 }
 
 export type Stop = {
@@ -66,13 +67,14 @@ export type Budget = { currency: string | null; limit: number | null; estimatedT
 export type Itinerary = {
   schemaVersion: 1;
   destination: { name: string };
-  days: { date?: string; title: string; stops: Stop[]; metres: number; endTime: string }[];
+  days: { date?: string; title: string; stops: Stop[]; metres: number; startTime: string; endTime: string }[];
   budget: Budget;
   assumptions: string[];
   demo: boolean;
   startTime: string;
   endTime: string;
-  reply?: string;
+  reply?: string; // what the model says about a change
+  changes?: { added: string[]; removed: string[]; times: string[]; order: boolean }; // and what is really different, counted here
 };
 // A stop of the walk with the place it stands for. One that nobody here knows is a place without hours and price.
 export type Spot = { place: Place; minutes: number; at: string; done: boolean };
@@ -98,7 +100,7 @@ export function costOf(place: Place, group: Ask["group"]): number | null {
   return (p.per === "group" ? cents(p.amount) : cents(p.amount) * group.adults + cents(p.child ?? p.amount) * group.children) / 100;
 }
 
-const CLAIM = /https?:|www\.|[€£$¥₽]|\b\d{1,2}[:.]\d{2}\b|\b\d+([.,]\d+)?\s?(eur|euros?|gbp|usd|czk|kč|kc|pounds?|dollars?|крон|евро|руб)/i;
+const CLAIM = /https?:|www\.|[€£$¥₽]|\b\d{1,2}[:.]\d{2}\b|\b\d{1,2}\s?(?:[ap]\.?m\b|uhr\b|o.clock)|\b\d+([.,]\d+)?\s?(eur|euros?|gbp|usd|czk|kč|kc|pounds?|dollars?|крон|евро|руб)/i;
 const line = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\p{C}\s]+/gu, " ").trim().slice(0, max) : "";
 
 export function toSpots(walk: Now[][], places: Place[]): Spot[][] {
@@ -148,7 +150,7 @@ type Made = Itinerary["days"];
 const whole = (days: Made, ask: Ask, city: City, assumptions: string[]): Itinerary => ({ schemaVersion: 1, destination: { name: city.name }, days, budget: sumUp(days.flatMap((d) => d.stops), ask, city), assumptions, demo: city.demo, startTime: ask.startTime, endTime: ask.endTime });
 
 // Gives the plan, or what is wrong with the answer in words the model can use. "tight": the plan can be used, but it costs more than they have.
-export function build(text: string, asked: Ask, city: City, walk?: Spot[][]): { plan: Itinerary; tight: string } | { wrong: string[] } {
+export function build(text: string, asked: Ask, city: City, walk?: Spot[][], starts: string[] = []): { plan: Itinerary; tight: string } | { wrong: string[] } {
   let answer, ask = asked;
   try {
     answer = JSON.parse(text);
@@ -156,14 +158,13 @@ export function build(text: string, asked: Ask, city: City, walk?: Spot[][]): { 
     return { wrong: ["It is not JSON."] };
   }
   if (!Array.isArray(answer?.days) || answer.days.length !== ask.days) return { wrong: [`"days" has to be a list of exactly ${ask.days}.`] };
-  if (walk) {
-    const time = (v: unknown, or: string) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : or, startTime = time(answer.startTime, ask.startTime), endTime = time(answer.endTime, ask.endTime);
-    if (endTime <= startTime) return { wrong: ["The day has to end after it starts."] };
-    ask = { ...ask, startTime, endTime };
-  }
+  const time = (v: unknown, or: string) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : or;
+  if (walk) ask = { ...ask, endTime: time(answer.endTime, ask.endTime) };
   const before = (walk ?? []).map((d) => d.filter((s) => s.done)), was = new Map((walk ?? []).flat().map((s) => [s.place.id, s]));
-  const places = new Map([...city.places, ...[...was.values()].map((s) => s.place)].map((p) => [p.id, p])), used = new Set(before.flat().map((s) => s.place.id)), wrong: string[] = [], from = toMinutes(ask.startTime), until = toMinutes(ask.endTime);
-  const days: Made = answer.days.map((day: { title?: unknown; stops?: unknown }, i: number) => {
+  const places = new Map([...city.places, ...[...was.values()].map((s) => s.place)].map((p) => [p.id, p])), used = new Set(before.flat().map((s) => s.place.id)), wrong: string[] = [], until = toMinutes(ask.endTime);
+  const days: Made = answer.days.map((day: { title?: unknown; start?: unknown; stops?: unknown }, i: number) => {
+    const was0 = starts[i] ?? ask.startTime, begin = walk ? time(day?.start, was0) : ask.startTime, from = toMinutes(begin);
+    if (from >= until) wrong.push(`Day ${i + 1} has to end after it starts.`);
     const n = `Day ${i + 1}`, visited = before[i] ?? [], list: Parameters<typeof goThrough>[0] = [...visited];
     if (!Array.isArray(day?.stops) || !day.stops.length && !visited.length || day.stops.length > 12) wrong.push(`${n} needs one to twelve stops.`);
     else {for (const s of day.stops) {
@@ -181,24 +182,41 @@ export function build(text: string, asked: Ask, city: City, walk?: Spot[][]): { 
     const { date, stops, wrong: more, end, metres } = goThrough(list, ask, i, from);
     wrong.push(...more);
     // What was already too long before a change may stay as long as it was.
-    const long = walk ? Math.max(until, goThrough(walk[i], ask, i, from).end) : until;
+    const long = walk ? Math.max(until, goThrough(walk[i], ask, i, toMinutes(was0)).end) : until;
     if (end > long + 15) wrong.push(`${n} is ${end - until} minutes too long. Take something out or make visits shorter.`);
     if (CLAIM.test(String(day?.title ?? ""))) wrong.push(`The title of day ${i + 1} has a price, a time or a link.`);
-    return { ...(date ? { date } : {}), title: line(day?.title, 80) || n, stops, metres, endTime: toClock(Math.min(end, 1439)) };
+    return { ...(date ? { date } : {}), title: line(day?.title, 80) || n, stops, metres, startTime: begin, endTime: toClock(Math.min(end, 1439)) };
   });
   for (const s of (walk ?? []).flat()) if (s.at && !s.done && !used.has(s.place.id)) wrong.push(`${s.place.id} has a set time and has to stay.`);
   if (wrong.length) return { wrong };
   const said = (Array.isArray(answer.assumptions) ? answer.assumptions : []).map((a: unknown) => line(a, 200)).filter((a: string) => a && !CLAIM.test(a)).slice(0, 4), plan = whole(days, ask, city, said), reply = line(answer.reply, 400);
-  if (walk) plan.reply = reply && !CLAIM.test(reply) ? reply : "The plan is changed.";
+  if (walk) {
+    plan.changes = compare(walk, starts, days, asked, ask);
+    const { added, removed, times, order } = plan.changes, same = !added.length && !removed.length && !times.length && !order;
+    // A model likes to say that it has done something. What it says has to be true.
+    if (same && answer.done !== false) return { wrong: ['Nothing is different from the plan they had. Do what they ask in "request", or say with "done": false why it cannot be done.'] };
+    plan.reply = reply && !CLAIM.test(reply) ? reply : same ? "This could not be done with the places we know here." : "The plan is changed.";
+  }
   const b = plan.budget;
   return { plan, tight: b.status === "over_budget" ? `All costs together are ${b.estimatedTotal}, and the group has ${b.limit} ${b.currency}. Take cheaper places.` : "" };
 }
 
+function compare(walk: Spot[][], starts: string[], days: Made, asked: Ask, ask: Ask): NonNullable<Itinerary["changes"]> {
+  const old = walk.flat(), now = days.flatMap((d) => d.stops), times = days.flatMap((d, i) => d.startTime !== (starts[i] ?? asked.startTime) ? [`Day ${i + 1} begins at ${d.startTime}`] : []);
+  if (ask.endTime !== asked.endTime) times.push(`Days end at ${ask.endTime}`);
+  for (const s of now) {
+    const o = old.find((x) => x.place.id === s.id);
+    if (o && o.minutes !== s.durationMinutes) times.push(`${s.name}: ${s.durationMinutes} minutes`);
+  }
+  const both = (list: string[], other: string[]) => list.filter((x) => other.includes(x)).join(), a = walk.map((d) => d.map((s) => s.place.id)), b = days.map((d) => d.stops.map((s) => s.id));
+  return { added: now.filter((s) => !old.some((o) => o.place.id === s.id)).map((s) => s.name), removed: old.filter((o) => !now.some((s) => s.id === o.place.id)).map((o) => o.place.name), times, order: a.some((l, i) => both(l, b.flat()) !== both(b[i], a.flat())) };
+}
+
 // The same sums for a walk as it is now, without a model: after a stop was moved, taken out or added by hand.
-export function recount(ask: Ask, city: City, walk: Spot[][]): Itinerary {
+export function recount(ask: Ask, city: City, walk: Spot[][], starts: string[] = []): Itinerary {
   return whole(walk.map((day, i) => {
-    const { date, stops, end, metres } = goThrough(day, ask, i, toMinutes(ask.startTime));
-    return { ...(date ? { date } : {}), title: `Day ${i + 1}`, stops, metres, endTime: toClock(Math.min(end, 1439)) };
+    const { date, stops, end, metres } = goThrough(day, ask, i, toMinutes(starts[i] ?? ask.startTime));
+    return { ...(date ? { date } : {}), title: `Day ${i + 1}`, stops, metres, startTime: starts[i] ?? ask.startTime, endTime: toClock(Math.min(end, 1439)) };
   }), ask, city, []);
 }
 

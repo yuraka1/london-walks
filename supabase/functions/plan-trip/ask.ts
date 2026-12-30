@@ -29,8 +29,8 @@ export type Now = { name: string; lat: number; lon: number; minutes: number; at:
 export type Asked =
   | { task: "cities" | "pass" }
   | { task: "plan" | "example"; ask: Ask }
-  | { task: "count"; ask: Ask; walk: Now[][] }
-  | { task: "change"; ask: Ask; walk: Now[][]; request: string }
+  | { task: "count"; ask: Ask; walk: Now[][]; starts: string[] }
+  | { task: "change"; ask: Ask; walk: Now[][]; starts: string[]; request: string }
   | { task: "tickets"; destination: string; people: { type: string; count: number }[]; places: { name: string; lat: number; lon: number }[] };
 export type Read = { asked: Asked } | { status: number; error: string; code: string };
 
@@ -126,13 +126,15 @@ export function checkAsked(b: unknown): Asked | string {
     return typeof ask === "string" ? ask : { task, ask };
   }
   if (task === "count" || task === "change") {
-    const { walk, request, ...form } = rest, ask = checkAsk(form);
+    const { walk, starts, request, ...form } = rest, ask = checkAsk(form);
     if (typeof ask === "string") return ask;
+    const begins = starts ?? Array(ask.days).fill(ask.startTime); // each day may begin at its own time
+    if (!Array.isArray(begins) || begins.length !== ask.days || !begins.every((t) => clock(t) && t < ask.endTime)) return "The day has to end after it starts.";
     const days = checkWalk(walk, ask.days);
     if (typeof days === "string") return days;
-    if (task === "count") return request === undefined ? { task, ask, walk: days } : "The question has something the planner does not know.";
+    if (task === "count") return request === undefined ? { task, ask, walk: days, starts: begins } : "The question has something the planner does not know.";
     if (!words(request, 300) || tidy(request).length < 2) return "Say in up to 300 letters what to change.";
-    return { task, ask, walk: days, request: tidy(request) };
+    return { task, ask, walk: days, starts: begins, request: tidy(request) };
   }
   if (task === "tickets") {
     if (!only(rest, ["destination", "people", "places"]) || !words(rest.destination, 100)) return "The question has something the planner does not know.";

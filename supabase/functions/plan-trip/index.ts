@@ -97,8 +97,8 @@ Deno.serve(async (req: Request) => {
     const city: City | null = readCity(await ask4("planner_places", { p_destination: destination, p_lat: first?.lat ?? null, p_lon: first?.lon ?? null }));
     if (!city) return json({ error: TROUBLE.no_places[1], code: "no_places" }, TROUBLE.no_places[0]);
     if (asked.task === "tickets") return json(ticketsFor(asked.places, asked.people, city));
-    const { ask } = asked, walk = "walk" in asked ? toSpots(asked.walk, city.places) : undefined;
-    if (asked.task === "count") return json({ plan: recount(ask, city, walk!) });
+    const { ask } = asked, walk = "walk" in asked ? toSpots(asked.walk, city.places) : undefined, starts = "starts" in asked ? asked.starts : undefined;
+    if (asked.task === "count") return json({ plan: recount(ask, city, walk!, starts) });
     if (asked.task === "example") {
       const by = new Map(city.places.map((p) => [p.id, p])), day = (city.example?.stops ?? []).flatMap((s) => by.has(s) ? [{ place: by.get(s)!, minutes: by.get(s)!.minutes, at: "", done: false }] : []);
       if (!day.length) return json({ error: TROUBLE.no_places[1], code: "no_places" }, TROUBLE.no_places[0]);
@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
     run = start.run;
 
     const providers = chooseProviders(env, start.chain), places = [...city.places, ...(walk ?? []).flat().map((s) => s.place).filter((p) => !city.places.includes(p))], form = shape(places, !!walk);
-    const asking = question(ask, places, asked.task === "change" ? { walk: walk!, request: asked.request } : undefined);
+    const asking = question(ask, places, asked.task === "change" ? { walk: walk!, starts: starts!, request: asked.request } : undefined);
     let messages = asking, spare: ReturnType<typeof recount> | null = null, trouble: ProviderError | null = null;
     // One answer and one chance to correct it from each provider. Trouble with one goes straight to the next.
     for (let who = 0, tries = 0, calls = 0; who < providers.length && calls < CALLS; calls++) {
@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
       used.p_tokens_in += said.tokensIn;
       used.p_tokens_out += said.tokensOut;
       cost = said.cost === null ? cost : (cost ?? 0) + said.cost;
-      const made = build(said.text, ask, city, walk);
+      const made = build(said.text, ask, city, walk, starts);
       if ("plan" in made && (!made.tight || tries)) {
         await finish(null, made.plan);
         return json({ plan: made.plan });

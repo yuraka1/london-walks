@@ -84,9 +84,9 @@ export const mock: Provider = {
         left -= p.minutes + 45;
         stops.push({ id: p.id, minutes: p.minutes, note: p.about });
       }
-      return { title: `Day ${i + 1}`, stops };
+      return { title: `Day ${i + 1}`, start: "", stops };
     });
-    return Promise.resolve({ text: JSON.stringify({ days, assumptions: ["Made without a model, to try the app."], reply: "One stop less every day.", startTime: "", endTime: "" }), tokensIn: 0, tokensOut: 0, cost: 0, model: "none" });
+    return Promise.resolve({ text: JSON.stringify({ days, assumptions: ["Made without a model, to try the app."], reply: "One stop less every day.", done: true, endTime: "" }), tokensIn: 0, tokensOut: 0, cost: 0, model: "none" });
   },
 };
 

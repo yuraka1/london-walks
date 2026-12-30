@@ -1,6 +1,6 @@
 // Saving a walk that was planned without an account, exactly once, and taking the demonstration away again without touching anybody else's things.
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x).slice(0, 1500))); if (!c) process.exitCode = 1 };
 const D = await createRequire(import.meta.url)('./db.js')(), S = '../supabase/', file = f => readFileSync(new URL(S + f, import.meta.url), 'utf8');
 const REAL = '11111111-1111-4111-8111-111111111111', GUEST = '22222222-2222-4222-8222-222222222222', OTHER = '33333333-3333-4333-8333-333333333333', MIXED = '44444444-4444-4444-8444-444444444444';
@@ -51,4 +51,8 @@ await root(file('trial/cleanup.sql')); ok('it can be run again', await real() ==
 // ---- the way back of the migration ----
 await root(file('rollback/20270103_guest_planner.sql')); await root(file('migrations/20261231130000_ai_runs.sql')); ok('the way back leaves the walks and the functions of before', await real() === before && (await root("select 1 from pg_proc where proname in ('save_walk_once','open_guest_pass','planner_number')")).length === 0 && (await root("select pronargs n from pg_proc where proname='begin_ai_run'")).map(x => x.n).join() === '5');
 await root(file('migrations/20270103100000_guest_planner.sql')); await root(file('migrations/20270103100000_guest_planner.sql')); ok('and it goes forth again, twice', (await root("select pronargs n from pg_proc where proname='begin_ai_run'")).map(x => x.n).join() === '6');
+// ---- the way a test project is set up ----
+const install = file('trial/install.sql'), listed = [...install.matchAll(/'(migrations\/[^']+)'/g)].map(x => x[1].slice(11)), left = readdirSync(new URL(S + 'migrations', import.meta.url)).sort().filter(f => !listed.includes(f));
+ok('a test project gets every migration but the invitations and the clock of the live project', left.join() === '20261230143945_push_scheduler_secret.sql,20270101100000_trip_place_and_captain.sql,20270101110000_trip_invites.sql' && listed.join() === [...listed].sort().join(), left);
+ok('and it stops where there is something already', /not empty/.test(install) && install.indexOf('not empty') < install.indexOf('foreach'));
 process.exit();
