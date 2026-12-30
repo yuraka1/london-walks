@@ -1,4 +1,10 @@
-let stops=JSON.parse(localStorage.getItem("lw-stops")||"null")||[];
+// A list that cannot be read must not stop the app. It is put aside, not thrown away.
+let stops=(()=>{
+ const kept=localStorage.getItem('lw-stops');
+ try{const list=JSON.parse(kept||'[]')||[];if(Array.isArray(list))return list.filter(s=>s&&typeof s==='object')}catch(e){}
+ try{localStorage.setItem('lw-stops-damaged',kept)}catch(e){}
+ localStorage.removeItem('lw-stops');return [];
+})();
 // Persist the starter route too: cloud saving reads the same localStorage key.
 if(!localStorage.getItem("lw-stops"))localStorage.setItem("lw-stops",JSON.stringify(stops));
 const map=L.map('map',{scrollWheelZoom:false}).setView([51.514,-0.12],14);

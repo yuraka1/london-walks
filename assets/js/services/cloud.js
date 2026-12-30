@@ -36,7 +36,7 @@ let familyChecked=false,offline=false;
 let user=null, familyId=null, familyRole=null, cloudRouteId=localStorage.getItem('lw-cloud-route-id')||null;
 const el=id=>document.getElementById(id);
 function status(t){el('cloudStatus').textContent=t}
-function loginStatus(t){el('loginStatus').textContent=t}
+function loginStatus(t){if(!window.lwBroken)el('loginStatus').textContent=t}
 window.lwToggleAccountMenu=(force)=>{
  const menu=el('accountMenu'),toggle=el('menuToggle');
  const open=typeof force==='boolean'?force:menu.style.display==='none';if(open&&openedDrop()?.id==='walkSheet')closeDrop();

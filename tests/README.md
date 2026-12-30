@@ -39,6 +39,7 @@ The number of the version stands in four places, see `docs/FRONTEND.md`; `script
 | t53 | a new walk: where, when, how long, what you like |
 | t83 | the account menu inside its card |
 | t84 | meals where there is time, the order of found places, panels in two levels |
+| t85 | the start: first time, with walks kept, without one of the files, with something damaged on the phone |
 | t42, t43 | the day of the walk, times on the way, what may be closed |
 
 `shots.js` is not a test of its own: it takes pictures of nine screens and compares two sets of them, for changes that should not be seen (see `docs/FRONTEND.md`).

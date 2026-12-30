@@ -188,16 +188,30 @@
  </div>
 </section>
 <script>
+// A file of the app did not come. Nothing after it can work, and its errors would only hide the reason: say it once and offer to open again.
+function lwPartMissing(){
+ if(window.lwBroken)return;window.lwBroken=true;document.body.classList.add('broken');
+ const box=document.getElementById('loginStatus'),again=document.createElement('button');box.textContent='A part of the app did not load. Your walks are safe. Check your connection and try again.';
+ again.type='button';again.id='loginAgain';again.textContent='Try again';again.onclick=()=>location.reload();box.after(again);
+}
+// The first error is the reason, the ones after it are what follows from it.
+let lwFirstError='';
+function lwStartError(text){
+ if(window.lwBroken)return;lwFirstError||=text;
+ const box=document.getElementById('loginStatus');if(box)box.textContent=lwFirstError;
+ const btn=document.getElementById('loginGoogle');if(btn)btn.disabled=false;
+}
+window.onerror=(message,source,line)=>lwStartError('JavaScript error: '+message+' ('+String(source||'').split('/').pop().split('?')[0]+' line '+line+')');
+window.addEventListener('unhandledrejection',event=>lwStartError('Startup error: '+(event.reason?.message||String(event.reason))));
 window.lwSignIn=async function(){
  const status=document.getElementById('loginStatus');
  if(status)status.textContent='Sign-in is still initialising. Please wait a moment and try again.';
 };
 </script>
-<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.js" onerror="lwPartMissing()"></script>
 <script>
 // Raise this number together with CACHE in sw.js and the ?v= of the files; scripts/check_project.py compares them.
 const APP_VERSION=127;
-function lwPartMissing(){const box=document.getElementById('loginStatus');if(box)box.textContent='A part of the app did not load. Check your connection and open the app again.'}
 </script>
 <script src="assets/js/core/time.js?v=127" onerror="lwPartMissing()"></script>
 <script src="assets/js/core/places.js?v=127" onerror="lwPartMissing()"></script>
@@ -226,16 +240,6 @@ function lwPartMissing(){const box=document.getElementById('loginStatus');if(box
 <script src="assets/js/app/run.js?v=127" onerror="lwPartMissing()"></script>
 <script>
 window.lwAuthBootstrapStarted=false;
-window.onerror=function(message,source,line,column,error){
- const box=document.getElementById('loginStatus');
- if(box)box.textContent='JavaScript error: '+message+' (line '+line+')';
- const btn=document.getElementById('loginGoogle');if(btn)btn.disabled=false;
-};
-window.addEventListener('unhandledrejection',event=>{
- const box=document.getElementById('loginStatus');
- if(box)box.textContent='Startup error: '+(event.reason?.message||String(event.reason));
- const btn=document.getElementById('loginGoogle');if(btn)btn.disabled=false;
-});
 </script>
 <script src="lib/supabase.js" onerror="document.getElementById('loginStatus').textContent='Could not load the sign-in part of the app. Check your connection and open the app again.';document.getElementById('loginGoogle').disabled=false"></script>
 <script src="assets/js/services/supabase.js?v=127" onerror="lwPartMissing()"></script>

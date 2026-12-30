@@ -1,7 +1,7 @@
 // ---- Days of a longer trip ----
 // Every stop belongs to a day; the Route screen shows one day at a time, or all of them.
 let dayPlan=[];
-try{dayPlan=JSON.parse(localStorage.getItem('lw-days')||'[]')||[]}catch(e){}
+try{const list=JSON.parse(localStorage.getItem('lw-days')||'[]');if(Array.isArray(list))dayPlan=list.filter(d=>d&&typeof d==='object')}catch(e){}
 let dayView=Number(localStorage.getItem('lw-day-view'))||0;
 function hasDays(){return dayPlan.length>1}
 function inDay(s){return !hasDays()||!dayView||s.day===dayView}
