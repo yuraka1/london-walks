@@ -9,7 +9,7 @@ Exposed schemas are only `public` and `graphql_public` (seen in the Dashboard on
 
 | Caller | Request | Proof |
 | --- | --- | --- |
-| The app (`askPush` in `index.html`) | `{"ask":"key"}`, `{"kind":"call","meet":"<uuid>"}`, `{"kind":"lost","meet":"<uuid>"}` | `Authorization: Bearer <session of the person>`; the function asks Supabase Auth who it is |
+| The app (`askPush` in `assets/js/services/cloud.js`) | `{"ask":"key"}`, `{"kind":"call","meet":"<uuid>"}`, `{"kind":"lost","meet":"<uuid>"}` | `Authorization: Bearer <session of the person>`; the function asks Supabase Auth who it is |
 | pg_cron job `leave-reminders`, once a minute through pg_net, only when a reminder is due | `{"kind":"due"}` | header `x-scheduler-secret` |
 
 Anything else is refused before the service-role key is used: other fields, another content type (415), more than 1024 bytes (413),
