@@ -141,7 +141,7 @@ Only in a test project, never in the live one.
 | 13 | Phones | Chrome at the size of an iPhone. **A real iPhone: not tested** |
 | 14 | Nothing else broke | see the run of all tests in the report |
 | 15 | No way to pay | passed |
-| 16 | Demo content can be taken away | passed on a local database; not run on the test project yet |
+| 16 | Demo content can be taken away | passed, live: on 30 December the cleanup took everything out of the test project, and the demo was put in again |
 | 17 | No secrets in the page or in Git | passed |
 | 18 | Tests pass | see the report |
 
@@ -153,6 +153,7 @@ Only in a test project, never in the live one.
 - Example prices, hours and tickets. No partner, no booking, no commission.
 - Ways between stops are estimates. The line on the map comes from a public server; when it does not answer, a dashed straight line is shown and called estimated.
 - Switched off: invitations and trips with friends, search for more places, guides written by ChatGPT, train tickets, notifications.
+- Both apps stand on one site. The live version 127 throws away the offline copy of the trial when it updates itself; the trial makes it again at the next opening. Walks are not touched.
 - Sound only after signing in, because the rules for files ask for an account.
 - A forgotten trial password cannot be restored: make another account.
 - The page for creators is not a part of the trial and stays unpublished.
