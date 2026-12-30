@@ -55,7 +55,7 @@ const ids = Object.fromEntries((await root("select 'wish' k,id from trip_wishes 
 ok('everything the family has is there', [route, trip, crew, meet, ids.wish, ids.away, ids.stop, ids.own, ids.idea, ids.invite].every(x => /^[0-9a-f-]{36}$/.test(x)) && walkLink?.length === 32 && !refused(walkLink), [route, trip, crew, meet, ids, walkLink]);
 
 // ---- 1. rights on the tables: exactly these, so a new table or a wider right has to be written here first ----
-const CLOSED = ['itinerary_proposals', 'leave_reminders', 'meet_answers', 'meets', 'place_guides', 'places', 'places_usage', 'places_usage_people', 'push_devices', 'push_keys', 'route_track_points', 'route_track_sessions', 'route_versions', 'route_visit_events',
+const CLOSED = ['ai_runs', 'itinerary_proposals', 'leave_reminders', 'meet_answers', 'meets', 'place_guides', 'places', 'places_usage', 'places_usage_people', 'push_devices', 'push_keys', 'route_track_points', 'route_track_sessions', 'route_versions', 'route_visit_events',
   'trip_away', 'trip_crews', 'trip_ends', 'trip_guides', 'trip_links', 'trip_people', 'trip_stops', 'trip_wish_votes', 'trip_wishes', 'trips', 'walk_tickets'];
 const OPEN = { families: 'SELECT', family_idea_votes: 'SELECT DELETE', family_ideas: 'SELECT DELETE', family_invites: 'SELECT', family_members: 'SELECT', profiles: 'SELECT', route_access: 'SELECT INSERT UPDATE DELETE', route_day_stops: 'SELECT INSERT UPDATE DELETE',
   route_days: 'SELECT INSERT UPDATE DELETE', route_guides: 'SELECT', route_shares: 'SELECT DELETE', route_stops: 'SELECT INSERT UPDATE DELETE', route_suggestions: 'SELECT INSERT UPDATE', routes: 'SELECT INSERT UPDATE' };
@@ -76,7 +76,7 @@ ok('the app asks for no closed table', used.length > 10 && used.every(t => OPEN[
 // ---- 2. rights on the functions ----
 const fns = await root(`select p.oid,proname n,prosecdef def,proconfig::text cfg,prosrc src,has_function_privilege('anon',p.oid,'execute') anybody,has_function_privilege('authenticated',p.oid,'execute') person,
   coalesce(proargnames[1:pronargs],'{}') names,(select array_agg(format_type(t,null) order by i) from unnest(proargtypes) with ordinality x(t,i)) types from pg_proc p where pronamespace='public'::regnamespace and not exists(select 1 from pg_depend where objid=p.oid and deptype='e') order by 2`);
-const INSIDE = 'guard_route_scope guide_due guides_alike meet_is_mine meet_name plain_guide push_for_meet put_trip_stop sees_walk_ticket set_updated_at sync_profile_from_auth take_leave_reminders ticket_until trip_away_mine trip_can_run trip_common_place trip_crew_of trip_link_crew trip_my_crew trip_my_state trip_over trip_stop_json usual_stay walks_route';
+const INSIDE = 'begin_ai_run finish_ai_run guard_route_scope guide_due guides_alike meet_is_mine meet_name plain_guide push_for_meet put_trip_stop sees_walk_ticket set_updated_at sync_profile_from_auth take_leave_reminders ticket_until trip_away_mine trip_can_run trip_common_place trip_crew_of trip_link_crew trip_my_crew trip_my_state trip_over trip_stop_json usual_stay walks_route';
 ok('without signing in: only the two kinds of links', fns.filter(f => f.anybody).map(f => f.n).join(' ') === 'open_shared_walk open_trip_invite', fns.filter(f => f.anybody).map(f => f.n));
 ok('the helpers cannot be called by anybody', fns.filter(f => !f.person).map(f => f.n).join(' ') === INSIDE, fns.filter(f => !f.person).map(f => f.n));
 ok('every function has a fixed search path', fns.every(f => /search_path=/.test(f.cfg || '')), fns.filter(f => !/search_path=/.test(f.cfg || '')).map(f => f.n));

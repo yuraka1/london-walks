@@ -5,7 +5,7 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)));mkdirSync('out',{recu
 // A throwaway certificate for the two tests that serve the page over https on this computer.
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout','out/k.pem','-out','out/c.pem','-days','2','-subj','/CN=localhost'],{stdio:'ignore'});
 const wanted=process.argv.slice(2).map(n=>'t'+n+'.js'),files=readdirSync('.').filter(f=>/^t\d+\.js$/.test(f)).sort((a,b)=>a.slice(1,-3)-b.slice(1,-3)).filter(f=>!wanted.length||wanted.includes(f));
-if(!wanted.length)files.push('push.mjs','push-auth.mjs','access.mjs','nearby.mjs');
+if(!wanted.length)files.push('push.mjs','push-auth.mjs','access.mjs','nearby.mjs','plan-trip.mjs');
 // These two listen on the same port, so they go alone at the end.
 const alone=['t9.js','t22.js'],queue=files.filter(f=>!alone.includes(f)),failed=[];let passed=0;
 const run=file=>new Promise(done=>{
