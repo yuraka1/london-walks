@@ -58,7 +58,7 @@ One thing in two ways, half of the people see each, and the numbers say which br
 - The other text is seen from the next page on, so nothing changes before one's eyes.
 - Only what happens after they saw it counts. Who has seen both ways is left out.
 
-**The owner runs them** on the second part of `numbers.html`: choose the place, write the other text, choose what it should bring people to do and how big a difference should be noticed, Start. One at a time at each place. “Look at the other one” shows it without counting. “End it” gives everybody the text of the page again and keeps the result. One that is forgotten ends after 80 days, because single visits are deleted after 90. A text that won is then written into the pages by hand; the page does not change the site for good.
+**The owner runs them** on the second part of `numbers.html`: choose the place, write the other text, choose what it should bring people to do and how big a difference should be noticed, Start. One at a time at each place. “Look at the other one” shows it without counting. “End it” gives everybody the text of the page again and keeps the result. After eight weeks the page says to end it. One that is forgotten ends after 80 days, because single visits are deleted after 90. A text that won is then written into the pages by hand; the page does not change the site for good.
 
 **The places** are in `LW_PLACES` at the top of `count.js`: headline, words and button of the first page of the site, headline and words of the first screen of the app. Another place for a text: an entry there, and on the site `data-try="…"` or in the app `lwCounting.words('…','the text')`. Something other than a text: build it in the code behind `if(lwCounting.way('…')==='b')`, with `other:'what is different'` in its entry; it is started and ended on the same page.
 
@@ -76,6 +76,12 @@ How many are needed for each way, for a fair chance (80%) to see the difference:
 
 So with a few dozen testers an experiment cannot say anything. Until then the pages, taps and talking to people say more.
 
-**Not for experiments** without a separate decision: prices, credits, the income of creators, and the question about counting itself.
+## Rules for experiments
+
+Decided in [Q12](QUESTIONS.md#q12-which-experiment-first). Nothing runs, and nothing starts before the public launch, the legal review and the owner's yes.
+
+- **First:** only the line under the headline of the first page of the site. What decides is who opens the app. Whether those people then choose a destination is looked at too, but does not decide.
+- **End:** when each way has the number of people written down at the start, or after eight weeks, whichever is first. Not enough people or no clear difference: what is there stays, and the result is written down as inconclusive. The page says so after eight weeks. The 80 days are only a safety net for the data.
+- **Never:** prices, discounts, credits, payments and refunds; the income of creators and who can take part; safety, privacy, consent and permissions; who may use what, and the security of accounts; words about what is live, tested, guaranteed or available; the question about counting, in its words, look or choice; the simple view for children. An experiment may not make the app harder to use for a group of people or hide a limit that matters.
 
 Tests: `tests/count.mjs` (the server), `tests/count-page.mjs` (the pages, both answers, experiments, the numbers), `tests/site.mjs`, `tests/access.mjs`.

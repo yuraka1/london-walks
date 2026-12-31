@@ -16,16 +16,24 @@ let manualSaid=null;const manualFlag=()=>({see:manualSaid?.see===true,on:manualS
 function manualAI(){const f=manualFlag(),own=localStorage.getItem('lw-legacy-ai');return f.see&&(!featureOn('ai_planner')||own==='1'||own!=='0'&&f.on)}
 const anyAI=()=>manualAI()||featureOn('ai_planner');
 const aiName=()=>manualAI()?'ChatGPT':'AI';
-let flagsAsked=0,flagsLost=false,placeTicket='';
+let flagsAsked=0,flagsFor=null,flagsLost=false,placeTicket='',flagsHere,flagsCame=new Promise(done=>{flagsHere=done});
 // A switch may be for some countries only. The network tells the country to the database and not to our functions, so they get what the database signed.
 const placeHeader=()=>placeTicket?{'x-place':placeTicket}:{};
+// The answer is one card, kept in lw-flags with whose it is and since when. For an hour it is not asked for again, also not at a new start. It only
+// decides what is shown: who may do something is asked in the database when it is done. Who may see the old way (more) asks at every start.
 async function loadFlags(force=false){
- if(!force&&Date.now()-flagsAsked<HOUR)return;flagsAsked=Date.now();
+ const who=window.lwWho?.()||'',other=flagsFor!==who,card=readStore('lw-flags')?.card,old=Date.now()-card?.at;
+ if(!force&&!other&&Date.now()-flagsAsked<HOUR)return;
+ if(card?.who===who&&/^[\w.]*$/.test(card.place||''))placeTicket=card.place||'';
+ if(!force&&card?.who===who&&!card.more&&old>=0&&old<HOUR){flagsFor=who;flagsAsked=card.at;manualSaid={see:false,on:false};flagsLost=false;flagsHere();return flagsChanged()}
+ flagsAsked=Date.now();flagsFor=who;
  try{
   const session=await window.lwSession?.(),r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/app_flags',{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...(session?{'Authorization':'Bearer '+session}:{})},body:'{}',signal:AbortSignal.timeout(10000)}),flags=r.ok?await r.json():null;
+  if(flagsFor!==who)return; // somebody signed in or out in between, and asked for themselves
   if(typeof flags?.legacy_manual_ai!=='object')throw Error('No switches');
-  flagsLost=false;placeTicket=typeof flags.place==='string'?flags.place:'';const {legacy_manual_ai:said,place,...rest}=flags,other=JSON.stringify(manualSaid)!==JSON.stringify(said),before=localStorage.getItem('lw-flags'),now=JSON.stringify(rest);manualSaid=said;localStorage.setItem('lw-flags',now);if(before!==now||other)flagsChanged();else showMoney();
- }catch(e){flagsAsked=0;if(force&&manualSaid){manualSaid=null;flagsChanged()}if(!flagsLost&&!readStore('lw-flags')){flagsLost=true;showPlanForm()}} // no connection: what was known stays, but the old way goes where somebody else may have signed in
+  flagsLost=false;placeTicket=typeof flags.place==='string'?flags.place:'';const {legacy_manual_ai:said,place,...rest}=flags,turned=JSON.stringify(manualSaid)!==JSON.stringify(said),{card:_,...before}=readStore('lw-flags')||{};manualSaid=said;
+  localStorage.setItem('lw-flags',JSON.stringify({...rest,card:{who,at:Date.now(),place:placeTicket,...(said.see?{more:true}:{})}}));flagsHere();if(turned||JSON.stringify(before)!==JSON.stringify(rest))flagsChanged();else showMoney();
+ }catch(e){if(flagsFor!==who)return;flagsAsked=0;if((force||other)&&manualSaid){manualSaid=null;flagsChanged()}if(!flagsLost&&!readStore('lw-flags')){flagsLost=true;showPlanForm()}} // no connection: what was known stays, but the old way goes where somebody else may have signed in
 }
 // Tours, stories and sound are asked for again: what is switched off comes back empty and goes from the screen.
 function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops);showSwitched()}

@@ -14,11 +14,11 @@ const LW_PLACES={
 const lwCounting=(()=>{
  // send: the list and the number of the phone, or null. It answers 'ok', 'lost' (no connection, try later) or 'no' (refused, let it go). tries: the experiments that run.
  const WAYS={
-  supabase:({url,key})=>{
+  supabase:({url,key,here})=>{
    const ask=(name,body)=>fetch(url+'/rest/v1/rpc/'+name,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify(body)});
    return {send:(items,visitor)=>ask('count_note',{p_items:items,p_visitor:visitor}).then(r=>r.ok?'ok':r.status>=500?'lost':'no',()=>'lost'),forget:visitor=>ask('count_forget',{p_visitor:visitor}).then(r=>r.ok,()=>false),
     tries:()=>ask('count_tries',{}).then(r=>r.ok?r.json():[]),
-    here:()=>ask('count_here',{}).then(r=>r.ok?r.json():false)};
+    here:async()=>await here?.()??await ask('count_here',{}).then(r=>r.ok?r.json():false)}; // the card of the app knows it already
   }
  };
  const KEEP='aw-count',HALF_YEAR=180*86400000,ID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -50,12 +50,12 @@ const lwCounting=(()=>{
  function show(){
   if(box||!way)return;const answer=kept();box=make('section');box.id='countBox';box.setAttribute('aria-label','What we count');
   const look=make('style',`#countBox{position:fixed;z-index:1540;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;max-height:80vh;overflow:auto;margin:0 auto;padding:16px;border-radius:16px;background:#fff;color:#12262b;box-shadow:0 10px 40px #0006;font-size:16px;line-height:1.4;text-align:left}
-#countBox h2{margin:0 0 4px;font-size:18px;line-height:1.25;color:inherit}#countBox p{margin:0;font-size:16px}#countBox summary{display:flex;align-items:center;min-height:44px;color:#14684e;font-weight:600;cursor:pointer;text-decoration:underline;list-style:none}#countBox summary::-webkit-details-marker{display:none}#countBox ul{margin:0 0 12px;padding:0 0 0 20px;list-style:disc}#countBox li{padding:2px 0}
+#countBox h2{margin:0 0 4px;font-size:18px;line-height:1.25;color:inherit}#countBox p{margin:0 0 8px;font-size:16px}#countBox summary{display:flex;align-items:center;min-height:44px;color:#14684e;font-weight:600;cursor:pointer;text-decoration:underline;list-style:none}#countBox summary::-webkit-details-marker{display:none}#countBox ul{margin:0 0 12px;padding:0 0 0 20px;list-style:disc}#countBox li{padding:2px 0}
 #countBox div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#countBox button{min-height:48px;margin:0;padding:6px 12px;border:1px solid #14684e;border-radius:12px;background:#fff;color:#14684e;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;cursor:pointer}#countBox button:focus-visible,#countBox summary:focus-visible{outline:3px solid #14684e;outline-offset:2px}`);
-  const more=make('details'),list=make('ul'),two=make('div'),yes=make('button','Yes'),no=make('button','No');yes.type=no.type='button';yes.id='countYes';no.id='countNo';yes.onclick=()=>choose(true);no.onclick=()=>choose(false);
-  ['Counted: pages and screens, buttons, the town you choose, and if a walk is made, started and finished.','With Yes this phone gets a random number for half a year, and may see one of two versions of a page. Single visits are deleted after 90 days.','With No nothing is counted, and what was kept about this phone is deleted.','Until you answer we only add one to a total and keep nothing on this phone.','You can change your answer any time under “What we count”.'].forEach(t=>list.append(make('li',t)));
+  const more=make('details'),list=make('ul'),two=make('div'),yes=make('button','Yes, count my visit'),no=make('button','No, thanks');yes.type=no.type='button';yes.id='countYes';no.id='countNo';yes.onclick=()=>choose(true);no.onclick=()=>choose(false);
+  ['Counted: pages and screens, buttons, and if a walk is made, started and finished. With Yes also the town you choose, but no places of a walk.','With Yes this phone keeps a random ID for half a year, and may see one of two versions of a page. What is linked to the ID is deleted after 90 days; daily totals stay.','With No nothing is counted, and what was kept about this phone is deleted.','Until you answer we only add one to totals of the day, and keep nothing about your visit on this phone.'].forEach(t=>list.append(make('li',t)));
   more.append(make('summary','What exactly?'),list);two.append(no,yes);
-  box.append(look,make('h2','May we count your visit?'),make('p','It shows us where people get stuck. No name, no location, nothing for advertising.'+(answer?' Your answer now: '+(answer.yes?'Yes.':'No.'):'')),more,two);
+  box.append(look,make('h2','Help us improve Any Walks'),make('p','May we count which pages and buttons people use, and where they stop? If you say Yes, we use a random ID to understand journeys for up to 90 days. We do not collect your name, email, precise location, walk details or anything you write for this counting. We do not use it for advertising.'),make('p','You can say No, and you can change your choice later in “What we count”.'+(answer?' Your answer now: '+(answer.yes?'Yes.':'No.'):'')),more,two);
   document.body.append(box);document.body.style.paddingBottom=box.offsetHeight+20+'px';
  }
  // Asked once, where it is not in the way; the page says when. Where nothing is counted (switched off, or not in this country) nobody is asked.
@@ -115,5 +115,7 @@ const lwCounting=(()=>{
   const to=el.href||'';if(to.startsWith(own.app)){const q=new URL(to).searchParams;return place(el)+':open-app'+(q.get('walk')?'/'+q.get('walk'):q.get('town')?'/'+q.get('town'):'')}
   return place(el)+':'+(to.startsWith(own.site)?to.slice(own.site.length).split(/[?#]/)[0]||'home':new URL(to,location.href).hostname)};
  const again=()=>{for(const e of document.querySelectorAll('[data-try]'))e.textContent=lwCounting.words(e.dataset.try,e.textContent)};
- if(lwCounting.start({...own,what:'site',nameOf,again})){lwCounting.page('site/'+own.page);again();for(const b of document.querySelectorAll('[data-count-choice]'))b.onclick=()=>lwCounting.open()}
+ // The card with the switches that the app keeps on this phone. The site only reads it: before an answer it keeps nothing here.
+ const here=()=>{try{const f=JSON.parse(localStorage.getItem(own.card)),old=Date.now()-f.card.at;return old>=0&&old<3600000?f.counting?.on:undefined}catch(e){}};
+ if(lwCounting.start({...own,what:'site',nameOf,again,here})){lwCounting.page('site/'+own.page);again();for(const b of document.querySelectorAll('[data-count-choice]'))b.onclick=()=>lwCounting.open()}
 }}

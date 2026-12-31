@@ -69,7 +69,9 @@ const GOALS={app:['open the app','opened the app'],plan:['have a walk','have a w
 function chance(a,n,b,m){const p=(a+b)/(n+m),s=Math.sqrt(p*(1-p)*(1/n+1/m));if(!s)return 1;const z=Math.abs(a/n-b/m)/s,t=1/(1+.2316419*z);return 2*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))))}
 const place=t=>LW_PLACES[t.place]||{what:words(t.place)+', no longer in the pages',now:''},date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),wayOf=(t,w)=>({people:0,...t.ways.find(x=>x.way===w)}),share=(t,w)=>percent(w[t.goal]||0,w.people)||'0%';
 function verdict(t){
- const a=wayOf(t,'a'),b=wayOf(t,'b'),least=Math.min(a.people,b.people);if(least<t.need)return (t.ended?'Ended too early to say: ':'Too early to say: ')+count(least)+' of '+count(t.need)+' people in the smaller group.';
+ const a=wayOf(t,'a'),b=wayOf(t,'b'),least=Math.min(a.people,b.people);
+ if(least<t.need&&!t.ended&&Date.now()-Date.parse(t.started)>56*86400000)return 'Eight weeks are over with '+count(least)+' of '+count(t.need)+' people in the smaller group. That says nothing about which is better. Keep what is there, and end it.';
+ if(least<t.need)return (t.ended?'Ended too early to say: ':'Too early to say: ')+count(least)+' of '+count(t.need)+' people in the smaller group.';
  if(chance(a[t.goal],a.people,b[t.goal],b.people)>=.05)return 'No clear difference. Keep what is there.';
  return b[t.goal]/b.people>a[t.goal]/a.people?'The other one does better: '+share(t,b)+' against '+share(t,a)+'.'+(t.ended?' To keep it, have it written into the pages.':' You can end it now.'):'What is there now does better: '+share(t,a)+' against '+share(t,b)+'.'+(t.ended?'':' You can end it now.');
 }

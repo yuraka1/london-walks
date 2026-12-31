@@ -30,7 +30,7 @@ export function buildSite(to, { site, app, search = 'hidden', creators = '', cou
   if (count && count !== 'trial') throw Error('Visits can be counted only in the test project: --count=trial');
   if (count && app !== TRIAL.page) throw Error('Counting in the test project goes only with the test page of the app.');
   mkdirSync(to, { recursive: true });
-  const edge = readFileSync(at('site/frame.css'), 'utf8'), css = readFileSync(at('site/site.css'), 'utf8') + edge, o = { site, app, creators: creators === 'here' ? 'creators/' : creators, count: count ? { ...TRIAL.count, url: TRIAL.url, key: TRIAL.key } : null, hidden: search !== 'shown', stamp: createHash('sha256').update(css + (count ? readFileSync(at('assets/js/services/count.js'), 'utf8') : '')).digest('hex').slice(0, 8) };
+  const edge = readFileSync(at('site/frame.css'), 'utf8'), css = readFileSync(at('site/site.css'), 'utf8') + edge, o = { site, app, creators: creators === 'here' ? 'creators/' : creators, count: count ? { ...TRIAL.count, url: TRIAL.url, key: TRIAL.key, card: TRIAL.store + 'lw-flags' } : null, hidden: search !== 'shown', stamp: createHash('sha256').update(css + (count ? readFileSync(at('assets/js/services/count.js'), 'utf8') : '')).digest('hex').slice(0, 8) };
   const put = (f, text) => { mkdirSync(join(to, f, '..'), { recursive: true }); writeFileSync(join(to, f), text) };
   for (const p of PAGES) put(p.at + 'index.html', frame(p, p.body(tools(p.at, o)), o));
   // A wrong address can be of any depth, so this page names everything in full.

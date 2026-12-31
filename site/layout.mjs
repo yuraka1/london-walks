@@ -38,7 +38,7 @@ export function around(at, o) {
 }
 
 // The tag of the counter, when the site is built with one. The file is that of the app: assets/js/services/count.js. docs/COUNTING.md
-export const counter = (at, o) => o.count ? `<script defer src="${tools(at, o).up}count.js?${o.stamp}" data-way="${esc(o.count.way)}" data-url="${esc(o.count.url)}" data-key="${esc(o.count.key)}" data-site="${esc(o.site)}" data-app="${esc(o.app)}" data-page="${esc(at)}"></script>\n` : '';
+export const counter = (at, o) => o.count ? `<script defer src="${tools(at, o).up}count.js?${o.stamp}" data-way="${esc(o.count.way)}" data-url="${esc(o.count.url)}" data-key="${esc(o.count.key)}" data-card="${esc(o.count.card)}" data-site="${esc(o.site)}" data-app="${esc(o.app)}" data-page="${esc(at)}"></script>\n` : '';
 
 export function frame(p, body, o) {
   const { at } = p, t = tools(at, o), url = o.site + at, home = !at, { top, foot } = around(at, o), crumbs = p.crumbs || [];

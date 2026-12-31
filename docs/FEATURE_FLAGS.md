@@ -48,7 +48,7 @@ A second row with `.countries` at the end: `ai_planner.countries` = `GB, CZ`. Wi
 
 Only who has the Supabase project. No screen, no function and no account of the app can read or change `app_settings`; the page learns only what is on for the person who asks. **In the live project each change is a production change and needs the owner's yes.**
 
-An open app learns a change when it is opened again or after an hour; a button that is pressed before that gets a plain refusal. Limits of AI and the order of the models are not switches; they stay in `planner_settings` ([AI_TASKS.md](AI_TASKS.md)).
+A phone learns a change within an hour ([the card](#the-card-on-the-phone)); a button that is pressed before that gets a plain refusal. Limits of AI and the order of the models are not switches; they stay in `planner_settings` ([AI_TASKS.md](AI_TASKS.md)).
 
 ## Values
 
@@ -66,7 +66,7 @@ An open app learns a change when it is opened again or after an hour; a button t
 ## How it is built
 
 - [`20270111100000_settings.sql`](../supabase/migrations/20270111100000_settings.sql): the table, `feature_on(person, name)` as the one question, `app_flags()` for the page. It took the values over from `planner_settings`.
-- [`20270107100000_feature_flags.sql`](../supabase/migrations/20270107100000_feature_flags.sql): the doors before the functions of the planner, the guides and the sound. When it is run once more, the two files of 2027-01-11 and 12 have to follow, or everything is closed.
+- [`20270107100000_feature_flags.sql`](../supabase/migrations/20270107100000_feature_flags.sql): the doors before the functions of the planner, the guides and the sound. When it is run once more, the files of 2027-01-11, 12 and 13 have to follow, or everything is closed.
 - [`20270112100000_place_ticket.sql`](../supabase/migrations/20270112100000_place_ticket.sql): the network tells the country to the database and not to our functions. So the database gives the phone a signed ticket for twelve hours, the phone shows it to the function (`x-place`), and the database checks its own signature. A ticket that was changed, made up or is old is worth nothing. Somebody can give theirs to another person, as with a VPN. The key for signing is made in the database (`app_secret`) and nobody can read it from outside.
 - Page: `featureOn(name)` and `switchedOff(name)` in `assets/js/services/ask-ai.js`. They only hide. What a phone remembers or forges opens nothing. `switchedOff` is for what people had before there were switches: it stays until the server says no.
 - A phone that has never heard of the switches and cannot reach the server says “Planning by AI cannot be reached right now” and lets people add places by hand.
@@ -76,26 +76,25 @@ An open app learns a change when it is opened again or after an hour; a button t
 
 No key of a service is in a switch or in the page. Those are in Edge Functions → Secrets, where only our functions see them; a switch there would not reach the database, and its value could not be looked at again.
 
-## Keeping the switches near: a proposal, not built
+## The card on the phone
 
-The owner's question of 31 December 2026: the switches should be at hand in the database and on the phone, without going to the database each time.
-
-**Today.** The database reads its own table; all switches for one person take it about half a millisecond (measured in the test project). The phone keeps the last answer (`lw-flags`) and shows the screen from it at once, also without a connection. But it asks again at every start, and then once an hour. The question about counting (`count_here`) is a second request.
-
-**Proposed: one card, good for an hour.** `app_flags()` answers with one card: what is on for this person, counting included, the country ticket, and until when it is good. The phone keeps it. The app and the site stand on one address, so both read the same card.
+So that nobody goes to the database for each switch (asked for by the owner on 31 December 2026, approved the same day). `app_flags()` gives one card: yes or no for each switch, counting included, and the country ticket ([`20270113100000_switch_card.sql`](../supabase/migrations/20270113100000_switch_card.sql)). The phone keeps it in `lw-flags` with whose it is and since when, and it is good for an hour. The app and the site stand on one address, so the site reads the same card for the question about counting; it writes none.
 
 | When | What happens |
 |---|---|
 | The card is fresh | No request, also at a new start |
 | It is older than an hour | The screen comes from the old card at once, a new one is fetched behind it |
-| Somebody signs in or out, or a function answers `off` | A new card at once |
+| Somebody signs in or out | A new card at once; the one of another person is never used |
+| A function of ours refuses because of a switch | A new card at once |
+| The clock of the phone was set back | A new card |
 | No connection | The old card stays |
 
 - **The card only decides what is shown.** Who may really do something is still asked in the database, inside the call that goes there anyway to count the limits. So a forged card opens nothing, and a switch that is turned off stops costs at once, not after an hour.
-- `legacy_manual_ai` stays out of the card: nothing asks the server after it, so it is never read from the memory of a phone.
+- `legacy_manual_ai` is not in the card: nothing asks the server after it, so it is never read from the memory of a phone. Who may see it asks at every start. **An admin who was just added sees it after an hour at most.**
+- **A switch that was changed is seen on open phones within the hour.** Sooner on one's own phone: sign out and in.
 - No list, no address of another person and no reason is in the card: only yes or no.
 
-**Not proposed:**
+**Looked at and left out:**
 
 | Way | Why not |
 |---|---|

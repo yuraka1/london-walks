@@ -62,7 +62,7 @@ window.lwActivateApp=()=>{
  showMapsApp();render();route();void startPassedWatch();
  {const check=readCheck();if(check?.copied&&check.date===routeMeta().date&&dayOpen()){whenPart='hours';showWhen();if(!document.getElementById('whenCard').hidden)openDrop('whenSheet')}}
  if(localStorage.getItem('lw-compare'))void comparePlaces(); // it was cut short last time
- externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';showIdeaPick();aiModeChanged();void loadFlags(true);showWalkOptions();showAskSteps();if(readGuidesAsk()?.copied)setTimeout(()=>document.getElementById('guidesCard').scrollIntoView({block:'center'}),400);
+ externalLink(document.getElementById('askButton'),'https://chatgpt.com/');document.getElementById('tripRequest').value=localStorage.getItem('lw-trip-request')||'';showIdeaPick();aiModeChanged();void loadFlags();showWalkOptions();showAskSteps();if(readGuidesAsk()?.copied)setTimeout(()=>document.getElementById('guidesCard').scrollIntoView({block:'center'}),400);
  openHome();
  // The page may get its size after the first route is drawn; then the whole world would be shown.
  setTimeout(()=>{if(onWalkScreen())map.invalidateSize();else fitMap()},150);

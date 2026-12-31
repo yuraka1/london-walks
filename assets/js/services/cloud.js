@@ -23,6 +23,7 @@ window.lwUsualTimes=async()=>{
 // The key of the signed-in person for the planner, empty for a guest.
 // The switch between our server and ChatGPT by hand was turned: what is asked here is drawn again.
 window.lwAiChanged=()=>{if(!user||!familyId)return;showTrips();void lwLoadSuggestions()};
+window.lwWho=()=>user?.id||'';
 window.lwSession=async()=>{if(!user||offline)return '';const {data}=await db.auth.getSession();return data.session?.access_token||''};
 const MADE_UP=/@trial\.anywalks\.test$/; // the address behind a made-up name; it is nobody's and is not shown
 window.lwSearchPlaces=async(body)=>{
@@ -32,6 +33,7 @@ window.lwSearchPlaces=async(body)=>{
  if(!data.session?.access_token)throw new Error('Sign in to your family account before searching Google Places.');
  const response=await fetch(SUPABASE_URL+'/functions/v1/nearby-places',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+data.session.access_token,...placeHeader()},body:JSON.stringify(body)});
  const result=await response.json().catch(()=>({}));
+ if(response.status===403&&/switched off/.test(result.error||''))void loadFlags(true);
  if(!response.ok)throw new Error(result.error||'Google Places request failed ('+response.status+')');
  return result;
 };
@@ -1923,13 +1925,13 @@ async function applySession(session){
    comeBack();goWayBack();
    // Google took the page away in the middle of a save: it goes on by itself.
    {const at=Number(localStorage.getItem('lw-save-after'));localStorage.removeItem('lw-save-after');if(at&&Date.now()-at<30*MIN&&stops.length&&!cloudRouteId)void saveFirst()}
-   loginStatus('Signed in.');void loadFlags(true);
+   loginStatus('Signed in.');void loadFlags();
    if(inviteError)alert(inviteError);
    await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();if(!document.body.classList.contains('simple')){resumeGuide();resumeTickets();void lwSyncGuides()}
   }else{
    familyId=null;familyRole=null;
    if(LW_CONFIG.guests){document.body.classList.add('authenticated');window.lwActivateApp()}
-   authUI();void loadFlags(true);
+   authUI();void loadFlags();
    if(LW_CONFIG.guests&&inviteToken&&!window.lwInviteConsumed)void askSignIn('You are invited to a family','Sign in with the Google account the invitation was sent to.');
    loginStatus(inviteToken&&!window.lwInviteConsumed?'You have a family invitation. Sign in with the Google account it was sent to.':'Sign in with Google to use Any Walks.');
   }

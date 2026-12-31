@@ -26,6 +26,6 @@ function countLinks(make){
  if(!lwCounting.on())return [];const choice=make('button','link','What we count');choice.type='button';choice.id='countChoice';choice.onclick=()=>{window.lwToggleAccountMenu(false);lwCounting.open()};
  const box=make('div','count-links');box.append(choice);if(!manualFlag().see)return [box];const numbers=make('a','link','Numbers and experiments');numbers.id='countNumbers';numbers.href='numbers.html';box.append(numbers);return [box];
 }
-if(LW_CONFIG.count)lwCounting.start({...LW_CONFIG.count,url:LW_CONFIG.url,key:LW_CONFIG.key,what:'app',app:LW_CONFIG.page,mayAsk:()=>screenOn('home'),again:()=>{if(screenOn('home'))showHome()},
+if(LW_CONFIG.count)lwCounting.start({...LW_CONFIG.count,url:LW_CONFIG.url,key:LW_CONFIG.key,what:'app',app:LW_CONFIG.page,mayAsk:()=>screenOn('home'),here:()=>flagsCame.then(()=>readStore('lw-flags')?.counting?.on),again:()=>{if(screenOn('home'))showHome()},
  // Buttons are named in the code; one without a name, or with something of a walk in it, is not counted.
  nameOf:el=>/^[A-Za-z]{3,40}$/.test(el.id)?el.id.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()):''});
