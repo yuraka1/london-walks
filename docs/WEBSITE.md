@@ -15,7 +15,7 @@ The app does not move. Its address is tied to the installed icon (`start_url: ".
 
 ## Addresses
 
-Recommended first step: `https://yuraka1.github.io/any-walks/` for the site, `https://yuraka1.github.io/london-walks/` for the app. With a domain of its own later: the site at its root, the app at `app.` in front of it. The site only needs to be built again with other addresses. Moving the app is a project of its own, because of the ties above.
+Decided for the start: `https://yuraka1.github.io/any-walks/` for the site, `https://yuraka1.github.io/london-walks/` for the app. With a domain of its own later: the site at its root, the app at `app.` in front of it. The site only needs to be built again with other addresses. Moving the app is a project of its own, because of the ties above.
 
 | Page | Path | Status |
 |---|---|---|
@@ -59,14 +59,26 @@ Without `--search=shown` every page says `noindex`, and there is no sitemap and 
 
 Rules for the words: no prices and no opening hours, no ratings or numbers of users, no guide or partner that does not exist, nothing promised that is behind a switch. A city without something of its own to say gets no page.
 
-## Before it is published
+## Order of release
 
-1. Version 128 of the app has to be out first: the site says that one can plan without an account, and the live version 127 asks for one.
-2. The owner says yes to the publication, and to the search engines separately.
-3. Create the place for it, build, and set `LW_CONFIG.site` in the app.
-4. With search engines on: add the site to Google Search Console and give it the sitemap by hand. On `github.io` a `robots.txt` in a folder is not read; only the one at the root of a host is.
-5. Look at the facts again: `Diana Memorial Playground`, the passes of Prague, travel for children. They were checked on 31 December 2026.
-6. No privacy page is linked, because none is approved yet. The site itself collects nothing.
+Decided in [Q10](QUESTIONS.md#q10-the-public-website-what-to-say-and-where-to-put-it). Each step with a yes needs the owner's own word.
+
+| | Step | State |
+|---|---|---|
+| 1 | The owner makes the public repository `yuraka1/any-walks` | waits for a yes |
+| 2 | Review build, one week: hidden from search engines, its buttons lead to the **test page** of the app, the address goes to a few people | ready to build; the test page needs the newest `develop` first; waits for a yes |
+| 3 | What the week shows is corrected | |
+| 4 | Version 128 goes live and is checked: a walk without an account, and the way from a page of a city into the app | waits for a yes |
+| 5 | The same pages built with the address of the live app, still hidden. `LW_CONFIG.site` is set in the app | waits for a yes |
+| 6 | Search engines: `--search=shown`, then Google Search Console and the sitemap by hand | waits for a yes of its own |
+
+- The review build, made from `develop`: `node scripts/build_site.mjs <folder> --site=https://yuraka1.github.io/any-walks/ --app=https://yuraka1.github.io/any-walks-trial/`
+- **Hidden is not secret.** Pages of GitHub can be opened by everybody who knows the address. `noindex` only keeps them out of search results.
+- On `github.io` a `robots.txt` in a folder is not read; only the one at the root of a host is. So `noindex` on every page is what counts, and a hidden build has no sitemap at all.
+- Look at the facts again before step 5: `Diana Memorial Playground`, the passes of Prague, travel for children. They were checked on 31 December 2026.
+- No privacy page is linked, because none is approved yet. The site itself collects nothing.
+
+**Where the source is.** It stays in this repository; `any-walks` gets the built pages, as `any-walks-trial` does. The walks and the towns are shared with the app, and a test fails when a page and the app no longer fit. In two repositories nothing would notice that.
 
 ## Known gaps
 

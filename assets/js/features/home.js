@@ -159,9 +159,9 @@ function townPage(view,run){
  words.append(planParts('h2','',bare),planParts('small','',[t.name.split(',').slice(1).join(',').trim(),hasArrived(t)?'you are here':''].filter(Boolean).join(' · ')));head.append(words,actButton('townChange','Change',()=>showTownView({what:'find'}),'secondary'));
  const box=walks.length?planParts('section','sheet-part'):null;if(box){box.id='townWalks';box.append(planParts('h3','',walks.length===1?'Your walk here':'Your walks here'),...walks.slice(0,3).map(w=>townRow(w.title,w.text,w.open)))}
  more.append(planParts('h3','','More for '+bare));if(featureOn('guide_discovery')){const g=townRow('Guides and tours','Looking…',()=>{});g.id='townGuides';g.setAttribute('aria-busy','true');more.append(g);void townGuides(t,run,g)}
- const tickets=townRow('Tickets and savings','Prices, passes and your own tickets',()=>{
+ const tickets=townRow(anyAI()?'Tickets and savings':'Tickets',anyAI()?'Prices, passes and your own tickets':'Your own tickets, kept with their places',()=>{
   if(openHere(t)){openTickets();return}const saved=walksIn(t)[0],box=document.getElementById('townTicketsBox');
-  box.replaceChildren(sayLine('townTicketsSaid','Prices and passes are worked out for the places of a walk. '+(saved?'Open your walk in '+bare+' first.':'There is no walk in '+bare+' yet.')),actButton('townTicketsWalk',saved?'Open “'+saved.title+'”':'Make a walk in '+bare,()=>saved?saved.open():openAsk(),'secondary'));
+  box.replaceChildren(sayLine('townTicketsSaid',(anyAI()?'Prices and passes are worked out for the places of a walk. ':'Your own tickets are kept with the places of a walk. ')+(saved?'Open your walk in '+bare+' first.':'There is no walk in '+bare+' yet.')),actButton('townTicketsWalk',saved?'Open “'+saved.title+'”':'Make a walk in '+bare,()=>saved?saved.open():openAsk(),'secondary'));
  }),ticketsBox=planParts('div');tickets.id='townTickets';ticketsBox.id='townTicketsBox';more.append(tickets,ticketsBox);
  const page=siteLink('destinations/'+(townLink(t)?.[0]||'')+'/'),about=page&&townLink(t)?planParts('a','town-site','Read about '+bare):null;if(about){about.id='townSite';about.href=page}
  return [head,box,actButton('townWalk',walks.length?'Make another walk':'Make a walk in '+bare,openAsk,walks.length?'secondary':''),readyRows(t,run),placesPart(run,()=>withPoint(t),false,bare),more,about];
