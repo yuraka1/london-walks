@@ -83,7 +83,7 @@ function dressMan(){
  // Only the weather of this very hour at the walk; he walks as long as the walk is on.
  const pin=document.querySelector('.menu-pin').classList,on=walkOn(),shown=on||document.getElementById('screen-route').classList.contains('active')&&stops.length>0,now=Date.now();
  const h=shown?(forecast?.hours||[]).filter(h=>h.t<=now&&h.t+60*MIN>now).at(-1):null,sky=h?.sky||'',wet=h?.mm>=.2,windy=h?.wind>=WINDY,snow=wet&&/snow/.test(sky),clear=!!h&&!wet&&!windy&&/^(clearsky|fair|partlycloudy)/.test(sky),dark=/_night|_polartwilight/.test(sky);
- const looks={wet:wet&&!snow,snow,windy,sunny:clear&&!dark,night:clear&&dark,cloudy:!!sky&&!wet&&!windy&&!clear,cold:h?.temp<=5,steps:on,waiting:!on&&shown&&readyToGo(),paused:!on&&shown&&onPause(),over:shown&&allDone(),looking:document.body.classList.contains('menu-open')||openedDrop()?.id==='walkSheet'};looks.back=on&&looks.over;looks.front=looks.looking||looks.paused||looks.over&&!on;
+ const looks={wet:wet&&!snow,snow,windy,sunny:clear&&!dark,night:clear&&dark,cloudy:!!sky&&!wet&&!windy&&!clear,cold:h?.temp<=5,steps:on,waiting:!on&&shown&&readyToGo(),paused:!on&&shown&&onPause(),over:shown&&allDone(),looking:document.body.classList.contains('menu-open')||openedDrop()?.id==='walkSheet'};looks.back=on&&looks.over;looks.playing=audioHeard();looks.front=looks.looking||looks.paused||looks.over&&!on;
  Object.entries(looks).forEach(([name,yes])=>pin.toggle(name,yes));
 }
 // A plan that can be started now or later, and not one stop of it seen yet.

@@ -129,7 +129,7 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 3. **An account without a family.** Suggested: the first save makes a family of one by itself.
 4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
 5. **Viator:** ask for access or not. No code before that.
-6. ~~Audio and credits~~: [answered](QUESTIONS.md#answers-q3) on 30 December. Steps 0 and 1 (free audio) are built in the branch and wait for a review; credits, prices and rates of royalties are not started.
+6. ~~Audio and credits~~: [answered](QUESTIONS.md#answers-q3) on 30 December. Steps 0 and 1 (free audio) are built in the branch and wait for a review; whether a story goes on when its place is closed is asked in [Q5](QUESTIONS.md#q5-audio-and-the-button-of-the-walk); credits, prices and rates of royalties are not started.
 7. **The next release and the new words for creators:** [RELEASE_READINESS.md](RELEASE_READINESS.md#5-needs-the-product-owner), asked in [Q4](QUESTIONS.md#q4-next-release).
 
 ## What only the owner can do

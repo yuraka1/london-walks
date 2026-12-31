@@ -36,6 +36,9 @@ function audioTrouble(e){if(e?.name==='AbortError'||!audioNow)return;audioSave()
 audioPlayer.addEventListener('error',()=>{if(audioPlayer.getAttribute('src'))audioTrouble()});
 ['playing','pause','ended'].forEach(name=>audioPlayer.addEventListener(name,()=>{if(!audioNow)return;if(name==='playing')audioSaid='';audioSave();audioDraw()}));
 audioPlayer.addEventListener('waiting',()=>{if(audioNow){audioSaid='Loading…';audioDraw()}});
+// The headphones on the button of the walk move only while something is really heard.
+const audioHeard=()=>!!audioNow&&!audioPlayer.paused&&!audioPlayer.ended&&!audioSaid;
+['playing','pause','ended','waiting','error'].forEach(name=>audioPlayer.addEventListener(name,()=>dressMan()));
 audioPlayer.addEventListener('timeupdate',()=>{
  const bar=document.getElementById('audioBar'),at=document.getElementById('audioTime');if(audioNow&&bar){if(document.activeElement!==bar||!bar.dataset.held)bar.value=Math.floor(audioPlayer.currentTime);at.textContent=audioTime(audioPlayer.currentTime)+' of '+audioTime(audioNow.seconds)}
  if(audioNow&&Math.floor(audioPlayer.currentTime)%5===0)audioSave();

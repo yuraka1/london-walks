@@ -745,3 +745,18 @@ Count from the date the enquiry is submitted. Review monthly and delete at the f
 **Confirmed by the owner on 31 December 2026:** two-step sign-in is enabled for the Google account used for creator enquiries (anywalks.uk@gmail.com).
 
 This resolves the owner-confirmation question in the LIA and deletion launch checklist. The remaining pre-launch check is to verify the actual Form, mailbox, Drive and any linked-resource permissions, and confirm that only the owner can access the responses. This note records the owner's confirmation; it is not an independent technical audit of the Google account.
+
+
+## Q5. Audio and the button of the walk
+
+**Built on 31 December in `feature/trial-version`, wanted by the owner:** the round button of the walk carries the pin with headphones. The man, the weather and the START sign are as before. The headphones stand still; they nod, with waves beside them, only while a story is really heard. The icon of the app has the same pin. Tested: `t87.js`.
+
+**Found while building:** a story plays only while its place is open, and that screen covers the button. Closing the place stops the sound. So today nobody sees the headphones move.
+
+| | What happens | Meaning |
+|---|---|---|
+| A, recommended | Closing the place does not stop the sound. One sees the map and walks on; the button shows that something is heard, and a small Pause stands beside it | Listening while walking, with the way in view. A change of the flow and of the test "closing the place stops the sound" |
+| B | The sound stops as today; the moving pin stands also at the top of the place that is open | Small change, only for the eye |
+| C | As it is | The movement is built and not seen |
+
+**Answer:** open, the owner decides.
