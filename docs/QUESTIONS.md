@@ -861,3 +861,73 @@ The first real guide should be onboarded manually. The guide profile and content
 If both AI flags are off, keep the exact fallback message already documented: “Planning by AI is switched off for now. Your walks are here as always.”
 
 The single development branch is `develop`, as already decided. A separate public trial URL/repository may host a generated build from this same codebase, but must not become a separately maintained application or divergent source branch.
+
+## Q9. Audit decisions
+
+**Answered by the owner on 31 December 2026, from `ANY_WALKS_AUDIT.md`.** This section answers only the five questions in section 7 of that audit. Earlier approved decisions in Q1-Q8 remain in force and are not reopened. Where this section refers to them, it clarifies how they apply to the audited implementation.
+
+### Answers to the five decisions
+
+**1. Ratings and indoor steps - both later.**
+
+Q7 H remains the controlling decision for ratings: they are not part of the first trial or first release. Add them only after real guide content is published and moderation/reporting is ready, using the eligibility, one-rating-per-account-per-item, editability and minimum-ten-genuine-ratings rules already recorded in Q7 H.
+
+Indoor navigation steps are also deferred. The trial should first prove the existing outdoor/core journey. Do not add floors, rooms, indoor directions or indoor transition flows to the current trial scope.
+
+**2. Legacy ChatGPT workflow - server-controlled availability, with a separate admin allowlist.**
+
+Choose option **2a**. The server must decide whether the page offers the legacy manual ChatGPT workflow. Only accounts on a dedicated admin allowlist may receive access. Do not reuse the `ai_planner` tester list: being an AI planner tester must not make somebody an admin.
+
+The default is off. Ordinary accounts, guests and testers who are not separately allowlisted as admins must receive no access. This is an access-control decision for the app's own workflow; it cannot prevent a person from independently writing or copying publicly available prompt text into ChatGPT.
+
+This clarifies Q8 B; it does not change the decision that `legacy_manual_ai` is off for everyone except admins.
+
+**3. Planning on the trial page in practice mode - listed testers only.**
+
+Choose option **3a**, applying the stricter reading of Q8 A. Only explicitly allowlisted, signed-in tester accounts may use the planner on the trial page, even while it is in practice/mock mode. Guests and ordinary accounts cannot use it. Add each tester explicitly before access is enabled.
+
+Practice mode means no live AI provider call; it does not mean the planner is open to everyone. Live AI remains separately approval-gated.
+
+**4. Which requirements text takes precedence - the latest approved answers in QUESTIONS.md.**
+
+Choose option **4a**. Apply the latest approved owner answers in `docs/QUESTIONS.md` first, then use `ANY_WALKS_GUIDE_CONTENT_AUDIO_RATINGS.md` for requirements that do not conflict with those answers. `GUIDE_REQUIREMENTS.md` is historical where it conflicts or says the newer document did not arrive; it must not override the approved answers.
+
+In particular, Q7 H controls ratings, Q6 B controls restricted stops in shared walks, and Q8 controls first-release feature access. Do not reopen those decisions.
+
+**5. Restricted places in a trip plan shared across crews - omit them for crews without access.**
+
+Choose option **5a**. Apply the same access rule consistently to shared walks, trip plans and any view or copy derived from them. A crew member without entitlement must not receive the restricted stop's name, address, coordinates, order, identifying number or private notes. A stop is visible only to a crew whose members have the required access under the existing entitlement rules.
+
+When a restricted stop is omitted from a shared walk or trip-plan view, tell the sender/organiser that one or more restricted stops were left out, without revealing their details. The rule applies to newly created links and plans as well as existing links and saved copies; ending or revoking a person's access must immediately make them count as unauthorised.
+
+### Review of the implementation order in audit section 8
+
+The proposed stages are accepted with one priority clarification: **R1 production security hardening must be treated as an independent urgent track and must not wait for the trial page or iPhone testing.** It still requires explicit owner approval before any production migration, function change or configuration change.
+
+Use this order:
+
+1. **Flags and documentation.** Correct the implementation and test-project values to match Q8 and this Q9. Use separate admin and tester allowlists. Correct the runbook before anyone follows it for a release.
+2. **Close S1-S7.** Fix the restricted-stop leaks, withdrawn-audio access, publication immutability/version history, safe visibility defaults, access-grant audit fields, and metadata leakage. Add a regression test for each finding before considering the stage complete.
+3. **R1 production security hardening - urgent, separately approval-gated.** It may proceed in parallel with stages 1-2 where dependencies allow, but no production change without the owner's explicit approval. Back up first, apply each approved migration in runbook order, verify each step, and confirm version 127 remains functional.
+4. **Trial page and real-device testing.** Publish only the separate test build from the same codebase, confirm it cannot reach the live project, then complete the real-iPhone test. No live AI call during this stage.
+5. **One approved live-AI test in the test project.** Only after a written owner approval that states the spending limit. Record quality, cost and failures; return to practice mode and verify that live calls stop.
+6. **First-release gates.** Before any production release, set and verify the approved flags, complete the app Privacy Notice, protect `main`, verify version 128 on a phone previously running 127, and ensure creator discovery/audio are excluded unless their separate release checks have passed. Test the rollback path.
+7. **First real-guide pilot.** Manual onboarding only. Before accepting or publishing real guide content, complete terms and rights, named editorial review, visibility choice, state history, reporting and takedown including audio.
+8. **Ratings and indoor steps.** Deferred as stated above. Revisit only after the first real-guide pilot has produced the real content and operational basis required by Q7 H.
+
+Branch cleanup is not a release stage and does not change this order. Follow the audit's section 10 preservation checks and obtain the owner's separate approval before deleting any branch.
+
+### Acceptance criteria review
+
+The acceptance criteria in audit section 9 are accepted, with these clarifications:
+
+- **Stage 1:** Admin access is independent of tester access. Admin, tester-only, ordinary account and guest cases must be tested separately. `legacy_manual_ai` starts off; unknown audience values fail closed. `ai_planner` remains tester-only, including in practice mode. The test-project values must match the approved table.
+- **Stage 2:** Test every leak path listed in the audit, including existing links, saved copies and cross-crew trip plans. A user whose access has expired or been revoked is unauthorised. Test withdrawn audio both in listing and direct retrieval/playback. Published tours, tour parts and places require versioned corrections rather than silent rewrites. New content is not public by default. Access grants and revocations retain actor and timestamp history. Terms are effective no earlier than their stated start date.
+- **Stage 3:** The trial build uses only the test project. Test on a real iPhone and record device model and iOS version. Test form, plan, natural-language changes, save/reopen, audio with the screen locked, phone-call interruption and switching to other apps. No live AI calls.
+- **Stage 4:** Production backup and each migration/check are separate approval-controlled steps. Verify the expired-link behaviour, the per-user 41st search refusal and continued version 127 operation. Do not treat a successful migration as approval for any later production step.
+- **Stage 5:** A written approval must state the spending limit before the live test. Test five towns and record real-place accuracy, ordering, timings, cost and failures. Switch back to practice mode and verify that no live provider request is made.
+- **Stage 6:** Production flags match the approved decisions before the page is released. Verify version 128 on a device previously running 127, the fallback message and preservation of existing walks. Creator discovery and audio remain excluded unless their own gates have passed. Exercise the rollback path.
+- **Stage 7:** No real guide content is published without accepted terms, named editorial review and an explicit visibility choice. Every state change is recorded. A report/takedown action must also stop access to associated audio.
+- **Stage 8:** Ratings follow Q7 H exactly and remain deferred until its prerequisites are met. Indoor directions must work with location permission refused and without relying on an indoor map; this remains a later acceptance test, not a current-trial requirement.
+
+**Implementation boundary:** These decisions and criteria do not authorise code changes, production migrations, production settings changes, merging, deployment, publication or branch deletion. Those actions remain subject to the approvals already recorded in the project working model.
