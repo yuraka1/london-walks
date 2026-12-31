@@ -170,7 +170,7 @@ function rateFor(set){
 }
 async function askRates(base){
  let bank=null;try{bank=JSON.parse(localStorage.getItem('lw-rates')||'null')}catch(e){}if(!base||!homeCurrency()||base===homeCurrency()||ratesAsked===base+dayKey()||bank?.base===base&&Date.now()-bank.at<20*HOUR)return;ratesAsked=base+dayKey();
- try{const res=await fetch('https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(base),{signal:AbortSignal.timeout?.(8000)});if(!res.ok)return;const d=await res.json();if(d?.base!==base||!d.rates)return;localStorage.setItem('lw-rates',JSON.stringify({base,at:Date.now(),date:/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:dayKey(),rates:d.rates}));if(openedDrop()?.id==='ticketsSheet'&&ticketsOf()&&!ticketDraft&&!ticketsHave&&!ticketsAgain)showTickets();showReady()}catch(e){ratesAsked=''}
+ try{const res=await fetch('https://api.frankfurter.dev/v1/latest?base='+encodeURIComponent(base),{signal:AbortSignal.timeout?.(8000)});if(!res.ok)return;const d=await res.json();if(d?.base!==base||!d.rates)return;localStorage.setItem('lw-rates',JSON.stringify({base,at:Date.now(),date:/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:dayKey(),rates:d.rates}));if(openedDrop()?.id==='ticketsSheet'&&ticketsOf()&&!ticketDraft&&!ticketsHave&&!ticketsAgain)showTickets();showReady();showPlanBox()}catch(e){ratesAsked=''}
 }
 const ownMoney=(v,set=ticketsOf())=>{const rate=rateFor(set);return rate&&v>0?'≈ '+moneyText(v*rate.value>=10?Math.round(v*rate.value):v*rate.value,rate.to):''};
 // One setting for the whole app: it stands in the menu, and belongs to the account.

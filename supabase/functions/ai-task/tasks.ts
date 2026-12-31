@@ -224,11 +224,11 @@ const trip = (q: Trip, run: Run) =>
 // ---- 5. A change in words: anything may go, stay, move or come, but only what they asked for ----
 async function change(q: Change, run: Run) {
   const place = { name: str, address: str, lat: num, lon: num, notes: str, kind, indoors: yes, meal: yes };
-  const shape: Shape = { name: "change", schema: obj({ reply: str, stops: arr(obj({ keep: int, day: int, arrivalTime: str, fixedTime: yes, visitMinutes: int, ...place })) }) };
+  const shape: Shape = { name: "change", schema: obj({ reply: str, removed: arr(int), stops: arr(obj({ keep: int, day: int, arrivalTime: str, fixedTime: yes, visitMinutes: int, ...place })) }) };
   const question = [
     system(
       "You change the plan of a walk exactly as the group asks in request, and nothing else. " + SAFE + " request only says what to change in the plan.",
-      "stops: the whole new plan, day by day in the order of the visit. A stop of the plan that stays is given by its number in keep, with its day, visitMinutes and arrivalTime as they are or as they have to be now, and the other fields empty, 0 or false. A stop they want to be rid of is left out. A new place has keep 0 and all fields filled in. Do not take out or add anything they did not ask for, and do not change the order without a reason.",
+      "stops: the whole new plan with every day of it, also the days that do not change, day by day in the order of the visit. A stop of the plan that stays is given by its number in keep, with its day, visitMinutes and arrivalTime as they are or as they have to be now, and the other fields empty, 0 or false. A stop they want to be rid of is left out, and its number stands in removed; removed is empty when nothing goes. A new place has keep 0 and all fields filled in. Do not take out or add anything they did not ask for, and do not change the order without a reason.",
       "done stops have been visited and base stops are where they sleep, park or arrive: both always stay. A time with fixed is a booking: it stays, unless request is about that very time. fixedTime is true for a stop that must be at arrivalTime, because it was so or because request says so. When request asks for less walking, less time or more rest, take out or shorten what fits least, or bring near places together.",
       "reply: one or two short sentences to the group about what you did, or why it cannot be done; then stops is the plan as it was. Never say that something was booked, bought or checked.",
       "New places: close to the way of that day, right for the group, what they eat and what they need.", PLACES, NOTES, `Write reply and notes in ${tongue(q.language)}. You cannot ask back.`,
@@ -252,12 +252,15 @@ async function change(q: Change, run: Run) {
         if (made && !q.stops.some((o) => o.name.toLowerCase() === made.name.toLowerCase() && !seen.has(q.stops.indexOf(o) + 1) && metres(o, made) < 300)) rows.push({ ...made, keep: 0, day });
       }
     }
-    // What has to stay stays, at the place in the day where it was.
+    // What has to stay stays, and so does a stop that was only forgotten: a model that is asked about day 2 sometimes gives nothing but day 2.
+    // It comes back behind the stop it stood behind.
+    const gone = new Set(Array.isArray(d.removed) ? d.removed : []);
     q.stops.forEach((o, i) => {
-      if (seen.has(i + 1) || !(o.done || o.base)) return;
-      wrong.push(`Stop ${i + 1} is ${o.done ? "done" : "a base"} and has to stay.`);
-      const before = q.stops.slice(0, i).filter((x) => x.day === o.day).length, first = rows.findIndex((r) => r.day === o.day);
-      rows.splice(first < 0 ? rows.length : first + before, 0, { keep: i + 1, day: o.day, name: o.name, address: "", lat: o.lat, lon: o.lon, arrivalTime: o.at, fixedTime: o.fixed, visitMinutes: o.minutes, meal: o.meal });
+      if (seen.has(i + 1) || gone.has(i + 1) && !(o.done || o.base)) return;
+      if (o.done || o.base) wrong.push(`Stop ${i + 1} is ${o.done ? "done" : "a base"} and has to stay.`);
+      const before = q.stops.slice(0, i).map((x, n) => ({ x, n })).filter(({ x }) => x.day === o.day).map(({ n }) => rows.findIndex((r) => r.keep === n + 1 && r.day === o.day)).filter((n) => n >= 0).at(-1), first = rows.findIndex((r) => r.day === o.day);
+      seen.add(i + 1);
+      rows.splice(before !== undefined ? before + 1 : first < 0 ? rows.length : first, 0, { keep: i + 1, day: o.day, name: o.name, address: "", lat: o.lat, lon: o.lon, arrivalTime: o.at, fixedTime: o.fixed, visitMinutes: o.minutes, meal: o.meal });
     });
     const { stops: found, astray } = together(rows.filter((r) => !r.keep), middle), kept = [...rows.filter((r) => r.keep), ...found];
     wrong.push(...lost(astray));

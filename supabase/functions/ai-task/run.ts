@@ -48,7 +48,7 @@ export class Run {
       try {
         return await go(wait);
       } catch (e) {
-        const pause = e instanceof ProviderError && e.code === "busy" ? e.status === 402 ? 4 : last && e.again <= 15 ? Math.max(2, e.again + 1) : 0 : 0;
+        const pause = e instanceof ProviderError && e.code === "busy" ? e.status === 402 ? 4 + 2 * tries : last && e.again <= 15 ? Math.max(2, e.again + 1) : 0 : 0;
         if (!pause || tries >= 3 || this.left() < pause * 1000 + 20000) throw e;
         this.log(`${p.name} busy ${(e as ProviderError).status}, once more`);
         await sleep(pause * 1000);

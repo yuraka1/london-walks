@@ -31,6 +31,6 @@ server.listen(0,async()=>{const U='http://localhost:'+server.address().port+'/',
  // Another page of the same site, with the app and its service worker on the phone: until version 127 it got the page of the app without its files.
  const c=await br.newContext({viewport:{width:390,height:844}}),pg=await c.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(U);await pg.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});
  const there=await pg.goto(U+'nowhere/');ok('an address that does not exist is not the app',there.status()===404&&!errs.length&&!await pg.$('#loginScreen'),[there.status(),errs]);
- await c.setOffline(true);await pg.goto(U);ok('without a connection the app itself opens',await pg.isVisible('#loginScreen')&&!errs.length,errs);
- await pg.goto(U+'index.html');ok('also by its full address',await pg.isVisible('#loginScreen')&&!errs.length,errs);await pg.goto(U+'?x=1#walk='+'0'.repeat(32));ok('and by a link',await pg.isVisible('#sharedScreen')&&!errs.length,errs);await c.close();
+ await c.setOffline(true);await pg.goto(U);ok('without a connection the app itself opens',await pg.isVisible('#planButton')&&!errs.length,errs);
+ await pg.goto(U+'index.html');ok('also by its full address',await pg.isVisible('#planButton')&&!errs.length,errs);await pg.goto(U+'?x=1#walk='+'0'.repeat(32));ok('and by a link',await pg.isVisible('#sharedScreen')&&!errs.length,errs);await c.close();
  await br.close();server.close();process.exit()});
