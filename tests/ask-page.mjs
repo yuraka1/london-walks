@@ -18,7 +18,7 @@ try {
   let pg = await phone(); await pg.waitForSelector('#planButton'); await wait(pg, 700);
   ok('a new visitor starts with the form, without signing in', await pg.isVisible('#planButton') && await pg.isHidden('#loginScreen'));
   ok('nothing of the old way can be seen', !(await old(pg)).length && !/ChatGPT/.test(await see(pg)), await old(pg));
-  ok('the switch exists where the server allows it, and is off', await pg.evaluate(() => document.getElementById('manualAI')?.checked === false));
+  ok('and a guest has no switch for it', await pg.evaluate(() => !document.getElementById('manualAI')));
   ok('no example day and no trial words in the app itself', await pg.isHidden('#planExample') && !/trial/i.test(await see(pg)));
   await pg.fill('#askPlace', 'York'); await pg.dispatchEvent('#askPlace', 'change'); await pg.click('#askWhen button:has-text("Tomorrow")'); await pg.click('#planForm button[aria-label="More: Children"]'); await pg.selectOption('#planForm select[aria-label="Age of child 1"]', '7'); await pg.fill('#planBudget', '120'); await pg.press('#planBudget', 'Tab');
   await pg.click('#planButton'); await until(pg, () => stops.length > 1 && !planBusy); await wait(pg, 700); const first = await names(pg), sent = bodies.at(-1);
@@ -50,6 +50,7 @@ try {
   await pg.evaluate(async () => { lwShowScreen('library'); await lwLoadTrips() }); await wait(pg); await pg.click('.trip-head'); await wait(pg); await pg.click('.trip-plan button:has-text("Make the plan from both wishes")'); await wait(pg, 200); ok('a trip: one button makes the common plan', await pg.isVisible('#tripPlanAsk') && !(await old(pg)).length, await pg.innerText('#tripList')); await pg.click('#tripPlanAsk'); await until(pg, () => /Test place 1/.test(document.getElementById('tripList').innerText)); const t = bodies.at(-1); ok('groups go out as letters, without their names', t.task === 'trip' && !/We\b|anna/i.test(JSON.stringify(t)), t);
 
   // ---- the old way, turned on in the menu ----
+  ok('somebody signed in who is no admin has no switch', await pg.evaluate(() => !document.getElementById('manualAI'))); await service('insert into app_admins(user_id) values($1)', [anna.id]); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('an admin has it, and it is off', await pg.evaluate(() => document.getElementById('manualAI')?.checked === false));
   const count = ai(), away = outside.length; await pg.evaluate(() => { localStorage.removeItem('lw-idea-pick'); setManualAI(true); lwShowScreen('create') }); await wait(pg);
   ok('turned on: the old fields are there and the new ones are gone', await pg.isVisible('#askButton') && await pg.isVisible('#pasteButton') && await pg.isHidden('#planForm') && await pg.isHidden('#planButton'), await old(pg));
   await pg.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://yuraka1.github.io' }); await pg.evaluate(() => setAsk({ where: 'Bath', near: null })); const pop = pg.context().waitForEvent('page').catch(() => null); await pg.click('#askButton'); await (await pop)?.close(); await wait(pg);
@@ -63,9 +64,9 @@ try {
 
   // ---- who decides about the switch: the server ----
   await pg.evaluate(() => setManualAI(true)); await flag({ who: 'nobody', on: false }); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('closed on the server: no switch, and the new way even where it was turned on', await pg.evaluate(() => !document.getElementById('manualAI') && !manualAI()) && !(await old(pg)).length, await old(pg));
-  await flag({ who: 'testers', on: false }); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('for testers only: this account does not see it', await pg.evaluate(() => !document.getElementById('manualAI')));
-  await service('insert into app_testers(user_id) values($1)', [anna.id]); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('named as a tester: it is there', await pg.evaluate(() => !!document.getElementById('manualAI')));
-  ok('a visitor cannot change it', /permission denied/.test(await as(anna.id, "update planner_settings set data='{}'").then(() => 'changed', e => e.message)) && /permission denied/.test(await as(anna.id, 'insert into app_testers(user_id) values($1)', [anna.id]).then(() => 'written', e => e.message)));
+  await service('delete from app_admins'); await service('insert into app_testers(user_id) values($1)', [anna.id]); await flag({ who: 'admins', on: false }); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('a tester who is no admin does not see it', await pg.evaluate(() => !document.getElementById('manualAI')));
+  await service('insert into app_admins(user_id) values($1)', [anna.id]); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('named as an admin: it is there', await pg.evaluate(() => !!document.getElementById('manualAI')));
+  ok('a visitor cannot change it', /permission denied/.test(await as(anna.id, "update planner_settings set data='{}'").then(() => 'changed', e => e.message)) && /permission denied/.test(await as(anna.id, 'insert into app_admins(user_id) values($1)', [anna.id]).then(() => 'written', e => e.message)));
   await pg.context().close();
 
   // ---- phones of all sizes ----

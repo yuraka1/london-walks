@@ -30,7 +30,8 @@ globalThis.fetch = async (u, o = {}) => {
   const [names, values] = args(JSON.parse(o.body)); return J((await service(`select public.${u.split('/').pop()}(${names}) v`, values.map(v => v)))[0].v);
 };
 await import('../supabase/functions/plan-trip/index.ts'); const planTrip = handler; await import('../supabase/functions/ai-task/index.ts'); const aiTask = handler;
-await D.db.exec(`update planner_settings set data=data||'{"guest_looks":20,"person_looks":40,"person_day":200,"legacy_manual_ai":{"who":"everyone","on":false}}'`);
+// The tests of the pages are about what the functions do, for guests too, so everything is open here but the old way, which only admins can have. Who gets what: flags.mjs, flags-page.mjs.
+await D.db.exec(`update planner_settings set data=data||'${JSON.stringify(need('./db.js').ON)}'::jsonb||'{"guest_looks":20,"person_looks":40,"person_day":200,"legacy_manual_ai":{"who":"admins","on":false}}'`);
 const asked = [], outside = [], bodies = [];
 async function answer(q) {
   const url = new URL(q.url()), path = url.pathname, body = q.postData() ? JSON.parse(q.postData()) : null, me = whoIs(q.headers().authorization); asked.push(q.method() + ' ' + path + (body?.task ? ' ' + body.task : ''));
@@ -69,11 +70,12 @@ async function answer(q) {
 // ---- the phone ----
 const B = site.base, type = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json' }, errs = [];
 const br = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 } } = {}) => {
+const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }, flags = null } = {}) => { // flags: what is answered instead of the real switches
   const cx = await br.newContext({ viewport: size, serviceWorkers: 'block' });
   await cx.route('**/*', async r => {
     const q = r.request(), u = q.url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (u.startsWith(B)) { const p = u.split(/[?#]/)[0].slice(B.length) || 'index.html'; return existsSync(out + p) ? r.fulfill({ contentType: type[p.split('.').pop()] || 'application/octet-stream', body: readFileSync(out + p) }) : r.fulfill({ status: 404, body: '' }) }
+    if (flags && u.endsWith('/rpc/app_flags')) return r.fulfill({ ...flags, headers: h });
     if (u.startsWith(TRIAL.url)) { if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); const a = await answer(q); return a ? r.fulfill({ status: a.status || 200, headers: h, contentType: 'application/json', body: a.body === null && a.status === 204 ? '' : JSON.stringify(a.body) }) : r.abort() }
     if (u.startsWith('https://photon.komoot.io/api')) { const w = new URL(u), n = w.searchParams.get('q'), [x0, y0, x1, y1] = w.searchParams.get('bbox').split(',').map(Number); return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ features: S.lostNames.some(l => n.includes(l)) ? [] : [{ properties: { name: n, osm_key: 'tourism', osm_value: 'museum', osm_type: 'N', osm_id: 1 }, geometry: { coordinates: [(x0 + x1) / 2, (y0 + y1) / 2] } }] }) }) }
     if (u.startsWith('https://api.frankfurter.dev/')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ base: 'EUR', date: '2027-01-04', rates: { USD: 1.1, GBP: .85, CZK: 25 } }) });

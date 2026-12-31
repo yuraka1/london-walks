@@ -1,6 +1,7 @@
--- The way back from 20270107100000_feature_flags.sql: the doors go, the functions get their names again. The first of the way back, before those of the guides, the audio and the AI.
+-- The way back from 20270107100000_feature_flags.sql: the doors go, the functions get their names again. After 20270108_admin_switch.sql, before those of the guides, the audio and the AI.
 -- After it everything is open to everybody that the functions themselves allow, so first take away the page that shows it. The settings stay; nobody reads them.
 begin;
+do $$ begin if to_regclass('public.app_admins') is not null then raise exception 'First run rollback/20270108_admin_switch.sql'; end if; end; $$;
 do $$
 declare v record;
 begin
