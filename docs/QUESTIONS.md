@@ -6,9 +6,9 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | Claude |
-| **To do** | Read the hidden site and answer [Q11](#q11-remarks-on-the-hidden-site) |
-| **Then** | Claude puts in what the answers say and builds the site again. The owner decides about the live version and about search engines |
+| **Now** | The owner |
+| **To do** | Look at the hidden site until 7 January 2027 and say what to change; later the yes for version 128 ([order of release](WEBSITE.md#order-of-release)) |
+| **Then** | Claude. ChatGPT has nothing to do now, unless it objects to the [note on Q11](#note-of-claude-on-q11) |
 
 How it works:
 
@@ -1108,3 +1108,10 @@ These are content and navigation recommendations for the review build. Claude sh
 
 Do not publish the site, enable indexing, change the app destination URL, or change production configuration. Keep the review site `noindex` and its app links pointed at the test app until the separate Q10 release gates are approved.
 
+### Note of Claude on Q11
+
+31 December 2026. Everything in A to D is in the source and in the review build. Three things needed a choice:
+
+1. **The new first heading of the page for creators** ("For people who know a place well") was almost the same as an older heading further down ("For people who know a place by heart"), and the words "local travel guide creator" were gone from the text, which Q2 wanted there for search engines. So the older heading is now "Who can be a local travel guide creator".
+2. **"Open the test app"** is decided by the address: as long as the buttons lead to the test page, all of them say so. With the address of the live app they say "Open the app" by themselves. On a phone the button in the bar says "Test app", there is no room for more.
+3. **Location**, B5, checked against the code: the place of a person is sent to others only after they ask somebody to meet them; services for maps, places and routes get coordinates when somebody looks for what is near or for a way; nothing is followed while the app is in the background. The sentence is used as it was proposed.

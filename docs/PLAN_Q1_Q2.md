@@ -153,7 +153,7 @@ The old service worker on the phone answers that first visit, so nothing on the 
 | Title | Become a Local Travel Guide Creator \| Any Walks |
 | Description | Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part. |
 | Themes | local travel guide creator; travel content creators; local tour guides; city walking tour creators; local stories, languages and dialects. Chosen from the brief and a look at what similar programmes call themselves. **No figures for how often people search**: there was no tool for that |
-| First heading | "Become a local travel guide creator". The old one, "Put your stories where they happened", stands under it |
+| First heading | Since [Q11](QUESTIONS.md#q11-remarks-on-the-hidden-site): "For people who know a place well". Before: "Become a local travel guide creator". The old one, "Put your stories where they happened", stands under it |
 | New part | "For people who know a place by heart": travel content creators, local tour guides, city walking tour creators, locals with a story. It describes people and sets no conditions |
 | Royalties | The qualified sentences of the review of 30 December, word for word: "you may earn royalties under the creator terms". Step 3 follows them: "If a paid one uses yours, you may earn a royalty". Heading "How earnings will work". **Open since then:** the owner now counts each hearing of a fragment, not a paid tour: question I in [Q3](QUESTIONS.md#q3-family-audio-and-credits). The text stays until that is answered |
 | Button without a form | "See what we'll ask", and "Applications are not open yet" under it. With form and Privacy Notice it becomes "Become a creator" by itself |

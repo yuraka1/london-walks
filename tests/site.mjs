@@ -58,12 +58,20 @@ ok('applications are closed: no address of a form, no draft of the notice, no op
 ok('it stays hidden from search engines even when the rest is shown', /name="robots" content="noindex"/.test(makers) && !map.includes('creators'));
 const bar = h => (h.match(/<header class="bar">[\s\S]*?<\/header>/)?.[0] || '').replace(/ aria-current="page"/g, '').replace(/href="(?:\.\.\/)*(?=[^h.])/g, 'href="').replace(/(?:\.\.\/)+/g, './'), foot = h => (h.match(/<footer>[\s\S]*<\/footer>/)?.[0] || '').replace(/(?:\.\.\/)+/g, '');
 ok('it is a part of the site: the same bar and menu on top, the same foot', bar(makers).length > 500 && bar(makers) === bar(read('guides-and-stories/index.html')) && foot(makers) === foot(read('guides-and-stories/index.html')) && /<a aria-current="page" href="[^"]*creators\/">For creators<\/a>/.test(makers));
-ok('every page has it in the menu, and the first page leads there with words that are approved', pages.every(p => (bar(p.html).match(/creators\/">For creators</g) || []).length === 2) && /Put your stories where they happened\./.test(bare(main(pages[0].at ? pages.find(p => !p.at) : pages[0]))) && /href="creators\/"/.test(main(pages.find(p => !p.at))));
+ok('every page has it in the menu; the first page does not advertise it while applications are closed', pages.every(p => (bar(p.html).match(/creators\/">For creators</g) || []).length === 2) && !/creators\/"|Put your stories/.test(main(pages.find(p => !p.at))));
+ok('at the top it says that applications are closed', /<p class="now"[^>]*>[^<]*Applications are closed\.<\/p>/.test(makers) && /<h3>Applications are closed\. /.test(makers));
 ok('not one word of the page itself was changed', bare(makers.match(/<main[\s\S]*<\/main>/)[0]) === bare(readFileSync(root + 'creators/index.html', 'utf8').replace(/<!--[\s\S]*?-->/g, '').match(/<div class="wrap hero">[\s\S]*<\/main>/)[0]));
 ok('its links lead to the app and to the site', [...makers.matchAll(/<a\b[^>]*href="([^"#][^"]*)"/g)].map(m => m[1]).every(h => h === APP || h === '../' || files.includes(new URL(h, SITE + 'creators/').pathname.slice(1) + 'index.html')) && makers.includes(`href="${APP}"`) && makers.includes('href="../"') && [...makers.matchAll(/(?:src|url\()="?([^")]*)/g)].map(m => m[1]).every(f => /^data:/.test(f) || existsSync(out + 'creators/' + f)));
 ok('robots.txt names the map, a wrong address has a page', read('robots.txt').includes(SITE + 'sitemap.xml') && /<meta name="robots" content="noindex">/.test(read('404.html')) && read('404.html').includes(`href="${SITE}"`));
 ok('no script, nothing from elsewhere, no cookie', pages.every(p => !/<script(?! type="application\/ld\+json")/.test(p.html) && ![...p.html.matchAll(/(?:src|srcset)="([^"]*)"/g)].some(m => /^(https?:)?\/\//.test(m[1])) && !/<link[^>]+rel="(stylesheet|preload|icon)"[^>]+href="https?:/.test(p.html)));
 ok('it is no app: it cannot be installed in place of Any Walks', pages.every(p => !/rel="manifest"|serviceWorker|apple-mobile-web-app/.test(p.html)));
+
+// ---- while the buttons lead to the test page of the app, they say so ----
+const buttons = h => [...h.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(m => [m[1], bare(m[2])]).filter(l => /\bapp\b/i.test(l[1]) && /open|look/i.test(l[1]));
+ok('to the app itself: “Open the app”', pages.every(p => buttons(p.html).filter(l => l[0] === APP).length >= 3) && !/test app/i.test(all + makers));
+ok('one way to begin on the first page, not the same button twice', (main(pages.find(p => !p.at)).match(/Plan your trip/g) || []).length === 1);
+const TRY = 'https://walks.example/any-trial/'; rmSync(out, { recursive: true, force: true }); buildSite(out, { site: SITE, app: TRY, creators: 'here' });
+const tried = walk(out).filter(f => f.endsWith('index.html')).map(f => [f, buttons(read(f)).filter(l => l[0] === TRY)]); ok('to the test page: every such button says “test app”', tried.length === 14 && tried.every(([, l]) => l.length >= 3 && l.every(x => /test app/i.test(x[1]))), tried.map(([f, l]) => [f, l.map(x => x[1])]));
 
 // ---- not for search engines until somebody says so ----
 rmSync(out, { recursive: true, force: true }); buildSite(out, { site: SITE, app: APP });

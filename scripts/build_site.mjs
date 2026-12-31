@@ -13,7 +13,7 @@ import { LOST, PAGES } from '../site/pages.mjs';
 function creatorsPage(page, o, css) {
   const cut = (from, to) => { if (page.split(from).length !== 2) throw Error('creators/index.html has changed: ' + String(from).slice(0, 40)); page = page.replace(from, () => to) }, { top, foot } = around('creators/', o);
   page = page.replace(/<!-- NOT FOR THE SITE[\s\S]*?-->\n/, '').replace(/<!-- ADDRESS\n[\s\S]*?-->\n/, '').replace(/ <!-- data-applications[\s\S]*?-->\n/, '').replace(/<script>[\s\S]*?<\/script>\n?/, '');
-  cut(/data-form="[^"]*" data-privacy="[^"]*"/, 'data-form="" data-privacy=""'); cut('<a class="look" href="../">', `<a class="look" href="${o.app}">`); page = page.replaceAll('../lib/fonts/overpass-latin.woff2', '../overpass.woff2');
+  cut(/data-form="[^"]*" data-privacy="[^"]*"/, 'data-form="" data-privacy=""'); cut('<a class="look" href="../">Have a look at the app', `<a class="look" href="${o.app}">Have a look at the ${/trial/.test(o.app) ? 'test app' : 'app'}`); page = page.replaceAll('../lib/fonts/overpass-latin.woff2', '../overpass.woff2');
   cut('</header>\n<main id="main">\n', '</div>\n'); cut(/<header class="top">\n <div class="wrap bar">[\s\S]*?<\/nav><\/div>\n/, top + '\n<main id="main">\n<div class="top">\n'); cut(/<footer>[\s\S]*?<\/footer>/, foot);
   page = page.replace(/<style>[\s\S]*?<\/style>/, s => s.replace(/^\s?(\.bar|\.logo|footer)[^\n]*\n/gm, '').replace(/^@media\(max-width:380px\)\{\.bar[^\n]*\n/m, '').replace('</style>', () => css + '</style>'));
   if (/forms\.gle|PRODUCTION-ADDRESS|<script|privacy\/|data-applications="open"/.test(page) || !page.includes('content="noindex"')) throw Error('creators/index.html has something that may not go out.');

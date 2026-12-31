@@ -8,7 +8,8 @@ export function tools(at, { app, creators: makers = '' }) {
   const up = '../'.repeat(at.split('/').length - 1) || './', creators = makers && !/^https:/.test(makers) ? (up === './' ? '' : up) + makers : makers;
   const a = (to, text) => `<a href="${up === './' && !to ? './' : (up === './' ? '' : up) + to}">${text}</a>`;
   const into = (q = {}) => esc(app + (Object.keys(q).length ? '?' + new URLSearchParams(q) : ''));
-  return { up, a, into, creators, go: (text, q, cls = 'button') => `<a class="${cls}" href="${into(q)}">${text}</a>`, out: (href, text) => `<a href="${href}" rel="noopener">${text}</a>`,
+  const open = /trial/.test(app) ? 'Open the test app' : 'Open the app'; // while the buttons lead to the test page, they say so
+  return { up, a, into, creators, open, go: (text, q, cls = 'button') => `<a class="${cls}" href="${into(q)}">${text}</a>`, out: (href, text) => `<a href="${href}" rel="noopener">${text}</a>`,
     find: (id, label = 'Where are you going?') => `<form class="find" action="${esc(app)}" method="get"><label for="${id}">${label}</label><div><input id="${id}" name="find" type="search" placeholder="City or town" maxlength="80" required autocomplete="off" enterkeyhint="search"><button class="button">Plan your trip</button></div></form>` };
 }
 
@@ -30,9 +31,9 @@ export function around(at, o) {
   const logo = `<a class="logo" href="${home ? './' : t.up}" aria-label="Any Walks, first page"><img src="${home ? '' : t.up}mark.svg" width="33" height="37" alt=""><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>`;
   return { top: `<header class="bar"><div class="wrap">${logo}
  <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}</nav>
- <a class="open" href="${t.into()}">Open <span>the </span>app</a>
- <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">Open the app</a></nav></details></div></header>`,
-  foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">Open the app</a></li>${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}</ul></div></div>
+ <a class="open" href="${t.into()}"><span>${t.open}</span><span>${t.open.replace('Open the t', 'T').replace(' the', '')}</span></a>
+ <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
+  foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">${t.open}</a></li>${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}</ul></div></div>
 <p>These pages set no cookies and count no visitors. Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
 }
 
