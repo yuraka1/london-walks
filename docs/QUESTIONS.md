@@ -738,3 +738,10 @@ Count from the date the enquiry is submitted. Review monthly and delete at the f
 - The owner agrees that the remaining Google account, access and deletion checks are to be completed **before the form opens**, not treated as completed now.
 
 **Effect on the Privacy Notice:** once the actual permissions have been verified, replace [who has access] with wording that says only the owner can read the responses. Do not publish that statement before the check. The notice, LIA and deletion procedure remain drafts until the other launch gates are met.
+
+
+### 8. Owner confirmation: two-step sign-in
+
+**Confirmed by the owner on 31 December 2026:** two-step sign-in is enabled for the Google account used for creator enquiries (anywalks.uk@gmail.com).
+
+This resolves the owner-confirmation question in the LIA and deletion launch checklist. The remaining pre-launch check is to verify the actual Form, mailbox, Drive and any linked-resource permissions, and confirm that only the owner can access the responses. This note records the owner's confirmation; it is not an independent technical audit of the Google account.
