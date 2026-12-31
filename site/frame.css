@@ -1,0 +1,18 @@
+/* The bar on top and the foot: the same on every page of the site, also on the page for creators, which has its own colours and pictures. */
+:root{--night:#111827}
+.bar{position:relative;z-index:3;background:var(--night);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:8px 26px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.bar a{color:#fff;text-decoration:none}
+.logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;font:800 22px/1 var(--sans);letter-spacing:-.5px;white-space:nowrap}.logo em{font-style:normal;color:var(--orange)}
+.wide{display:flex;gap:26px}.wide a,.open{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}.wide a:hover,.wide [aria-current]{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:9px}
+.bar .open{white-space:pre;padding:4px 16px 1px;border:1px solid #ffffff80;border-radius:12px}
+.narrow{display:none}.narrow summary{display:flex;align-items:center;min-height:44px;padding:0 4px;font-weight:700;cursor:pointer;list-style:none}.narrow summary::-webkit-details-marker{display:none}
+.narrow nav{position:absolute;left:0;right:0;top:100%;padding:6px 20px 16px;background:var(--night);box-shadow:0 14px 26px #0006}.narrow nav a{display:flex;align-items:center;min-height:50px;border-top:1px solid #ffffff24;font-size:19px;font-weight:600}
+footer{color:#dce6e3;background:var(--ink)}footer .wrap{padding:44px 0 calc(28px + env(safe-area-inset-bottom))}
+.foot-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}footer h2{font-size:17px;letter-spacing:0;color:#fff}footer li a{display:inline-flex;align-items:center;min-height:44px;color:#dce6e3;font-size:17px}
+footer p{max-width:46em;margin-top:26px;padding-top:18px;border-top:1px solid #ffffff2e;font-size:16px}
+@media(max-width:760px){.foot-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:980px){.wide{display:none}.narrow{display:block}.bar .wrap{gap:8px 14px}}
+@media(max-width:520px){.open span{display:none}}
+@media(max-width:359px){.bar .open{display:none}}
+@media(max-width:430px){.logo{font-size:19px}.logo img{width:28px;height:32px}.bar .open{padding:4px 11px 1px;font-size:16px}}

@@ -20,6 +20,7 @@ const home = {
 <div><h2>Tickets without the guesswork</h2><p>Is the city pass worth it? Does the family ticket beat four single ones? It depends on what you will really visit, so plan the day first and compare afterwards.</p><p>${t.a('tickets-and-attractions/', 'Tickets and attractions')}</p><p>${t.a('save-money/', 'Ways to save money')}</p></div>
 <div><h2>City walks at your own pace</h2><p>No group, no flag to follow. Walk your own route, stop for coffee and go on when you are ready.</p><p>${t.a('city-walks/', 'About self-guided city walks')}</p></div>
 <div><h2>Stories from people who live there</h2><p>We are preparing stories and audio by local guides, each tied to the spot it is about.</p><p>${t.a('guides-and-stories/', 'Local guides and stories')}</p></div></section>
+${t.creators ? `<section class="makers" aria-labelledby="makers"><div class="wrap"><h2 id="makers">Put your stories where they happened.</h2><div><p>Any Walks is building a way for people to publish place-based stories and local knowledge.</p><p>Applications are not open yet.</p><p><a href="${esc(t.creators)}">For creators: how it will work</a></p></div></div></section>` : ''}
 ${next('Where to first?', 'You can look around and plan without an account.', t.go('Plan your trip', { find: '' }) + t.a('destinations/', 'Explore destinations'))}`,
 };
 

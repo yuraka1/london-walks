@@ -4,8 +4,8 @@ export const MENU = [['the-app/', 'The app'], ['how-it-works/', 'How it works'],
 const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips'], ['discover-places/', 'Discover places']]], ['Go', [['destinations/', 'Destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Know', [['the-app/', 'The Any Walks app'], ['how-it-works/', 'How Any Walks works'], ['tickets-and-attractions/', 'Tickets and attractions'], ['save-money/', 'Save money on city trips'], ['guides-and-stories/', 'Local guides and stories']]]];
 
 // What a page may use. up: the way from this page to the first one, so the site works in any folder.
-export function tools(at, { app, creators = '' }) {
-  const up = '../'.repeat(at.split('/').length - 1) || './';
+export function tools(at, { app, creators: makers = '' }) {
+  const up = '../'.repeat(at.split('/').length - 1) || './', creators = makers && !/^https:/.test(makers) ? (up === './' ? '' : up) + makers : makers;
   const a = (to, text) => `<a href="${up === './' && !to ? './' : (up === './' ? '' : up) + to}">${text}</a>`;
   const into = (q = {}) => esc(app + (Object.keys(q).length ? '?' + new URLSearchParams(q) : ''));
   return { up, a, into, creators, go: (text, q, cls = 'button') => `<a class="${cls}" href="${into(q)}">${text}</a>`, out: (href, text) => `<a href="${href}" rel="noopener">${text}</a>`,
@@ -24,9 +24,20 @@ export function walkMap(stops) {
 }
 export const walkCard = (t, r, town, level = 3) => `<article class="walk-card"><div class="paper">${walkMap(r.stops)}</div><div class="walk-words"><h${level}>${esc(r.title)}</h${level}><p>${esc(r.about)}</p><p class="small">${r.stops.length} places, roughly ${String(walkKm(r.stops))} km on foot</p><ol>${r.stops.map(s => `<li>${esc(s.name)}</li>`).join('')}</ol>${t.go('Open this walk', { town, walk: r.id }, 'button quiet')}</div></article>`;
 
+// The bar on top and the foot. The page for creators has them too.
+export function around(at, o) {
+  const home = !at, t = tools(at, o), link = (to, text) => t.a(to, text).replace('<a ', to === at || to === 'destinations/' && at.startsWith('destinations/') ? '<a aria-current="page" ' : '<a '), makers = t.creators ? `<a ${at === 'creators/' ? 'aria-current="page" ' : ''}href="${esc(t.creators)}">For creators</a>` : '';
+  const logo = `<a class="logo" href="${home ? './' : t.up}" aria-label="Any Walks, first page"><img src="${home ? '' : t.up}mark.svg" width="33" height="37" alt=""><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>`;
+  return { top: `<header class="bar"><div class="wrap">${logo}
+ <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}</nav>
+ <a class="open" href="${t.into()}">Open <span>the </span>app</a>
+ <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">Open the app</a></nav></details></div></header>`,
+  foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">Open the app</a></li>${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}</ul></div></div>
+<p>These pages set no cookies and count no visitors. Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
+}
+
 export function frame(p, body, o) {
-  const { at } = p, t = tools(at, o), url = o.site + at, home = !at, link = (to, text) => t.a(to, text).replace('<a ', to === at || to === 'destinations/' && at.startsWith('destinations/') ? '<a aria-current="page" ' : '<a ');
-  const logo = `<a class="logo" href="${home ? './' : t.up}" aria-label="Any Walks, first page"><img src="${home ? '' : t.up}mark.svg" width="33" height="37" alt=""><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>`, crumbs = p.crumbs || [];
+  const { at } = p, t = tools(at, o), url = o.site + at, home = !at, { top, foot } = around(at, o), crumbs = p.crumbs || [];
   const graph = [...(home ? [{ '@type': 'Organization', '@id': o.site + '#any-walks', name: 'Any Walks', url: o.site, logo: o.site + 'icon.png' }, { '@type': 'WebSite', name: 'Any Walks', url: o.site, inLanguage: 'en-GB', publisher: { '@id': o.site + '#any-walks' } }] : [{ '@type': 'BreadcrumbList', itemListElement: [['', 'Home'], ...crumbs, [at, p.name]].map(([to, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: o.site + to })) }]), ...(p.data ? [p.data(url)] : [])];
   return `<!doctype html>
 <html lang="en-GB">
@@ -48,17 +59,13 @@ ${p.lost ? '' : `<link rel="canonical" href="${url}">
 </head>
 <body${home ? ' class="home"' : ''}>
 <a class="skip" href="#main">Skip to the text</a>
-<header class="bar"><div class="wrap">${logo}
- <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}</nav>
- <a class="open" href="${t.into()}">Open <span>the </span>app</a>
- <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}<a href="${t.into()}">Open the app</a></nav></details></div></header>
+${top}
 <main id="main">
 ${home ? '' : `<div class="head${p.sky ? ' sky' : ''}"><div class="wrap">${p.lost ? '' : `<nav class="crumbs" aria-label="Where you are"><ol><li>${t.a('', 'Home')}</li>${crumbs.map(([to, name]) => `<li>${t.a(to, name)}</li>`).join('')}<li aria-current="page">${esc(p.name)}</li></ol></nav>`}
 <h1>${p.h1}</h1><p class="lead">${p.lead}</p>${p.top || ''}</div></div>`}
 ${body}
 </main>
-<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">Open the app</a></li>${o.creators ? `<li><a href="${esc(o.creators)}">For creators</a></li>` : ''}</ul></div></div>
-<p>These pages set no cookies and count no visitors. Places, prices and opening times change: check with the place itself before you go.</p></div></footer>
+${foot}
 </body>
 </html>
 `;
