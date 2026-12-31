@@ -5,6 +5,7 @@ import { readAsk } from "./ask.ts";
 import { type City, readCity } from "./places.ts";
 import { build, question, recount, repair, shape, ticketsFor, toSpots } from "./plan.ts";
 import { chooseProviders, type Provider, ProviderError } from "./provider.ts";
+import { isLive } from "../_shared/provider.ts";
 import { addressOf, baseWith, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
 
 const LIMITS: Record<string, [number, string]> = {
@@ -55,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const asked = read.asked;
     if (asked.task === "pass") {
       const opened = await newPass(req, ask4, service);
-      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends }) : limit(opened.state === "address" ? "guest" : "guests");
+      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends, ...(isLive(env) ? {} : { practice: true }) }) : limit(opened.state === "address" ? "guest" : "guests");
     }
     const who = user ?? guest;
     if (!who) return json({ error: pass ? "This pass has ended." : "Sign in first.", code: pass ? "pass" : "sign_in" }, 401);

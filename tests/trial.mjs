@@ -1,4 +1,5 @@
 // Saving a walk that was planned without an account, exactly once, and taking the demonstration away again without touching anybody else's things.
+import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';

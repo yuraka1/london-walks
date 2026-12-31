@@ -1,4 +1,5 @@
 // The pages for creators as they would go to the site: made with made-up values, refused while something is open, looked at in both states.
+import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, rmSync, mkdirSync, cpSync } from 'node:fs';

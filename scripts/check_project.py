@@ -54,6 +54,16 @@ if not cache_version or not page_version or cache_version.group(1) != page_versi
 if any(query != "?v=" + page_version.group(1) for _, query in parts):
     raise SystemExit("Every file from assets in index.html needs ?v= with the number of APP_VERSION.")
 
+# Only one file may know an AI service by its address, and it is on the server. The page has none, and the workflows have no key and no setting for one.
+AI = re.compile(r"api\.groq\.com|openrouter\.ai|api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis|GROQ_API_KEY|OPENROUTER_API_KEY")
+DOOR = "supabase/functions/_shared/provider.ts"
+named = [str(p.relative_to(ROOT)) for d in ("assets", "supabase/functions", "scripts") for p in (ROOT / d).rglob("*") if p.suffix in (".js", ".ts", ".mjs", ".css") and str(p.relative_to(ROOT)) != DOOR and AI.search(p.read_text(encoding="utf-8"))]
+if AI.search(html) or named:
+    raise SystemExit("AI services are asked only through " + DOOR + ", but they are also named in: " + ", ".join(named or ["index.html"]))
+for flow in sorted((ROOT / ".github" / "workflows").glob("*.y*ml")):
+    if re.search(r"GROQ_|OPENROUTER_|AI_PROVIDER|trial-live|LW_TEST_PROJECT", flow.read_text(encoding="utf-8")):
+        raise SystemExit(flow.name + ": no key of an AI provider and no live test in a workflow. docs/AI_TESTING.md")
+
 if checked == 0:
     raise SystemExit("No inline JavaScript blocks were checked.")
 

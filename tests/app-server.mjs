@@ -1,6 +1,7 @@
 // The server and the phone of the page tests: the database is built from supabase/ with the demo data, the questions go to the real functions
 // with a stand-in for the models, and only the sign-in and the way to the tables are imitated. No answer comes from the internet.
 // Used by planner-page.mjs (the trial) and ask-page.mjs (the app itself).
+import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 export const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1500))); if (!c) process.exitCode = 1 };

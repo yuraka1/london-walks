@@ -106,9 +106,11 @@ const good = (l: unknown): l is Link => {
   return !!x && Object.hasOwn(SERVERS, x.provider) && Array.isArray(x.models) && x.models.length > 0 && x.models.length <= 3 && x.models.every((m) => typeof m === "string" && /^[\w.:/-]{1,120}$/.test(m)) && price(x.in) && price(x.out);
 };
 // Everybody who can be asked, in order. A provider without a key is left out; settings that make no sense give the usual order.
-// Only for the tests: with AI_PROVIDER=mock a stand-in answers.
+// The stand-in answers unless the secret AI_PROVIDER of the function says "live". A key alone switches nothing on, so a new project, a test or a
+// forgotten setting never costs anything. Asking a real model for a test needs the word of the owner every time. docs/AI_TESTING.md
+export const isLive = (env: Env) => (env("AI_PROVIDER") || "").trim().toLowerCase() === "live";
 export function chooseProviders(env: Env, chain: unknown = null, usual: Link[] = CHAIN, mock?: Provider): Provider[] {
-  if (mock && (env("AI_PROVIDER") || "").trim().toLowerCase() === "mock") return [mock];
+  if (!isLive(env)) return mock ? [mock] : [];
   const links = Array.isArray(chain) && chain.length && chain.length <= 4 && chain.every(good) ? chain as Link[] : usual;
   return links.flatMap((l) => env(SERVERS[l.provider].key) ? [chat(l, env(SERVERS[l.provider].key)!)] : []);
 }

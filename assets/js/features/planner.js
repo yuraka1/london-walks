@@ -239,7 +239,7 @@ function showPlanBox(){
  const form=planParts('form','plan-change'),field=planParts('input'),go=planParts('button','',planBusy==='change'?'Changing…':'Change');field.id='planChange';field.maxLength=300;field.value=wish;field.placeholder='What to change? e.g. add lunch';field.setAttribute('aria-label','What to change in the plan');field.enterKeyHint='go';field.oninput=()=>localStorage.setItem('lw-plan-wish',field.value);go.type='submit';go.disabled=field.disabled=!!planBusy;form.onsubmit=e=>{e.preventDefault();void askChange(field.value)};form.append(field,go);parts.push(form);
  const said=planParts('div','plan-said',planBusy==='change'?planSaid||'It takes about 10 seconds. Your plan stays until the new one is here.':planSaid);said.id='planSaid';said.setAttribute('role','status');
  if(planBefore&&!planBusy){const back=planParts('button','link','Undo');back.id='planUndo';back.onclick=undoPlan;said.append(' ',back)}
- parts.push(said);box.replaceChildren(...parts);if(typing&&!planBusy){field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length)}
+ parts.push(said);if(practiceNote())parts.push(planParts('div','note plan-practice',practiceNote()));box.replaceChildren(...parts);if(typing&&!planBusy){field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length)}
 }
 
 // ---- Tickets: prices come from our server in the form the app already reads ----

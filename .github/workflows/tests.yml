@@ -25,6 +25,9 @@ jobs:
       - name: Install
         run: npm ci
         working-directory: tests
+      # Tests use a stand-in for the AI. The guard in tests/no-live-ai.cjs fails the run at every attempt to ask a real one; here the names lead nowhere besides.
+      - name: Close the way to live AI services
+        run: echo "127.0.0.1 api.groq.com openrouter.ai api.openai.com api.anthropic.com generativelanguage.googleapis.com" | sudo tee -a /etc/hosts
       - name: Run all tests
         run: node all.mjs
         working-directory: tests

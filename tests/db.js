@@ -1,3 +1,4 @@
+require('./no-live-ai.cjs');
 const fs=require('fs');const S=require('path').join(__dirname,'..','supabase')+'/';
 const U='11111111-1111-4111-8111-111111111111';
 // {before: file}: the database as it was before that migration.

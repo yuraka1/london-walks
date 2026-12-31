@@ -1,5 +1,6 @@
 // The search function: who may search, what a search may look like, and what is said when something goes wrong.
 // Google and the database are stand-ins; no request leaves this computer. Run: node --experimental-strip-types nearby.mjs
+import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) process.exitCode = 1 };
 const GOOGLE = 'google-secret-key', env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', GOOGLE_MAPS_API_KEY: GOOGLE }, logs = [];

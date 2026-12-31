@@ -31,7 +31,7 @@ function manualSwitch(make){
 let passAsked=null;
 function guestPass(){
  const kept=readStore('lw-guest-pass');if(/^[0-9a-f]{64}$/.test(kept?.pass||'')&&Date.parse(kept.ends)>Date.now()+60000)return Promise.resolve(kept.pass);
- return passAsked||=sendServer('ai-task',{task:'pass'},{}).then(p=>{localStorage.setItem('lw-guest-pass',JSON.stringify(p));return p.pass}).finally(()=>{passAsked=null});
+ return passAsked||=sendServer('ai-task',{task:'pass'},{}).then(p=>{localStorage.setItem('lw-guest-pass',JSON.stringify({pass:p.pass,ends:p.ends}));setPractice(p);return p.pass}).finally(()=>{passAsked=null});
 }
 async function sendServer(name,body,who){
  let r;try{r=await fetch(LW_CONFIG.url+'/functions/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...who},body:JSON.stringify(body),signal:AbortSignal.timeout(135000)})}
@@ -50,7 +50,7 @@ const seenAgain=()=>document.visibilityState==='visible'?Promise.resolve():new P
 async function askAI(task,fields){
  const body={v:1,task,language:guideLang().slice(0,2),today:dayKey(),...fields},sign=JSON.stringify(body),sent=readStore('lw-ai-sent'),same=sent?.sign===sign&&Date.now()-sent.at<10*MIN,ask=same?sent.ask:crypto.randomUUID(),done=()=>localStorage.removeItem('lw-ai-sent');
  localStorage.setItem('lw-ai-sent',JSON.stringify({sign,ask,at:Date.now()}));let again=same,lost=0,until=Date.now()+170000;
- for(;;)try{const {answer}=await askServer('ai-task',{...body,ask});done();return answer}
+ for(;;)try{const data=await askServer('ai-task',{...body,ask});done();setPractice(data);return data.answer}
  catch(e){
   if(e.code!=='lost'&&e.code!=='busy'){done();throw e}
   if(e.code==='busy'&&!again){done();throw e}
@@ -59,6 +59,9 @@ async function askAI(task,fields){
   again=true;await new Promise(next=>setTimeout(next,e.code==='busy'?4000:1500));
  }
 }
+// The server says when its stand-in answered and no AI was asked: then the screen says so too. docs/AI_TESTING.md
+function setPractice(data){data?.practice===true?localStorage.setItem('lw-practice','1'):localStorage.removeItem('lw-practice')}
+const practiceNote=()=>!manualAI()&&localStorage.getItem('lw-practice')==='1'?'Practice mode: made without AI.':'';
 // What comes back is read by the same code as an answer that was pasted.
 const asPasted=answer=>JSON.stringify(answer);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadFlags()});
