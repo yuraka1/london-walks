@@ -5,7 +5,7 @@
 create extension if not exists http with schema extensions;
 do $install$
 declare
-  v_commit text := 'd2a087032172f8afb5734e93b5c36d5d5e7b0ad7';
+  v_commit text := 'fa8c5b9a1be287923a82f61b427023a0835c9e15';
   v_file text;
   v_answer extensions.http_response;
   v_sql text;
