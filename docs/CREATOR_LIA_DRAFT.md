@@ -54,7 +54,7 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 | No button to the form without a notice | Built and tested in the page |
 | Text that asks people to leave out sensitive data and details of others | In the planned words of the form |
 | Answers are not published | Rule in the notice. The summary of results has to be switched off in the form |
-| Only [who has access] can read them; sign-in in two steps | **Not configured, not checked** |
+| Only the owner can read them; two-step sign-in | **Owner-confirmed:** the owner is the only intended user and two-step sign-in is enabled. Actual Form, mailbox, Drive and sharing permissions still need technical verification before launch. |
 | No linked Sheet, no downloads, unless needed | **Not configured, not checked** |
 | Deleted within six months when somebody does not join | **Proposed.** [Procedure](CREATOR_DELETION_DRAFT.md) not running |
 | Answers are not pasted into ChatGPT, Claude or another service | Proposed rule |
@@ -81,9 +81,9 @@ Taken as true to write this draft. Each one can change the result.
 **Facts, for the Data Controller:**
 
 1. Who is the Data Controller? **Told to Claude on 31 December, not written here** until the official launch. The country is the United Kingdom.
-2. Who will read the answers and the mailbox? By name for this file, by role in the notice.
+2. **Answered by the owner:** the owner alone will read the answers and mailbox. Verify actual sharing permissions before launch.
 3. The form will be in `anywalks.uk@gmail.com`. The address looks like an ordinary Google account, not Google Workspace: to be confirmed. Which terms and which safeguard for data abroad apply to it?
-4. Is two-step sign-in on for it, and does nobody else have access?
+4. **Answered by the owner:** two-step sign-in is enabled. Actual access permissions still require a technical check.
 5. Is a linked Sheet needed at all?
 6. Does the data protection fee have to be paid? The ICO has a [self-assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/).
 
