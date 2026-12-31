@@ -232,19 +232,19 @@ function addExtra(p){
 }
 function stopMenu(s,i){
  if(editForm?.stop===s)return [stopForm(s)];
- const parts=[],{from,note}=noteParts(s.notes),usual=s.visited?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[demoPlan()&&planFact(s),isUnsure(s)&&'The map does not know this place by name. Check that it is there before you go.',stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
+ const parts=[],{from,note}=noteParts(s.notes),told2=toldWords(s),usual=s.visited||told2?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[demoPlan()&&planFact(s),isUnsure(s)&&'The map does not know this place by name. Check that it is there before you go.',told2||stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
  if(facts.length){const text=document.createElement('div');text.className='stop-about';text.append(...facts.map(t=>{const line=document.createElement('div');line.textContent=t;return line}));parts.push(text);}
  if(told){told.className='stop-note';parts.push(told)}
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
- if(mayGuide(s)||audioAt(s).length)add(guideOf(s)?'Open the guide':audioAt(s).length?'Listen':'Make a guide',()=>openGuide(s));
+ if(mayGuide(s)||audioAt(s).length||storiesAt(s).length)add(guideOf(s)?'Open the guide':audioAt(s).length?'Listen':storiesAt(s).length?'Read the stories':'Make a guide',()=>openGuide(s));
  add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
  if(own&&usual&&Math.abs(usual-own)>=15&&isAhead(s))add('Plan '+stayText(usual),()=>changeWithUndo(()=>{s.visitMinutes=usual;retimeDay(s.day||0)},s.name+': '+stayText(usual),finishText()));
  if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;planOpen=false;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});
  add('↑ Up',()=>move(i,-1),{disabled:neighbour(i,-1)<0});add('↓ Down',()=>move(i,1),{disabled:neighbour(i,1)<0});add('Time & details',()=>editStop(i));
  if(hasDays()&&!s.visited)dayPlan.filter(d=>d.n!==s.day).forEach(d=>add('To Day '+d.n,()=>moveToDay([s],d.n)));
  if(isAhead(s))add('Skip',()=>skipStop(i));
- add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'))removeStop(i)},{cls:'danger'});
+ add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'+(toldNeeded(s)?' It is a main stop of the tour.':'')))removeStop(i)},{cls:'danger'});
  parts.push(menu);return parts;
 }

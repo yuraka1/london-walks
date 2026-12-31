@@ -56,7 +56,7 @@ function showGuide(){
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},guide=guideOf(s);
  const source=(url,date)=>{const u=guideLink(url),e=make(u?'a':'span','guide-source',u?u.hostname.replace(/^www\./,'')+' ↗':'No source. Check on site');if(u)externalLink(e,u.href);return e};
  document.getElementById('guideTitle').textContent=guide?.place||s.name;
- const audio=audioBox(s);if(audio)root.append(audio);
+ const audio=audioBox(s);if(audio)root.append(audio);const story=storyBox(s);if(story)root.append(story);
  if(!guide&&!mayGuide(s))return;
  if(!guide||guideAgain){root.append(guideForm(s,make));return}
  const mayMake=!demoPlan()&&canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';
@@ -122,12 +122,14 @@ async function takeRoute(data,asked=false){
  if(data.walks||ideaPick().length){if(document.body.classList.contains('no-walk'))window.lwShowScreen?.('create');await offerWalks(data.walks||[data]);return false}
  const {ready,lost}=await placesFrom(data.stops,plain(data.city));
  if(!ready.length)throw Error('None of the places could be found on the map.');
- plannerMessage('Checking the places on the map…');const later=await exactPlaces(ready.map(x=>x.stop),plain(data.city));
+ plannerMessage('Checking the places on the map…');
+ // Where a stop of a tour is, its guide knows better than the map.
+ ready.filter(x=>x.p.guide?.tour).forEach(x=>rememberExact(x.stop));const later=await exactPlaces(ready.filter(x=>!x.p.guide?.tour).map(x=>x.stop),plain(data.city));
  // The route that is open now is replaced only with a yes when it has something to lose.
  if(!asked&&typeof window.lwMayReplace==='function'&&!await window.lwMayReplace()){plannerMessage('Nothing changed. Your route is still open.');return false}
  const spare=await placesFrom((Array.isArray(data.extras)?data.extras:[]).slice(0,21),plain(data.city));
  const next=ready.map(x=>x.stop),plan=ready.map(x=>x.p),title=plain(data.title)||plain(data.city)||'My route';
- plan.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal);rememberBest(next[i],p.best)});
+ plan.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal);rememberBest(next[i],p.best);rememberTold(next[i],p.guide)});
  // The planner may say which stop is the hotel or the car park when the name does not.
  plan.forEach((p,i)=>{const kind=/^(hotel|car|station)$/.exec(String(p.base||'').trim().toLowerCase())?.[1];if(kind){next[i].visitMinutes='';if(baseKind(next[i])!==kind)next[i].name=baseTitle(kind,next[i].name);}});
  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));

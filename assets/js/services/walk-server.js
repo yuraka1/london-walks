@@ -47,14 +47,16 @@ function solveOrder(task,way){
   const wait=prime[i]?prime[i].from-since-eta:0;if(!(wait>0&&wait<=BEST_WAIT))return 0;let next=-1;setMin.forEach((t,k)=>{if(t!==null&&!(w.seen&2**k)&&(next<0||t<setMin[next]))next=k});
   return next>=0&&eta+wait+stay+way[i][next]<=setMin[next]&&!shutAt(i,eta+wait)?wait:0;
  };
+ // The main stops of a tour stay in the order they have now: a story goes on from one to the next.
+ const chain=active.map(s=>toldNeeded(s));
  const step=(w,i)=>{
   const s=active[i],leg=w.at<0?0:way[w.at][i],eta=w.time+leg,set=setMin[i],stay=from?.current===s?0:stayMinutes(s),begin=set===null?eta+(from?.current===s?0:waits(w,i,eta,stay)):Math.max(eta,set);
   // A meal more than 45 min away from its hour counts a little, so that lunch is not at ten.
   const meal=set===null&&isMeal(s)?mealHour(s,since+begin)-since:NaN,missed=prime[i]?Math.max(0,prime[i].from-since-begin,since+begin-prime[i].to):0,off=(Number.isFinite(meal)?Math.max(0,Math.abs(begin-meal)-45):0)+Math.min(missed,180);
   const ticket=costAt(i,begin);
-  return {at:i,pay:w.pay+(ticket?ticket.share*60:0),money:w.money+(ticket?.money||0),off:w.off+off,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,hole:w.hole+Math.max(0,begin-eta-60)*.5,seen:w.seen|2**i,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s))),shut:w.shut+shutAt(i,begin),good:w.good+(prime[i]&&!missed?1:0)};
+  return {at:i,pay:w.pay+(ticket?ticket.share*60:0),money:w.money+(ticket?.money||0),off:w.off+off,time:begin+stay,walk:w.walk+leg,wait:w.wait+begin-eta,hole:w.hole+Math.max(0,begin-eta-60)*.5,seen:w.seen|2**i,late:w.late+(set===null?0:Math.max(0,eta-set-slackOf(s))),shut:w.shut+shutAt(i,begin),good:w.good+(prime[i]&&!missed?1:0),tour:chain[i]?i:w.tour,torn:w.torn+(chain[i]&&i<w.tour?1:0)};
  };
- const close=(w,home)=>home<0?w:{...w,walk:w.walk+way[w.at][home]},cost=w=>w.walk*2+w.wait+w.off*.5+w.shut*90+w.late*1000+w.hole+w.pay,begin={at:startAt,pay:0,money:0,hole:0,seen:0,off:0,time:0,walk:0,wait:0,late:0,shut:0,good:0};
+ const close=(w,home)=>home<0?w:{...w,walk:w.walk+way[w.at][home]},cost=w=>w.walk*2+w.wait+w.off*.5+w.shut*90+w.late*1000+w.hole+w.pay+w.torn*1e6,begin={at:startAt,tour:-1,torn:0,pay:0,money:0,hole:0,seen:0,off:0,time:0,walk:0,wait:0,late:0,shut:0,good:0};
  const score=order=>close(order.reduce(step,begin),round?order[0]:endAt),now=active.map((_,i)=>i),current=score(now);
  const base=pinned>0?[pinned,...now.filter(i=>i!==pinned)]:now;
  let best={order:base,...score(base)};

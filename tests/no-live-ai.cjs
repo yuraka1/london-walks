@@ -18,13 +18,14 @@ if (!globalThis.__noLiveAI) {
   const wrap = (o, name, how) => { const real = o[name]; o[name] = function (...a) { stop(hostOf(a.flat()), how); return real.apply(this, a) } };
   const real = globalThis.fetch; globalThis.fetch = async (u, o) => { stop(new URL(typeof u === 'string' || u instanceof URL ? u : u.url).hostname, 'fetch'); return real(u, o) };
   for (const m of [http, https]) { wrap(m, 'request', 'http'); wrap(m, 'get', 'http') } wrap(http2, 'connect', 'http2'); wrap(tls, 'connect', 'tls'); wrap(net, 'connect', 'net'); wrap(net, 'createConnection', 'net'); wrap(net.Socket.prototype, 'connect', 'socket'); wrap(dns, 'lookup', 'dns'); wrap(dns.promises, 'lookup', 'dns');
+  // A proxy would look the names up itself, past the rules below, so there is none unless a test asks for it.
   // Browsers: a page that asks is written down even when the test answers in the place of the server, and the names lead nowhere.
   let play = null; try { play = require('playwright-core') } catch {}
   if (play) {
     const launch = play.chromium.launch.bind(play.chromium), names = ['groq.com', 'openrouter.ai', 'openai.com', 'anthropic.com', 'generativelanguage.googleapis.com', 'chatgpt.com', ...(process.env.LW_TEST_PROJECT === '1' ? [] : ['supabase.co'])];
     const watch = c => { c.on('request', r => { let h = ''; try { h = new URL(r.url()).hostname } catch {} if (AI.test(h) && !r.isNavigationRequest()) report(h, 'page') }); return c };
     play.chromium.launch = async (o = {}) => {
-      const b = await launch({ ...o, args: [...(o.args || []), '--host-resolver-rules=' + names.flatMap(n => [`MAP ${n} ~NOTFOUND`, `MAP *.${n} ~NOTFOUND`]).join(',')] }), context = b.newContext.bind(b), page = b.newPage.bind(b);
+      const b = await launch({ ...o, args: [...(o.args || []), ...(o.proxy ? [] : ['--no-proxy-server']), '--host-resolver-rules=' + names.flatMap(n => [`MAP ${n} ~NOTFOUND`, `MAP *.${n} ~NOTFOUND`]).join(',')] }), context = b.newContext.bind(b), page = b.newPage.bind(b);
       b.newContext = async x => watch(await context(x)); b.newPage = async x => { const p = await page(x); watch(p.context()); return p }; return b;
     };
   }

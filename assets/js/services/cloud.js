@@ -123,7 +123,7 @@ async function loadFamily(){
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
- if(LW_CONFIG.guests){audioWalk='';audioSoon(stops)} // what there is to hear is told only to people with an account, so it is asked for again
+ if(LW_CONFIG.guests){audioWalk=storiesWalk=toursFor='';audioSoon(stops);showPlanForm()} // what there is to hear is told only to people with an account, so it is asked for again
  await loadTrips();void loadMeets();void lwSendPlaces().then(lwSendVisits).then(lwUsualTimes).then(lwSharedGuides).catch(()=>{});learnSoon();
  if(!familyId&&(!LW_CONFIG.guests||trips.length&&!stops.length))window.lwShowScreen?.(trips.length?'library':'family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
@@ -165,7 +165,7 @@ window.lwSignOut=async()=>{
  if(LW_CONFIG.guests&&!await window.lwMayReplace())return;
  await dropDevice();
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at','lw-stories','lw-tour-pick'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
  // The next person on this phone is a guest and finds nothing of this account.
  else if(LW_CONFIG.guests){const keep=/^lw-(currency|language|maps-app|menu-seen|guest-pass|flags|legacy-ai)$/;Object.keys(localStorage).map(k=>k.slice(k.startsWith(LW_CONFIG.store)?LW_CONFIG.store.length:0)).filter(k=>k.startsWith('lw-')&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}
@@ -1699,6 +1699,11 @@ async function syncTripGuides(){
 // Audio of the places of the walk, and the addresses of files for an hour. The server decides what is published.
 let noAudio=false;
 window.lwAudioHere=async places=>{if(!user||offline||noAudio)return null;const {data,error}=await db.rpc('audio_here',{p_places:places});if(error?.code==='PGRST202')noAudio=true;return error||!Array.isArray(data)?null:data};
+// What guides made: open for guests too. null is no answer, and then it is asked again later.
+let noTours=false;const askTours=async(name,args)=>{if(offline||noTours)return null;try{const {data,error}=await db.rpc(name,args);if(error?.code==='PGRST202')noTours=true;return error?null:data}catch(e){return null}};
+window.lwTours=async(city,near)=>{const list=await askTours('guide_tours_near',{p_city:city,p_lat:near?.lat??null,p_lon:near?.lon??null});return Array.isArray(list)?list:null};
+window.lwTour=id=>askTours('guide_tour',{p_tour:id});
+window.lwStories=async places=>{const list=await askTours('guide_here',{p_places:places});return Array.isArray(list)?list:null};
 window.lwAudioFiles=async files=>{if(!user||offline)return [];try{const {data,error}=await db.storage.from('audio').createSignedUrls(files,3600);return error?[]:data||[]}catch(e){return []}};
 window.lwShowKid=()=>showKid();
 window.lwSyncGuides=async()=>{void window.lwSyncTickets();await syncTripGuides();await syncGuides();await window.lwSharedGuides()};

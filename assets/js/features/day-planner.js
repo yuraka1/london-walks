@@ -20,9 +20,11 @@
   while(seeds.length<groups.length){let best=null,bestD=-1;for(const p of places){if(seeds.includes(p))continue;const d=Math.min(...seeds.map(x=>distance(p,x)));if(d>bestD){best=p;bestD=d;}}seeds.push(best);}
   seeds.forEach((p,i)=>groups[i].push(p));
   const capacity=Math.ceil(places.length/groups.length);
+  // A tour is told in an order: then the days take the stops as they stand in the list.
+  const told=places.some(p=>toldNeeded(p._s));if(told)groups.forEach((g,i)=>g.splice(0,g.length,...places.slice(i*capacity,(i+1)*capacity)));else
   for(const p of places){if(seeds.includes(p))continue;let best=0,score=Infinity;groups.forEach((g,i)=>{if(g.length>=capacity)return;const d=Math.min(...g.map(x=>distance(p,x)));const adjusted=d+g.length*.35;if(adjusted<score){score=adjusted;best=i;}});groups[best].push(p);}
   plan=groups.map((g,i)=>{
-   const ordered=[g.shift()];while(g.length){let bi=0,bd=Infinity;g.forEach((p,j)=>{const d=distance(ordered[ordered.length-1],p);if(d<bd){bd=d;bi=j;}});ordered.push(g.splice(bi,1)[0]);}
+   const ordered=told?g.splice(0):[g.shift()];while(g.length){let bi=0,bd=Infinity;g.forEach((p,j)=>{const d=distance(ordered[ordered.length-1],p);if(d<bd){bd=d;bi=j;}});ordered.push(g.splice(bi,1)[0]);}
    const stopIndexes=ordered.map(p=>p._i),walkKm=ordered.slice(1).reduce((n,p,j)=>n+distance(ordered[j],p),0);
    const visits=ordered.reduce((n,p)=>n+(Number(p.visitMinutes)||45),0),walkMin=walkKm/4.5*60,total=visits+walkMin;
    return {dayNumber:i+1,date:date?new Date(new Date(date+'T12:00:00').getTime()+i*86400000).toISOString().slice(0,10):'',title:'Day '+(i+1),startTime:start,endTime:'',timeBudgetMinutes:hours*60,stopIndexes,places:ordered,walkKm,visits,walkMin,total};

@@ -43,12 +43,12 @@ function stepper(name,n,low,high,change){
 function showPlanForm(){
  const at=id=>document.getElementById(id),home=at('newWalk'),inApp=!manualAI(),ideas=!!ideaPick().length,wish=at('tripRequest');let box=at('planForm');if(inApp)void loadCities();
  if(!box){
-  if(!inApp)return;box=planParts('div');box.id='planForm';wish.before(box);const cities=planParts('div','ask-chips three plan-cities'),go=planParts('button','','Make the plan'),example=planParts('button','link'),small=planParts('div','note plan-small','The plan is made by AI and can be wrong: check what matters. Do not write names or home addresses here.');cities.id='planCities';document.querySelector('#walkAsk .ask-where').after(cities);small.id='planSmall';
+  if(!inApp)return;box=planParts('div');box.id='planForm';wish.before(box);const cities=planParts('div','ask-chips three plan-cities'),go=planParts('button','','Make the plan'),example=planParts('button','link'),tours=planParts('div','plan-tours'),small=planParts('div','note plan-small','The plan is made by AI and can be wrong: check what matters. Do not write names or home addresses here.');cities.id='planCities';tours.id='planTours';tours.setAttribute('role','group');tours.setAttribute('aria-label','Tours by guides');document.querySelector('#walkAsk .ask-where').after(cities,tours);small.id='planSmall';
   wish.addEventListener('input',e=>{if(!manualAI())localStorage.setItem('lw-trip-request',e.target.value)});
   go.id='planButton';go.onclick=()=>void(ideaPick().length?ideasInApp():makePlan());example.id='planExample';example.onclick=()=>void openExample();at('plannerStatus').after(go,example,small);
  }
  // The way through ChatGPT and this one are never on the screen together.
- for(const id of ['askButton','pasteButton','planHelp'])at(id).hidden=inApp;if(inApp)at('pasteBox').hidden=true;at('askButton').style.display=inApp?'none':'';for(const id of ['planCities','planForm','planButton','planExample','planSmall'])at(id).hidden=!inApp;
+ for(const id of ['askButton','pasteButton','planHelp'])at(id).hidden=inApp;if(inApp)at('pasteBox').hidden=true;at('askButton').style.display=inApp?'none':'';for(const id of ['planCities','planForm','planButton','planExample','planSmall'])at(id).hidden=!inApp;showTours();if(inApp&&!ideas)toursSoon();
  document.querySelector('label[for=tripRequest]').hidden=inApp&&!ideas;if(!inApp){wish.removeAttribute('maxlength');wish.removeAttribute('aria-label');home.removeAttribute('aria-busy');return}
  wish.maxLength=ideas?500:300;if(ideas)wish.removeAttribute('aria-label');else{wish.placeholder='Anything else? e.g. my son loves trains';wish.setAttribute('aria-label','Anything else?')}box.hidden=ideas;
  const f=planForm(),typing=box.contains(document.activeElement)?document.activeElement.id:'',city=cityOf(walkAsk().where),chips=(id,list,on,pick)=>{const row=planParts('div','ask-chips'+(list.length===3?' three':' plan-likes'));if(id)row.id=id;list.forEach(([key,text])=>{const b=planParts('button','',text);b.setAttribute('aria-pressed',String(on(key)));b.onclick=()=>{pick(key);if(id)[...document.querySelectorAll('#'+id+' button')].find(x=>x.textContent===text)?.focus({preventScroll:true})};row.append(b)});return row},part=(name,...inside)=>{const row=planParts('div','ask-row');row.setAttribute('role','group');row.setAttribute('aria-label',name);row.append(planParts('b','',name),...inside);return row};
@@ -70,7 +70,7 @@ const planEnd=a=>{const end=askEnd(a);return end>a.start?end:'23:30'};
 // The form as our server takes it: ages, not names; where somebody is, only to about a hundred metres here and a kilometre there.
 function routeAsk(){
  const a=walkAsk(),f=planForm(),g=ticketGroup(),currency=planCurrency(),likes=document.getElementById('tripRequest').value.replace(/\s+/g,' ').trim().slice(0,300),near=a.near&&!a.where.trim()?{lat:Number(a.near.lat),lon:Number(a.near.lon)}:null;
- return {where:a.where.trim().slice(0,120),...(near?{near}:{}),date:a.date,days:a.long==='days'?a.days:1,start:a.start,end:planEnd(a),likes,group:{adults:f.adults,children:g.child},interests:f.likes.map(x=>x.toLowerCase()),pace:f.pace,food:f.food,access:f.access,budget:f.budget&&currency?{amount:f.budget,currency}:null};
+ return {where:a.where.trim().slice(0,120),...(near?{near}:{}),date:a.date,days:a.long==='days'?a.days:1,start:a.start,end:planEnd(a),likes,group:{adults:f.adults,children:g.child},interests:f.likes.map(x=>x.toLowerCase()),pace:f.pace,food:f.food,access:f.access,budget:f.budget&&currency?{amount:f.budget,currency}:null,...(tourPick()&&toursList.some(t=>t.id===tourPick().id)?{tour:tourPick().id}:{})};
 }
 // The same for an example day.
 function planAsk(){
@@ -86,7 +86,7 @@ async function makePlan(){
  planWait('plan');plannerMessage('Making your plan. It takes up to half a minute.');
  try{
   const answer=await askAI('route',ask);planBefore=null;planOpen2=false;planSaid='';
-  if(await takeRoute(answer,true)){const {start,end,food,access,pace,interests,budget}=ask;localStorage.setItem('lw-plan',JSON.stringify({ask:{v:2,start,end,food,access,pace,interests,budget}}));plannerMessage('')}
+  toldStart();if(await takeRoute(answer,true)){const guide=takeTold(answer),{start,end,food,access,pace,interests,budget}=ask;localStorage.setItem('lw-plan',JSON.stringify({ask:{v:2,start,end,food,access,pace,interests,budget,...(guide?{guide}:{})}}));plannerMessage('');save();showPlanBox()}
  }catch(e){planTrouble=!!cityOf(ask.where);plannerMessage(e.message+(['guest','guests','you'].includes(e.code)?'':' Your answers are kept.'))}
  finally{planWait('')}
 }
@@ -158,7 +158,7 @@ async function changeInWords(text){
  planWait('change');
  try{
   const answer=await askAI('change',{city:String(meta.city||'').slice(0,120),request:text,now:onTheWalk()&&walkBegun()?hourText(Date.now()):'',days:(hasDays()?dayPlan:[{n:1,date:meta.date,startTime:meta.startTime}]).map(d=>({n:d.n,date:String(d.date||'').slice(0,10),start:clock(d.startTime)||''})),end:clock(kept.end)||'',
-   stops:list.map(s=>({...hiddenHome(s),day:day(s),at:clock(s.arrivalTime)||'',minutes:Math.min(1440,Math.max(0,Math.round(Number(s.visitMinutes)||0))),fixed:!!hasSetTime(s),done:!!s.visited,base:!!baseKind(s),meal:!!isMeal(s)})),group:{adults:f.adults,children:g.child},food:f.food||String(kept.food||''),access:f.access||String(kept.access||''),pace:f.pace,tickets:ticketFacts().slice(0,2000)});
+   stops:list.map(s=>({...hiddenHome(s),day:day(s),at:clock(s.arrivalTime)||'',minutes:Math.min(1440,Math.max(0,Math.round(Number(s.visitMinutes)||0))),fixed:!!hasSetTime(s),done:!!s.visited,base:!!baseKind(s),meal:!!isMeal(s),needed:toldNeeded(s)&&!s.visited,least:toldLeast(s)})),group:{adults:f.adults,children:g.child},food:f.food||String(kept.food||''),access:f.access||String(kept.access||''),pace:f.pace,tickets:ticketFacts().slice(0,2000)});
   planSaid='Checking the places on the map…';showPlanBox();const {ready,lost}=await placesFrom(answer.stops.filter(p=>!p.keep),plain(meta.city)),found=new Map(ready.map(x=>[x.p,x.stop]));await exactPlaces(ready.map(x=>x.stop),plain(meta.city));plannerMessage('');
   if(JSON.stringify(stops)!==was)throw Error('The walk has changed meanwhile, so the answer was not used. Try again.');
   const used=new Set(),next=[],moved=[],times=[],added=[];
@@ -169,7 +169,7 @@ async function changeInWords(text){
   }
   const out=list.filter(s=>!used.has(s)&&!s.visited),order=JSON.stringify(next.filter(s=>!added.includes(s)).map(placeKey))!==JSON.stringify(list.filter(s=>used.has(s)||s.visited).map(placeKey));
   list.filter(s=>s.visited&&!used.has(s)).forEach(s=>next.unshift(s));stops.filter(s=>!list.includes(s)).forEach(s=>next.push(s));
-  const facts=[added.length?'Added: '+added.map(s=>s.name).join(', ')+'.':'',out.length?'Taken out: '+out.map(s=>s.name).join(', ')+'.':'',moved.length?'Moved: '+moved.join(', ')+'.':'',order&&!moved.length?'Another order.':'',times.length?'New times: '+times.slice(0,3).join(', ')+(times.length>3?' and '+(times.length-3)+' more':'')+'.':'',lost.length?'Not found on the map: '+lost.join(', ')+'.':'',unsureWords(added).trim()].filter(Boolean),changed=added.length||out.length||moved.length||order||JSON.stringify(next)!==was;
+  const facts=[answer.held?.length?names2(answer.held)+(answer.held.length===1?' stays: it is a main stop':' stay: they are main stops')+' of the tour. You can take '+(answer.held.length===1?'it':'them')+' out by hand.':'',answer.order?'The main stops of the tour keep their order.':'',added.length?'Added: '+added.map(s=>s.name).join(', ')+'.':'',out.length?'Taken out: '+out.map(s=>s.name).join(', ')+'.':'',moved.length?'Moved: '+moved.join(', ')+'.':'',order&&!moved.length?'Another order.':'',times.length?'New times: '+times.slice(0,3).join(', ')+(times.length>3?' and '+(times.length-3)+' more':'')+'.':'',lost.length?'Not found on the map: '+lost.join(', ')+'.':'',unsureWords(added).trim()].filter(Boolean),changed=added.length||out.length||moved.length||order||JSON.stringify(next)!==was;
   planSaid=[plain(answer.reply),...facts].filter(Boolean).join(' ')||'Nothing had to change.';localStorage.removeItem('lw-plan-wish');{const field=document.getElementById('planChange');if(field)field.value=''}
   planBusy='';if(changed){stops=next;sortIntoDays();planBefore={...before,after:JSON.stringify(stops)};save()}else planBefore=null;
  }catch(e){planSaid=e.message+' Your plan is as it was.'}
@@ -223,7 +223,7 @@ function showPlanBox(){
  const kept=readStore('lw-plan'),able=!manualAI()&&canPlan()&&!!stops.length;box.hidden=!able||onWalkScreen()||document.body.classList.contains('simple');if(box.hidden)return;recountSoon();
  const b=kept?.budget,fresh=kept?.sign===planSign(),money=n=>moneyText(n,b.currency),wish=document.getElementById('planChange')?.value??localStorage.getItem('lw-plan-wish')??'',typing=document.activeElement?.id==='planChange';if(planBefore&&planBefore.after!==JSON.stringify(stops))planBefore=null;
  const parts=[];
- if(!demoPlan())parts.push(...costParts(kept));
+ if(!demoPlan())parts.push(...tourParts(),...costParts(kept));
  else if(b?.currency){
   const sum=planParts('button','plan-sum'),words=planParts('span'),lines=planParts('div','plan-lines');words.append(planParts('b','',(b.withoutPrice?'At least ':'About ')+money(b.estimatedTotal)+(b.people>1?' for '+b.people:'')),planParts('small','',(b.people>1?money(b.perPerson)+' each. ':'')+(kept.demo?'Example prices':'Estimate')));
   if(b.limit!==null&&b.limit!==undefined){const over=b.estimatedTotal>b.limit;words.append(planParts('small',over?'plan-over':'',over?money(b.estimatedTotal-b.limit)+' over your budget':money(b.limit-b.estimatedTotal)+' left of your budget'))}

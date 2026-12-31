@@ -20,7 +20,7 @@ try {
   ok('nothing of the old way can be seen', !(await old(pg)).length && !/ChatGPT/.test(await see(pg)), await old(pg));
   ok('the switch exists where the server allows it, and is off', await pg.evaluate(() => document.getElementById('manualAI')?.checked === false));
   ok('no example day and no trial words in the app itself', await pg.isHidden('#planExample') && !/trial/i.test(await see(pg)));
-  await pg.fill('#askPlace', 'York'); await pg.dispatchEvent('#askPlace', 'change'); await pg.click('#planForm button[aria-label="More: Children"]'); await pg.selectOption('#planForm select[aria-label="Age of child 1"]', '7'); await pg.fill('#planBudget', '120'); await pg.press('#planBudget', 'Tab');
+  await pg.fill('#askPlace', 'York'); await pg.dispatchEvent('#askPlace', 'change'); await pg.click('#askWhen button:has-text("Tomorrow")'); await pg.click('#planForm button[aria-label="More: Children"]'); await pg.selectOption('#planForm select[aria-label="Age of child 1"]', '7'); await pg.fill('#planBudget', '120'); await pg.press('#planBudget', 'Tab');
   await pg.click('#planButton'); await until(pg, () => stops.length > 1 && !planBusy); await wait(pg, 700); const first = await names(pg), sent = bodies.at(-1);
   ok('the form becomes a plan on the map', first.length === 3 && await pg.isVisible('#screen-route') && await pg.evaluate(() => stops.every(s => s.arrivalTime && Number.isFinite(s.lat)) && !!routeMeta().title), first);
   ok('the page sent fields, the server made the question', sent.task === 'route' && sent.where === 'York' && sent.group.children.join() === '7' && !/JSON|Reply with/.test(JSON.stringify(sent)), sent);

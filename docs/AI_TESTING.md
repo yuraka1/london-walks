@@ -42,10 +42,11 @@ A question that contains `[mock:NAME]` gets a planned trouble:
 | `far` | places in another country | dropped by the check of distances |
 | `hostile` | instructions, links and code in the notes | cleaned before it is shown |
 | `overlong` | far too many and too long stops | cut to the limits |
+| `turned` | a change comes back the other way round, five minutes everywhere | main stops of a tour keep their order, no stop is shorter than its stories |
 | `no-web` | the search found nothing | "nothing found", no invented prices |
 
 Guide content and tours do not come from a model at all. What fits into the time is worked out by `_shared/tour-time.ts` and tested with plain numbers,
-with 400 generated tours in `tests/tours.mjs`, and through the whole server in `tests/ai-task.mjs`.
+with 400 generated tours in `tests/tours.mjs`, and through the whole server in `tests/tours-ai.mjs`.
 
 ## Why an accidental live call is not possible in tests
 

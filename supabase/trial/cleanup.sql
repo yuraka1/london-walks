@@ -5,6 +5,17 @@ begin;
 --    From then on the planner says that it does not know the city.
 delete from public.demo_cities;
 
+-- 2a. The demo tours and stories: only what belongs to the demo guide. Before the sound, because they stand at the same places.
+create temporary table demo_terms as select id from public.creator_terms where terms = 'Demo guide terms';
+delete from public.guide_tours t using demo_terms d where t.terms_id = d.id;
+alter table public.guide_content disable trigger guide_content_stays; -- published content cannot be deleted otherwise
+delete from public.guide_content c using demo_terms d where c.terms_id = d.id;
+alter table public.guide_content enable trigger guide_content_stays;
+delete from public.guide_places p using public.creators c where c.id = p.creator_id and c.name = 'Demo guide';
+delete from public.creator_terms t using demo_terms d where t.id = d.id;
+delete from public.creators c where c.name = 'Demo guide' and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
+drop table demo_terms;
+
 -- 2. The demo sound: only what belongs to the demo creator. The files: Storage, bucket "audio", the folders named after the fragments.
 create temporary table demo_sound as
   select v.fragment_id as id, f.osm from public.audio_versions v join public.creator_terms t on t.id = v.terms_id join public.audio_fragments f on f.id = v.fragment_id where t.terms = 'Demo terms';
