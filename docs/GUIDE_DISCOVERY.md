@@ -1,6 +1,6 @@
 # Finding guides and what they recommend
 
-Requirements: [GUIDE_REQUIREMENTS.md](GUIDE_REQUIREMENTS.md), part A. Places, stories, tours and access: [GUIDE_CONTENT.md](GUIDE_CONTENT.md). Money: [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md). State of 31 December 2026: built and tested in `feature/trial-version`. **Not in the live project.**
+Requirements: [GUIDE_REQUIREMENTS.md](GUIDE_REQUIREMENTS.md), part A. Places, stories, tours and access: [GUIDE_CONTENT.md](GUIDE_CONTENT.md). Money: [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md). State of 31 December 2026: built and tested in `develop`. **Not in the live project.**
 
 ## What a person can do
 

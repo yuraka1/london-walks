@@ -1,6 +1,6 @@
 # Everything the app asks an AI: `ai-task`
 
-One Edge Function answers all questions of the app. The browser sends fields, never a question for a model, and never talks to a provider. **Built and tested in `feature/trial-version`, running in the test project in practice mode. Not in the live project.** `plan-trip` is the older function of the five demo cities; the app no longer needs it for planning, it still gives the example days and prices.
+One Edge Function answers all questions of the app. The browser sends fields, never a question for a model, and never talks to a provider. **Built and tested in `develop`, running in the test project in practice mode. Not in the live project.** `plan-trip` is the older function of the five demo cities; the app no longer needs it for planning, it still gives the example days and prices.
 
 ## Tasks
 

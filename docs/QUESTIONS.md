@@ -816,7 +816,7 @@ Prices, credits and the share of guides are not asked here: they wait in [Q3](#q
 | B | Does the way with ChatGPT stay for everybody then? | Off until it is set | Yes, on for everyone, as in version 127, until the planner is there for everyone |
 | C | Guides and sound in the first release? | Off | Off. Guides after the first real one and [Q6](#q6-places-stories-and-tours-of-guides), sound after the test on an iPhone |
 | D | Planner off, old way off: what does the form say? | “Planning by AI is switched off for now. Your walks are here as always.” | Keep |
-| E | Name of the one branch | `feature/trial-version` | `develop`. The old name says something that is no longer true |
+| E | ~~Name of the one branch~~ | `develop` | Decided by the owner on 31 December. New answers belong in this branch |
 
 ### Answers Q8
 

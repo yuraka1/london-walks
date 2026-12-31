@@ -1,6 +1,6 @@
 # Places, stories and tours of guides
 
-Requirements of the product owner, 31 December 2026. Built and tested in `feature/trial-version`, running in the test project. **Not in the live project.** The app only reads: there is no screen for creators yet, and nothing can be bought.
+Requirements of the product owner, 31 December 2026. Built and tested in `develop`, running in the test project. **Not in the live project.** The app only reads: there is no screen for creators yet, and nothing can be bought.
 
 Profiles, recommendations, series and lists: [GUIDE_DISCOVERY.md](GUIDE_DISCOVERY.md).
 

@@ -4,7 +4,7 @@
 
 **Short answer.** The app itself is out already: version 127, and nothing newer of it is waiting. **The next public release is the page for creators, alone.** The code is ready; it waits for a Privacy Notice, a form and an iPhone check, all from the owner. **This branch must not be merged as a whole:** it would put the sound test and version 128 on the site as well.
 
-**Since 31 December** the main app with AI on the server and tours is built and tested in `feature/trial-version` and runs in a test project. It is **not** a release: what it waits for stands in [ROADMAP.md](ROADMAP.md#3-roadmap), steps B to F. The page for creators stays a release of its own: [CREATOR_DEPLOYMENT.md](CREATOR_DEPLOYMENT.md).
+**Since 31 December** the main app with AI on the server and tours is built and tested in `develop` and runs in a test project. It is **not** a release: what it waits for stands in [ROADMAP.md](ROADMAP.md#3-roadmap), steps B to F. The page for creators stays a release of its own: [CREATOR_DEPLOYMENT.md](CREATOR_DEPLOYMENT.md).
 
 ## The release candidate: page for creators
 

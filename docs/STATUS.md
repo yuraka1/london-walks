@@ -2,7 +2,7 @@
 
 The one place that says what is done, what is live and what is only planned. The other documents say *what we want* and *how to do it*; when one of them says something else about the state of things, this page is right.
 
-**Updated on 31 December 2026** for `feature/trial-version`; the live side was checked on 30 December against the code of this branch and, reading only, against the live Supabase project and the live page.
+**Updated on 31 December 2026** for `develop`; the live side was checked on 30 December against the code of this branch and, reading only, against the live Supabase project and the live page.
 
 ## Which document is for what
 
@@ -144,7 +144,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 8. **Guides:** who may put content in, who checks it, what is shown of closed tours: [Q6](QUESTIONS.md#q6-places-stories-and-tours-of-guides).
 9. **Money and trust of guides:** shares, waiting, ratings: [Q7](QUESTIONS.md#q7-guides-money-and-trust).
 
-10. **One branch:** the name, and closing three old pull requests: [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md#5-plan), [Q8](QUESTIONS.md#q8-one-branch-and-switches).
+10. **One branch:** done, `develop`: [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md#5-plan). Who gets which switch in the first release: [Q8](QUESTIONS.md#q8-one-branch-and-switches).
 
 ## What only the owner can do
 

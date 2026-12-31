@@ -1,6 +1,6 @@
 # The trial version
 
-Not a product of its own: the same code as the app, with the settings of the test project ([ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md)). What is unfinished stands behind [switches](FEATURE_FLAGS.md), all of them on here. Branch `feature/trial-version`. Nothing of it is live: `main`, the live page and the live Supabase project are untouched. The trial costs nobody anything: no payment, no credits, no subscription, no royalties, and no way to buy.
+Not a product of its own: the same code as the app, with the settings of the test project ([ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md)). What is unfinished stands behind [switches](FEATURE_FLAGS.md), all of them on here. Branch `develop`. Nothing of it is live: `main`, the live page and the live Supabase project are untouched. The trial costs nobody anything: no payment, no credits, no subscription, no royalties, and no way to buy.
 
 **Since 31 December** the trial uses `ai-task` for plans, changes and prices of any town ([AI_TASKS.md](AI_TASKS.md)), has demo tours and stories ([GUIDE_CONTENT.md](GUIDE_CONTENT.md)), and runs in **practice mode**: a stand-in answers, no live AI is asked ([AI_TESTING.md](AI_TESTING.md)). What is written below about real models was seen before that decision.
 

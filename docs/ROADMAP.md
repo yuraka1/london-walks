@@ -1,6 +1,6 @@
 # Gaps, architecture, and what comes next
 
-Updated 31 December 2026 for guide discovery and the demo of earnings, after places, stories and tours of guides, exclusive content, plans that know how long things take, and no live AI in tests. State of the branch `feature/trial-version`. **Nothing of it is in the live app or the live database.**
+Updated 31 December 2026 for guide discovery and the demo of earnings, after places, stories and tours of guides, exclusive content, plans that know how long things take, and no live AI in tests. State of the branch `develop`. **Nothing of it is in the live app or the live database.**
 
 ## 1. Gap analysis
 
@@ -97,7 +97,7 @@ stories, tours             |            stand-in (default)
 | Step | What | State | Needs |
 |---|---|---|---|
 | A | First complete version in the test project: the eight steps above, tours, practice mode | **Built and tested** | Review |
-| A2 | One branch, five switches | **Built and tested**; name and old pull requests wait | A yes to steps 3 and 4 of the [plan](CONSOLIDATION_PLAN.md#5-plan) |
+| A2 | One branch, five switches | **Done**, branch `develop` | [Q8](QUESTIONS.md#q8-one-branch-and-switches): who gets what in the first release |
 | B | Trial page with its own address, iPhone check | Built, not published | Empty public repository `any-walks-trial` |
 | C | One live AI run in the test project: five towns, quality, cost | Prepared | Owner's yes, some credit |
 | D | R1, security of the live project | Ready | Owner's yes, step by step: [RUNBOOK.md](RUNBOOK.md) |
