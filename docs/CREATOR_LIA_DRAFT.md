@@ -7,7 +7,7 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 | | |
 |---|---|
 | Data Controller | [Data Controller name / legal entity - to be confirmed before official launch] |
-| Country | [country]. The draft assumes the United Kingdom |
+| Country | United Kingdom, given by the owner on 31 December 2026 |
 | People concerned | Adults who fill in the form of their own accord; other people they may mention in it |
 | Texts that go with it | [Privacy Notice, draft](CREATOR_LAUNCH.md#privacy-notice-draft), [deletion, draft](CREATOR_DELETION_DRAFT.md) |
 
@@ -63,13 +63,13 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 
 ## 5. Who keeps the data
 
-Google Forms, in an account that does not hold the form yet. Which terms of Google apply, whether Google acts for us or for itself, where the data goes and what protects it there depend on the kind of account. **Not settled:** pages of Google say different things about the [UK Extension to the Data Privacy Framework](https://policies.google.com/privacy/frameworks). Therefore the notice keeps its `[safeguards that apply]`.
+Google Forms, in the account `anywalks.uk@gmail.com`, which does not hold the form yet. Which terms of Google apply, whether Google acts for us or for itself, where the data goes and what protects it there depend on the kind of account. **Not settled:** pages of Google say different things about the [UK Extension to the Data Privacy Framework](https://policies.google.com/privacy/frameworks). Therefore the notice keeps its `[safeguards that apply]`.
 
 ## 6. Assumptions
 
 Taken as true to write this draft. Each one can change the result.
 
-1. The Data Controller is in the UK and UK law applies.
+1. UK law applies, because the Data Controller is in the UK.
 2. The form has exactly the four questions and settings of [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md#the-form).
 3. Few enquiries, read by one or two people.
 4. No answer decides about money, work or a contract.
@@ -80,9 +80,9 @@ Taken as true to write this draft. Each one can change the result.
 
 **Facts, for the Data Controller:**
 
-1. Who is the Data Controller, and in which country?
+1. Who is the Data Controller? **Told to Claude on 31 December, not written here** until the official launch. The country is the United Kingdom.
 2. Who will read the answers and the mailbox? By name for this file, by role in the notice.
-3. Which Google account holds the form: a free one or Google Workspace? Which terms and which safeguard for data abroad apply?
+3. The form will be in `anywalks.uk@gmail.com`. The address looks like an ordinary Google account, not Google Workspace: to be confirmed. Which terms and which safeguard for data abroad apply to it?
 4. Is two-step sign-in on for it, and does nobody else have access?
 5. Is a linked Sheet needed at all?
 6. Does the data protection fee have to be paid? The ICO has a [self-assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/).

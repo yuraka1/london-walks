@@ -73,7 +73,7 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 > **Privacy Notice: Any Walks creator programme**
 > Last updated: [date]
 >
-> **Who we are.** Any Walks is run by [Data Controller name / legal entity - to be confirmed before official launch] in [country]. For anything about your data write to anywalks.uk@gmail.com. [Company number, if there is one.]
+> **Who we are.** Any Walks is run by [Data Controller name / legal entity - to be confirmed before official launch] in the United Kingdom. For anything about your data write to anywalks.uk@gmail.com. [Company number, if there is one.]
 >
 > **What we collect.** Only what you write in the application form: the place you know, your story idea, your language or dialect, and the contact you give us. Please don’t send sensitive information, or personal details of other people.
 >
@@ -89,11 +89,11 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 >
 > **Your other rights.** You can ask to see your data and get a copy, to correct or delete it, or to limit its use. Write to the same address; we answer within one month.
 >
-> **Complaints.** If you are unhappy with how we have used your information, please tell us first, at the same address. We will confirm that we have received your complaint within 30 days, look into it and tell you the outcome. You also have the right to complain to the ICO, the UK regulator for data protection (Information Commission’s Office, formerly Information Commissioner’s Office). Its website explains [how to make a data protection complaint](https://ico.org.uk/for-the-public/how-to-make-a-data-protection-complaint/) and how to [complain to the ICO](https://ico.org.uk/make-a-complaint/data-protection-complaints/). [Conditional: right for a Data Controller in the UK.]
+> **Complaints.** If you are unhappy with how we have used your information, please tell us first, at the same address. We will confirm that we have received your complaint within 30 days, look into it and tell you the outcome. You also have the right to complain to the ICO, the UK regulator for data protection (Information Commission’s Office, formerly Information Commissioner’s Office). Its website explains [how to make a data protection complaint](https://ico.org.uk/for-the-public/how-to-make-a-data-protection-complaint/) and how to [complain to the ICO](https://ico.org.uk/make-a-complaint/data-protection-complaints/).
 >
 > **Changes.** If this notice changes, the new version stands here with its date.
 
-**Given by the owner on 31 December:** the contact address. **To be decided for it:** the name that becomes public (the page would show it to everybody); the country; the proposed legal ground, through the [assessment](CREATOR_LIA_DRAFT.md#7-questions-without-an-answer); who reads the answers; what protects data that Google keeps abroad; and whether the owner has to register with an authority, for example pay the [data protection fee](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/) in the UK.
+**Given by the owner on 31 December:** the contact address, the country (United Kingdom), the Google account for the form (`anywalks.uk@gmail.com`), and who the Data Controller is. The name is not written here: by [the owner's decision](QUESTIONS.md#4-owners-decision-data-controller-identity) the placeholder stays until the official launch. **To be decided for it:** the proposed legal ground, through the [assessment](CREATOR_LIA_DRAFT.md#7-questions-without-an-answer); who reads the answers; what protects data that Google keeps abroad; and whether the owner has to register with an authority, for example pay the [data protection fee](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/) in the UK.
 
 The note beside the button in the page speaks of six months too. Nobody can see it while the form is closed; it is bound by the same condition.
 
