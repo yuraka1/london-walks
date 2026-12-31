@@ -21,6 +21,7 @@ Each works without the others. Two meet in one place: with `ai_planner` off and 
 | `nobody` | off |
 | `testers` | accounts in the list `app_testers`. A guest is never one |
 | `everyone` | also guests. To hear sound needs an account in any case |
+| `admins` | only for `legacy_manual_ai`, and the only word that counts there: accounts in the list `app_admins` |
 
 **What is not set is off**, and so is anything that is not one of these words. A new project starts with everything off.
 
@@ -38,8 +39,9 @@ insert into public.app_testers(user_id) values ('<number of the account>');
 update public.planner_settings set data = data || '{"ai_planner": {"who": "everyone"}}';
 -- off
 update public.planner_settings set data = data || '{"ai_planner": {"who": "nobody"}}';
--- the old way for everybody, and it is what they start with
-update public.planner_settings set data = data || '{"legacy_manual_ai": {"who": "everyone", "on": true}}';
+-- the old way for the listed admins
+update public.planner_settings set data = data || '{"legacy_manual_ai": {"who": "admins", "on": false}}';
+insert into public.app_admins(user_id) values ('<number of the account>');
 -- how it stands
 select data from public.planner_settings;
 ```
@@ -50,11 +52,13 @@ The server follows at once. An open app learns it when it is opened again or aft
 
 | Switch | Test project | Proposed for the first release (the owner decides) |
 |---|---|---|
-| `ai_planner` | everyone, in practice mode | testers |
-| `legacy_manual_ai` | everyone, `on: false` | everyone, `on: true`: people keep what version 127 does |
-| `guide_discovery` | everyone | nobody |
+| `ai_planner` | testers, in practice mode | testers |
+| `legacy_manual_ai` | admins, `on: false` | admins (decided, [Q9](QUESTIONS.md)) |
+| `guide_discovery` | testers | nobody |
 | `audio` | everyone | nobody |
 | `creator_earnings` | everyone | nobody, and it cannot be on |
+
+A guest sees none of these in the test project, so a stop has no “Make a guide” there. Somebody who tests needs an account that is in `app_testers`; both lists are empty on 31 December 2026.
 
 ## How it is built
 
