@@ -49,7 +49,15 @@ The trial and the live app are the same files. [`assets/js/app/config.js`](../as
 
 **Saving** asks to sign in, then `save_walk_once` makes the walk (and a family, when there is none) in one step. The phone keeps a number for this save, so a double tap or a lost answer still makes one walk. A saved walk changes only with a tap on Save.
 
-**Signing in** is a made-up name and a password instead of Google, so that no real address is needed and the live Google settings stay untouched. Do not use it for the live app: there is no way to get a forgotten password back.
+**Signing in** has two ways: Google, or a made-up name and a password. The name and password need no real address. Do not use them for the live app: there is no way to get a forgotten password back.
+
+**Google in the trial.** The trial never had it before: the window was written with names and passwords in its place from the start (commit `47b0fa5`), so that the Google settings of the live app stay untouched. The button is there now, and it works as soon as the test project knows Google. **On 31 December 2026 it does not**: `/auth/v1/settings` of the project `irxwvjjonyzqsvgiycdm` says `google: false`. Until then the button says so in words and the trial account works. What the owner sets, once:
+
+1. Google Cloud → Google Auth Platform → Clients → a client of its own for the trial, kind *Web application*. *Authorised redirect URI*: `https://irxwvjjonyzqsvgiycdm.supabase.co/auth/v1/callback`. The client of the live app stays as it is.
+2. Supabase, the **test** project → Authentication → Sign In / Providers → Google: switch it on, put in the client ID and the secret. The secret goes only there, never into the page, Git or a chat.
+3. The same project → Authentication → URL Configuration → Redirect URLs: `https://yuraka1.github.io/any-walks-trial/`.
+
+With Google the test project gets a real name and email address. `supabase/trial/cleanup.sql` deletes accounts by the address of the trial (`@trial.anywalks.test`), so accounts made with Google are deleted by hand: Authentication → Users.
 
 ## 3. Opening and testing it
 

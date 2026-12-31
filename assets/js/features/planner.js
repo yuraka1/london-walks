@@ -294,13 +294,17 @@ function ticketsInApp(root,make,list,people,g,set){
 // ---- Signing in when it is needed: to save. The plan and the answers stay on the phone all the time. ----
 // One question at a time; the answer is true when somebody is signed in.
 let signInDone=null;
-function askSignIn(why,text){
+function askSignIn(why,text,trouble=''){
  let box=document.getElementById('signInBox');
  if(!box){box=planParts('dialog');box.id='signInBox';box.setAttribute('aria-labelledby','signInTitle');document.body.append(box)}
  signInDone?.(false);const title=planParts('h2','',why||'Sign in'),said=planParts('p','sign-said'),cancel=planParts('button','secondary','Not now');title.id='signInTitle';said.setAttribute('role','alert');
  return new Promise(done=>{
-  const end=ok=>{signInDone=null;box.oncancel=null;if(box.open)box.close();done(ok)};signInDone=end;box.oncancel=e=>{e.preventDefault();end(false)};cancel.onclick=()=>end(false);
-  if(!LW_CONFIG.trial){const go=planParts('button','','Continue with Google');go.onclick=()=>{if(why==='Sign in to save')localStorage.setItem('lw-save-after',String(Date.now()));void window.lwGoogle()};box.replaceChildren(title,planParts('p','',text||(why==='Sign in to save'?'Your plan stays on this phone and is saved when you are back.':'With an account your walks are kept, on every phone you use.')),go,said,cancel);box.showModal();return}
+  const end=ok=>{signInDone=null;if(!ok)localStorage.removeItem('lw-save-after');box.oncancel=null;if(box.open)box.close();done(ok)};signInDone=end;box.oncancel=e=>{e.preventDefault();end(false)};cancel.onclick=()=>end(false);
+  const saving=why==='Sign in to save',go=planParts('button','','Continue with Google'),busy=on=>box.querySelectorAll('button').forEach(b=>b.disabled=on);go.id='signInGoogle';if(trouble)said.textContent=trouble;
+  go.onclick=async()=>{said.textContent='';if(saving)localStorage.setItem('lw-save-after',String(Date.now()));busy(true);go.textContent='One moment…';const wrong=await window.lwGoogle();if(!wrong)return;localStorage.removeItem('lw-save-after');said.textContent=wrong;go.textContent='Continue with Google';busy(false)};
+  // Back from Google with the button of the browser: the page is the one that was left.
+  window.addEventListener('pageshow',e=>{if(e.persisted){go.textContent='Continue with Google';busy(false)}},{once:true});
+  if(!LW_CONFIG.trial){box.replaceChildren(title,planParts('p','',text||(saving?'Your plan stays on this phone and is saved when you are back.':'With an account your walks are kept, on every phone you use.')),said,go,cancel);box.showModal();return}
   const form=planParts('form'),field=(id,label,type,auto)=>{const l=planParts('label','',label),i=planParts('input');l.htmlFor=i.id=id;i.type=type;i.autocomplete=auto;i.autocapitalize='none';i.spellcheck=false;i.required=true;return[l,i]},[l1,name]=field('signInName','Name','text','username'),[l2,pass]=field('signInPassword','Password','password','new-password'),make=planParts('button','','Make an account'),known=planParts('button','secondary','I have an account');make.type='submit';make.id='signInMake';known.id='signInKnown';name.maxLength=30;pass.maxLength=72;
   const run=async fresh=>{
    said.textContent='';const who=name.value.trim().toLowerCase();if(!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(who)){said.textContent='The name needs 3 to 30 letters or digits, without spaces.';name.focus();return}if(pass.value.length<8){said.textContent='The password needs at least 8 signs.';pass.focus();return}
@@ -308,7 +312,7 @@ function askSignIn(why,text){
    try{await window.lwTrialSignIn(who,pass.value,fresh);end(true)}catch(e){said.textContent=e.message;make.textContent='Make an account';known.textContent='I have an account';for(const b of [make,known,cancel])b.disabled=false}
   };
   form.onsubmit=e=>{e.preventDefault();void run(true)};known.onclick=()=>void run(false);form.append(l1,name,l2,pass,make,known);
-  box.replaceChildren(title,planParts('p','','This is a trial account: make up a name and a password you use nowhere else. It is deleted after the trial.'),form,said,cancel);box.showModal();
+  box.replaceChildren(title,said,go,planParts('p','sign-about','The trial gets your name and email address from Google.'),planParts('p','sign-or','Or a trial account: make up a name and a password you use nowhere else. It is deleted after the trial.'),form,cancel);box.showModal();
  });
 }
 if(LW_CONFIG.trial){

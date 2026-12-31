@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const TRIAL = { url: 'https://irxwvjjonyzqsvgiycdm.supabase.co', key: 'sb_publishable_NhNQVcfDLJvFzGFo70WwbA_AM9ZrjiL', guests: true, trial: true, store: 'trial:' };
+export const TRIAL = { url: 'https://irxwvjjonyzqsvgiycdm.supabase.co', key: 'sb_publishable_NhNQVcfDLJvFzGFo70WwbA_AM9ZrjiL', page: 'https://yuraka1.github.io/any-walks-trial/', guests: true, trial: true, store: 'trial:' };
 export function buildTrial(to) {
   const root = fileURLToPath(new URL('..', import.meta.url)), at = f => join(root, f);
   if (existsSync(join(to, 'supabase')) || resolve(to) === resolve(root)) throw Error('This folder is the app itself.');

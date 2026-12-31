@@ -131,24 +131,31 @@ async function loadFamily(){
 }
 // The planner asks in a window of its own, so the plan stays where it is.
 window.lwSignIn=async()=>{if(LW_CONFIG.guests)return askSignIn();return window.lwGoogle()};
+// It leaves the page, so where the person was is kept for the way back. The answer is what went wrong, or nothing.
 window.lwGoogle=async()=>{
  const button=el('loginGoogle');
  try{
+  // A project where Google is not set up answers with a page of code; it is asked first. The live project has it.
+  if(LW_CONFIG.trial){
+   let on=null;try{const r=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY},signal:AbortSignal.timeout(8000)});if(r.ok)on=(await r.json()).external?.google===true}catch(e){}
+   if(on===null)return 'No connection. Try again.';if(!on)return 'Google is not switched on for this trial yet. Use a name and a password for now.';
+  }
   loginStatus('Connecting to Google…');
   if(button)button.disabled=true;
-  const redirectTo='https://yuraka1.github.io/london-walks/';
+  const redirectTo=LW_CONFIG.page;
   const {data,error}=await db.auth.signInWithOAuth({
    provider:'google',
    options:{redirectTo,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}
   });
   if(error)throw error;
   if(!data?.url)throw new Error('Google sign-in URL was not returned by Supabase.');
-  loginStatus('Opening Google sign-in…');
+  loginStatus('Opening Google sign-in…');keepWayBack();
   window.location.assign(data.url);
  }catch(error){
   console.error('Google sign-in failed:',error);
   loginStatus('Sign-in failed: '+(error?.message||String(error)));
   if(button)button.disabled=false;
+  return 'Signing in with Google did not work. Try again.';
  }
 };
 // Only the trial: a made-up name and a password. Resolves when the app knows who it is.
@@ -1910,7 +1917,7 @@ async function applySession(session){
    loginStatus('Signed in. Loading the app…');
    window.lwActivateApp();void window.lwKeepCurrency();void window.lwKeepLanguage();
    await loadFamily();
-   comeBack();
+   comeBack();goWayBack();
    // Google took the page away in the middle of a save: it goes on by itself.
    {const at=Number(localStorage.getItem('lw-save-after'));localStorage.removeItem('lw-save-after');if(at&&Date.now()-at<30*MIN&&stops.length&&!cloudRouteId)void saveFirst()}
    loginStatus('Signed in.');void loadFlags(true);
