@@ -841,7 +841,7 @@ The first real guide should be onboarded manually. The guide profile and content
 | | Question | Now | Recommended |
 |---|---|---|---|
 | A | Who gets the AI planner in the first release? | Off for everybody until it is set | Testers first, everyone after two quiet weeks and a look at the cost |
-| B | Does the way with ChatGPT stay for everybody then? | Off until it is set | Yes, on for everyone, as in version 127, until the planner is there for everyone |
+| B | Does the way with ChatGPT stay for everybody then? | Off until it is set | Off for everyone except admins |
 | C | Guides and sound in the first release? | Off | Off. Guides after the first real one and [Q6](#q6-places-stories-and-tours-of-guides), sound after the test on an iPhone |
 | D | Planner off, old way off: what does the form say? | “Planning by AI is switched off for now. Your walks are here as always.” | Keep |
 | E | ~~Name of the one branch~~ | `develop` | Decided by the owner on 31 December. New answers belong in this branch |
@@ -853,7 +853,7 @@ The first real guide should be onboarded manually. The guide profile and content
 | Switch | First-release setting | Conditions |
 |---|---|---|
 | `ai_planner` | **testers only** | Allowlisted signed-in testers; not guests and not everyone. Start with the deterministic stand-in in development/test. Live provider use in the test project requires separate explicit owner approval. Broaden access only after quality, cost, security, limits and failure handling have been reviewed and the owner explicitly approves it. Do not use "two quiet weeks" alone as the release criterion. |
-| `legacy_manual_ai` | **everyone, on by default** | Preserve the version 127 manual ChatGPT workflow so existing users do not lose the current path. Keep it independently switchable. When backend AI is enabled for testers, the legacy option remains available to everyone unless separately changed by the owner. |
+| `legacy_manual_ai` | **off for everyone except admins** | The version 127 manual ChatGPT workflow is disabled for ordinary users by default. Only admins can access/use it. Keep the flag independently switchable and enforce the restriction server-side, not only by hiding the UI. |
 | `guide_discovery` | **off for general release** | Enable only for controlled testing. Public release waits for the first real guide, accepted creator terms/licence, content review, attribution and access-control checks. |
 | `audio` | **off for general release** | Enable only for controlled testing. Public release waits for real-device iPhone testing, including background/locked-screen playback, interruption handling, controls and permission behaviour. |
 | `creator_earnings` | **off in the main release** | Demo earnings remain in the test environment only. They are always DEMO / SIMULATED / NOT PAYABLE. The production flag must not expose the demo or enable real payouts. |
