@@ -10,7 +10,7 @@ The one place that says what is done, what is live and what is only planned. The
 |---|---|---|
 | Gaps, architecture, order of work | [ROADMAP.md](ROADMAP.md) | The newest picture of what is done and what comes next |
 | Technical design, as built | [AI_TASKS.md](AI_TASKS.md), [GUIDE_CONTENT.md](GUIDE_CONTENT.md), [GUIDE_DISCOVERY.md](GUIDE_DISCOVERY.md) | All AI questions and the switch `legacy_manual_ai`; places, stories and tours of guides; finding guides |
-| The public website | [WEBSITE.md](WEBSITE.md) | Pages, addresses, the way into the app, what is needed before it is published. Not published |
+| The public website | [WEBSITE.md](WEBSITE.md), [report](WEBSITE_REPORT.md) | Pages, addresses, the way into the app, what is needed before it is published. Not published |
 | Demo and design | [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md) | Earnings of guides: a demo in the trial, the design of payouts, what is needed before real money |
 | Decision, and how it is done | [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md), [FEATURE_FLAGS.md](FEATURE_FLAGS.md) | One code, one branch, a test project of its own; the audit of the branches; the five switches |
 | Requirements | [GUIDE_REQUIREMENTS.md](GUIDE_REQUIREMENTS.md) | The words of the owner on guides and earnings |
