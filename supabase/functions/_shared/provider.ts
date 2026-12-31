@@ -5,7 +5,7 @@
 export type Message = { role: "system" | "user" | "assistant"; content: string };
 export type Said = { text: string; tokensIn: number; tokensOut: number; cost: number | null; model: string };
 export type Page = { url: string; title: string; text: string };
-export type Seen = Said & { pages: Page[] };
+export type Seen = Said & { pages: Page[]; came?: string };
 export type Shape = { name: string; schema: Record<string, unknown> };
 export interface Provider {
   name: string;
@@ -40,17 +40,25 @@ export const CHAIN: Link[] = [
   { provider: "openrouter", models: ["openai/gpt-oss-120b", "google/gemma-4-31b-it"], in: 0.1, out: 0.5 },
 ];
 
-// The pages a provider says it has opened: Groq hands over what its browser did, OpenRouter the places it quotes.
+type Tool = { type?: string; output?: unknown; browser_results?: unknown; search_results?: { results?: unknown } | null };
+const toolsOf = (message: unknown): Tool[] => {
+  const l = (message as { executed_tools?: unknown } | null)?.executed_tools;
+  return Array.isArray(l) ? l.filter((t) => t && typeof t === "object") : [];
+};
+// What came when no page was found in it, for the log: kinds and lengths, never a word of the answer.
+const cameWith = (message: unknown) => toolsOf(message).slice(0, 12).map((t) => `${/^[\w.]{1,24}$/.test(t.type ?? "") ? t.type : "tool"} ${typeof t.output === "string" ? t.output.length : "none"}`).join(", ") || "no tools";
+// The pages a provider says it has opened: Groq hands over what its browser did or what its search read, OpenRouter the places it quotes.
 // Lines of the browser begin with their number, "L12: ". A page of a search engine is not a source.
 export function pagesOf(message: unknown): Page[] {
-  const m = message as { executed_tools?: { type?: string; name?: string; output?: unknown }[]; annotations?: { url_citation?: { url?: unknown; title?: unknown; content?: unknown } }[] } | null, pages = new Map<string, Page>();
+  const m = message as { annotations?: { url_citation?: { url?: unknown; title?: unknown; content?: unknown } }[] } | null, pages = new Map<string, Page>();
   const add = (url: unknown, title: unknown, text: unknown) => {
     if (typeof url !== "string" || !/^https:\/\/[^\s"<>]{4,390}$/.test(url) || /^https:\/\/(www\.)?(exa\.ai|google\.[a-z.]+|bing\.com|duckduckgo\.com)\//.test(url)) return;
     const words = typeof text === "string" ? text.slice(0, 60000) : "", before = pages.get(url);
     if (before) before.text = (before.text + "\n" + words).slice(0, 120000);
     else if (pages.size < 40) pages.set(url, { url, title: typeof title === "string" ? title.slice(0, 160) : "", text: words });
   };
-  for (const t of Array.isArray(m?.executed_tools) ? m!.executed_tools! : []) {
+  for (const t of toolsOf(message)) {
+    for (const l of [t.browser_results, t.search_results?.results]) for (const p of Array.isArray(l) ? l : []) add(p?.url, p?.title, p?.content);
     const lines = String(t?.output ?? "").split("\n").map((l) => l.replace(/^L\d+: ?/, "")), at = lines.findIndex((l) => /^URL: https:/.test(l));
     if (at >= 0) add(lines[at].slice(5).trim(), lines[at + 1], lines.slice(at + 1).join("\n"));
   }
@@ -85,17 +93,17 @@ function chat(link: Link, key: string): Provider {
     if (typeof text !== "string") throw new ProviderError("down");
     const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 ? n as number : 0;
     const tokensIn = count(answer.usage?.prompt_tokens), tokensOut = count(answer.usage?.completion_tokens), said = answer.usage?.cost;
-    return { text, tokensIn, tokensOut, cost: typeof said === "number" && said >= 0 ? said : (tokensIn * link.in + tokensOut * link.out) / 1e6, model: typeof answer.model === "string" ? answer.model.slice(0, 120) : link.models[0], message: choice.message };
+    return { text, tokensIn, tokensOut, limit: Number(response.headers.get("x-ratelimit-limit-tokens")) || 0, cost: typeof said === "number" && said >= 0 ? said : (tokensIn * link.in + tokensOut * link.out) / 1e6, model: typeof answer.model === "string" ? answer.model.slice(0, 120) : link.models[0], message: choice.message };
   };
   return {
     name: link.provider, model: link.models[0],
     async say(messages, shape, wait, max = MAX_TOKENS) {
-      const { message: _message, ...said } = await send({ messages, max_tokens: max, response_format: { type: "json_schema", json_schema: { ...shape, strict: true } } }, wait);
+      const { message: _message, limit: _limit, ...said } = await send({ messages, max_tokens: max, response_format: { type: "json_schema", json_schema: { ...shape, strict: true } } }, wait);
       return said;
     },
     async look(messages, wait) {
-      const { message, ...said } = await send({ messages, max_tokens: LOOK_TOKENS, ...server.web }, wait);
-      return { ...said, pages: pagesOf(message) };
+      const { message, limit, ...said } = await send({ messages, max_tokens: LOOK_TOKENS, ...server.web }, wait);
+      return { ...said, pages: pagesOf(message), came: cameWith(message) + (limit ? `; limit ${limit}` : "") };
     },
   };
 }

@@ -65,7 +65,7 @@ export class Run {
         const seen = await this.ask(p, LOOK, (wait) => p.look!(question, wait), p === this.lookers.at(-1));
         this.count(p, seen);
         if (seen.pages.length) return seen;
-        this.log(`${p.name} opened no page`);
+        this.log(`${p.name} opened no page${seen.came ? ` (${seen.came})` : ""}`);
       } catch (e) {
         if (!(e instanceof ProviderError)) throw e;
         this.log(`${p.name} look ${e.code} ${e.status}`);

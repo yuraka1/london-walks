@@ -65,8 +65,8 @@ Decided in [Q10](QUESTIONS.md#q10-the-public-website-what-to-say-and-where-to-pu
 
 | | Step | State |
 |---|---|---|
-| 1 | The owner makes the public repository `yuraka1/any-walks` and switches on Pages (`main`, root) | yes of the owner on 31 December 2026; waits for the repository |
-| 2 | Review build, one week: hidden from search engines, its buttons lead to the **test page** of the app, the address goes to a few people | yes of the owner on 31 December 2026, with the page for creators and a page about the app itself; built after step 1 |
+| 1 | The owner makes the public repository `yuraka1/any-walks` and switches on Pages (`main`, root) | the repository is there; the owner still switches on Pages |
+| 2 | Review build, one week: hidden from search engines, its buttons lead to the **test page** of the app, the address goes to a few people | yes of the owner on 31 December 2026, with the page for creators and a page about the app itself. The pages are in `any-walks` since 31 December 2026; the week begins when the address opens |
 | 3 | What the week shows is corrected | |
 | 4 | Version 128 goes live and is checked: a walk without an account, and the way from a page of a city into the app | waits for a yes |
 | 5 | The same pages built with the address of the live app, still hidden. `LW_CONFIG.site` is set in the app | waits for a yes |
