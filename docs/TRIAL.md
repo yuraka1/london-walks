@@ -135,6 +135,7 @@ Only in a test project, never in the live one.
 | `tests/trial.mjs` | saving once, limits, demo data in and out, on a local database |
 | `tests/planner-page.mjs` | the built page with the real function and a local database |
 | `tests/trial-live.mjs` | the built page with the **real** test project in practice mode, 31 December: every check passed. By hand, never in CI. It stops when the project would ask a live AI |
+| Switches in the test project | 31 December, by hand: all five on, the whole way passed; all five off, both functions answered 503 `off`, guides and earnings answered nothing, the closed functions refused; then on again |
 | everything before | `cd tests && node all.mjs` |
 
 | No. | What was asked for | Result |
