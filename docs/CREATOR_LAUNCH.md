@@ -70,7 +70,7 @@ A draft for the owner to complete, not legal advice. **`[…]` cannot be filled 
 > **Privacy Notice: Any Walks creator programme**
 > Last updated: [date]
 >
-> **Who we are.** Any Walks is run by [full name or company] in [country]. For anything about your data write to [contact address, made for this]. [Company number, if there is one.]
+> **Who we are.** Any Walks is run by [full name or company] in [country]. For anything about your data write to anywalks.uk@gmail.com. [Company number, if there is one.]
 >
 > **What we collect.** Only what you write in the application form: the place you know, your story idea, your language or dialect, and the contact you give us. Please don’t send sensitive information, or personal details of other people.
 >
@@ -84,7 +84,7 @@ A draft for the owner to complete, not legal advice. **`[…]` cannot be filled 
 >
 > **Changes.** If this notice changes, the new version stands here with its date.
 
-**To be decided for it:** the name and address that become public (the page would show them to everybody); the country; the legal ground; who reads the answers; and whether the owner has to register with an authority, for example pay the data protection fee in the UK.
+**Given by the owner on 31 December:** the contact address. **To be decided for it:** the name that becomes public (the page would show it to everybody); the country; the legal ground; who reads the answers; and whether the owner has to register with an authority, for example pay the data protection fee in the UK.
 
 ## Checklist
 
