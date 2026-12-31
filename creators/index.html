@@ -5,10 +5,8 @@
 <meta name="theme-color" content="#111827">
 <title>Become a Local Travel Guide Creator | Any Walks</title>
 <meta name="description" content="Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part.">
-<!-- BEFORE LAUNCH, all together; tests/t86.js refuses half of it:
- 1. data-form and data-privacy at the end of the page get their addresses.
- 2. PRODUCTION-ADDRESS below becomes the address the owner has confirmed, and the block comes out of its comment.
- 3. The robots line goes. Until then search engines must not keep this page. -->
+<!-- NOT FOR THE SITE AS IT IS. The files for the site are made by scripts/release_creators.mjs, which fills in the address and the robots line
+ and refuses while something is open; tests/t86.js refuses half of it. docs/CREATOR_DEPLOYMENT.md -->
 <meta name="robots" content="noindex">
 <!-- ADDRESS
 <link rel="canonical" href="https://PRODUCTION-ADDRESS/creators/">
@@ -56,7 +54,7 @@ a{color:var(--go)}
 .hero .go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:26px}
 .hero .go a:not(.button){color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px}
 /* As wide as the picture of the city, so that the pins stay on their buildings on every screen. */
-.hero .now{margin-top:18px;font-size:16px;color:#d3dae5}
+.hero .now{margin-top:18px;font-size:16px;color:#fff}
 .city{position:absolute;left:50%;bottom:0;width:max(100%,860px);aspect-ratio:4;transform:translateX(-50%)}
 .city .skyline{position:absolute;inset:0;width:100%;height:100%}
 /* Stories stand on the places they belong to, with the name in the same glass as in the app. */
@@ -105,6 +103,7 @@ section{padding:clamp(62px,8vw,104px) 0}
 .apply p{margin-top:8px}.apply ul{margin-top:16px}
 .apply li{padding:11px 0 8px;border-top:1px solid var(--line);font-weight:600}
 .apply .privacy{margin-top:14px;color:var(--quiet);font-size:16px;line-height:1.45}
+.apply .adults{margin-top:14px}
 .apply .button{width:100%;margin-top:16px}.apply .look{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700;text-underline-offset:4px}
 
 footer{color:#dce6e3;background:var(--ink)}
@@ -202,19 +201,20 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}foote
 
 <section class="join" id="join" aria-labelledby="join-title"><div class="wrap">
  <div><h2 id="join-title">Join the early creator programme</h2><p class="lead">We are looking for our first creators: people with a place, a subject or a voice of their own. Start with one story about one place.</p></div>
- <!-- data-form: the application form, data-privacy: the Privacy Notice, both beginning with https://. Without both of them the page says that applications are not open yet. -->
- <div class="apply" id="apply" data-form="" data-privacy="">
+ <!-- data-applications: "closed" or "open". Only "open", together with the form (https://) and the Privacy Notice, shows the button. Opening it here does not open the Google Form itself. -->
+ <div class="apply" id="apply" data-applications="closed" data-form="https://forms.gle/EX5RvpmAUuF6AhcM6" data-privacy="privacy/">
   <h3>Applications open soon</h3>
-  <p>The form is not ready yet. It will ask four short questions, so you can already think about them:</p>
+  <p>We are not taking applications yet. The form will ask four short questions, so you can already think about them:</p>
   <ul><li>Which place or area do you know well?</li><li>What story or detail would you like to share there?</li><li>In which language or dialect could you create the content?</li><li>How can we contact you?</li></ul>
+  <p class="adults">For people aged 18 and over.</p>
   <a class="look" href="../">Have a look at the app</a>
  </div>
 </div></section>
 </main>
-<footer><div class="wrap"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span><a href="../">Open the app</a></div></footer>
+<footer><div class="wrap"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span><a href="privacy/">Privacy Notice for creators</a><a href="../">Open the app</a></div></footer>
 <script>
 (()=>{
- const box=document.getElementById('apply'),web=a=>{try{const u=new URL(a);return u.protocol==='https:'?u.href:''}catch(e){return ''}},form=web(box.dataset.form),privacy=web(box.dataset.privacy);if(!form||!privacy)return;
+ const box=document.getElementById('apply'),web=(a,base)=>{try{const u=new URL(a,base);return a&&(u.protocol==='https:'||base&&u.origin===location.origin)?u.href:''}catch(e){return ''}},form=web(box.dataset.form),privacy=web(box.dataset.privacy,location.href);if(box.dataset.applications!=='open'||!form||!privacy)return;
  const link=(cls,href,text)=>{const a=document.createElement('a');a.className=cls;a.href=href;a.textContent=text;return a},note=document.createElement('p');note.className='privacy';
  note.append('We’ll use your answers only to assess your interest in the Any Walks creator programme and, where appropriate, contact you about taking part. We won’t publish your answers. If you don’t join the programme, we’ll delete your enquiry within six months, unless you ask us to delete it sooner or we need to keep it for a legal reason. See our ',link('',privacy,'Privacy Notice'),'.');
  document.querySelectorAll('[data-open]').forEach(e=>e.textContent=e.dataset.open);

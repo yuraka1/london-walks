@@ -1,6 +1,6 @@
 # Deleting creator enquiries: DRAFT
 
-**State: draft of 31 December 2026, prepared by Claude. Not in operation.** There is no form and there are no enquiries. No deletion process has been configured or tested. The owner has confirmed that they alone are intended to access the form responses and mailbox, and that two-step sign-in is enabled; actual sharing permissions still need to be checked. **Six months is a proposal**, not a promise, until [the test](#5-test-before-the-form-is-opened) has passed and somebody has taken on the job.
+**State: draft of 31 December 2026, prepared by Claude. Not in operation.** The form has been made and is meant to stay closed, so there should be no enquiries. No deletion process has been configured or tested. The owner has confirmed that they alone are intended to access the form responses and mailbox, and that two-step sign-in is enabled; actual sharing permissions still need to be checked. **Six months is a proposal**, not a promise, until [the test](#5-test-before-the-form-is-opened) has passed and somebody has taken on the job.
 
 ## 1. Who does it
 
@@ -19,7 +19,7 @@
 | Exports (CSV, print, Google Takeout) | Proposed: none. If one is needed, one place and a date of deletion, not later than a week | Delete the file, empty the trash |
 | Copies on a phone or computer, screenshots, copies of the form or Sheet in Drive | Proposed: none | Delete, empty the trash. Look in Downloads and in the cloud backup of the device |
 | Mailbox `anywalks.uk@gmail.com`: letters with applicants, notifications | Same six months as the enquiry | Search for the contact, delete, empty the trash |
-| Chats and tools, AI too | Never paste an enquiry | If it happened: delete the chat and write it down |
+| Chats and tools, AI too | Never paste an enquiry, no personal notes about applicants either | If it happened: treat it as an incident. Stop, delete what can be deleted, write down what cannot be proved. Deleting a chat alone does not prove that it is gone |
 | Backups of Google | Not in our hands. Google says that deletion [takes about two months, and backups may last up to six](https://policies.google.com/technologies/retention?hl=en) | Do not restore, do not use. The notice says that this can take longer |
 | Backups of our own | Proposed: none | If there are any: list them, let them run out on a fixed day, never bring a deleted enquiry back |
 

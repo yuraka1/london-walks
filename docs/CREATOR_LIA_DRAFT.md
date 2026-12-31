@@ -1,6 +1,6 @@
 # Legitimate Interests Assessment for the creator enquiry form: DRAFT
 
-**State: draft of 31 December 2026, prepared by Claude. Not completed, not approved, not checked by a lawyer.** Nothing here has been decided by the Data Controller. The form does not exist yet, so nothing here has been observed or tested either. Until the Data Controller has answered [section 7](#7-questions-without-an-answer), corrected the text and signed [section 8](#8-decision), legitimate interests is only the *proposed* lawful basis, and the form stays closed.
+**State: draft of 31 December 2026, prepared by Claude. Not completed, not approved, not checked by a lawyer.** Nothing here has been decided by the Data Controller. The form has been made by the owner and is meant to stay closed; no real enquiry has been received through it as far as Claude knows, and nothing here has been tested. Until the Data Controller has answered [section 7](#7-questions-without-an-answer), corrected the text and signed [section 8](#8-decision), legitimate interests is only the *proposed* lawful basis, and the form stays closed.
 
 It follows the three tests of the ICO: [purpose, necessity, balancing](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests/). It covers one thing: the Google Form in which people say that they would like to take part in the Any Walks creator programme. It does not cover the app, agreements with creators, payments or newsletters.
 
@@ -42,7 +42,8 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 | What could go wrong | Answers seen by strangers through a wrongly shared form or sheet; an idea used without agreement; data kept for too long; sensitive data or data of others in answer 2; a language read as a hint to origin |
 | How bad | Mostly low: unwanted contact, annoyance. Higher when answer 2 holds something private |
 | How likely | **Not known before the form is set up and tested** |
-| Children | The form is not meant for children, but nothing in it stops them. Open question below |
+| Children | The programme is for people aged 18 and over (*proposed*, the owner still has to confirm). It is said on the page, in the notice and in the form, where people tick that they are 18 or over. Nobody's age is proved, so an answer of a child cannot be ruled out; when it is noticed, it is deleted |
+| Sensitive data or other people in answer 2 | People are asked to leave it out and may write it all the same. Then it is not used, and the enquiry is deleted unless it can be answered without it |
 
 *Proposed result, to be confirmed:* the interests of the people do not outweigh the purpose, **provided that every safeguard of section 4 is really there.** Today none of them has been checked.
 
@@ -51,7 +52,8 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 | Safeguard | State |
 |---|---|
 | Privacy Notice linked from the page and the form, before sending | Draft, not published |
-| No button to the form without a notice | Built and tested in the page |
+| No button to the form without a notice, and none before the owner's word | Built and tested in the page |
+| 18 and over: words beside the button, words in the notice, a tick box in the form | Page and notice: in the draft. **Form: to be added and checked** |
 | Text that asks people to leave out sensitive data and details of others | In the planned words of the form |
 | Answers are not published | Rule in the notice. The summary of results has to be switched off in the form |
 | Only the owner can read them; two-step sign-in | **Owner-confirmed:** the owner is the only intended user and two-step sign-in is enabled. Actual Form, mailbox, Drive and sharing permissions still need technical verification before launch. |
@@ -63,7 +65,7 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 
 ## 5. Who keeps the data
 
-Google Forms, in the account `anywalks.uk@gmail.com`, which does not hold the form yet. Which terms of Google apply, whether Google acts for us or for itself, where the data goes and what protects it there depend on the kind of account. **Not settled:** pages of Google say different things about the [UK Extension to the Data Privacy Framework](https://policies.google.com/privacy/frameworks). Therefore the notice keeps its `[safeguards that apply]`.
+Google Forms, in the account `anywalks.uk@gmail.com`. That the form lies in this account and not in another has to be checked by the owner. Which terms of Google apply, whether Google acts for us or for itself, where the data goes and what protects it there depend on the kind of account. **Not settled:** pages of Google say different things about the [UK Extension to the Data Privacy Framework](https://policies.google.com/privacy/frameworks). Therefore the notice keeps its `[safeguards that apply]`.
 
 ## 6. Assumptions
 
@@ -74,7 +76,7 @@ Taken as true to write this draft. Each one can change the result.
 3. Few enquiries, read by one or two people.
 4. No answer decides about money, work or a contract.
 5. Whoever joins gets separate terms and a notice of its own.
-6. Enquiries come from adults.
+6. Enquiries come from adults, because the form asks for it.
 
 ## 7. Questions without an answer
 
@@ -90,8 +92,8 @@ Taken as true to write this draft. Each one can change the result.
 **Decisions:**
 
 7. Is six months right, counted from the day of sending?
-8. Only people of 18 and over? If yes, the page or the form should say so; if no, children need an assessment of their own.
-9. Will creators from other countries be invited? Then the law of those countries may apply too.
+8. Only people of 18 and over? [Recommended: yes](QUESTIONS.md#4-owner-decisions-recommendations), and the drafts are written so. The owner still has to say it.
+9. Will creators from other countries be invited? Then the law of those countries may apply too. [Recommended: not actively at first](QUESTIONS.md#4-owner-decisions-recommendations). The page does not say anything about countries yet.
 10. Is legitimate interests preferred to consent?
 
 ## 8. Decision
