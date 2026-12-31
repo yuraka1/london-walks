@@ -15,8 +15,11 @@ begin;
 delete from public.demo_cities;
 ${out.join('\n')}
 -- The switches of the test project, as decided in docs/QUESTIONS.md, Q8 and Q9: what is on is on for the accounts in app_testers, in practice mode too, and the
--- old way with ChatGPT only for those in app_admins. Both lists start empty and are written by hand. What somebody has already set stays.
-update public.planner_settings set data = '{"ai_planner": {"who": "testers"}, "legacy_manual_ai": {"who": "admins", "on": false}, "guide_discovery": {"who": "testers"}, "audio": {"who": "testers"}, "creator_earnings": {"who": "testers"}}'::jsonb || data;
+-- old way with ChatGPT only for those in app_admins. Both lists start empty and are written by hand. What the test project does not have (a key of Google, people
+-- to invite) is off, and what only it has is on. A value that somebody has already set stays; the two that start with everyone are put off when this runs again.
+insert into public.app_settings (key, value) values ('ai_planner', 'testers'), ('legacy_manual_ai', 'admins'), ('guide_discovery', 'testers'), ('audio', 'testers'), ('creator_earnings', 'testers'),
+  ('name_sign_in', 'everyone'), ('example_days', 'everyone') on conflict (key) do update set value = excluded.value where btrim(app_settings.value) = '';
+update public.app_settings set value = '' where key in ('places_search', 'together') and value = 'everyone';
 -- Limits of the trial. What is left out has the value of the function planner_number().
 update public.planner_settings set data = data || '{"person_day": 40, "guest_pass": 15, "address_day": 60, "guests_day": 200, "all_day": 400, "month": 4000, "usd_day": 1, "usd_month": 5}'::jsonb;
 commit;

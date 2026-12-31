@@ -17,7 +17,8 @@ const lwCounting=(()=>{
   supabase:({url,key})=>{
    const ask=(name,body)=>fetch(url+'/rest/v1/rpc/'+name,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify(body)});
    return {send:(items,visitor)=>ask('count_note',{p_items:items,p_visitor:visitor}).then(r=>r.ok?'ok':r.status>=500?'lost':'no',()=>'lost'),forget:visitor=>ask('count_forget',{p_visitor:visitor}).then(r=>r.ok,()=>false),
-    tries:()=>ask('count_tries',{}).then(r=>r.ok?r.json():[])};
+    tries:()=>ask('count_tries',{}).then(r=>r.ok?r.json():[]),
+    here:()=>ask('count_here',{}).then(r=>r.ok?r.json():false)};
   }
  };
  const KEEP='aw-count',HALF_YEAR=180*86400000,ID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -57,8 +58,12 @@ const lwCounting=(()=>{
   box.append(look,make('h2','May we count your visit?'),make('p','It shows us where people get stuck. No name, no location, nothing for advertising.'+(answer?' Your answer now: '+(answer.yes?'Yes.':'No.'):'')),more,two);
   document.body.append(box);document.body.style.paddingBottom=box.offsetHeight+20+'px';
  }
- // Asked once, where it is not in the way; the page says when.
- function ask(){if(way&&!kept()&&navigator.globalPrivacyControl!==true&&(set.mayAsk?set.mayAsk():true))show();else if(box&&!box.dataset.wanted)hide()}
+ // Asked once, where it is not in the way; the page says when. Where nothing is counted (switched off, or not in this country) nobody is asked.
+ let here=null;
+ function ask(){
+  const may=way&&!kept()&&navigator.globalPrivacyControl!==true&&(set.mayAsk?set.mayAsk():true);if(!may){if(box&&!box.dataset.wanted)hide();return}
+  if(here||!way.here)return show();if(here===null){here=false;way.here().then(yes=>{here=yes===true;if(here)ask()},()=>{here=null})}
+ }
  // ---- where somebody comes from ----
  const name=text=>String(text||'').toLowerCase().replace(/[^a-z0-9:/._-]+/g,'-').replace(/^[^a-z0-9]+/,'').slice(0,60);
  function before(){

@@ -1,5 +1,6 @@
 // Places near points of a walk, from Google. The key of Google stays here; the person has to be signed in,
 // and the database counts every paid request before it is made: for the person, for the day and for the month.
+import { baseWith, countryOf } from "../_shared/who.ts";
 import { originFor, readSearch } from "./guard.ts";
 
 const FIELDS = ["id", "displayName", "formattedAddress", "location", "types", "primaryType", "rating", "userRatingCount", "priceLevel", "currentOpeningHours",
@@ -28,17 +29,21 @@ Deno.serve(async (req: Request) => {
     console.error("nearby-places", id, what);
     return json({ error: `${error} (${id})` }, status);
   };
-  const key = Deno.env.get("GOOGLE_MAPS_API_KEY"), url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!key || !url || !anon) return trouble("a setting is missing", 500, "Search is not set up");
+  const key = Deno.env.get("GOOGLE_MAPS_API_KEY"), url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!key || !url || !anon || !service) return trouble("a setting is missing", 500, "Search is not set up");
 
   try {
     const authorization = req.headers.get("Authorization") || "";
     if (!/^Bearer \S+$/.test(authorization)) return json({ error: "Authentication required." }, 401);
     const own = { "apikey": anon, "Authorization": authorization };
     const who = await fetch(`${url}/auth/v1/user`, { headers: own, signal: AbortSignal.timeout(6000) });
-    await who.body?.cancel();
+    const person = (await who.json().catch(() => null))?.id;
     if (who.status >= 500) return trouble(`sign-in ${who.status}`, 503, "The sign-in could not be checked");
-    if (!who.ok) return json({ error: "A valid signed-in session is required." }, 401);
+    if (!who.ok || typeof person !== "string") return json({ error: "A valid signed-in session is required." }, 401);
+    // The switch places_search, for this person and their country. Only its question goes with the rights of the server.
+    const may = await baseWith(url, service, countryOf(req))("feature_on", { p_user: person, p_name: "places_search" }).catch(() => null);
+    if (typeof may !== "boolean") return trouble("the switch", 503, "The search could not be checked");
+    if (!may) return json({ error: "Searching for more places is switched off for now." }, 403);
 
     const read = await readSearch(req);
     if (!("search" in read)) return json({ error: read.error }, read.status);

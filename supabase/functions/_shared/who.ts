@@ -16,9 +16,11 @@ export async function addressOf(req: Request, secret: string): Promise<string> {
 }
 
 export type Base = (name: string, body: unknown) => Promise<any>;
+// The country the person asks from, as the network in front of us says it. The database lets a switch be for some countries only.
+export const countryOf = (req: Request) => (req.headers.get("cf-ipcountry") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 2);
 // Calls a function of the database with the rights of the server.
-export const baseWith = (url: string, service: string): Base => async (name, body) => {
-  const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Type": "application/json", "apikey": service, "Authorization": `Bearer ${service}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+export const baseWith = (url: string, service: string, country = ""): Base => async (name, body) => {
+  const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Type": "application/json", "apikey": service, "Authorization": `Bearer ${service}`, "x-person-country": country }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
   if (!r.ok) throw Error(`${name} ${r.status}`);
   return await r.json();
 };

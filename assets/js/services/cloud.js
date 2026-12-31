@@ -24,8 +24,9 @@ window.lwUsualTimes=async()=>{
 // The switch between our server and ChatGPT by hand was turned: what is asked here is drawn again.
 window.lwAiChanged=()=>{if(!user||!familyId)return;showTrips();void lwLoadSuggestions()};
 window.lwSession=async()=>{if(!user||offline)return '';const {data}=await db.auth.getSession();return data.session?.access_token||''};
+const MADE_UP=/@trial\.anywalks\.test$/; // the address behind a made-up name; it is nobody's and is not shown
 window.lwSearchPlaces=async(body)=>{
- if(LW_CONFIG.trial)throw new Error('Searching for more places is not a part of this trial.');
+ if(switchedOff('places_search'))throw new Error('Searching for more places is switched off for now.');
  const {data,error}=await db.auth.getSession();
  if(error)throw error;
  if(!data.session?.access_token)throw new Error('Sign in to your family account before searching Google Places.');
@@ -111,10 +112,11 @@ function authUI(){
 function showGuest(){
  window.lwHomeChanged?.();
  const guest=!user&&!offline;document.body.classList.toggle('guest',guest);
- if(guest)el('authStatus').textContent='No account yet. Your plan is kept on this phone.';else if(user&&LW_CONFIG.trial)el('authStatus').textContent='Signed in: '+crewName('')+(offline?'. No connection.':'');
+ if(guest)el('authStatus').textContent='No account yet. Your plan is kept on this phone.';else if(user&&MADE_UP.test(user.email||''))el('authStatus').textContent='Signed in: '+crewName('')+(offline?'. No connection.':'');
  el('googleSignIn').textContent='Sign in';el('googleSignIn').onclick=()=>{lwToggleAccountMenu(false);void window.lwSignIn()};
  let card=el('guestWalks');if(!card){card=document.createElement('div');card.id='guestWalks';card.className='planner';const words=document.createElement('p'),go=document.createElement('button');words.textContent='Sign in to keep walks and open them again, here or on another phone.';go.type='button';go.textContent='Sign in';go.onclick=()=>void window.lwSignIn();card.append(words,go);el('screen-library').append(card)}card.hidden=!guest;if(guest)el('newRouteButton').style.display='';
- if(LW_CONFIG.trial){el('familySetup').style.display='none';el('inviteControls').style.display='none';el('inviteNote').style.display=user?'block':'none';el('inviteNote').textContent='Inviting people is switched off in this trial.'}
+ if(switchedOff('together')){el('familySetup').style.display='none';el('inviteControls').style.display='none';el('inviteNote').style.display=user?'block':'none'}
+ el('inviteNote').textContent=switchedOff('together')?'Inviting people is switched off for now.':'Only the family owner and admins can invite people.';
 }
 async function loadFamily(){
  familyId=null;familyChecked=false;
@@ -135,10 +137,9 @@ window.lwSignIn=async()=>{if(LW_CONFIG.guests)return askSignIn();return window.l
 window.lwGoogle=async()=>{
  const button=el('loginGoogle');
  try{
-  // A project where Google is not set up answers with a page of code; it is asked first. The live project has it.
-  if(LW_CONFIG.trial){
-   let on=null;try{const r=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY},signal:AbortSignal.timeout(8000)});if(r.ok)on=(await r.json()).external?.google===true}catch(e){}
-   if(on===null)return 'No connection. Try again.';if(!on)return 'Google is not switched on for this trial yet. Use a name and a password for now.';
+  // A project where Google is not set up answers with a page of code, so it is asked first.
+  {let on=null;try{const r=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY},signal:AbortSignal.timeout(8000)});if(r.ok)on=(await r.json()).external?.google===true}catch(e){}
+   if(on===null)return 'No connection. Try again.';if(!on)return 'Google is not switched on here yet.'+(featureOn('name_sign_in')?' Use a name and a password for now.':'');
   }
   loginStatus('Connecting to Google…');
   if(button)button.disabled=true;
@@ -158,7 +159,7 @@ window.lwGoogle=async()=>{
   return 'Signing in with Google did not work. Try again.';
  }
 };
-// Only the trial: a made-up name and a password. Resolves when the app knows who it is.
+// A made-up name and a password, where the switch name_sign_in is on. Resolves when the app knows who it is.
 window.lwTrialSignIn=async(name,password,fresh)=>{
  if(fresh){
   let r;try{r=await fetch(SUPABASE_URL+'/functions/v1/trial-account',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({name,password})})}catch(e){throw Error('No connection. Try again.')}
@@ -684,8 +685,10 @@ function tripDates(from,to){
 }
 function crewName(family){const mine=ideaPeople[user?.id]||user?.user_metadata?.full_name||user?.user_metadata?.name||(user?.email||'').split('@')[0]||'';const first=mine.split(/[\s@]/)[0];return first?first+(family?'’s family':''):''}
 async function callTrip(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+// A switch was turned while the app is open: what belongs to it comes or goes without a new start.
+window.lwSwitched=()=>{if(user&&!familyChecked)return;authUI();void loadTrips()};
 async function loadTrips(){
- if(LW_CONFIG.trial){trips=[];return} // trips with friends need invitations, and those are switched off
+ if(switchedOff('together')){trips=[];return} // trips with friends need invitations
  if(!user||offline)return;
  const {data,error}=await db.rpc('my_trips');
  if(error){if(error.code)el('tripSection').hidden=true;return} // the functions may not be there yet; without a connection the trips stay as last seen

@@ -6,7 +6,7 @@ import { type City, readCity } from "./places.ts";
 import { build, question, recount, repair, shape, ticketsFor, toSpots } from "./plan.ts";
 import { chooseProviders, type Provider, ProviderError } from "./provider.ts";
 import { isLive } from "../_shared/provider.ts";
-import { addressOf, baseWith, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
+import { addressOf, baseWith, countryOf, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
 
 const LIMITS: Record<string, [number, string]> = {
   you: [429, "You have used all your plans for today. There will be more tomorrow."],
@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
     log("a setting is missing");
     return json({ error: "The planner is not set up yet.", code: "not_set_up" }, 503);
   }
-  const ask4 = baseWith(url, service);
+  const ask4 = baseWith(url, service, countryOf(req));
   let run: string | null = null, last: Provider | null = null, model = "";
   const began = Date.now(), used = { p_tokens_in: 0, p_tokens_out: 0 };
   let cost: number | null = null;

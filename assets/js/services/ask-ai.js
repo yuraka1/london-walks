@@ -3,9 +3,11 @@
 // in the same form that used to be copied from ChatGPT, so the code that reads it is one for both ways. docs/AI_TASKS.md
 const readStore=name=>{try{const v=JSON.parse(localStorage.getItem(name)||'null');return v&&typeof v==='object'?v:null}catch(e){return null}};
 
-// What is switched on for the person who asks: ai_planner, guide_discovery, audio, creator_earnings. docs/FEATURE_FLAGS.md
+// What is switched on for the person who asks. docs/FEATURE_FLAGS.md has all the names.
 // The page only hides; the server refuses by itself. Without a word from the server everything of these is off.
 const featureOn=name=>readStore('lw-flags')?.[name]?.on===true;
+// What everybody had before there were switches: places_search and together. It goes only when the server says so.
+const switchedOff=name=>readStore('lw-flags')?.[name]?.on===false;
 // The old way, legacy_manual_ai, is for admins. The server says who may see it and how it stands at first; here it is only turned for this phone.
 // It asks nothing of the server afterwards, so no refusal would follow. That is why its answer counts only while this page is open and is never
 // read from the memory of the phone. Nobody can be kept from writing to ChatGPT by themselves; this is only about what the app offers.
@@ -24,7 +26,8 @@ async function loadFlags(force=false){
  }catch(e){flagsAsked=0;if(force&&manualSaid){manualSaid=null;flagsChanged()}if(!flagsLost&&!readStore('lw-flags')){flagsLost=true;showPlanForm()}} // no connection: what was known stays, but the old way goes where somebody else may have signed in
 }
 // Tours, stories and sound are asked for again: what is switched off comes back empty and goes from the screen.
-function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops)}
+function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops);showSwitched()}
+function showSwitched(){document.getElementById('nearbyOpen').style.display=switchedOff('places_search')?'none':'';document.documentElement.classList.toggle('alone',switchedOff('together'));window.lwSwitched?.()}
 function setManualAI(on){localStorage.setItem('lw-legacy-ai',on?'1':'0');aiModeChanged()}
 // Every place that has two ways is drawn again. What was asked or typed stays.
 function aiModeChanged(){

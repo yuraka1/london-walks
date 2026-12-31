@@ -3,14 +3,15 @@
 import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) process.exitCode = 1 };
-const GOOGLE = 'google-secret-key', env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', GOOGLE_MAPS_API_KEY: GOOGLE }, logs = [];
-let handler, calls = [], limit = 'ok', google = () => J({ places: [] }), auth = null;
+const GOOGLE = 'google-secret-key', env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', GOOGLE_MAPS_API_KEY: GOOGLE, SUPABASE_SERVICE_ROLE_KEY: 'service-key' }, logs = [];
+let may = true, handler, calls = [], limit = 'ok', google = () => J({ places: [] }), auth = null;
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s });
 globalThis.Deno = { serve: f => { handler = f }, env: { get: k => env[k] } };
 console.error = (...a) => logs.push(a.join(' '));
 globalThis.fetch = async (u, o = {}) => {
   u = String(u); calls.push({ u, h: o.headers, b: o.body && JSON.parse(o.body), signal: o.signal });
   if (u === 'http://db/auth/v1/user') return auth ? auth() : o.headers.Authorization === 'Bearer good' ? J({ id: 'x' }) : J({}, 401);
+  if (u.endsWith('/feature_on')) return may === null ? J({}, 500) : J(may);
   if (u.endsWith('/reserve_places_requests')) return limit === null ? J({}, 500) : J(limit);
   return google(calls.at(-1));
 };
@@ -35,6 +36,9 @@ for (const [n, b] of [['not JSON', '{'], ['nothing', ''], ['a list', [1]], ['nul
 ok('not sent as JSON', no(await ask(JSON.stringify(GOOD), { 'Content-Type': 'text/plain' }), 415)); ok('too long', no(await ask({ ...GOOD, x: 'a'.repeat(9000) }), 413));
 let read = 0; r = await ask(new ReadableStream({ pull(c) { read++; c.enqueue(new Uint8Array(1024).fill(32)) } })); ok('endless: reading stops', no(r, 413) && read < 20, [r, read]);
 for (const method of ['GET', 'PUT', 'DELETE']) ok(method + ': refused', (await handler(new Request('http://f', { method }))).status === 405);
+// ---- the switch places_search ----
+r = await ask(GOOD, { 'cf-ipcountry': 'CZ', 'x-person-country': 'GB' }); g = calls.find(c => c.u.endsWith('/feature_on')); ok('the switch is asked for this person and the country they ask from', g?.b.p_user === 'x' && g.b.p_name === 'places_search' && g.h['x-person-country'] === 'CZ' && g.h.Authorization === 'Bearer service-key', g);
+may = false; r = await ask(GOOD); ok('switched off: refused in words, nothing is counted or paid', no(r, 403) && /switched off/.test(r.json.error), r); may = null; ok('the switch cannot be read: nothing is paid', no(await ask(GOOD), 503)); may = true;
 // ---- limits ----
 for (const [word, says] of [['you', /your searches/], ['day', /daily/], ['month', /monthly/]]) { limit = word; r = await ask(GOOD); ok('limit "' + word + '": nothing is paid', r.status === 429 && !r.paid && says.test(r.json.error), r) }
 for (const bad of [null, 'later', true]) { limit = bad; r = await ask(GOOD); ok('the limit is not known (' + bad + '): nothing is paid', r.status === 503 && !r.paid, r) } limit = 'ok';

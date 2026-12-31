@@ -49,7 +49,7 @@ function show(d){
  const steps=make('ol','steps');[['Something happens: accepted work, paid listening, a confirmed sale'],['It is checked: who paid, whether it was told before, whose work it is'],['The shares of the agreement of that day are counted'],['It waits, in case the customer gets the money back'],['It is approved, and the month is closed'],['The guide asks for a payout',1],['Who they are, tax and account are checked',1],['The payout is sent, and only then it says “paid”',1]].forEach(([t,off])=>steps.append(make('li',off?'off':'',t+(off?' (not built, not a part of the trial)':''))));section('The way of an amount',steps);
 }
 (async()=>{
- const id=new URLSearchParams(location.search).get('guide')||'',say=t=>{document.getElementById('wait').textContent=t};if(!LW_CONFIG.trial||!/^[0-9a-f-]{36}$/.test(id))return say('Open this page from the profile of a guide in the trial.');
+ const id=new URLSearchParams(location.search).get('guide')||'',say=t=>{document.getElementById('wait').textContent=t};if(!/^[0-9a-f-]{36}$/.test(id))return say('Open this page from the profile of a guide.');
  try{const r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/demo_earnings',{method:'POST',headers:{'Content-Type':'application/json',apikey:LW_CONFIG.key,Authorization:'Bearer '+LW_CONFIG.key},body:JSON.stringify({p_creator:id})}),d=r.ok?await r.json():null;if(!d||d.demo!==true||d.canPay!==false)return say(r.ok?'There is no demo for this guide.':'The demo did not load. Try again.');show(d)}catch(e){say('The demo did not load. Try again.')}
 })();
 </script>

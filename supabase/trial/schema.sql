@@ -58,6 +58,7 @@ returns boolean language plpgsql security definer
 set search_path = ''
 as $$
 begin
+  if not public.feature_on(null, 'name_sign_in') then return false; end if;
   perform pg_advisory_xact_lock(hashtext('trial_accounts'));
   if (select count(*) from public.trial_accounts t where t.made_at > now() - interval '1 day' and t.address = p_address) >= 10
     or (select count(*) from public.trial_accounts t where t.made_at > now() - interval '1 day') >= 200 then return false; end if;

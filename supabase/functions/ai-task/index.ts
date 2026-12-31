@@ -6,7 +6,7 @@ import { BadAnswer, Run } from "./run.ts";
 import { type GuideBook, NoTour } from "./tours.ts";
 import { Nothing, work } from "./tasks.ts";
 import { chooseProviders, isLive, type Link, ProviderError } from "../_shared/provider.ts";
-import { addressOf, baseWith, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
+import { addressOf, baseWith, countryOf, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
 import { mock } from "./mock.ts";
 
 // Groq has a browser of its own and few requests a day on its free level, so it searches and OpenRouter writes. Each stands in for the other.
@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
   const id = crypto.randomUUID().slice(0, 8), log = (what: string) => console.error("ai-task", id, what);
   const env = (n: string) => Deno.env.get(n), url = env("SUPABASE_URL"), anon = env("SUPABASE_ANON_KEY"), service = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return log("a setting is missing"), json({ error: "This is not set up yet.", code: "not_set_up" }, 503);
-  const base = baseWith(url, service);
+  const base = baseWith(url, service, countryOf(req));
   const began = Date.now(), practice = isLive(env) ? {} : { practice: true }; // nobody may take an answer of the stand-in for a real one
   let started = "", run: Run | null = null;
   const finish = (code: string | null, answer: unknown = null) => base("finish_ai_run", { p_run: started, p_code: code, p_answer: answer, p_ms: Date.now() - began, p_tokens_in: run?.tokensIn ?? 0, p_tokens_out: run?.tokensOut ?? 0, p_cost: run?.cost ?? null, p_provider: run?.who ?? "none", p_model: run?.model ?? "none" });

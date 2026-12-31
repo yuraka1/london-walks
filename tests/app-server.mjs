@@ -36,7 +36,7 @@ globalThis.fetch = async (u, o = {}) => {
 };
 await import('../supabase/functions/plan-trip/index.ts'); const planTrip = handler; await import('../supabase/functions/ai-task/index.ts'); const aiTask = handler;
 // The tests of the pages are about what the functions do, for guests too, so everything is open here but the old way, which only admins can have. Who gets what: flags.mjs, flags-page.mjs.
-await D.db.exec(`update planner_settings set data=data||'${JSON.stringify(need('./db.js').ON)}'::jsonb||'{"guest_looks":20,"person_looks":40,"person_day":200,"legacy_manual_ai":{"who":"admins","on":false}}'`);
+const say = o => line = line.catch(() => { }).then(() => need('./db.js').say(D, o)); await say({ ...need('./db.js').ON, legacy_manual_ai: 'admins', ...(site.base.includes('any-walks-trial') ? { name_sign_in: 'everyone', example_days: 'everyone', places_search: '', together: '' } : { name_sign_in: '', example_days: '', places_search: 'everyone', together: 'everyone' }) }); await D.db.exec(`update planner_settings set data=data||'{"guest_looks":20,"person_looks":40,"person_day":200}'`);
 const asked = [], outside = [], bodies = [];
 async function answer(q) {
   const url = new URL(q.url()), path = url.pathname, body = q.postData() ? JSON.parse(q.postData()) : null, me = whoIs(q.headers().authorization); asked.push(q.method() + ' ' + path + (body?.task ? ' ' + body.task : ''));
@@ -105,5 +105,5 @@ const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }
   });
   const pg = await cx.newPage(); pg.setDefaultTimeout(15000); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept()); await cx.addInitScript(o => { if (!sessionStorage.begun) { sessionStorage.begun = 1; for (const k in o) localStorage.setItem(k, o[k]) } }, kept); await pg.goto(B + query); return pg;
 };
-return { D, S, asked, outside, bodies, errs, people, as, service, session, phone, close: () => br.close() };
+return { D, S, say, asked, outside, bodies, errs, people, as, service, session, phone, close: () => br.close() };
 }

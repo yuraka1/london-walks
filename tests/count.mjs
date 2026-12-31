@@ -14,8 +14,8 @@ const today = (await root("select (now() at time zone 'utc')::date::text d"))[0]
 
 // ---- 1. the switch ----
 await note([step('site')], id(1)); ok('a new database counts nothing', await total('step', 'site') === 0 && await rows() === 0);
-await root(`update planner_settings set data=data||'{"counting":{"who":"testers"}}'`); await note([step('site')]); ok('counting only for testers does not exist: it stays off', await total('step', 'site') === 0);
-await root(`update planner_settings set data=data||'{"counting":{"who":"everyone"}}'`);
+await root(`update app_settings set value='testers' where key='counting'`); await note([step('site')]); ok('a visitor is no tester: nothing is counted', await total('step', 'site') === 0);
+await root(`update app_settings set value='everyone' where key='counting'`);
 
 // ---- 2. without an answer to the question: a total and nothing else ----
 await note([step('site'), { k: 'page', n: 'site/' }, { k: 'source', n: 'example.com' }, { k: 'town', n: 'Prague' }]);
@@ -84,7 +84,7 @@ let t = (await list()).find(x => x.id === first); ok('its own numbers, and not t
 await end(first); t = (await list()).find(x => x.id === first); ok('ended: nobody sees it any more, its numbers stay', !(await running(null)).some(x => x.id === first) && t.ended && t.ways[1].app === 3, t); await root('delete from count_events'); t = (await list()).find(x => x.id === first); ok('also when the single visits are deleted', t.ways[1].app === 3, t); const was = t.ended; await end(first); ok('ending twice changes nothing', (await list()).find(x => x.id === first).ended === was); ok('ending what is not there says so', /^ERR /.test(await end(999)));
 const third = (await begin('home-lead', 'Another one'))[0].v; ok('then a new one can start there, with its own number', third !== first);
 await root(`update count_tries set started_at=now()-interval '81 days' where id=${third}`); await note([tried(`home-lead-${third}`, 'b')], id(81)); ok('one that was forgotten ends by itself before its visits are deleted', !(await running(null)).some(x => x.id === third) && (await list()).find(x => x.id === third).ended && (await list()).find(x => x.id === third).ways[0].people === 1, await list());
-await root(`update planner_settings set data=data||'{"counting":{"who":"nobody"}}'`); ok('no counting, no experiments', JSON.stringify(await running(null)) === '[]'); await root(`update planner_settings set data=data||'{"counting":{"who":"everyone"}}'`);
+await root(`update app_settings set value='nobody' where key='counting'`); ok('no counting, no experiments', JSON.stringify(await running(null)) === '[]'); await root(`update app_settings set value='everyone' where key='counting'`);
 ok('the table is closed', /^ERR permission denied/.test(await as(OTHER, 'select * from count_tries')) && /^ERR permission denied/.test(await as(OTHER, 'select count_try_ways(1)')));
 
 // ---- 11. forth and back ----

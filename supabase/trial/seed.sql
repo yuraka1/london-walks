@@ -92,8 +92,11 @@ insert into public.demo_places(id, city_id, data) values
 ('ba15', 'barcelona', '{"name":"Example café, Gràcia","address":"Example café, Gràcia, Barcelona, Spain","kind":"restaurant","sort":"food","about":"lunch, vegetarian, children","lat":41.403,"lon":2.157,"minutes":60,"hours":{"0":["09:00","22:00"],"1":["09:00","22:00"],"2":["09:00","22:00"],"3":["09:00","22:00"],"4":["09:00","22:00"],"5":["09:00","22:00"],"6":["09:00","22:00"]},"price":{"amount":15,"child":9,"currency":"EUR","per":"person"},"status":"demo"}'::jsonb),
 ('ba16', 'barcelona', '{"name":"Example café, by the sea","address":"Example café, by the sea, Barcelona, Spain","kind":"restaurant","sort":"food","about":"lunch, dinner, fish, sea","lat":41.38,"lon":2.189,"minutes":60,"hours":{"0":["11:00","23:00"],"1":["11:00","23:00"],"2":["11:00","23:00"],"3":["11:00","23:00"],"4":["11:00","23:00"],"5":["11:00","23:00"],"6":["11:00","23:00"]},"price":{"amount":21,"child":12,"currency":"EUR","per":"person"},"status":"demo"}'::jsonb);
 -- The switches of the test project, as decided in docs/QUESTIONS.md, Q8 and Q9: what is on is on for the accounts in app_testers, in practice mode too, and the
--- old way with ChatGPT only for those in app_admins. Both lists start empty and are written by hand. What somebody has already set stays.
-update public.planner_settings set data = '{"ai_planner": {"who": "testers"}, "legacy_manual_ai": {"who": "admins", "on": false}, "guide_discovery": {"who": "testers"}, "audio": {"who": "testers"}, "creator_earnings": {"who": "testers"}}'::jsonb || data;
+-- old way with ChatGPT only for those in app_admins. Both lists start empty and are written by hand. What the test project does not have (a key of Google, people
+-- to invite) is off, and what only it has is on. A value that somebody has already set stays; the two that start with everyone are put off when this runs again.
+insert into public.app_settings (key, value) values ('ai_planner', 'testers'), ('legacy_manual_ai', 'admins'), ('guide_discovery', 'testers'), ('audio', 'testers'), ('creator_earnings', 'testers'),
+  ('name_sign_in', 'everyone'), ('example_days', 'everyone') on conflict (key) do update set value = excluded.value where btrim(app_settings.value) = '';
+update public.app_settings set value = '' where key in ('places_search', 'together') and value = 'everyone';
 -- Limits of the trial. What is left out has the value of the function planner_number().
 update public.planner_settings set data = data || '{"person_day": 40, "guest_pass": 15, "address_day": 60, "guests_day": 200, "all_day": 400, "month": 4000, "usd_day": 1, "usd_month": 5}'::jsonb;
 commit;

@@ -4,13 +4,13 @@
 import { fileURLToPath } from 'node:url';
 import { appServer, ok } from './app-server.mjs';
 const URL_ = 'https://mvszvfehmexshvolvwnk.supabase.co', root = fileURLToPath(new URL('..', import.meta.url));
-const { D, S, asked, outside, bodies, errs, people, as, service, session, phone, close } = await appServer({ base: 'https://yuraka1.github.io/london-walks/', dir: root, url: URL_, key: 'x' });
+const { D, S, say, asked, outside, bodies, errs, people, as, service, session, phone, close } = await appServer({ base: 'https://yuraka1.github.io/london-walks/', dir: root, url: URL_, key: 'x' });
 S.form = true;
 const until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), names = pg => pg.evaluate(() => stops.map(s => s.name)), see = pg => pg.evaluate(() => document.body.innerText), wait = (pg, ms = 400) => pg.waitForTimeout(ms);
 // Everything of the old way that can be seen now.
 const OLD = ['#askButton', '#pasteButton', '#pasteBox', '#planHelp', '#guideAsk', '#guideAnswer', '#ticketsText', '#tripPlanText', '#fitText', 'a[href*="chatgpt.com"]'];
 const old = pg => pg.evaluate(l => l.flatMap(q => [...document.querySelectorAll(q)].filter(e => e.checkVisibility()).map(() => q)), OLD), wide = pg => pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-const flag = v => service(`update planner_settings set data=data||'{"legacy_manual_ai":${JSON.stringify(v)}}'`), ai = () => asked.filter(a => /ai-task/.test(a)).length;
+const flag = v => say({ legacy_manual_ai: v }), ai = () => asked.filter(a => /ai-task/.test(a)).length;
 const person = async (name, family) => { const p = { id: crypto.randomUUID(), name, email: name + '@example.com', password: '-' }; people.set(name, p); await service('insert into auth.users values($1,$2)', [p.id, p.email]); if (family) p.family = (await as(p.id, "select create_family('Test') v"))[0].v; return p };
 const signIn = async (pg, p) => { const s = session(p); await pg.evaluate(h => { history.replaceState({}, '', location.pathname + '#' + h); location.reload() }, `access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=172800&refresh_token=r&token_type=bearer`); await until(pg, () => window.lwSession && document.getElementById('loginStatus').textContent === 'Signed in.') };
 
@@ -67,7 +67,7 @@ try {
   await pg.evaluate(() => setManualAI(true)); await flag({ who: 'nobody', on: false }); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('closed on the server: no switch, and the new way even where it was turned on', await pg.evaluate(() => !document.getElementById('manualAI') && !manualAI()) && !(await old(pg)).length, await old(pg));
   await service('delete from app_admins'); await service('insert into app_testers(user_id) values($1)', [anna.id]); await flag({ who: 'admins', on: false }); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('a tester who is no admin does not see it', await pg.evaluate(() => !document.getElementById('manualAI')));
   await service('insert into app_admins(user_id) values($1)', [anna.id]); await pg.evaluate(() => loadFlags(true)); await wait(pg); ok('named as an admin: it is there', await pg.evaluate(() => !!document.getElementById('manualAI')));
-  ok('a visitor cannot change it', /permission denied/.test(await as(anna.id, "update planner_settings set data='{}'").then(() => 'changed', e => e.message)) && /permission denied/.test(await as(anna.id, 'insert into app_admins(user_id) values($1)', [anna.id]).then(() => 'written', e => e.message)));
+  ok('a visitor cannot change it', /permission denied/.test(await as(anna.id, "update app_settings set value='everyone'").then(() => 'changed', e => e.message)) && /permission denied/.test(await as(anna.id, 'insert into app_admins(user_id) values($1)', [anna.id]).then(() => 'written', e => e.message)));
   await pg.context().close();
 
   // ---- phones of all sizes ----

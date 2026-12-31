@@ -8,7 +8,7 @@ const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? ''
 const connect = createRequire(import.meta.url)('./db.js'), D = await connect(); await D.db.exec('reset role');
 const sql = f => D.db.exec(readFileSync(new URL('../supabase/trial/' + f, import.meta.url), 'utf8')), q = async (s, p) => (await D.db.query(s, p)).rows;
 await sql('schema.sql'); await sql('seed.sql'); await sql('seed.sql'); // twice: safe to run again
-const set = async o => { await D.db.query('update planner_settings set data=$1', [JSON.stringify({ ...connect.ON, ...o })]) };
+const set = o => connect.setAll(D, { ...connect.ON, ...o });
 await set({});
 const ME = (await q('select id from auth.users limit 1'))[0].id, YOU = '22222222-2222-4222-8222-222222222222'; await q('insert into auth.users values($1,$2) on conflict do nothing', [YOU, 'you@e.com']);
 const GROQ = 'groq-secret-key', ROUTER = 'router-secret-key', env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service-key', AI_PROVIDER: 'mock' }, logs = [];

@@ -1,7 +1,7 @@
 -- Sets up an EMPTY test project from the files of one commit. Paste it into the SQL editor of the test project. NEVER in the live one:
 -- schema.sql begins from nothing. The check at the top stops when there is already a table.
--- Put the full number of the commit into v_commit. Left out on purpose: the invitations (steps 2 and 3), which are not approved,
--- and the clock of the reminders, because its address is the one of the live project. docs/TRIAL.md
+-- Put the full number of the commit into v_commit. The tables are the same as those of the app; what is not for people yet is
+-- closed by a switch (docs/FEATURE_FLAGS.md). Left out on purpose: the clock of the reminders, because its address is the one of the live project. docs/TRIAL.md
 create extension if not exists http with schema extensions;
 do $install$
 declare
@@ -48,6 +48,8 @@ begin
     'migrations/20261231110000_least_access.sql',
     'migrations/20261231120000_search_limit_per_person.sql',
     'migrations/20261231130000_ai_runs.sql',
+    'migrations/20270101100000_trip_place_and_captain.sql',
+    'migrations/20270101110000_trip_invites.sql',
     'migrations/20270102100000_audio_fragments.sql',
     'migrations/20270103100000_guest_planner.sql',
     'migrations/20270104100000_ai_tasks.sql',
@@ -57,6 +59,7 @@ begin
     'migrations/20270108100000_admin_switch.sql',
     'migrations/20270109100000_counting.sql',
     'migrations/20270110100000_experiments.sql',
+    'migrations/20270111100000_settings.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',

@@ -7,7 +7,7 @@ const PLAN_LIKES=['History','Views','Museums','Art','Architecture','Parks','For 
 const planParts=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
 let planBusy='',planSaid='',planOpen2=false,planMore=false,planTrouble=false;
 // An example day, not a plan of our own: its answers were kept in the form of plan-trip.
-const demoPlan=()=>{const k=LW_CONFIG.trial&&!manualAI()&&readStore('lw-plan');return !!k?.ask&&k.ask.v!==2};
+const demoPlan=()=>{const k=featureOn('example_days')&&!manualAI()&&readStore('lw-plan');return !!k?.ask&&k.ask.v!==2};
 const askPlanner=body=>askServer('plan-trip',body);
 // Where they sleep goes out without its name and only roughly.
 const hiddenHome=s=>baseKind(s)==='hotel'?{name:'The place where we sleep',lat:Number(Number(s.lat).toFixed(2)),lon:Number(Number(s.lon).toFixed(2))}:{name:s.name.replace(/\s+/g,' ').trim().slice(0,200)||'A stop',lat:Number(Number(s.lat).toFixed(4)),lon:Number(Number(s.lon).toFixed(4))};
@@ -29,11 +29,11 @@ function setPeople(kind,by){
 function peopleChanged(g){localStorage.setItem('lw-ticket-group',JSON.stringify(g));const k=readStore('lw-plan');if(k?.ask?.v===2)localStorage.setItem('lw-plan',JSON.stringify({...k,ask:{...k.ask,group:g}}));refitTickets();showPlanForm();if(demoPlan())void recountPlan();else showPlanBox()}
 // Prices we already have for these kinds of people are counted for the new number of them; for another age they are asked again.
 function refitTickets(){const set=ticketsOf(),people=ticketPeople();if(!set||set.way||!people.length||JSON.stringify(set.people)===JSON.stringify(people))return;const next=setFor(set,people);if(next)localStorage.setItem('lw-tickets',JSON.stringify(ticketSets().map(t=>t.at===set.at?next:t)))}
-const planCities=()=>LW_CONFIG.trial&&readStore('lw-cities')?.cities||[];
+const planCities=()=>featureOn('example_days')&&readStore('lw-cities')?.cities||[];
 const cityOf=name=>{const n=String(name||'').trim().toLowerCase();return n&&planCities().find(c=>c.name.toLowerCase()===n||n.startsWith(c.name.toLowerCase()+','))||null};
 let citiesAsked=false;
 async function loadCities(){
- const kept=readStore('lw-cities');if(!LW_CONFIG.trial||citiesAsked||!featureOn('ai_planner')||kept?.cities?.length&&Date.now()-kept.at<DAY)return;citiesAsked=true;
+ const kept=readStore('lw-cities');if(!featureOn('example_days')||citiesAsked||!featureOn('ai_planner')||kept?.cities?.length&&Date.now()-kept.at<DAY)return;citiesAsked=true;
  try{const {cities}=await askPlanner({task:'cities'});localStorage.setItem('lw-cities',JSON.stringify({at:Date.now(),cities}));showPlanForm()}catch(e){citiesAsked=false}
 }
 const DAY=24*3600000;
@@ -304,7 +304,7 @@ function askSignIn(why,text,trouble=''){
   go.onclick=async()=>{said.textContent='';if(saving)localStorage.setItem('lw-save-after',String(Date.now()));busy(true);go.textContent='One moment…';const wrong=await window.lwGoogle();if(!wrong)return;localStorage.removeItem('lw-save-after');said.textContent=wrong;go.textContent='Continue with Google';busy(false)};
   // Back from Google with the button of the browser: the page is the one that was left.
   window.addEventListener('pageshow',e=>{if(e.persisted){go.textContent='Continue with Google';busy(false)}},{once:true});
-  if(!LW_CONFIG.trial){box.replaceChildren(title,planParts('p','',text||(saving?'Your plan stays on this phone and is saved when you are back.':'With an account your walks are kept, on every phone you use.')),said,go,cancel);box.showModal();return}
+  if(!featureOn('name_sign_in')){box.replaceChildren(title,planParts('p','',text||(saving?'Your plan stays on this phone and is saved when you are back.':'With an account your walks are kept, on every phone you use.')),said,go,cancel);box.showModal();return}
   const form=planParts('form'),field=(id,label,type,auto)=>{const l=planParts('label','',label),i=planParts('input');l.htmlFor=i.id=id;i.type=type;i.autocomplete=auto;i.autocapitalize='none';i.spellcheck=false;i.required=true;return[l,i]},[l1,name]=field('signInName','Name','text','username'),[l2,pass]=field('signInPassword','Password','password','new-password'),make=planParts('button','','Make an account'),known=planParts('button','secondary','I have an account');make.type='submit';make.id='signInMake';known.id='signInKnown';name.maxLength=30;pass.maxLength=72;
   const run=async fresh=>{
    said.textContent='';const who=name.value.trim().toLowerCase();if(!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(who)){said.textContent='The name needs 3 to 30 letters or digits, without spaces.';name.focus();return}if(pass.value.length<8){said.textContent='The password needs at least 8 signs.';pass.focus();return}
@@ -312,11 +312,7 @@ function askSignIn(why,text,trouble=''){
    try{await window.lwTrialSignIn(who,pass.value,fresh);end(true)}catch(e){said.textContent=e.message;make.textContent='Make an account';known.textContent='I have an account';for(const b of [make,known,cancel])b.disabled=false}
   };
   form.onsubmit=e=>{e.preventDefault();void run(true)};known.onclick=()=>void run(false);form.append(l1,name,l2,pass,make,known);
-  box.replaceChildren(title,said,go,planParts('p','sign-about','The trial gets your name and email address from Google.'),planParts('p','sign-or','Or a trial account: make up a name and a password you use nowhere else. It is deleted after the trial.'),form,cancel);box.showModal();
+  box.replaceChildren(title,said,go,planParts('p','sign-about','The app gets your name and email address from Google.'),planParts('p','sign-or','Or a test account: make up a name and a password you use nowhere else. It is deleted after the test.'),form,cancel);box.showModal();
  });
 }
-if(LW_CONFIG.trial){
- document.documentElement.classList.add('trial');
- // Google places are not a part of the trial, so what needs them is not offered.
- document.getElementById('nearbyOpen').style.display='none';
-}
+showSwitched();

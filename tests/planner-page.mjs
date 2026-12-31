@@ -13,7 +13,7 @@ const walk = d => readdirSync(d).flatMap(f => statSync(join(d, f)).isDirectory()
 ok('the trial never names the live project', !files.some(f => readFileSync(f, 'utf8').includes('mvszvfehmexshvolvwnk')));
 ok('no key of a provider or of the server is in it', !files.some(f => /gsk_|sk-or-|service_role|sb_secret_/.test(readFileSync(f, 'utf8'))));
 const config = readFileSync(join(root, 'assets/js/app/config.js'), 'utf8');
-ok('the live app opens for guests too and is no trial', /guests:true/.test(config) && /trial:false/.test(config) && /store:''/.test(config));
+ok('the live app opens for guests too', /guests:true/.test(config) && /store:''/.test(config));
 ok('the trial has a store of its own and is kept from search engines', readFileSync(join(out, 'sw.js'), 'utf8').includes("'any-walks-trial-v") && readFileSync(join(out, 'index.html'), 'utf8').includes('noindex'));
 let refused = ''; try { buildTrial(root) } catch (e) { refused = e.message } ok('it is never built over the app itself', /app itself/.test(refused));
 
