@@ -49,7 +49,7 @@ export class Run {
         return await go(wait);
       } catch (e) {
         const pause = e instanceof ProviderError && e.code === "busy" ? e.status === 402 ? 4 + 2 * tries : last && e.again <= 15 ? Math.max(2, e.again + 1) : 0 : 0;
-        if (!pause || tries >= 3 || this.left() < pause * 1000 + 20000) throw e;
+        if (!pause || tries >= (last ? 3 : 1) || this.left() < pause * 1000 + 20000) throw e;
         this.log(`${p.name} busy ${(e as ProviderError).status}, once more`);
         await sleep(pause * 1000);
       } finally {
@@ -74,19 +74,25 @@ export class Run {
     return null;
   }
   // Writes in the form that is asked for. One chance to correct it for each provider; what is good in the end is taken without the rest.
-  async write<T>(question: Message[], shape: Shape, read: (data: unknown) => Read<T> | Promise<Read<T>>, max = 6000): Promise<T> {
+  // usual: how long such an answer is as a rule. Providers count the longest possible answer against their limits, so a small question asks for little room.
+  async write<T>(question: Message[], shape: Shape, read: (data: unknown) => Read<T> | Promise<Read<T>>, max = 6000, usual = max): Promise<T> {
+    let room = Math.min(max, usual);
     let trouble: ProviderError | null = null, best: Read<T> | null = null;
     for (const p of this.writers) {
       let messages = question;
       for (let tries = 0; tries < 2; tries++) {
         let said;
         try {
-          said = await this.ask(p, SAY, (wait) => p.say(messages, shape, wait, max), p === this.writers.at(-1));
+          said = await this.ask(p, SAY, (wait) => p.say(messages, shape, wait, room), p === this.writers.at(-1));
         } catch (e) {
           if (!(e instanceof ProviderError)) throw e;
           this.log(`${p.name} ${e.code} ${e.status}`);
           trouble = e;
           if (e.status === 400 && !tries) continue; // now and then a model leaves the form, and the next time it keeps to it
+          if (e.code === "cut" && !tries && room < max) { // more to say than usual
+            room = max;
+            continue;
+          }
           break;
         }
         this.count(p, said);

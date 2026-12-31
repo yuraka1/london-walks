@@ -116,7 +116,7 @@ async function route(q: Route, run: Run) {
     const extras = [...spare.map((s) => ({ ...s, why: s.notes })), ...together(more, middleOf(out)).stops];
     if (!out.length) return { wrong };
     return { wrong, value: { title: text(d.title, 120) || city, short: text(d.short, 14), city, date: q.date, startTime: q.start, stops: out, extras: extras.map(({ day, name, address, lat, lon, visitMinutes, why }) => ({ day, name, address, lat, lon, visitMinutes, why })) } };
-  }, 8000);
+  }, 8000, 1600 + 1200 * q.days);
 }
 
 // ---- 2. Walks from the ideas of the family ----
@@ -273,7 +273,7 @@ async function change(q: Change, run: Run) {
     }
     if (!out.length) return { wrong: ["No stop is left. Keep at least one, or say in reply why it cannot be done and give the plan as it was."] };
     return { wrong, value: { reply: note(d.reply, 300), stops: out.map((s) => s.keep ? { keep: s.keep, day: s.day, arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes, fixedTime: s.fixedTime } : { day: s.day, name: s.name, address: s.address, lat: s.lat, lon: s.lon, arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes, fixedTime: s.fixedTime, indoors: s.indoors, meal: s.meal, kind: s.kind, notes: s.notes }) } };
-  }, 6000);
+  }, 6000, 1600 + 80 * q.stops.length);
 }
 
 // ---- Facts from the web: first somebody searches and opens pages, then the findings are written down with the number of a page ----
