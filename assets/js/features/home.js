@@ -88,8 +88,11 @@ function showHome(){
  const ways=planParts('div','home-ways');[['goPlan','plan','I’m planning a trip','Places, guides and tickets for a city',()=>showTownView({what:'find'})],['goArrived','arrived','I’ve arrived',t&&walksIn(t).length?'Open your walk or see what is near':'Your trip, today and what is near',()=>void iArrived()],['goAround','around','Explore around me','A map of places near you',()=>void around()]].forEach(([id,sign,title,about,click])=>{
   const b=planParts('button','home-way'),words=planParts('span');b.id=id;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+WAY_SIGNS[sign]+'</svg>';words.append(planParts('strong','',title),planParts('small','',about));b.append(words,planParts('i','','›'));b.onclick=click;ways.append(b)});parts.push(ways);
  if(LW_CONFIG.guests&&!window.lwSignedIn?.()&&!next.length){const b=planParts('button','link','I have an account');b.id='homeSignIn';b.onclick=()=>void window.lwSignIn();parts.push(b)}
- top.classList.toggle('home-small',!!(next.length||t));root.replaceChildren(...parts);
+ top.classList.toggle('home-small',!!(next.length||t));root.replaceChildren(...parts);skyHead();
 }
+// Over the sky the sign and the menu need no glass under them; over the page below it they do.
+function skyHead(){const sky=screenOn('home')&&document.querySelector('.home-top');document.body.classList.toggle('on-sky',!!sky&&sky.getBoundingClientRect().bottom>70)}
+addEventListener('scroll',skyHead,{passive:true});
 window.lwHomeChanged=()=>{if(screenOn('home'))showHome();else if(screenOn('town')&&['arrive','welcome'].includes(townView?.what))drawTownView()};
 // Only when the phone was allowed to tell before: no question comes up by itself, and nothing is changed without a yes.
 async function hintArrival(){

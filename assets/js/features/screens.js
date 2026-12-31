@@ -55,7 +55,7 @@
   {const said=document.getElementById('cloudActionFeedback');if(name==='library')document.getElementById('familyRouteCards').before(said);else if(name==='route')document.getElementById('saveNote').after(said)}
   placeAsk();showHead();
   if(name==='route')setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
-  if(name==='home')showHome();if(name==='town')drawTown();
+  if(name==='home')showHome();else skyHead();if(name==='town')drawTown();
   if(name==='ideas')void window.lwLoadSuggestions?.();
   if(name==='library'){window.lwDrawWalks?.();void window.lwLoadTrips?.()}
   window.scrollTo({top:0,behavior:'smooth'});
