@@ -4,13 +4,13 @@ export const MENU = [['the-app/', 'The app'], ['how-it-works/', 'How it works'],
 const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips'], ['discover-places/', 'Discover places']]], ['Go', [['destinations/', 'Destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Know', [['the-app/', 'The Any Walks app'], ['how-it-works/', 'How Any Walks works'], ['tickets-and-attractions/', 'Tickets and attractions'], ['save-money/', 'Save money on city trips'], ['guides-and-stories/', 'Local guides and stories']]]];
 
 // What a page may use. up: the way from this page to the first one, so the site works in any folder.
-export function tools(at, { app, creators: makers = '' }) {
+export function tools(at, { app, creators: makers = '', count = null }) {
   const up = '../'.repeat(at.split('/').length - 1) || './', creators = makers && !/^https:/.test(makers) ? (up === './' ? '' : up) + makers : makers;
   const a = (to, text) => `<a href="${up === './' && !to ? './' : (up === './' ? '' : up) + to}">${text}</a>`;
   const into = (q = {}) => esc(app + (Object.keys(q).length ? '?' + new URLSearchParams(q) : ''));
   const open = /trial/.test(app) ? 'Open the test app' : 'Open the app'; // while the buttons lead to the test page, they say so
-  return { up, a, into, creators, open, go: (text, q, cls = 'button') => `<a class="${cls}" href="${into(q)}">${text}</a>`, out: (href, text) => `<a href="${href}" rel="noopener">${text}</a>`,
-    find: (id, label = 'Where are you going?') => `<form class="find" action="${esc(app)}" method="get"><label for="${id}">${label}</label><div><input id="${id}" name="find" type="search" placeholder="City or town" maxlength="80" required autocomplete="off" enterkeyhint="search"><button class="button">Plan your trip</button></div></form>` };
+  return { up, a, into, creators, open, count, go: (text, q, cls = 'button') => `<a class="${cls}" href="${into(q)}">${text}</a>`, out: (href, text) => `<a href="${href}" rel="noopener">${text}</a>`,
+    find: (id, label = 'Where are you going?') => `<form class="find" action="${esc(app)}" method="get"><label for="${id}">${label}</label><div><input id="${id}" name="find" type="search" placeholder="City or town" maxlength="80" required autocomplete="off" enterkeyhint="search"><button class="button"${id === 'homeFind' ? ' data-try="home-button"' : ''}>Plan your trip</button></div></form>` };
 }
 
 // A walk drawn from where its stops really are; north is up. The list beside it says the same in words.
@@ -34,8 +34,11 @@ export function around(at, o) {
  <a class="open" href="${t.into()}"><span>${t.open}</span><span>${t.open.replace('Open the t', 'T').replace(' the', '')}</span></a>
  <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
   foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">${t.open}</a></li>${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}</ul></div></div>
-<p>These pages set no cookies and count no visitors. Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
+<p>${o.count ? 'These pages set no cookies. They count which pages and buttons are used: <button type="button" class="plain" data-count-choice>What we count</button>.' : 'These pages set no cookies and count no visitors.'} Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
 }
+
+// The tag of the counter, when the site is built with one. The file is that of the app: assets/js/services/count.js. docs/COUNTING.md
+export const counter = (at, o) => o.count ? `<script defer src="${tools(at, o).up}count.js?${o.stamp}" data-way="${esc(o.count.way)}" data-url="${esc(o.count.url)}" data-key="${esc(o.count.key)}" data-site="${esc(o.site)}" data-app="${esc(o.app)}" data-page="${esc(at)}"></script>\n` : '';
 
 export function frame(p, body, o) {
   const { at } = p, t = tools(at, o), url = o.site + at, home = !at, { top, foot } = around(at, o), crumbs = p.crumbs || [];
@@ -67,7 +70,7 @@ ${home ? '' : `<div class="head${p.sky ? ' sky' : ''}"><div class="wrap">${p.los
 ${body}
 </main>
 ${foot}
-</body>
+${p.lost ? '' : counter(at, o)}</body>
 </html>
 `;
 }

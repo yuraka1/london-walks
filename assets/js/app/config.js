@@ -6,6 +6,7 @@ const LW_CONFIG={
  page:'https://yuraka1.github.io/london-walks/', // where Google sends people back to; the project has to allow this address
  site:'', // the public site, once it has an address: https://…/ . Empty: the app shows no way to it. docs/WEBSITE.md
  guests:true, // the app opens without an account; signing in is asked for when something is saved
+ count:null, // where visits are counted, for example {way:'supabase',site:'https://…/'}. null: nothing is counted and nobody is asked. docs/COUNTING.md
  trial:false, // names and passwords beside Google, example data, no trips with friends and no invitations
  store:'' // stands before the names of everything the app keeps on the phone, so that two copies on one site do not mix
 };

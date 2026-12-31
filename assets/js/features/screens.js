@@ -58,7 +58,7 @@
   if(name==='home')showHome();else skyHead();if(name==='town')drawTown();
   if(name==='ideas')void window.lwLoadSuggestions?.();
   if(name==='library'){window.lwDrawWalks?.();void window.lwLoadTrips?.()}
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});countSteps();
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScreens,{once:true});else moveScreens();
  openHome();

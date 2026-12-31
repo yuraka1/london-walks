@@ -176,7 +176,7 @@ const ownMoney=(v,set=ticketsOf())=>{const rate=rateFor(set);return rate&&v>0?'â
 // One setting for the whole app: it stands in the menu, and belongs to the account.
 function showMoney(){const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},label=make('label','','Your currency '),pick=currencyPick(make,()=>{});pick.id='menuCurrency';label.append(pick);
  const speak=make('label','','Guides in '),tongue=make('select'),own=guideLang(),nameOf=c=>{try{const n=new Intl.DisplayNames([c],{type:'language'}).of(c);return n.charAt(0).toUpperCase()+n.slice(1)}catch(e){return langName(c)}};tongue.id='menuLanguage';
- LANGUAGES.map(c=>[c,nameOf(c)]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([c,n])=>tongue.add(new Option(n,c,false,c===own)));tongue.onchange=()=>{localStorage.setItem('lw-language',tongue.value);void window.lwKeepLanguage?.(true);languageChanged()};speak.append(tongue);moneyChoice.replaceChildren(label,speak,...manualSwitch(make))}
+ LANGUAGES.map(c=>[c,nameOf(c)]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([c,n])=>tongue.add(new Option(n,c,false,c===own)));tongue.onchange=()=>{localStorage.setItem('lw-language',tongue.value);void window.lwKeepLanguage?.(true);languageChanged()};speak.append(tongue);moneyChoice.replaceChildren(label,speak,...manualSwitch(make),...countLinks(make))}
 function languageChanged(){showMoney();showGuides();if(guideStop&&!guideAgain)showGuide();void window.lwSharedGuides?.()}
 function moneyChanged(){ratesAsked='';showMoney();const set=ticketsOf();if(set)void askRates(set.currency);if(openedDrop()?.id==='ticketsSheet'&&!ticketDraft&&!ticketsHave)showTickets();showReady()}
 function currencyPick(make,then){

@@ -5,14 +5,14 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const TRIAL = { url: 'https://irxwvjjonyzqsvgiycdm.supabase.co', key: 'sb_publishable_NhNQVcfDLJvFzGFo70WwbA_AM9ZrjiL', page: 'https://yuraka1.github.io/any-walks-trial/', site: '', guests: true, trial: true, store: 'trial:' };
+export const TRIAL = { url: 'https://irxwvjjonyzqsvgiycdm.supabase.co', key: 'sb_publishable_NhNQVcfDLJvFzGFo70WwbA_AM9ZrjiL', page: 'https://yuraka1.github.io/any-walks-trial/', site: '', count: { way: 'supabase', site: 'https://yuraka1.github.io/any-walks/' }, guests: true, trial: true, store: 'trial:' };
 export function buildTrial(to) {
   const root = fileURLToPath(new URL('..', import.meta.url)), at = f => join(root, f);
   if (existsSync(join(to, 'supabase')) || resolve(to) === resolve(root)) throw Error('This folder is the app itself.');
   mkdirSync(to, { recursive: true });
   // The number of the copy that is in the folder already. A phone keeps the parts under it, so the next copy gets a higher one: 128, then 12801, 12802…
   const before = existsSync(join(to, 'sw.js')) ? Number(readFileSync(join(to, 'sw.js'), 'utf8').match(/-v(\d+)/)?.[1]) || 0 : 0;
-  for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib', 'assets', 'routes']) if (existsSync(at(f))) cpSync(at(f), join(to, f), { recursive: true });
+  for (const f of ['index.html', 'sw.js', 'numbers.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib', 'assets', 'routes']) if (existsSync(at(f))) cpSync(at(f), join(to, f), { recursive: true });
   // The demo of earnings is a page of the trial only: the app itself does not have it. docs/CREATOR_EARNINGS.md
   cpSync(at('supabase/trial/page/earnings.html'), join(to, 'earnings.html'));
   // Every change has to find its place, so a change of the app cannot quietly send the trial to the live database.

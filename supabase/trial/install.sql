@@ -55,6 +55,8 @@ begin
     'migrations/20270106100000_guide_profiles.sql',
     'migrations/20270107100000_feature_flags.sql',
     'migrations/20270108100000_admin_switch.sql',
+    'migrations/20270109100000_counting.sql',
+    'migrations/20270110100000_experiments.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',

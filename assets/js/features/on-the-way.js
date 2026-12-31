@@ -401,6 +401,7 @@ function render(){
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
  refreshTimes();askOrderHint();if(!document.body.classList.contains('simple'))audioSoon(stops);
+ countSteps();
 }
 
 

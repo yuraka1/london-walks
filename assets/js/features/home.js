@@ -111,7 +111,7 @@ let arrivedHint=null,arrivedNo=false;
 const screenOn=name=>document.getElementById('screen-'+name).classList.contains('active');
 function showHome(){
  const root=document.getElementById('screen-home'),t=destination(),walks=allWalks(),next=walks.filter(w=>w.rank<4).slice(0,2),parts=[],top=planParts('div','home-top');
- top.append(planParts('h2','','Your trip starts here.'),planParts('p','','Discover more, plan smarter and make every day count.'));parts.push(top);
+ top.append(planParts('h2','',lwCounting.words('app-title','Your trip starts here.')),planParts('p','',lwCounting.words('app-lead','Discover more, plan smarter and make every day count.')));parts.push(top);
  if(arrivedHint&&!arrivedNo&&!hasArrived(arrivedHint)){
   const card=planParts('div','home-arrived'),yes=planParts('button','','Yes, I’ve arrived'),no=planParts('button','link','Not yet');card.id='homeArrived';card.append(planParts('b','','Are you in '+townBare(arrivedHint.name)+'?'),planParts('p','','This phone seems to be there.'),yes,no);yes.onclick=()=>welcome(arrivedHint);no.onclick=()=>{arrivedNo=true;showHome()};parts.push(card);
  }
@@ -137,7 +137,7 @@ async function hintArrival(){
 let townView=null,townRun=0,townPlaces=null;
 function showTownView(view){townView=view;window.lwShowScreen('town')}
 function drawTown(){if(!townView)townView=destination()?{what:'town'}:{what:'find'};if(townView.what==='town'&&!destination())townView={what:'find'};drawTownView()}
-function drawTownView(){const root=document.getElementById('townBody'),view=townView,run=++townRun;root.replaceChildren(...TOWN_VIEWS[view.what](view,run).filter(Boolean));root.dataset.view=view.what}
+function drawTownView(){const root=document.getElementById('townBody'),view=townView,run=++townRun;root.replaceChildren(...TOWN_VIEWS[view.what](view,run).filter(Boolean));root.dataset.view=view.what;countSteps()}
 const nowOn=run=>run===townRun&&screenOn('town'),sayLine=(id,text='')=>{const e=planParts('p','note',text);e.id=id;e.setAttribute('role','status');return e},actButton=(id,text,click,cls='')=>{const b=planParts('button',cls,text);b.id=id;b.onclick=click;return b};
 function openTown(t){if(destination()?.name!==t.name)chooseTown(t);showTownView({what:'town'})}
 // The search. pick gets the town.

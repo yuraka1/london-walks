@@ -1914,7 +1914,7 @@ async function applySession(session){
   document.body.classList.toggle('authenticated',!!user||LW_CONFIG.guests);
   el('loginGoogle').disabled=!!user;
   if(user){
-   loginStatus('Signed in. Loading the app…');
+   loginStatus('Signed in. Loading the app…');countAccount(user);
    window.lwActivateApp();void window.lwKeepCurrency();void window.lwKeepLanguage();
    await loadFamily();
    comeBack();goWayBack();

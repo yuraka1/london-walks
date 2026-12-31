@@ -7,7 +7,7 @@ Pages that explain Any Walks and can be found by a search engine, and the links 
 | | Website | App |
 |---|---|---|
 | For | People who are looking for a city, a walk or an answer | People who plan and walk |
-| Made of | Plain pages without scripts, cookies or requests to others | The app as it is |
+| Made of | Plain pages without scripts, cookies or requests to others; with `--count` one script that [counts visits](COUNTING.md) | The app as it is |
 | Source | `site/`, `routes/`, `scripts/build_site.mjs` | `index.html`, `assets/`, `routes/` |
 | Address | A folder or host of its own | Stays where it is |
 
@@ -46,7 +46,7 @@ Decided for the start: `https://yuraka1.github.io/any-walks/` for the site, `htt
 ## Building it
 
 ```
-node scripts/build_site.mjs <folder> --site=https://…/ --app=https://…/ [--search=shown] [--creators=here]
+node scripts/build_site.mjs <folder> --site=https://…/ --app=https://…/ [--search=shown] [--creators=here] [--count=trial]
 ```
 
 Without `--search=shown` every page says `noindex`, and there is no sitemap and no `robots.txt`. The folder of the app is refused.
@@ -72,7 +72,7 @@ Decided in [Q10](QUESTIONS.md#q10-the-public-website-what-to-say-and-where-to-pu
 | 5 | The same pages built with the address of the live app, still hidden. `LW_CONFIG.site` is set in the app | waits for a yes |
 | 6 | Search engines: `--search=shown`, then Google Search Console and the sitemap by hand | waits for a yes of its own |
 
-- The review build, made from `develop`: `node scripts/build_site.mjs <folder> --site=https://yuraka1.github.io/any-walks/ --app=https://yuraka1.github.io/any-walks-trial/ --creators=here`
+- The review build, made from `develop`: `node scripts/build_site.mjs <folder> --site=https://yuraka1.github.io/any-walks/ --app=https://yuraka1.github.io/any-walks-trial/ --creators=here --count=trial`
 - **The app itself** has the page `the-app/`: what it does, three pictures, how to put it on the home screen, what works offline, what happens with data. The pictures are in `site/shots/`; they show the real app and are made again when its look changes.
 - **The page for creators** (`--creators=here`) is a part of the site since the owner asked for it on 31 December 2026: the same bar, menu and foot (`site/frame.css`, `around` in `site/layout.mjs`) and “For creators” in the menu. No advertisement for it on the first page while applications are closed (Q11). Its own words and pictures come unchanged from `creators/index.html`: applications closed, no address of the form, no Privacy Notice (still a draft), always `noindex`. `tests/site.mjs` checks this. The one that may take applications is made only by `scripts/release_creators.mjs`: [CREATOR_DEPLOYMENT.md](CREATOR_DEPLOYMENT.md).
 - **Hidden is not secret.** Pages of GitHub can be opened by everybody who knows the address. `noindex` only keeps them out of search results.

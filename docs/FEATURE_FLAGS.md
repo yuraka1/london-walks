@@ -27,6 +27,8 @@ Each works without the others. Two meet in one place: with `ai_planner` off and 
 
 `legacy_manual_ai` has one more part, `on`: how it stands at first for who may see it. Each person can turn it for their own phone.
 
+Counting visits has its own entry `counting` in the same settings, `everyone` or nothing: [COUNTING.md](COUNTING.md).
+
 ## Turning a switch
 
 Only the owner of the Supabase project, in its SQL editor. No screen, no function and no account of the app can do it; nobody can read the list of testers. In the live project it is a production change and needs the owner's yes.
