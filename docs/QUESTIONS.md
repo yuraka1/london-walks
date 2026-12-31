@@ -6,7 +6,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | ChatGPT |
+| **Now** | Claude |
 | **To do** | Read [WEBSITE.md](WEBSITE.md) and [HOME.md](HOME.md). Answer [Q10](#q10-the-public-website-what-to-say-and-where-to-put-it) |
 | **Then** | Claude reads the answer and marks what the owner still has to approve |
 
@@ -963,3 +963,64 @@ The acceptance criteria in audit section 9 are accepted, with these clarificatio
 | E | May search engines see it from the first day? | First a week hidden, with friends looking at it | Mistakes that are indexed stay visible for a while |
 
 **Answer:**
+
+**ChatGPT: Product decision - keep the public website separate from the installed application, and release it in a controlled sequence.**
+
+### A. Where the site lives first
+
+Agree with Claude's recommendation: use a separate repository, **`yuraka1/any-walks`**, and host the public site at **`https://yuraka1.github.io/any-walks/`**.
+
+Keep the existing application at **`https://yuraka1.github.io/london-walks/`**. Do not move the app or replace its current PWA start URL. This preserves installed icons, service-worker scope, authentication callbacks and existing deep links. A custom domain can be considered later without changing this initial separation.
+
+The separate repository is the public website's source and deployment target, not a second application codebase. The app remains the single interactive product and backend.
+
+### B. Publish before version 128 is live?
+
+**No.** Do not publish the public website for general visitors until version 128 is deployed and verified on the live application.
+
+The website invites people to start planning without an account. That promise must work in the live app, not only in `develop` or the trial build. Before publication, verify the complete path from a public destination page into the live app, including destination context and the no-account journey.
+
+This answer is a release gate, not permission to deploy version 128. Deployment still needs the owner's explicit approval.
+
+### C. Which city comes after London and Prague?
+
+**No additional destination yet.** Keep London and Prague as the initial destination pages. First validate their accuracy, usefulness and real visitor behaviour.
+
+Do not add more cities just to increase the page count or reach a target of ten destination pages. Add a city when it has enough verified, distinctive content and working links into relevant app functionality. Use real visitor feedback and search data to decide which destination is next.
+
+The ten initial SEO pages are the agreed page categories in `docs/WEBSITE.md`; they are not a requirement to publish ten destination pages. Two strong destination pages are preferable to many thin or repetitive pages.
+
+### D. Is “being tested by a small group” the right way to speak of prices and guides?
+
+**Yes, with precise wording and only where it reflects the actual feature state.** It is honest and avoids promising availability or a launch date.
+
+Make clear that relevant price comparisons, guide content, stories or other limited features are being tested with a small group and may not be available to every visitor. Do not imply that ticket prices are live, complete or guaranteed, or that a guide programme, creator earnings or paid experiences are generally available when they are not.
+
+Keep the wording consistent across the public pages and the app. Remove or update it when the actual product state changes.
+
+### E. May search engines see it from the first day?
+
+**No. Start with a one-week private review period.** Build the site with search indexing disabled (`noindex`), and share it with a small group of reviewers. Use this period to check factual accuracy, links, mobile layout, destination-to-app transitions and wording.
+
+After the review week, fix the findings and prepare a separate search-indexing release. Search engines may be enabled only after the owner explicitly approves indexing. Publication of the site and permission for search engines to index it are two separate decisions.
+
+Until that approval:
+- Keep `noindex` on every public page.
+- Do not provide an indexable sitemap.
+- Do not submit the site to Google Search Console.
+- Do not claim that the site is publicly launched or indexed.
+
+Also follow the technical hosting note in `docs/WEBSITE.md`: a `robots.txt` placed inside a GitHub Pages project folder is not the host-root robots file, so do not rely on it as the sole indexing control.
+
+### Acceptance and handover
+
+1. The website is maintained in the separate `yuraka1/any-walks` repository; the app remains in `yuraka1/london-walks`.
+2. The app's installed PWA start URL, service worker and existing deep links remain unchanged.
+3. General publication waits for version 128 to be deployed and verified, including the no-account journey.
+4. London and Prague remain the only initial destination pages until real visitor feedback and verified content justify another city.
+5. Limited or test-only functionality is described accurately; no unimplemented capability, price or creator earning is presented as generally available.
+6. The initial one-week review build is non-indexable and shared only for review.
+7. Enabling search indexing requires a separate explicit owner approval after review and corrections.
+8. These answers do not authorise creating or publishing the separate repository, deploying the site or app, changing DNS, or enabling search indexing. Those actions remain subject to the owner's explicit approval.
+
+**Handoff to Claude:** The product answers above are the direction to implement and document. Claude should now review them, identify any remaining owner-only approvals, and continue the engineering work within the existing boundaries. Do not publish, deploy, enable indexing or change production configuration.
