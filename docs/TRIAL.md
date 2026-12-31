@@ -111,6 +111,8 @@ They stand in `planner_settings` and can be changed there.
 Sights and their positions are real, so that the map makes sense. **Hours, prices and lengths are examples that nobody has checked.** Places to eat are invented and called “Example café”. Example groups are not stored: the form counts people, it does not ask for names.
 
 - **Tours:** `supabase/trial/tours.sql`: 7 places in Prague, 9 stories, a public, an exclusive and a premium tour, all called “Demo”, by “Demo guide”. The cleanup takes them away too.
+- **Guides:** `supabase/trial/guides.sql`: four invented guides, one of them not published, six recommendations, a series and a list.
+- **Earnings:** `earnings.sql` and `earnings-demo.sql`: invented agreements and sales. DEMO, SIMULATED, NOT PAYABLE. On the profile of a guide: “Demo earnings”. [How it counts](CREATOR_EARNINGS.md)
 - **Put in:** `supabase/trial/seed.sql`, `audio.sql`, then one POST to the function `trial-audio`. Made from `demo.mjs` and `make_audio.mjs`.
 - **Take away:** run [`supabase/trial/cleanup.sql`](../supabase/trial/cleanup.sql) in the SQL editor of the test project. It removes the demo places, the demo sound, passes, trial accounts and their walks, and nothing of anybody else; a real family that let a trial account in stays. It can be run again. The sound files stay in Storage: bucket `audio`, folders `d0000000-…`, delete them by hand.
 

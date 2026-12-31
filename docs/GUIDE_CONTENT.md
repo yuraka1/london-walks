@@ -2,6 +2,8 @@
 
 Requirements of the product owner, 31 December 2026. Built and tested in `feature/trial-version`, running in the test project. **Not in the live project.** The app only reads: there is no screen for creators yet, and nothing can be bought.
 
+Profiles, recommendations, series and lists: [GUIDE_DISCOVERY.md](GUIDE_DISCOVERY.md).
+
 ## The model
 
 | Thing | Table | What it is |
@@ -76,7 +78,7 @@ Walking times are the estimate of the planner, a straight line and a bit more. T
 
 ## What is not there
 
-- No screens for creators, no check of content before it is published, no price, no purchase, no share of income.
+- No screens for creators, no check of content before it is published, no price, no purchase. Shares of income: only a [demo](CREATOR_EARNINGS.md).
 - Opening hours of a guide's place are typed in by hand; nobody checks them later.
 - The order of a tour is not protected when a whole trip of several families is arranged anew.
 - No real content: everything in the test project is a demonstration.

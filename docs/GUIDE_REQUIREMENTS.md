@@ -2,6 +2,8 @@
 
 Given by the product owner on 31 December 2026. **The words below are theirs and are not changed.** What is built, what waits and why: [GUIDE_DISCOVERY.md](GUIDE_DISCOVERY.md) and [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md).
 
+A second message of the same day asks for the same with an order of work: finding guides first, then who owns what and who may see it, then the demo of earnings. It names a file `ANY_WALKS_GUIDE_CONTENT_AUDIO_RATINGS.md` that did not arrive; nothing here is taken from it.
+
 ---
 
 **Any Walks - Guide Discovery, Recommendations & Creator Earnings**

@@ -9,7 +9,9 @@ The one place that says what is done, what is live and what is only planned. The
 | Kind | Document | Holds |
 |---|---|---|
 | Gaps, architecture, order of work | [ROADMAP.md](ROADMAP.md) | The newest picture of what is done and what comes next |
-| Technical design, as built | [AI_TASKS.md](AI_TASKS.md), [GUIDE_CONTENT.md](GUIDE_CONTENT.md) | All AI questions and the switch `legacy_manual_ai`; places, stories and tours of guides |
+| Technical design, as built | [AI_TASKS.md](AI_TASKS.md), [GUIDE_CONTENT.md](GUIDE_CONTENT.md), [GUIDE_DISCOVERY.md](GUIDE_DISCOVERY.md) | All AI questions and the switch `legacy_manual_ai`; places, stories and tours of guides; finding guides |
+| Demo and design | [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md) | Earnings of guides: a demo in the trial, the design of payouts, what is needed before real money |
+| Requirements | [GUIDE_REQUIREMENTS.md](GUIDE_REQUIREMENTS.md) | The words of the owner on guides and earnings |
 | Rule | [AI_TESTING.md](AI_TESTING.md) | No live AI in development and tests, and how that is made sure |
 | Product decision | [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) | What works without an account, and when to ask for one. Newer than the plan for the AI: where they differ about signing in, this one counts |
 | Product and technical plan | [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md) | The planner on the server, activities and tickets (3A), the split of the page |
@@ -40,7 +42,7 @@ The one place that says what is done, what is live and what is only planned. The
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
 | `ai-task` and `plan-trip`, planning without an account, tours | not there | work in the test project, in practice mode: [TRIAL.md](TRIAL.md) |
-| Migrations | up to `push_scheduler_secret` | ten more: `guest_planner`, `ai_tasks` and `guide_content` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
+| Migrations | up to `push_scheduler_secret` | eleven more: `guest_planner`, `ai_tasks`, `guide_content` and `guide_profiles` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
 
@@ -115,7 +117,8 @@ A test or a migration in this branch protects nobody until it is live. The colum
 |---|---|
 | Audio fragments, several for a place, by several creators | Tested for **free** audio: `audio.mjs`, `t87`. Not tried with a real storage or on an iPhone; no content exists. [Details](AUDIO_STEPS_0_1.md) |
 | One balance of credits for a family, charged once for a person and fragment | Planned. No wallet, no payment, no ledger |
-| Royalties that can be traced | Planned. No rate and no rule is approved |
+| Profiles, recommendations, series and lists of guides | Tested: `guides.mjs`, `guides-page.mjs`. Not live |
+| Royalties that can be traced | Only a demo with invented events, tested: `earnings.mjs`, `race.mjs`, `earnings-page.mjs`. No rate is approved, no real one exists |
 | What there is to build on | Places with a common number, families and roles, closed tables, functions that answer the same question once, tests on a real PostgreSQL |
 
 ### The page
@@ -138,6 +141,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 7. **The next release and the new words for creators:** [RELEASE_READINESS.md](RELEASE_READINESS.md#5-needs-the-product-owner), asked in [Q4](QUESTIONS.md#q4-next-release).
 
 8. **Guides:** who may put content in, who checks it, what is shown of closed tours: [Q6](QUESTIONS.md#q6-places-stories-and-tours-of-guides).
+9. **Money and trust of guides:** shares, waiting, ratings: [Q7](QUESTIONS.md#q7-guides-money-and-trust).
 
 ## What only the owner can do
 

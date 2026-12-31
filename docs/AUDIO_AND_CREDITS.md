@@ -171,6 +171,7 @@ Nothing goes to other phones. The family sees one balance; it is read again when
 
 `audio_charges` *is* the record: listener, wallet entry, fragment, version, creator, accepted terms and price stand in one line, written together with the debit.
 
+- **A demo of the calculation exists since 31 December,** only in the trial and with invented events: [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md). It follows the answers I to L of [Q3](QUESTIONS.md#answers-q3). For real royalties this section stays as it is:
 - **No table for royalties yet.** Without an approved rule it would hold empty or invented numbers. When there is a rule, a separate calculation reads the charges and writes `royalty_entries` with the charge, the creator, the rule and the amount. It can be done for the past as well, because T4 keeps all it needs.
 - **Copying:** a walk that is shared, copied or built into another tour keeps the number of the fragment. So the same person is not charged twice in another tour, and the same creator is named.
 - **Change of owner:** a new version with the new creator and terms. Old charges keep the old ones.

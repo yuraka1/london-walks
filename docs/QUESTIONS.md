@@ -784,3 +784,24 @@ Prices, credits and the share of guides are not asked here: they wait in [Q3](#q
 ### Answers Q6
 
 *Waiting for the product side.*
+
+## Q7. Guides: money and trust
+
+**A demo is built** in `feature/trial-version`: [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md). It pays nobody and is never released. What is in "Demo" is invented to show the rules, not a decision.
+
+| | Question | Demo | Recommended |
+|---|---|---|---|
+| A | Which share does a guide get, and of what? | Different invented shares of what is paid without tax | Of the amount without tax and without the part of the store. The number: after the cost of one live run and the answer of an accountant |
+| B | Are the costs of the payment taken off before the share? | Only where the agreement says so | One rule for all guides, written in the contract |
+| C | A story of one guide stands in the paid tour of another. Which agreement counts? | The one of the tour, and everybody stands in it | Keep |
+| D | Somebody of the tour has not agreed. What happens to a sale? | Held, nobody earns | Such a tour should not be on sale at all |
+| E | How long does an amount wait for a refund? | 30 days | At least as long as the store and the bank allow; to be asked at the provider |
+| F | From which amount on is there a payout? | None | Decide with the provider: its price for each payout sets the floor |
+| G | What is left after rounding | Stays with Any Walks, less than a millionth for each guide | Keep, and say it in the contract |
+| H | Ratings of guides and stories? | Not there, and no number is invented | Only by people who finished the story, shown from ten on; later than the first real guides |
+| I | A badge "verified"? | Not there | Only when somebody verifies by a written rule |
+| J | Following a guide? | Not there | Later, with notifications |
+
+### Answers Q7
+
+*Waiting for the product side.*
