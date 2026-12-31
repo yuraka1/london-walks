@@ -554,3 +554,63 @@ Architecture guardrail for the future product roadmap: keep creator identity, co
 - **E. The place is closed, the sound stops.** *Now:* yes. *Other way:* it goes on while the map is open, with a small player on the walk screen. *Suggested:* first see what an iPhone does in step 0.
 
 For the owner, not for the product review: [what the page for creators needs](CREATOR_LAUNCH.md#what-the-owner-has-to-supply), release R1 (security on the server), and publishing the sound test R2.
+
+
+---
+
+## Creator page: Privacy Notice and page review
+
+**Reviewed:** 31 December 2026. **Branch:** `feature/trial-version`. **Reviewed commit:** `7109b5ef14ad65a48596b67aa8b17911dc2884fd`.
+
+**Decision: not approved for publication yet.** The overall creator-page direction and the conditional, no-guaranteed-income approach are sound. The contact address `anywalks.uk@gmail.com` is now included. The remaining points below are launch blockers for the Privacy Notice, not a rejection of the page concept.
+
+### 1. Privacy Notice
+
+**Legal basis:** legitimate interests is a reasonable basis for receiving and answering voluntary early-interest enquiries from people who apply to the creator programme. Use it only after the controller has documented a Legitimate Interests Assessment (LIA) covering:
+- the purpose: assess the enquiry and, where appropriate, contact the applicant about possible participation;
+- necessity: why the four requested answers are reasonably needed for that purpose;
+- balancing: applicants' reasonable expectations, the low-intrusion nature of the questions, the absence of sensitive-data requests, the limited access and six-month retention;
+- safeguards: no publication, no marketing reuse, restricted access, deletion procedure and a clear right to object.
+
+Replace the bracketed legal-basis alternatives with a direct statement, for example:
+
+> **Why we use your information.** We use the answers you submit to assess your interest in the Any Walks creator programme and, where appropriate, contact you about taking part. Our lawful basis is our legitimate interests in reviewing and responding to creator-programme enquiries. We have considered the impact on applicants and use only the information needed for this purpose. You can object to this use at any time by writing to the contact address below.
+
+Do not include a consent-withdrawal statement if legitimate interests is the basis. Keep the right to object, and explain that the person can also ask for access, correction, erasure, restriction and (where applicable) data portability.
+
+**Required changes before approval:**
+
+1. **Identify the controller.** The email address is a contact channel, not the identity of the data controller. Replace `[full name or company]` with the actual individual or legal entity responsible for the form. Add the relevant country and company number if applicable. Do not publish a guessed trading or company identity.
+2. **Name who can access responses.** Replace `[who has access]` with the actual role/persons (for example, the project owner only, if that is true). Verify the Google Form and linked Sheet sharing permissions match this statement.
+3. **Explain international processing accurately.** Do not leave `[safeguards that apply]`. Check the actual Google account/service terms and applicable UK transfer mechanism, then state the mechanism that really applies. Do not assume that a generic link to Google's privacy policy explains the transfer safeguards.
+4. **Confirm the retention promise.** Keep the six-month period only if there is a practical monthly review/deletion process covering both Google Forms responses and any linked Sheet, exports and copies. Clarify that an enquiry is deleted within six months if the applicant does not join; define the separate retention basis before accepting anyone into the programme.
+5. **Complete the rights and complaint wording.** Name the UK Information Commissioner's Office (ICO) and link to its complaints guidance. Remove the bracketed consent-withdrawal wording. Keep the right to object to legitimate-interest processing.
+6. **Date the notice** when the final version is approved. The email address should be a working mailbox with access restricted to the people named in the notice.
+
+The notice must remain expressly limited to the creator enquiry form. It must not imply that it covers the main Any Walks app.
+
+### 2. Creator page wording
+
+The page is clear that the programme, paid listening and creator terms are still being prepared. It does not promise a fixed royalty or guaranteed income. Keep that approach.
+
+One material wording change is required to match the already recorded Q4 decision and avoid implying that a customer must finish listening before an event can qualify:
+
+- Replace **"If your content is selected for a paid audio experience and a customer completes a qualifying paid listening, you may earn royalties under the creator terms."**
+- With **"If your content is selected for a paid audio experience and a customer pays to listen to it, you may earn royalties under the creator terms."**
+
+Apply the same sentence consistently wherever it appears on the page and in `docs/CREATOR_LAUNCH.md`. Keep the explanation that free listening and the creator's own listening do not count, and that paid listening and creator terms are still being prepared.
+
+The example wording that says a creator may receive a royalty when a customer pays to listen to their piece is consistent with this rule. The future-tense programme wording and the statement that creators must agree to terms before content is published or used in a paid experience should remain.
+
+### 3. Publication gate
+
+The page and notice are **not approved for publication** until:
+- the controller identity and country are supplied and inserted;
+- the actual response-access list is stated and verified in Google Forms/Sheets;
+- the applicable Google international-transfer safeguard is confirmed and described;
+- the LIA is documented and the notice wording is updated;
+- the six-month deletion process is operational;
+- the earnings sentence above is corrected consistently;
+- the actual form and Privacy Notice are tested together end to end.
+
+The supplied contact address is accepted as the privacy contact address, subject to confirming that the mailbox works and is access-restricted. This review does **not** authorise publication, merge, deployment or removal of `noindex`.
