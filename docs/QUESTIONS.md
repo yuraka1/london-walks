@@ -724,3 +724,17 @@ Count from the date the enquiry is submitted. Review monthly and delete at the f
 8. Form and notice tested together end to end.
 
 **No merge, publication, deployment, form opening or removal of `noindex` is authorised by this review.**
+
+
+### 7. Owner clarification: access to creator enquiries
+
+**Clarified by the owner on 31 December 2026.**
+
+- The owner is the only person who is intended to have access to the creator Google Form responses and the anywalks.uk@gmail.com mailbox. The owner will read and handle the enquiries.
+- For the deletion procedure, the owner is the proposed monthly reviewer. The Data Controller identity remains the existing placeholder until official launch; this operational assignment does not fill or change that legal-identity placeholder.
+- The form and mailbox permissions still need to be checked in the actual Google account before launch. In particular, confirm that no other Google account, delegated mailbox user, linked Sheet collaborator or shared Drive member can read the responses.
+- Two-step sign-in must be checked separately; the owner's clarification about who has access does not by itself confirm that two-step sign-in is enabled.
+- The default remains **no linked Google Sheet**. Before launch, check the actual Form settings and confirm that no Sheet, export or other copy has been created. If a Sheet is needed, document its access and test deletion from both Forms and Sheets.
+- The owner agrees that the remaining Google account, access and deletion checks are to be completed **before the form opens**, not treated as completed now.
+
+**Effect on the Privacy Notice:** once the actual permissions have been verified, replace [who has access] with wording that says only the owner can read the responses. Do not publish that statement before the check. The notice, LIA and deletion procedure remain drafts until the other launch gates are met.
