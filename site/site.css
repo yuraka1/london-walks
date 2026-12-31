@@ -84,3 +84,5 @@ footer p{max-width:46em;margin-top:26px;padding-top:18px;border-top:1px solid #f
 @media(max-width:359px){.bar .open{display:none}}
 @media(max-width:380px){.logo{font-size:19px}.logo img{width:28px;height:32px}.bar .open{padding:4px 11px 1px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;padding-top:40px}.phones figure{margin:0}.phones img{display:block;width:100%;height:auto;border:7px solid var(--ink);border-radius:34px;background:#fff}.phones figcaption{margin-top:14px}.moments .after{margin-top:30px}
+@media(max-width:760px){.phones{display:flex;gap:18px;width:auto;margin:0;padding:28px 20px 8px;overflow-x:auto;scroll-snap-type:x mandatory}.phones figure{flex:0 0 72%;max-width:290px;scroll-snap-align:center}}

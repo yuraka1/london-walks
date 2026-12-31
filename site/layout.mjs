@@ -1,7 +1,7 @@
 // The frame of every page of the public site: head, menu, foot, and the pieces that pages are made of. docs/WEBSITE.md
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const MENU = [['how-it-works/', 'How it works'], ['destinations/', 'Destinations'], ['tickets-and-attractions/', 'Tickets'], ['guides-and-stories/', 'Guides and stories']];
-const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips'], ['discover-places/', 'Discover places']]], ['Go', [['destinations/', 'Destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Know', [['how-it-works/', 'How Any Walks works'], ['tickets-and-attractions/', 'Tickets and attractions'], ['save-money/', 'Save money on city trips'], ['guides-and-stories/', 'Local guides and stories']]]];
+export const MENU = [['the-app/', 'The app'], ['how-it-works/', 'How it works'], ['destinations/', 'Destinations'], ['tickets-and-attractions/', 'Tickets'], ['guides-and-stories/', 'Guides and stories']];
+const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips'], ['discover-places/', 'Discover places']]], ['Go', [['destinations/', 'Destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Know', [['the-app/', 'The Any Walks app'], ['how-it-works/', 'How Any Walks works'], ['tickets-and-attractions/', 'Tickets and attractions'], ['save-money/', 'Save money on city trips'], ['guides-and-stories/', 'Local guides and stories']]]];
 
 // What a page may use. up: the way from this page to the first one, so the site works in any folder.
 export function tools(at, { app, creators = '' }) {

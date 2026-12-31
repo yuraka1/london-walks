@@ -1,4 +1,4 @@
-// Makes the public site: node scripts/build_site.mjs <folder> --site=https://…/ --app=https://…/ [--search=shown] [--creators=https://…/creators/]
+// Makes the public site: node scripts/build_site.mjs <folder> --site=https://…/ --app=https://…/ [--search=shown] [--creators=here]
 // Plain pages without scripts, for any folder of any host. Hidden from search engines until --search=shown. Nothing here publishes anything. docs/WEBSITE.md
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,18 +7,31 @@ import { fileURLToPath } from 'node:url';
 import { frame, tools } from '../site/layout.mjs';
 import { LOST, PAGES } from '../site/pages.mjs';
 
+// The page for creators to look at: applications closed, without the address of the form, without the notice (a draft) and hidden from search engines.
+// The one that may take applications is made by scripts/release_creators.mjs, which asks for more. docs/CREATOR_DEPLOYMENT.md
+function creatorsPage(page, app) {
+  const cut = (from, to) => { if (page.split(from).length !== 2) throw Error('creators/index.html has changed: ' + String(from).slice(0, 40)); page = page.replace(from, () => to) };
+  page = page.replace(/<!-- NOT FOR THE SITE[\s\S]*?-->\n/, '').replace(/<!-- ADDRESS\n[\s\S]*?-->\n/, '').replace(/ <!-- data-applications[\s\S]*?-->\n/, '').replace(/<script>[\s\S]*?<\/script>\n?/, '');
+  cut(/data-form="[^"]*" data-privacy="[^"]*"/, 'data-form="" data-privacy=""'); cut('<a href="privacy/">Privacy Notice for creators</a><a href="../">Open the app</a>', `<a href="../">About Any Walks</a><a href="${app}">Open the app</a>`);
+  cut('<a class="look" href="../">', `<a class="look" href="${app}">`); page = page.replaceAll('../lib/fonts/overpass-latin.woff2', '../overpass.woff2');
+  if (/forms\.gle|PRODUCTION-ADDRESS|<script|privacy\/|data-applications="open"/.test(page) || !page.includes('content="noindex"')) throw Error('creators/index.html has something that may not go out.');
+  return page;
+}
+
 export function buildSite(to, { site, app, search = 'hidden', creators = '' } = {}) {
   const root = fileURLToPath(new URL('..', import.meta.url)), at = f => join(root, f), address = u => /^https:\/\/[^\s"'<>?#]+\/$/.test(u || '');
   if (resolve(to) === resolve(root) || existsSync(join(to, 'sw.js'))) throw Error('This folder is the app itself.');
   if (!address(site) || !address(app)) throw Error('Give the address of the site and of the app: https://…/ with a slash at the end.');
-  if (creators && !address(creators)) throw Error('The address of the page for creators has to be https://…/');
+  if (creators && creators !== 'here' && !address(creators)) throw Error('The address of the page for creators has to be https://…/, or "here".');
   mkdirSync(to, { recursive: true });
-  const css = readFileSync(at('site/site.css'), 'utf8'), o = { site, app, creators, hidden: search !== 'shown', stamp: createHash('sha256').update(css).digest('hex').slice(0, 8) };
+  const css = readFileSync(at('site/site.css'), 'utf8'), o = { site, app, creators: creators === 'here' ? site + 'creators/' : creators, hidden: search !== 'shown', stamp: createHash('sha256').update(css).digest('hex').slice(0, 8) };
   const put = (f, text) => { mkdirSync(join(to, f, '..'), { recursive: true }); writeFileSync(join(to, f), text) };
   for (const p of PAGES) put(p.at + 'index.html', frame(p, p.body(tools(p.at, o)), o));
   // A wrong address can be of any depth, so this page names everything in full.
   const lost = frame(LOST, LOST.body(tools('', o)), o).replace(/((?:href|src)=")(?!https?:|#)(?:\.\/)?/g, '$1' + site); put('404.html', lost);
   put('site.css', css); cpSync(at('site/share.jpg'), join(to, 'share.jpg')); cpSync(at('creators/mark.svg'), join(to, 'mark.svg')); cpSync(at('creators/icon.png'), join(to, 'icon.png')); cpSync(at('lib/fonts/overpass-latin.woff2'), join(to, 'overpass.woff2'));
+  cpSync(at('site/shots'), join(to, 'shots'), { recursive: true });
+  if (creators === 'here') { put('creators/index.html', creatorsPage(readFileSync(at('creators/index.html'), 'utf8'), app)); for (const f of ['share.jpg', 'mark.svg', 'icon.png']) cpSync(at('creators/' + f), join(to, 'creators', f)) }
   put('.nojekyll', '');
   if (o.hidden) return PAGES.length;
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => ` <url><loc>${site}${p.at}</loc></url>`).join('\n')}\n</urlset>\n`);

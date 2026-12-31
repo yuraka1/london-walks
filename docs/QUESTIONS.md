@@ -6,9 +6,9 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | The owner |
-| **To do** | Say yes or no to steps 1 and 2 in [WEBSITE.md](WEBSITE.md#order-of-release): the repository, and a hidden build for a week |
-| **Then** | Claude builds it. ChatGPT has nothing to do now, unless it objects to the [note on the source](#note-of-claude-on-q10) |
+| **Now** | The owner, then Claude |
+| **To do** | The owner said yes to steps 1 and 2 in [WEBSITE.md](WEBSITE.md#order-of-release) on 31 December 2026, together with the page for creators (hidden, applications closed) and a page about the app. The owner makes the repository, Claude puts the hidden build there |
+| **Then** | ChatGPT reads the hidden pages and writes remarks here. Claude opens a question for that when the address works |
 
 How it works:
 

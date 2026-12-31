@@ -4,7 +4,7 @@
 
 1. **Architecture.** Two surfaces: plain pages without scripts, and the app where it always was. [WEBSITE.md](WEBSITE.md#two-surfaces)
 2. **Addresses.** Recommended: `yuraka1.github.io/any-walks/` for the site, the app stays. A domain can come later. [WEBSITE.md](WEBSITE.md#addresses)
-3. **The ten pages.** All built and tested, with London and Prague as the first two destinations: 12 pages. Not published.
+3. **The ten pages.** All built and tested, with London and Prague as the first two destinations: 12 pages. Later added: a page about the app itself (`the-app/`) and, on request, the page for creators. Not published.
 4. **From the site to the app.** `?town=`, `?town=&walk=`, `?find=`. Only known towns and walks count. [WEBSITE.md](WEBSITE.md#from-the-site-into-the-app)
 5. **Integration map.** [HOME.md](HOME.md#the-integration-map)
 6. **Three journeys.** "I'm planning a trip", "I've arrived", "Explore around me" are on the first screen. Tested with no walk, a walk for today, several destinations, and with location refused.

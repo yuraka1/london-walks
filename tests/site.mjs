@@ -4,13 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { buildSite } from '../scripts/build_site.mjs';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1200))); if (!c) process.exitCode = 1 };
 const root = fileURLToPath(new URL('../', import.meta.url)), out = fileURLToPath(new URL('out/site/', import.meta.url)), SITE = 'https://walks.example/', APP = 'https://walks.example/app/';
-rmSync(out, { recursive: true, force: true }); buildSite(out, { site: SITE, app: APP, search: 'shown', creators: 'https://walks.example/creators/' });
+rmSync(out, { recursive: true, force: true }); buildSite(out, { site: SITE, app: APP, search: 'shown', creators: 'here' });
 const walk = (d, at = '') => readdirSync(d + at).flatMap(f => statSync(d + at + f).isDirectory() ? walk(d, at + f + '/') : [at + f]), files = walk(out), read = f => readFileSync(out + f, 'utf8');
-const pages = files.filter(f => f.endsWith('index.html')).map(f => ({ at: f.replace('index.html', ''), html: read(f) })), bare = h => h.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), main = p => p.html.match(/<main[\s\S]*<\/main>/)?.[0] || '';
+const pages = files.filter(f => f.endsWith('index.html') && f !== 'creators/index.html').map(f => ({ at: f.replace('index.html', ''), html: read(f) })), bare = h => h.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), main = p => p.html.match(/<main[\s\S]*<\/main>/)?.[0] || '';
 const one = (p, re) => { const all = [...p.html.matchAll(re)].map(m => m[1]); return all.length === 1 ? all[0] : null }, uniq = l => new Set(l).size === l.length;
 
 const TEN = ['', 'how-it-works/', 'city-walks/', 'family-city-trips/', 'discover-places/', 'tickets-and-attractions/', 'save-money/', 'guides-and-stories/', 'plan-a-trip/', 'destinations/'];
-ok('all ten pages are there, and London and Prague', [...TEN, 'destinations/london/', 'destinations/prague/'].every(a => pages.some(p => p.at === a)) && pages.length === 12, pages.map(p => p.at));
+ok('all ten pages are there, London and Prague, and the page about the app', [...TEN, 'the-app/', 'destinations/london/', 'destinations/prague/'].every(a => pages.some(p => p.at === a)) && pages.length === 13, pages.map(p => p.at));
 const titles = pages.map(p => one(p, /<title>([^<]*)<\/title>/g)), about = pages.map(p => one(p, /<meta name="description" content="([^"]*)">/g));
 ok('each has its own title that fits a result of a search', uniq(titles) && titles.every(t => t && t.length >= 25 && t.length <= 65), titles.map(t => [t, t?.length]));
 ok('each has its own description', uniq(about) && about.every(t => t && t.length >= 90 && t.length <= 165), about.map(t => [t, t?.length]));
@@ -32,7 +32,7 @@ ok('what is still being tested is called so', ['tickets-and-attractions/', 'save
 
 // ---- links ----
 const links = pages.flatMap(p => [...p.html.matchAll(/<a\b[^>]*?href="([^"]*)"/g)].map(m => ({ from: p.at, to: m[1].replace(/&amp;/g, '&') }))), broken = links.filter(({ from, to }) => {
-  const u = new URL(to, SITE + from); if (u.href.startsWith(APP) || u.href.startsWith('https://walks.example/creators/')) return false; if (!u.href.startsWith(SITE)) return u.protocol !== 'https:';
+  const u = new URL(to, SITE + from); if (u.href.startsWith(APP)) return false; if (!u.href.startsWith(SITE)) return u.protocol !== 'https:';
   const f = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''); return !files.includes(f) || u.hash && !read(f).includes(`id="${u.hash.slice(1)}"`);
 }); ok('no link leads nowhere', links.length > 100 && !broken.length, broken.slice(0, 8));
 ok('no empty link', !links.some(l => !l.to || l.to === '#'));
@@ -48,6 +48,15 @@ const data = pages.flatMap(p => [...p.html.matchAll(/<script type="application\/
 ok('structured data: only what a page is, no product, offer, rating or review', nodes.length >= 13 && nodes.every(x => ['Organization', 'WebSite', 'BreadcrumbList', 'TouristDestination'].includes(x.n['@type'])) && !/rating|review|offer|price/i.test(JSON.stringify(data.map(x => x.d))), nodes.map(x => x.n['@type']));
 ok('and it says what can be read on the page', nodes.filter(x => x.n['@type'] === 'BreadcrumbList').every(x => x.n.itemListElement.every(i => x.text.includes(i.name))) && nodes.filter(x => x.n['@type'] === 'TouristDestination').every(x => x.text.includes(x.n.name) && x.n.includesAttraction.every(a => x.text.includes(a.name))));
 const map = read('sitemap.xml'); ok('the map of the site has every page once', pages.every(p => map.split(`<loc>${SITE}${p.at}</loc>`).length === 2) && map.match(/<loc>/g).length === pages.length);
+// ---- the app in pictures ----
+const app = pages.find(p => p.at === 'the-app/'), pics = [...(app?.html || '').matchAll(/<img\b[^>]*src="([^"]*shots\/[^"]*)"[^>]*>/g)].map(m => m[0]);
+ok('the page about the app shows it: pictures that are there, described, with their size, and small enough for a phone', pics.length >= 3 && pics.every(i => /alt="[^"]{25,}"/.test(i) && /width="\d+" height="\d+"/.test(i)) && pics.every(i => { const f = out + i.match(/shots\/[^"]*/)[0]; return existsSync(f) && statSync(f).size < 130000 }), pics);
+ok('and it says how to put it on the home screen, on both kinds of phone', /iPhone/.test(bare(main(app || { html: '' }))) && /Android/.test(bare(main(app || { html: '' }))) && /home screen/i.test(bare(main(app || { html: '' }))));
+// ---- the page for creators, in the same place ----
+const makers = files.includes('creators/index.html') ? read('creators/index.html') : ''; ok('the page for creators is there, linked from the page of guides and from the foot', /Put your stories where they happened/.test(makers) && pages.filter(p => p.html.includes('creators/"')).length === pages.length && links.some(l => l.from === 'guides-and-stories/' && /creators\/$/.test(l.to)));
+ok('applications are closed: no address of a form, no draft of the notice, no open place', /data-applications="closed"/.test(makers) && !/forms\.gle|docs\.google|PRODUCTION-ADDRESS|NOT FOR THE SITE|privacy\/|\[Data Controller|to be confirmed/i.test(makers) && !existsSync(out + 'creators/privacy') && !/<script/.test(makers), makers.match(/.{20}(forms\.gle|PRODUCTION|privacy\/).{20}/)?.[0]);
+ok('it stays hidden from search engines even when the rest is shown', /name="robots" content="noindex"/.test(makers) && !map.includes('creators'));
+ok('its links lead to the app and back to the site', [...makers.matchAll(/<a\b[^>]*href="([^"#][^"]*)"/g)].map(m => m[1]).every(h => h === '../' || h === APP) && makers.includes(`href="${APP}"`) && makers.includes('href="../"') && [...makers.matchAll(/(?:src|url\()="?([^")]*)/g)].map(m => m[1]).every(f => /^data:/.test(f) || existsSync(out + 'creators/' + f)));
 ok('robots.txt names the map, a wrong address has a page', read('robots.txt').includes(SITE + 'sitemap.xml') && /<meta name="robots" content="noindex">/.test(read('404.html')) && read('404.html').includes(`href="${SITE}"`));
 ok('no script, nothing from elsewhere, no cookie', pages.every(p => !/<script(?! type="application\/ld\+json")/.test(p.html) && ![...p.html.matchAll(/(?:src|srcset)="([^"]*)"/g)].some(m => /^(https?:)?\/\//.test(m[1])) && !/<link[^>]+rel="(stylesheet|preload|icon)"[^>]+href="https?:/.test(p.html)));
 ok('it is no app: it cannot be installed in place of Any Walks', pages.every(p => !/rel="manifest"|serviceWorker|apple-mobile-web-app/.test(p.html)));

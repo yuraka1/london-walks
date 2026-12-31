@@ -70,3 +70,12 @@ When one does not answer `practice: true`, the test stops there.
 2. `AI_PROVIDER=live` is set in the **test** project only.
 3. `LW_LIVE_AI_APPROVED=yes node trial-live.mjs`, once, by hand.
 4. `AI_PROVIDER` is removed again, and the run is written into the report with its cost.
+
+## Live AI in the test project for the owner
+
+Yes of the owner, 31 December 2026: live AI in the **test** project, for the owner's own use, **on the condition that it costs nothing**. Not for automated tests, and Claude does not run it.
+
+- `planner_settings` of the test project names Groq only, in `chain`, `writers` and `lookers`. Without these three the usual order would ask OpenRouter, which is paid: do not remove them there.
+- Groq costs nothing only while the Groq account is on the Free plan. Then too many questions get a refusal, not a bill. The owner checks the plan before switching on; Claude cannot see it.
+- The owner types the secret `AI_PROVIDER` = `live` in Supabase. Any other word, or deleting it, brings the stand-in back.
+- The limits of the app stay: testers only, 40 questions a day for a person. The cost that is written down for a run is an estimate from the price list, not a bill.
