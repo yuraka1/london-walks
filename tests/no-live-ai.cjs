@@ -25,7 +25,10 @@ if (!globalThis.__noLiveAI) {
     const launch = play.chromium.launch.bind(play.chromium), names = ['groq.com', 'openrouter.ai', 'openai.com', 'anthropic.com', 'generativelanguage.googleapis.com', 'chatgpt.com', ...(process.env.LW_TEST_PROJECT === '1' ? [] : ['supabase.co'])];
     const watch = c => { c.on('request', r => { let h = ''; try { h = new URL(r.url()).hostname } catch {} if (AI.test(h) && !r.isNavigationRequest()) report(h, 'page') }); return c };
     play.chromium.launch = async (o = {}) => {
-      const b = await launch({ ...o, args: [...(o.args || []), ...(o.proxy ? [] : ['--no-proxy-server']), '--host-resolver-rules=' + names.flatMap(n => [`MAP ${n} ~NOTFOUND`, `MAP *.${n} ~NOTFOUND`]).join(',')] }), context = b.newContext.bind(b), page = b.newPage.bind(b);
+      // A test that sends every name to this machine has closed the way itself; two such flags do not add up, the last one wins.
+      const args = o.args || [], home = args.some(a => /^--host-resolver-rules=MAP \* 127\.0\.0\.1(:\d+)?$/.test(a)), own = home ? [] : args.filter(a => a.startsWith('--host-resolver-rules=')).map(a => a.slice(22));
+      const rules = home ? [] : ['--host-resolver-rules=' + [...names.flatMap(n => [`MAP ${n} ~NOTFOUND`, `MAP *.${n} ~NOTFOUND`]), ...own].join(',')];
+      const b = await launch({ ...o, args: [...(home ? args : args.filter(a => !a.startsWith('--host-resolver-rules='))), ...(o.proxy ? [] : ['--no-proxy-server']), ...rules] }), context = b.newContext.bind(b), page = b.newPage.bind(b);
       b.newContext = async x => watch(await context(x)); b.newPage = async x => { const p = await page(x); watch(p.context()); return p }; return b;
     };
   }
