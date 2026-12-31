@@ -614,3 +614,9 @@ The page and notice are **not approved for publication** until:
 - the actual form and Privacy Notice are tested together end to end.
 
 The supplied contact address is accepted as the privacy contact address, subject to confirming that the mailbox works and is access-restricted. This review does **not** authorise publication, merge, deployment or removal of `noindex`.
+
+### 4. Owner's decision: Data Controller identity
+
+31 December 2026. **The identity of the Data Controller will be confirmed before the official launch.** Until then the [draft of the Privacy Notice](CREATOR_LAUNCH.md#privacy-notice-draft) keeps an explicit placeholder: `[Data Controller name / legal entity - to be confirmed before official launch]`. No name of a person or company is to be put there before that.
+
+The notice stays a draft and is not approved for publication. This stays a condition of the publication gate above: the form is not opened, the page is not published and `noindex` stays.
