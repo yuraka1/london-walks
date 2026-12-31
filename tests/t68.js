@@ -8,7 +8,7 @@ const S=[P('Castle',1,'10:00'),P('Town Hall',1,'14:00'),P('Lunch: Café',1,'13:0
  await pg.evaluate(D=>{localStorage.setItem('lw-route-meta',JSON.stringify({title:'Prague',city:'Prague',date:D[0],startTime:'10:00'}));setDays(D.map((date,i)=>({n:i+1,date,startTime:'10:00'})));render();lwShowScreen('route')},D);await W();
  await pg.click('#walkMore');await W();await pg.click('#ticketsTile');await W();
  ok('it asks who is going',await pg.evaluate(()=>ticketsSheet.open&&ticketsCard.innerText.includes('Who is going?')&&ticketsCard.innerText.includes('5 places')),await txt());
- await pg.click('[aria-label="More: Children"]');await W(100);await pg.selectOption('[aria-label="Age of child 1"]','10');await W(100);
+ await pg.click('#ticketsSheet [aria-label="More: Children"]');await W(100);await pg.selectOption('#ticketsSheet [aria-label="Age of child 1"]','10');await W(100);
  ok('the group is kept on this phone',await pg.evaluate(()=>JSON.stringify(ticketPeople()))==='[{"type":"adult","count":2},{"type":"child 10","count":1}]');
  const q=await pg.evaluate(()=>ticketsPrompt(ticketStops(),ticketPeople(),true));
  ok('the question has the people, the places and the days, no meals',q.includes('1) an adult, 2) a child aged 10')&&q.includes('"name":"Castle"')&&!q.includes('Café')&&q.includes(D[0])&&q.includes(D[2]),q.slice(0,900));

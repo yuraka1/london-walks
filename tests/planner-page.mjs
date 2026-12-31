@@ -26,7 +26,7 @@ try {
   ok('without an account the form is open at once', await pg.isVisible('#planButton') && await pg.isHidden('#loginScreen'));
   ok('the way through ChatGPT is not offered', !/chatgpt|copy and open/i.test(await see(pg)) && await pg.isHidden('#pasteButton'));
   ok('it says that the plan is made by AI and what not to write', /made by AI/.test(await see(pg)) && /home addresses/.test(await see(pg)));
-  ok('the switch of the old way is in the menu, and off', await pg.evaluate(() => document.getElementById('manualAI')?.checked === false && !manualAI()));
+  ok('a guest has no switch of the old way', await pg.evaluate(() => !document.getElementById('manualAI') && !manualAI()));
   ok('nothing is wider than the phone', await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await pg.click('#planButton'); ok('without a place it asks for one', /where/.test(await pg.innerText('#plannerStatus')));
   // ---- the form ----

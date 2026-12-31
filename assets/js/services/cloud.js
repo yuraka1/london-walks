@@ -236,7 +236,7 @@ async function refreshCloud(note=''){
   const {data,error}=await db.from('routes').select('id,title,city,travel_date,start_time,updated_at,owner_id').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(error)throw error;
   // The open route may have been deleted here or by another family member.
-  familyRoutes=data||[];
+  familyRoutes=data||[];walksRead=true;
   const openRouteGone=!!cloudRouteId&&!(data||[]).some(r=>r.id===cloudRouteId);
   if(openRouteGone)window.lwDetachCloudRoute(true);
   const goneNote=openRouteGone&&!deleting?' The route you had open is no longer in the library. Its stops are still on this device; saving will create a new route.':'';
@@ -363,13 +363,13 @@ window.lwCopyInvite=async()=>{
 };
 // ---- Ideas without a walk ----
 // Everyone in the family sees them. A grown-up ticks some and makes one or several walks from them.
-let ideaBox='',familyIdeas=null,ideaVotes=[],ideaPeople={},pickedIdeas=new Set();
+let ideaBox='',walksRead=false,familyIdeas=null,ideaVotes=[],ideaPeople={},pickedIdeas=new Set();
 function mayEdit(){return ['owner','admin'].includes(familyRole)}
 function chooseBox(){
  if(ideaBox==='trip'){if(kidTrip())return 'trip';ideaBox=''}
  if(!familyIdeas){return 'walk'}
- if(!ideaBox)ideaBox=familyRoutes.some(r=>!r.travel_date||String(r.travel_date).slice(0,10)>=dayKey())?'walk':'new';
- return ideaBox;
+ if(ideaBox)return ideaBox;const box=familyRoutes.some(r=>!r.travel_date||String(r.travel_date).slice(0,10)>=dayKey())?'walk':'new';
+ if(walksRead)ideaBox=box;return box; // before the walks are read it is only a guess and is not kept
 }
 window.lwIdeaBox=name=>{ideaBox=name;el('ideaStatus').textContent='';answering=false;showIdeaWalks();void lwLoadSuggestions()};
 async function readFamilyIdeas(){
@@ -470,7 +470,7 @@ async function loadKid(){
  try{
   const list=await db.from('routes').select('id,title,city,travel_date,start_time,updated_at,owner_id').eq('family_id',familyId).is('deleted_at',null).order('updated_at',{ascending:false});
   if(list.error)throw list.error;
-  familyRoutes=list.data||[];chooseIdeaRoute();const id=ideaRoute;
+  familyRoutes=list.data||[];walksRead=true;chooseIdeaRoute();const id=ideaRoute;
   if(!id){kidPlan=null;localStorage.removeItem('lw-kid');showKid();await lwLoadSuggestions();return}
   const [places,days]=await Promise.all([db.from('route_stops').select('*').eq('route_id',id).order('position'),db.from('route_days').select('id,day_number,travel_date').eq('route_id',id).order('day_number')]);
   if(places.error)throw places.error;
