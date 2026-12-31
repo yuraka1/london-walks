@@ -19,7 +19,7 @@ From paid tours to paid listening to single pieces, by [answer I](QUESTIONS.md#a
 
 | Where | Now |
 |---|---|
-| First screen, step 3, earnings | If your content is selected for a paid audio experience and a customer completes a qualifying paid listening, you may earn royalties under the creator terms. |
+| First screen, step 3, earnings | If your content is selected for a paid audio experience and a customer pays to listen to it, you may earn royalties under the creator terms. |
 | Under the button | Publishing and paid listening are still being prepared. |
 | Step 3, heading | You may earn when people pay to listen |
 | Earnings | *Each piece counts for itself.* A walk can hold pieces by several creators. A paid listening will count for the creator of the piece that was heard. |
@@ -29,10 +29,9 @@ From paid tours to paid listening to single pieces, by [answer I](QUESTIONS.md#a
 
 **Does the page sound as if publishing, payment or royalties worked already? No.** It says "is building", "How it will work", "How earnings will work", "still being prepared" twice, "may", "can’t guarantee", "does not exist yet". `t86.js` refuses words that would say otherwise.
 
-Two small doubts, no reason to wait:
+**Clarified on 31 December:** "a customer pays to listen to it" instead of "completes a qualifying paid listening", which sounded like listening to the end. The words are new, [the rule is the same](QUESTIONS.md#5-earnings-sentence-clarified).
 
-- "**Completes** a qualifying paid listening" can be read as listening to the end, which is not the rule. Clearer: "and a customer **pays to listen to it**".
-- "Write a story" in step 1: only audio is planned to earn.
+One small doubt, no reason to wait: "Write a story" in step 1, while only audio is planned to earn.
 
 ## The form
 
@@ -58,7 +57,7 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 3. Send a test answer. It has to appear in the owner's form, and nowhere else.
 4. Open the link in the form to the Privacy Notice.
 5. Delete the test answer. It has to be gone from the form and from a linked sheet.
-6. Put a monthly reminder into the calendar: delete answers older than six months.
+6. Do [the test of deleting](CREATOR_DELETION_DRAFT.md#5-test-before-the-form-is-opened) and put its monthly review into the calendar.
 7. After publishing: once more from the public page.
 
 **State: not possible yet, there is no form.**
@@ -67,6 +66,10 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 
 **Draft, not approved for publication.** For the owner to complete, not legal advice. **`[…]` cannot be filled in by Claude.** It covers the form only. The app itself keeps far more and needs a notice of its own; until then this one must not claim to cover it.
 
+**Conditions inside the draft.** The lawful basis is *proposed*: it holds only when the [Legitimate Interests Assessment](CREATOR_LIA_DRAFT.md), itself a draft, has been completed and approved by the Data Controller. The six months are *proposed* until the [deletion process](CREATOR_DELETION_DRAFT.md) has been set up and tested. The marks `[Conditional: …]` stay in the text until then.
+
+> **DRAFT, NOT APPROVED FOR PUBLICATION**
+>
 > **Privacy Notice: Any Walks creator programme**
 > Last updated: [date]
 >
@@ -74,17 +77,25 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 >
 > **What we collect.** Only what you write in the application form: the place you know, your story idea, your language or dialect, and the contact you give us. Please don’t send sensitive information, or personal details of other people.
 >
-> **Why, and on what legal ground.** To assess your interest in the creator programme and, where it fits, to contact you about taking part. [Legal ground: legitimate interests in answering people who apply, *or* consent, *or* steps before a contract at your request.] You don’t have to give us anything; without a contact we can’t answer. No decision is made automatically. We don’t use your answers for advertising and don’t sell them.
+> **Why we use your information.** We use the answers you submit to assess your interest in the Any Walks creator programme and, where appropriate, contact you about taking part. Our lawful basis is our legitimate interests in reviewing and responding to creator-programme enquiries. We have considered the impact on applicants and use only the information needed for this purpose. You can object to this use at any time by writing to the contact address below. [Conditional: this paragraph may be published only after the Legitimate Interests Assessment has been completed and approved. It has not been.]
+>
+> You don’t have to give us anything; without a contact we can’t answer. No decision is made automatically. We don’t use your answers for advertising and don’t sell them.
 >
 > **Who gets it.** The form is a Google Form: Google stores your answers for us and handles technical data of your visit under [its own privacy policy](https://policies.google.com/privacy). Only [who has access] can read them. We don’t publish them. Google may keep data in other countries, [safeguards that apply].
 >
-> **How long.** If you don’t join, we delete your answers within six months, sooner if you ask, longer only if a law requires it. If you join, the creator terms will say what we keep.
+> **How long.** If you don’t join, we delete your answers within six months, sooner if you ask, longer only if a law requires it. Google may need longer to remove its own backup copies. If you join, the creator terms will say what we keep. [Conditional: six months is proposed. This paragraph may be published only after the deletion process has been set up and tested. It has not been.]
 >
-> **Your rights.** You can ask to see, correct or delete your data, to limit or object to its use, to receive a copy, [and to withdraw your consent]. Write to the address above; we answer within one month. You can also complain to [data protection authority, in the UK the Information Commissioner’s Office, ico.org.uk].
+> **Your right to object.** You can object at any time to our using your information. Write to anywalks.uk@gmail.com; you don’t need a form.
+>
+> **Your other rights.** You can ask to see your data and get a copy, to correct or delete it, or to limit its use. Write to the same address; we answer within one month.
+>
+> **Complaints.** If you are unhappy with how we have used your information, please tell us first, at the same address. We will confirm that we have received your complaint within 30 days, look into it and tell you the outcome. You also have the right to complain to the ICO, the UK regulator for data protection (Information Commission’s Office, formerly Information Commissioner’s Office). Its website explains [how to make a data protection complaint](https://ico.org.uk/for-the-public/how-to-make-a-data-protection-complaint/) and how to [complain to the ICO](https://ico.org.uk/make-a-complaint/data-protection-complaints/). [Conditional: right for a Data Controller in the UK.]
 >
 > **Changes.** If this notice changes, the new version stands here with its date.
 
-**Given by the owner on 31 December:** the contact address. **To be decided for it:** the name that becomes public (the page would show it to everybody); the country; the legal ground; who reads the answers; and whether the owner has to register with an authority, for example pay the data protection fee in the UK.
+**Given by the owner on 31 December:** the contact address. **To be decided for it:** the name that becomes public (the page would show it to everybody); the country; the proposed legal ground, through the [assessment](CREATOR_LIA_DRAFT.md#7-questions-without-an-answer); who reads the answers; what protects data that Google keeps abroad; and whether the owner has to register with an authority, for example pay the [data protection fee](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee-self-assessment/) in the UK.
+
+The note beside the button in the page speaks of six months too. Nobody can see it while the form is closed; it is bound by the same condition.
 
 ## Checklist
 
@@ -101,6 +112,9 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 | 9 | 127 on an iPhone, first and returning visit | **Open**, owner |
 | 10 | Some days since 127, because of phones that still have 123 | **Running**: suggested not before 3 January |
 | 11 | Address lines in and `noindex` away, in the same change as the two addresses | **Last.** `t86.js` refuses any half of it |
-| 12 | Yes to publish | **Open**, owner |
+| 12 | Yes to publish | **Open**, owner. Last of all, after 13 to 15 |
+| 13 | [Legitimate Interests Assessment](CREATOR_LIA_DRAFT.md) completed and approved | **Open.** Draft only |
+| 14 | [Deletion process](CREATOR_DELETION_DRAFT.md) set up and tested | **Open.** Draft only |
+| 15 | Who can read the answers, and what protects them at Google | **Open.** Nothing checked |
 
 The creator terms do not have to exist for this: the page says that they are being prepared, and nobody publishes anything yet. "Become a creator" in the app comes afterwards, with the next version of the app ([approved](QUESTIONS.md#answers-d-to-f)).

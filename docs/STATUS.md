@@ -15,6 +15,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Plan and design | [PLAN_Q1_Q2.md](PLAN_Q1_Q2.md), [DESIGN_INVITES.md](DESIGN_INVITES.md) | Sharing a walk, inviting to a trip, the page for creators |
 | What can go live | [RELEASE_READINESS.md](RELEASE_READINESS.md) | The next public release, the other packages, what blocks each |
 | Instructions | [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md), [IPHONE_CHECK_127.md](IPHONE_CHECK_127.md) | Page for creators: what the owner supplies, form, draft of the notice, checklist. Version 127 by hand on an iPhone |
+| Drafts, not approved | [CREATOR_LIA_DRAFT.md](CREATOR_LIA_DRAFT.md), [CREATOR_DELETION_DRAFT.md](CREATOR_DELETION_DRAFT.md) | Enquiries of creators: legitimate interests, and how they are deleted. Nothing of it runs |
 | Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Where an older document differs about audio, credits or royalties, its section 1 counts |
 | Built, for review | [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md) | Free audio: the sound test for an iPhone, the schema, the list and the player |
 | Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks |

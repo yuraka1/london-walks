@@ -530,7 +530,7 @@ The owner reviewed the proposal. **Section 1 of `AUDIO_AND_CREDITS.md` is confir
 #### Needed before money moves
 
 - **H. Price, buying and expiry:** For a non-commercial trial, use one credit per paid fragment, with credits granted manually by the owner. Do not sell credits, set a cash price, promise expiry terms or integrate a payment provider in this phase. Before any sale, separately approve credit pricing, expiry, refunds, consumer terms, tax/accounting and the payment route (including platform rules if distributed through an app store).
-- **I. Creator earnings and creator-page wording:** A royalty-eligible event should be a qualifying charge for a fragment funded by credits purchased by a customer. Manually gifted/test credits do not generate creator royalties; a creator's own listening does not generate royalties. Do not set a royalty rate yet. The current approved phrase "selected for and used in a paid tour or experience" is no longer accurate as the sole description of audio royalties. Before the creator page is next published or its copy is otherwise approved for launch, replace it with wording along these lines: **"If your content is selected for a paid audio experience and a customer completes a qualifying paid listening, you may earn royalties under the creator terms."** Keep live guided tours as a separate future revenue stream with separate booking and creator-payment terms. This answer does not approve publication or change PR #4 by itself.
+- **I. Creator earnings and creator-page wording:** A royalty-eligible event should be a qualifying charge for a fragment funded by credits purchased by a customer. Manually gifted/test credits do not generate creator royalties; a creator's own listening does not generate royalties. Do not set a royalty rate yet. The current approved phrase "selected for and used in a paid tour or experience" is no longer accurate as the sole description of audio royalties. Before the creator page is next published or its copy is otherwise approved for launch, replace it with wording along these lines: **"If your content is selected for a paid audio experience and a customer completes a qualifying paid listening, you may earn royalties under the creator terms."** Keep live guided tours as a separate future revenue stream with separate booking and creator-payment terms. This answer does not approve publication or change PR #4 by itself. *Note of 31 December: the sentence in bold has been [clarified](#5-earnings-sentence-clarified); the rule of this answer is unchanged.*
 - **K. Refunds and disputes:** During the trial, the owner reviews disputes manually. A confirmed refund is a separate, idempotent credit entry linked to the original charge. It reverses any unpaid royalty accrual. If a royalty has already been paid, record an adjustment for reconciliation rather than silently deleting or rewriting history; the exact recovery policy must be approved before creator payouts. A refunded listener may continue to access the fragment unless it was withdrawn for legal, safety or rights reasons.
 
 - **L. Leaving a family or deleting an account/family:** When a member leaves, their existing consumption and charge history remains attributed to that account, but they lose access to the family's wallet and cannot make new charges against it. The family's remaining credits stay with the family; they do not follow the departing member. When an account is deleted, retain the minimum financial/audit records needed for integrity and legal obligations, with the listener identity anonymised or detached as appropriate; do not cascade-delete wallet entries, charges or royalty provenance. When a family is deleted, preserve the ledger and charge history in a non-identifying form. The trial uses manually granted credits only. Do not sell credits until the treatment of unused purchased credits on family deletion, account deletion and family transfer is separately approved.
@@ -547,7 +547,7 @@ Architecture guardrail for the future product roadmap: keep creator identity, co
 
 30 December 2026, after the [release assessment](RELEASE_READINESS.md) and [audio steps 0 and 1](AUDIO_STEPS_0_1.md). Nothing is applied, published or merged.
 
-- **A. Words about earnings on the page for creators.** Changed in the branch on the owner's order: [the list](CREATOR_LAUNCH.md#words-changed-on-30-december). Right so? And in the main sentence: "completes a qualifying paid listening" (answer I, in the page now) or "pays to listen to it"? *Suggested:* the second; the first sounds like listening to the end, which answer A does not ask for. *Not a reason to wait.*
+- **A. Words about earnings on the page for creators.** Changed in the branch on the owner's order: [the list](CREATOR_LAUNCH.md#words-changed-on-30-december). Right so? And in the main sentence: "completes a qualifying paid listening" (answer I, in the page now) or "pays to listen to it"? *Suggested:* the second; the first sounds like listening to the end, which answer A does not ask for. *Not a reason to wait.* **Answered on 31 December:** the second, [see here](#5-earnings-sentence-clarified).
 - **B. Written stories.** The page invites people to write as well as to record, but only audio is planned to earn. *Suggested:* leave it for the early programme; the four questions ask for ideas, not for finished sound.
 - **C. Schema of audio step 1.** Review of the [four tables, two functions and the rule for files](AUDIO_STEPS_0_1.md#step-1-proposed-schema). Approval of the design, not of applying it.
 - **D. Withdrawn while free.** *Now:* a withdrawn free fragment is gone for everybody at once. Answer O keeps it only for those who have paid. *Suggested:* keep.
@@ -620,3 +620,29 @@ The supplied contact address is accepted as the privacy contact address, subject
 31 December 2026. **The identity of the Data Controller will be confirmed before the official launch.** Until then the [draft of the Privacy Notice](CREATOR_LAUNCH.md#privacy-notice-draft) keeps an explicit placeholder: `[Data Controller name / legal entity - to be confirmed before official launch]`. No name of a person or company is to be put there before that.
 
 The notice stays a draft and is not approved for publication. This stays a condition of the publication gate above: the form is not opened, the page is not published and `noindex` stays.
+
+### 5. Earnings sentence, clarified
+
+31 December 2026, by order of the owner. In the page for creators and in [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md#words-changed-on-30-december):
+
+- **Before:** "If your content is selected for a paid audio experience and a customer completes a qualifying paid listening, you may earn royalties under the creator terms."
+- **Now:** "If your content is selected for a paid audio experience and a customer pays to listen to it, you may earn royalties under the creator terms."
+
+**Only the words are clearer. No approved rule has changed.** Compared with Q3 and Q4:
+
+| Rule | Still so |
+|---|---|
+| Answer A: the charge comes when the listener chooses to go on after the free start, not at the end | Yes. "Pays" says this better than "completes" |
+| Answer I: only a charge from credits that a customer has bought can count | Yes. Credits given away and a creator's own listening do not count; the page says that free and own listening don't |
+| C5: one charge for one person and one fragment | Yes. `AUDIO_AND_CREDITS.md` keeps "qualifying listening" as the word for the rule inside the project |
+| Answer K: money back takes the royalty back | Yes. It belongs into the creator terms, the page says "under the creator terms" |
+
+### 6. Privacy Notice, assessment and deletion: state
+
+31 December 2026. **All three are drafts. None is approved or in operation.**
+
+- **Legal basis.** The wording of section 1 stands in the [draft of the notice](CREATOR_LAUNCH.md#privacy-notice-draft), word for word, with a mark that it holds only after the assessment. Withdrawing consent is gone, objecting stands on its own.
+- **Assessment:** [CREATOR_LIA_DRAFT.md](CREATOR_LIA_DRAFT.md). The decision in it is empty. Its open questions are the list for the owner.
+- **Deleting:** [CREATOR_DELETION_DRAFT.md](CREATOR_DELETION_DRAFT.md). Nothing is set up, nothing is tested. Six months is proposed.
+- **ICO.** Since 30 September 2026 it is called [Information Commission's Office](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/09/ico-governance-changes-confirmed-for-30-september-2026/), still ICO. Since 19 June 2026 people have to be told that they can [complain to the organisation itself](https://ico.org.uk/for-organisations/advice-for-small-organisations/what-s-the-right-way-to-handle-a-data-protection-complaint/) as well, and it confirms within 30 days. Both are in the draft.
+- **Data portability** is not in the draft: [by the ICO](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-data-portability/) it belongs to consent and contracts, not to legitimate interests. Getting a copy of one's data stays.
