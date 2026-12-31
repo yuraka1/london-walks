@@ -37,6 +37,11 @@ async function townOf(spot){
  if(!name)try{const a=(await mapAnswer('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=en&lat='+spot.lat+'&lon='+spot.lon)).address||{};name=a.city||a.town||a.village||a.municipality||a.county||'';country=a.country}catch(e){}
  return name?{name:[name,country].filter(Boolean).map(plain).join(', ')}:null;
 }
+// The country at a rough point, as two letters, or nothing.
+async function landAt(spot){
+ try{const c=(await mapAnswer('https://photon.komoot.io/reverse?limit=1&lang=en&lat='+spot.lat+'&lon='+spot.lon)).features?.[0]?.properties?.countrycode;if(c)return String(c).toUpperCase()}catch(e){}
+ try{return String((await mapAnswer('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat='+spot.lat+'&lon='+spot.lon)).address?.country_code||'').toUpperCase()}catch(e){return ''}
+}
 const roughly=p=>({lat:Number(Number(p.lat).toFixed(2)),lon:Number(Number(p.lon).toFixed(2))});
 // Near us the nearest come first, in a town the best known. What nobody has written about is shown only close by: the map also knows every cage of a zoo.
 async function placesOf(center,kind,near){

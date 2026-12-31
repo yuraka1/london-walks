@@ -419,7 +419,7 @@ function toggleVisited(i){
 }
 function move(i,d){const j=stops[i]?neighbour(i,d):-1;if(j<0)return;[stops[i],stops[j]]=[stops[j],stops[i]];const timed=tidyTimes([stops[i].day]);save();routeActionMessage('Stop order changed. '+(timed?'Planned times are worked out again. ':'')+finishText())}
 function removeStop(i){const s=stops[i];if(!s)return;changeWithUndo(()=>{stops.splice(i,1);retimeDay(s.day||0)},s.name+' is out of the route',finishText())}
-function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){document.getElementById('addSaid').textContent='';document.getElementById('addFound').replaceChildren();const known=document.getElementById('addKnown');known.added=()=>{if(p.style.display==='block')toggleAdd()};void showKnown(known,'Or a known place nearby',1500);p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
+function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){showLand();document.getElementById('addSaid').textContent='';document.getElementById('addFound').replaceChildren();const known=document.getElementById('addKnown');known.added=()=>{if(p.style.display==='block')toggleAdd()};void showKnown(known,'Or a known place nearby',1500);p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(picked=null){
  const field=document.getElementById('placeName'),name=field.value.trim(),address=document.getElementById('placeAddress').value.trim(),panel=document.getElementById('addPanel'),said=document.getElementById('addSaid'),found=document.getElementById('addFound');
  said.textContent='';found.replaceChildren();if(!name&&!address){said.textContent='Write the name of the place.';field.focus();return}
@@ -428,10 +428,10 @@ async function addStop(picked=null){
  button.disabled=true;button.textContent='Searching…';
  try{
   if(!picked){
-   const {anchor,around,list}=await placeChoices(address||name),where=anchor?(anchor.town?'in ':'near ')+anchor.name:'';
+   const {anchor,land,around,list}=await placeChoices(address||name),where=anchor?(anchor.town?'in ':'near ')+anchor.name:land?'in '+landWords(land):'';
    if(!list.length){said.textContent='“'+(address||name)+'” was not found. Check the spelling, or add the name of the town.';return}
    if(!around||list.length>1){
-    said.textContent=around?'Which one?':anchor?'Not found '+where+'. Is it one of these?':'Which one? Add the name of the town to see others.';
+    said.textContent=around?'Which one?':where?'Not found '+where+'. Is it one of these?':'Which one? Add the name of the town to see others.';
     found.replaceChildren(...list.map(p=>{const b=sheetRow(p.name,[p.about,p.away===null?'':around?farText(p.away):Math.round(p.away/1000)+' km away'].filter(Boolean).join(' · '),()=>void addStop({...p,town:anchor?.town||''}));b.classList.add('place-choice');return b}));return;
    }
    picked={...list[0],town:anchor?.town||''};

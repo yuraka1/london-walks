@@ -240,17 +240,31 @@ async function placeAnchor(){
  const {near}=walkAsk();if(near)return {lat:Number(near.lat),lon:Number(near.lon),name:'you'};
  const t=destination();if(!t)return null;const full=await withPoint(t).catch(()=>t);return Number.isFinite(full.lat)?{...full,name:townBare(t.name),town:t.name}:null;
 }
+// Without a walk and a town the search stays in one country: the one that was chosen, else the one of the phone.
+const askLand=()=>readAsk().land??phoneLand(),landName=code=>{try{return new Intl.DisplayNames('en',{type:'region'}).of(code)}catch(e){return code}},landWords=code=>(['GB','US','NL','AE','PH','BS','GM','MV','DO'].includes(code)?'the ':'')+landName(code);
+function showLand(){
+ const box=document.getElementById('addLandBox'),field=document.getElementById('addLand');box.hidden=!!(dayStops()[0]||stops[0]||walkAsk().near||destination());if(box.hidden)return;
+ if(!field.options.length)field.append(new Option('Any country',''),...Object.keys(MONEY).map(c=>[landName(c),c]).filter(([name,c])=>name!==c).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,c])=>new Option(name,c)));
+ field.value=askLand();if(readAsk().land===undefined)void mayLocate().then(may=>{if(may==='granted')void landHere(false)});
+}
+// The country where the phone is: after a tap, or by itself when the phone was allowed to tell before and no country was chosen.
+async function landHere(tapped){
+ const field=document.getElementById('addLand'),said=document.getElementById('addSaid'),button=document.getElementById('addLandHere');if(tapped)said.textContent='';button.disabled=true;
+ try{const code=await landAt(roughly(await locate()));if(code&&[...field.options].some(o=>o.value===code)&&(tapped||readAsk().land===undefined)){field.value=code;setAsk({land:code});document.getElementById('addFound').replaceChildren()}else if(tapped)said.textContent='The map does not answer now. Choose the country in the list.'}
+ catch(e){if(tapped)said.textContent=e?.code===1?'This phone does not share its place with the app. Choose the country in the list.':'The phone could not find where it is. Choose the country in the list.'}
+ finally{button.disabled=false}
+}
 async function placeChoices(query){
- const anchor=await placeAnchor(),q=encodeURIComponent(query);let answered=false;
- const ask=async box=>{
+ const anchor=await placeAnchor(),land=anchor?'':askLand(),q=encodeURIComponent(query);let answered=false;
+ const ask=async (box,code='')=>{
   let list=[];
-  try{list=((await mapAnswer('https://photon.komoot.io/api/?limit=8&lang=en'+(box?'&bbox='+[box.w,box.s,box.e,box.n].join():'')+'&q='+q)).features||[]).map(f=>({name:f.properties?.name||query,about:[...new Set([f.properties?.city||f.properties?.county||f.properties?.state,f.properties?.country].filter(Boolean).map(plain))].join(', '),lat:Number(f.geometry?.coordinates?.[1]),lon:Number(f.geometry?.coordinates?.[0]),feature:f}));answered=true}catch(e){}
-  if(!list.length)try{list=(await mapAnswer('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&addressdetails=1&accept-language=en'+(box?'&bounded=1&viewbox='+[box.w,box.n,box.e,box.s].join():'')+'&q='+q)).sort((a,b)=>(b.importance||0)-(a.importance||0)).map(x=>({name:x.name||query,about:[...new Set([x.address?.city||x.address?.town||x.address?.village||x.address?.county||x.address?.state,x.address?.country].filter(Boolean).map(plain))].join(', '),lat:Number(x.lat),lon:Number(x.lon)}));answered=true}catch(e){}
+  if(!code)try{list=((await mapAnswer('https://photon.komoot.io/api/?limit=8&lang=en'+(box?'&bbox='+[box.w,box.s,box.e,box.n].join():'')+'&q='+q)).features||[]).map(f=>({name:f.properties?.name||query,about:[...new Set([f.properties?.city||f.properties?.county||f.properties?.state,f.properties?.country].filter(Boolean).map(plain))].join(', '),lat:Number(f.geometry?.coordinates?.[1]),lon:Number(f.geometry?.coordinates?.[0]),feature:f}));answered=true}catch(e){}
+  if(!list.length)try{list=(await mapAnswer('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&addressdetails=1&accept-language=en'+(box?'&bounded=1&viewbox='+[box.w,box.n,box.e,box.s].join():'')+(code?'&countrycodes='+code.toLowerCase():'')+'&q='+q)).sort((a,b)=>(b.importance||0)-(a.importance||0)).map(x=>({name:x.name||query,about:[...new Set([x.address?.city||x.address?.town||x.address?.village||x.address?.county||x.address?.state,x.address?.country].filter(Boolean).map(plain))].join(', '),lat:Number(x.lat),lon:Number(x.lon)}));answered=true}catch(e){}
   return list.filter((p,i)=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&list.findIndex(x=>x===p||samePlaceName(x.name,p.name,1)&&metres(x,p)<400)===i).slice(0,6).map(p=>({...p,away:anchor?metres(anchor,p):null}));
  };
- const here=anchor?await ask(boxAround(anchor,.3)):[],list=here.length?here:(await ask(null)).sort((a,b)=>anchor?a.away-b.away:0);
+ const here=anchor?await ask(boxAround(anchor,.3)):land?await ask(null,land):[],list=here.length?here:(await ask(null)).sort((a,b)=>anchor?a.away-b.away:0);
  if(!list.length&&!answered)throw Error('no answer');
- return {anchor,around:!!here.length,list};
+ return {anchor,land,around:!!here.length,list};
 }
 function clearIdeaPick(){localStorage.removeItem('lw-idea-pick');showIdeaPick()}
 async function offerWalks(walks){
