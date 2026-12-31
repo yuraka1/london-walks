@@ -119,8 +119,8 @@ function holidayText(date,list){
  [iso(1,1),iso(12,25),iso(12,26)].forEach(d=>{if(wd(d)%6)return;let x=d;while(!(wd(x)%6)||days.includes(x))x=addDays(x,1);days.push(x)});
  return days.includes(date)?'It is a bank holiday. Some places may be closed or close earlier.':date===easter?'It is Easter Sunday. Some places may be closed.':md==='12-24'||md==='12-31'?'Many places close earlier on this day.':'';
 }
-// ---- What may be closed on the day of the walk: asked in ChatGPT for all stops at once, with holidays and one-off closures ----
-let hoursSaid='',hoursByHand=false;
+// ---- What may be closed on the day of the walk: asked for all stops at once, with holidays and one-off closures ----
+let hoursSaid='',hoursByHand=false,hoursBusy=false;
 const hoursKey=s=>[s.name,Number(s.lat).toFixed(4),Number(s.lon).toFixed(4)].join('|'),readCheck=()=>{try{return JSON.parse(localStorage.getItem('lw-hours')||'null')}catch(e){return null}},writeCheck=x=>{if(x)localStorage.setItem('lw-hours',JSON.stringify(x));else{localStorage.removeItem('lw-hours');hoursByHand=false}};
 function hoursPrompt(list,date){const guided=list.flatMap((s,i)=>guideOf(s)?[i+1]:[]);return `Check which of these places are open on ${new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${savedMeta().city?' in '+savedMeta().city:''}. Today is ${dayKey()}. Do not ask me questions.
 
@@ -139,15 +139,25 @@ function takeHours(text){
  const check=readCheck();if(!check)return;const list=activeStopsNow(),data=readJson(text,d=>Array.isArray(d?.hours));
  const say=t=>{hoursSaid=t;showWhen()};
  if(/One entry for every place, by its number/.test(text))return say('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
- if(!data)return say('This answer has no opening hours in it. Copy the question again and send it to ChatGPT.');
+ if(!data)return say(manualAI()?'This answer has no opening hours in it. Copy the question again and send it to ChatGPT.':'No opening hours were found. Try again later.');
  const found=[];data.hours.forEach(h=>{
   const s=list.find(x=>hoursKey(x)===check.keys?.[Number(h?.stop)-1]);if(!s)return;rememberBest(s,h.best);const open=clock(h.open),close=clock(h.close),last=clock(h.lastEntry),why=plain(h.why).replace(/[()·\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
   const words=h.state==='closed'?'closed'+(why?' ('+why+')':''):h.state==='always'?'open all day':h.state==='open'&&open&&close?open+'–'+close+(last?' (last entry '+last+')':''):'not confirmed';found.push([s,words,/^https:\/\/[^\s"<>]+$/.test(h.source||'')?String(h.source).slice(0,400):'']);
   const guide=guideOf(s),today=guideLines(h.today),closed=guideLines(h.shut);if(guide&&(today.length||closed.length||guide.visit!==check.date))keepGuide(s,{...guide,today,closed,visit:check.date}); // what is special that day
  });
- if(!found.length)return say('This answer is about other places. Copy the question again and send it to ChatGPT.');
+ if(!found.length)return say(manualAI()?'This answer is about other places. Copy the question again and send it to ChatGPT.':'The walk has changed meanwhile. Check once more.');
  writeCheck(null);hoursSaid='';
  changeWithUndo(()=>found.forEach(([s,words,source])=>{const usual=datedHours(s.openingHours)?.usual??s.openingHours??'';s.openingHours=dayLabel(check.date)+': '+words+(usual?' · Usually: '+usual:'');if(source)s.hoursSource=source}),'Opening hours are checked for '+dayWords(check.date).replace(/^[TY]/,x=>x.toLowerCase()),'See the marks under the stops.');
+}
+// The same question to our server: one tap, and the answer is read as a pasted one.
+function hoursInApp(list,date,make){
+ const box=make('div','fit when-fill'),go=make('button','',hoursBusy?'Looking at the sites…':'Check now'),said=make('div','note',hoursBusy?'It takes up to a minute. You can go on meanwhile.':hoursSaid),cancel=make('button','link','Cancel');box.style.margin='0';go.id='hoursAsk';go.disabled=hoursBusy;said.setAttribute('role','status');cancel.onclick=()=>{hoursSaid='';writeCheck(null);showWhen()};
+ go.onclick=async()=>{
+  if(hoursBusy)return;const some=list.slice(0,30),ask={date,keys:some.map(hoursKey)};writeCheck(ask);hoursBusy=true;hoursSaid='';showWhen();
+  try{const answer=await askAI('hours',{city:String(savedMeta().city||'').slice(0,120),date,places:some.map(s=>({name:s.name.slice(0,200),address:String(s.address||'').slice(0,400),at:clock(s.arrivalTime)||'',guide:!!guideOf(s)}))});hoursBusy=false;writeCheck(ask);takeHours(asPasted(answer))}
+  catch(e){hoursBusy=false;hoursSaid=e.message;showWhen()}
+ };
+ box.append(make('b','','What is open '+(dayWords(date)==='Today'||dayWords(date)==='Tomorrow'?dayWords(date).toLowerCase():'on '+dayWords(date))+'?'),make('div','note','We look at the site of '+(list.length===1?'the place':'all '+list.length+' places')+', with holidays and one-off closures. Your plan stays as it is.'),go,said,...(hoursBusy?[]:[cancel]));return box;
 }
 function showHours(root,list,date,make){
  const holiday=holidayText(date,list),trouble=list.map(s=>[s,hoursTrouble(s,clockMs(s.arrivalTime),date)]).filter(x=>x[1]),left=list.filter(s=>!checkedFor(s,date)),unsure=list.filter(s=>checkedFor(s,date)?.text==='not confirmed'),notes=make('div','when-hours');
@@ -156,8 +166,9 @@ function showHours(root,list,date,make){
  trouble.slice(0,4).forEach(([s,why])=>notes.append(make('div','when-warn',s.name+': '+why.replace(/^[COL]/,x=>x.toLowerCase())+'.')));if(trouble.length>4)notes.append(make('div','when-warn','And '+(trouble.length-4)+' more in the list.'));
  if(unsure.length)notes.append(make('div','note','Could not be confirmed: '+names(unsure)+'. Look at the site or call.'));
  if(!left.length&&!trouble.length&&!unsure.length)notes.append(make('div','note','Everything is open when you get there.'));if(notes.childNodes.length)root.append(notes);
- if(LW_CONFIG.planner)return; // hours come with the plan
+ if(demoPlan())return; // hours come with the example
  if(!check){const go=make('button',left.length?'secondary when-fill':'link',left.length?'Check what may be closed':'Check opening hours again');go.id='checkHours';go.onclick=()=>{hoursSaid='';writeCheck({date});showWhen()};root.append(go);return}
+ if(!manualAI()){root.append(hoursInApp(list,date,make));return}
  const box=make('div','fit when-fill'),ask=make('a','button'+(check.copied?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',check.copied?'':'secondary','2. Paste the answer'),said=make('div','note',hoursSaid),cancel=make('button','link','Cancel');box.style.margin='0';said.setAttribute('role','status');externalLink(ask,'https://chatgpt.com/');
  ask.onclick=e=>{const text=hoursPrompt(list,date);writeCheck({date,keys:list.map(hoursKey),copied:true});if(copyNow(text)){hoursSaid='The question is copied. Paste it in ChatGPT and send it.';setTimeout(showWhen,300);return}e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{hoursSaid='The question is copied. Open ChatGPT and paste it.';showWhen()}).catch(()=>{hoursSaid='Could not copy the question. Tap the button again.';showWhen()})};
  paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){hoursByHand=true;hoursSaid='Paste the answer into the field.';showWhen();return}if(!text.trim()){hoursSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showWhen();return}takeHours(text)};
@@ -189,8 +200,8 @@ function hintRow(text,about,action,click,no){
 }
 // Not looked up yet: a quiet line above the stops. What is closed or not confirmed is written under the stop itself.
 function showHoursHint(){
- const root=document.getElementById('hoursHint'),date=routeMeta().date||'',list=activeStopsNow().filter(s=>!baseKind(s)),left=!LW_CONFIG.planner&&dayOpen()&&date>=dayKey()?list.filter(s=>!checkedFor(s,date)):[],text=left.length?holidayText(date,list)||'':'',sign=left.length?text+'|1':'';
- document.getElementById('hoursTool').hidden=LW_CONFIG.planner||!(dayOpen()&&date>=dayKey()&&list.length);if(root.dataset.sign===sign)return;root.dataset.sign=sign;root.replaceChildren();if(!left.length)return;
+ const root=document.getElementById('hoursHint'),date=routeMeta().date||'',list=activeStopsNow().filter(s=>!baseKind(s)),left=!demoPlan()&&dayOpen()&&date>=dayKey()?list.filter(s=>!checkedFor(s,date)):[],text=left.length?holidayText(date,list)||'':'',sign=left.length?text+'|1':'';
+ document.getElementById('hoursTool').hidden=demoPlan()||!(dayOpen()&&date>=dayKey()&&list.length);if(root.dataset.sign===sign)return;root.dataset.sign=sign;root.replaceChildren();if(!left.length)return;
  const row=hintRow('Opening hours are not checked',text,'Check',()=>{openWhen('hours');writeCheck({date});showWhen()});row.classList.add('quiet');root.append(row);
 }
 let skyPill=null;

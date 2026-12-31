@@ -12,6 +12,7 @@ function chatHelp(){
 }
 // The next step is the green one, also when the phone has closed the app in between.
 function showAskSteps(){
+ if(!manualAI()){document.getElementById('planHelp').replaceChildren();return}
  const asked=Date.now()-Number(localStorage.getItem('lw-plan-asked')||0)<3*3600000;document.getElementById('askButton').classList.toggle('secondary',asked);document.getElementById('pasteButton').classList.toggle('secondary',!asked);document.getElementById('planHelp').replaceChildren(chatHelp());
 }
 // ---- A new walk in four questions: where, when, how long, what do you like. The same form stands on Create and on an empty Route. ----
@@ -40,7 +41,7 @@ function findAsk(found,instead=false){
 }
 function setAsk(change){localStorage.setItem('lw-new-walk',JSON.stringify({...readAsk(),...change}));showAsk()}
 function showAsk(){
- if(LW_CONFIG.planner)showPlanForm();const a=walkAsk(),ideas=!!ideaPick().length,at=id=>document.getElementById(id),chips=(id,list,on,pick)=>at(id).replaceChildren(...list.map(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',key===on);b.onclick=()=>{pick(key);[...at(id).children].find(x=>x.textContent===text)?.focus({preventScroll:true})};return b}));
+ showPlanForm();const a=walkAsk(),ideas=!!ideaPick().length,at=id=>document.getElementById(id),chips=(id,list,on,pick)=>at(id).replaceChildren(...list.map(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',key===on);b.onclick=()=>{pick(key);[...at(id).children].find(x=>x.textContent===text)?.focus({preventScroll:true})};return b}));
  at('walkAsk').hidden=ideas;at('askSum').textContent=ideas||!a.where.trim()&&!a.near?'':askTimes(a);
  if(document.activeElement!==at('askPlace'))at('askPlace').value=a.near?'Near me':a.where;
  chips('askWhen',[['today','Today'],['tomorrow','Tomorrow'],['date',a.when==='date'?dayWords(a.date):'Another day']],a.when,key=>{setAsk(key==='date'?{when:key,date:a.date,start:''}:{when:key,start:''})});
@@ -105,6 +106,13 @@ function placeAsk(){
  if(to===home)home.querySelector('.section').after(form);else to.append(form);showAsk();
 }
 function startMyself(){startOwn=true;render();toggleAdd()}
+// Ideas become walks to choose from, through our server.
+async function ideasInApp(){
+ const field=document.getElementById('tripRequest'),brief=field.value.replace(/\s+/g,' ').trim().slice(0,500);if(planBusy)return;if(brief.length<2){plannerMessage('First write from where, when and for how long.');field.focus();return}
+ localStorage.setItem('lw-trip-request',field.value.trim());planWait('plan');plannerMessage('Making walks from your ideas. It takes up to a minute.');
+ try{const answer=await askAI('ideas',{brief,ideas:ideaPick().slice(0,20).map(i=>String(i.title).replace(/\s+/g,' ').trim().slice(0,200)).filter(Boolean)});plannerMessage('Checking the places on the map…');await takeRoute(answer);plannerMessage('')}
+ catch(e){plannerMessage(e.message)}finally{planWait('')}
+}
 function askChatGPT(event){
  const field=document.getElementById('tripRequest'),{brief,days,near}=askBrief();
  if(!brief){event?.preventDefault();const a=readAsk();if(!ideaPick().length&&!String(a.where||'').trim()&&(field.value.trim()||a.near))return findAsk('Found you. Now tap “1. Copy and open ChatGPT” again.');plannerMessage(ideaPick().length?'First write from where, when and for how long.':'First write where.');(ideaPick().length?field:document.getElementById('askPlace')).focus();return}
@@ -151,7 +159,7 @@ async function exactPlaces(list,city){
  const queue=[...list],left=[],until=Date.now()+8000;let down=false;
  const worker=async()=>{while(queue.length){const stop=queue.shift();if(down||Date.now()>=until){left.push(stop);continue}
   const ask=q=>photonNear(stop,q,Math.max(1,Math.min(4000,until-Date.now())));
-  try{const p=await exactPoint(stop,city,ask);if(p){stop.lat=p.lat;stop.lon=p.lon;}rememberExact(stop)}catch(e){down=true;left.push(stop)}
+  try{const p=await exactPoint(stop,city,ask);if(p){stop.lat=p.lat;stop.lon=p.lon;}rememberExact(stop);markUnsure(stop,!p)}catch(e){down=true;left.push(stop)}
  }};
  await Promise.all([worker(),worker(),worker()]);return left;
 }
@@ -172,6 +180,10 @@ async function ownPlace(p){
 }
 function exactKnown(){try{return JSON.parse(localStorage.getItem('lw-exact')||'[]')||[]}catch(e){return []}}
 function rememberExact(s){const key=exactKey(s),all=exactKnown();if(!all.includes(key))localStorage.setItem('lw-exact',JSON.stringify([...all,key].slice(-400)))}
+// An AI can name a place that is not there. What the map does not know by name or address near its point stays in the plan, and it is said.
+const unsureKnown=()=>storedList('lw-unsure'),isUnsure=s=>!manualAI()&&!baseKind(s)&&unsureKnown().includes(exactKey(s));
+function markUnsure(s,on){const key=exactKey(s),all=unsureKnown().filter(k=>k!==key);if(on||all.length!==unsureKnown().length)localStorage.setItem('lw-unsure',JSON.stringify([...all,...(on?[key]:[])].slice(-200)))}
+const unsureWords=list=>{const some=list.filter(isUnsure).map(s=>s.name);return some.length?' The map does not know '+names2(some)+' by name: check before you go.':''};
 const notCompared=()=>{const known=new Set(exactKnown());return stops.filter(s=>!s.visited&&Number.isFinite(Number(s.lat))&&!known.has(exactKey(s)))};
 // The second search takes one question a second, so it works in the background and changes the route once, at the end.
 let comparing=null;

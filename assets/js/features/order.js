@@ -232,7 +232,7 @@ function addExtra(p){
 }
 function stopMenu(s,i){
  if(editForm?.stop===s)return [stopForm(s)];
- const parts=[],{from,note}=noteParts(s.notes),usual=s.visited?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[LW_CONFIG.planner&&planFact(s),stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
+ const parts=[],{from,note}=noteParts(s.notes),usual=s.visited?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[demoPlan()&&planFact(s),isUnsure(s)&&'The map does not know this place by name. Check that it is there before you go.',stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
  if(facts.length){const text=document.createElement('div');text.className='stop-about';text.append(...facts.map(t=>{const line=document.createElement('div');line.textContent=t;return line}));parts.push(text);}
  if(told){told.className='stop-note';parts.push(told)}
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}

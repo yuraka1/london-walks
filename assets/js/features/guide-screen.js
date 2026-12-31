@@ -59,12 +59,12 @@ function showGuide(){
  const audio=audioBox(s);if(audio)root.append(audio);
  if(!guide&&!mayGuide(s))return;
  if(!guide||guideAgain){root.append(guideForm(s,make));return}
- const mayMake=!LW_CONFIG.planner&&canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';
+ const mayMake=!demoPlan()&&canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';
  const items=guide.rooms.flatMap(r=>r.items),seen=items.filter(i=>i.seen).length,book=catalogueOf(s,guide),away=items.filter(i=>i.look&&!i.look.on).length;
  const here=onTheWalk()&&walkOn()&&!document.body.classList.contains('simple')?whereNow():null,until=here?.current&&placeKey(here.current)===placeKey(s)?here.free:0;
  root.append(make('div','guide-count',seen+' of '+items.length+' seen'+(until-Date.now()>5*MIN?' · here until about '+about(until):'')));
  if(guide.from)root.append(make('div','note','Made by “'+guide.from+'”.'));else if(guide.shared)root.append(make('div','note','Another visitor made this guide on '+madeOn+'.'));else if(window.lwTripSees?.(placeKey(s)))root.append(make('div','note','All crews of the trip see this guide.'));
- if(mayMake&&(foreign||guide.shared&&guide.due)){const box=make('div','fit guide-renew'),go=make('button','secondary',foreign?'Make it in '+langName(guideLang()):'Check it with ChatGPT');go.type='button';go.id='guideRenew';go.onclick=()=>{guideAgain=guideBase=true;showGuide();window.scrollTo(0,0)};box.append(make('div','',foreign?'This guide is in '+langName(guide.lang)+'.':'This guide may be out of date.'),go);root.append(box)}
+ if(mayMake&&(foreign||guide.shared&&guide.due)){const box=make('div','fit guide-renew'),go=make('button','secondary',foreign?'Make it in '+langName(guideLang()):manualAI()?'Check it with ChatGPT':'Check it again');go.type='button';go.id='guideRenew';go.onclick=()=>{guideAgain=guideBase=true;showGuide();window.scrollTo(0,0)};box.append(make('div','',foreign?'This guide is in '+langName(guide.lang)+'.':'This guide may be out of date.'),go);root.append(box)}
  if(guideBusy)root.append(make('div','note','Asking the '+(book?.name||'museum')+' catalogue what is on display…'));
  else if(book&&!guide.checked)root.append(make('div','note','The '+book.name+' catalogue did not answer, so rooms are not confirmed.'));
  else if(away)root.append(make('div','guide-warn',away===1?'1 thing may not be on display now. It is marked below.':away+' things may not be on display now. They are marked below.'));
@@ -86,19 +86,27 @@ function showGuide(){
   });root.append(box);
  });
  block('Good to know',guide.practical);
- root.append(make('div','note','ChatGPT wrote this on '+madeOn+'. It can be wrong. Rooms, events and prices change, so check the links.'+(guide.checked?' Display checked with the '+(book?.name||'museum')+' catalogue '+(new Date(guide.checked).toDateString()===new Date().toDateString()?'today':'on '+new Date(guide.checked).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'')));
+ root.append(make('div','note',aiName()+' wrote this on '+madeOn+'. It can be wrong. Rooms, events and prices change, so check the links.'+(guide.checked?' Display checked with the '+(book?.name||'museum')+' catalogue '+(new Date(guide.checked).toDateString()===new Date().toDateString()?'today':'on '+new Date(guide.checked).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'')));
  const again=make('button','link',guide.from||guide.shared?'Make our own guide':'Make a new guide');again.type='button';again.onclick=()=>{guideAgain=true;guideBase=false;showGuide();window.scrollTo(0,0)};if(mayMake){if(window.lwUnsavedWalk?.())root.append(make('div','note','Save the walk, and your family will see this guide too.'));root.append(again)}
  if(guide.shared&&mayMake){const said=storedList('lw-doubted').includes(guide.id),wrong=make(said?'div':'button',said?'note':'link',said?'Thank you. The next visitor will be asked to check it.':'Something is wrong here');if(!said){wrong.type='button';wrong.id='guideWrong';wrong.onclick=async()=>{wrong.disabled=true;if(!await window.lwDoubtGuide?.(s)){wrong.disabled=false;wrong.textContent='This was not sent. Try again when there is a connection.';return}localStorage.setItem('lw-doubted',JSON.stringify([...storedList('lw-doubted'),guide.id].slice(-100)));const now=guideOf(s);if(now)keepGuide(s,{...now,due:true});const y=window.scrollY;showGuide();window.scrollTo(0,y)}}root.append(wrong)}
 }
+let guideMaking='';
 function guideForm(s,make){
- const base=guideBase&&guideOf(s)||null,form=make('div','trip-form'),row=make('div','guide-time'),label=make('label'),time=make('select'),kids=make('label','idea-tick'),tick=make('input'),ask=make('a','button','1. Copy and open ChatGPT'),paste=make('button','','2. Paste the answer'),said=make('div','note',guideSaid),hand=make('div'),field=make('textarea'),use=make('button','','Make the guide');
+ const base=guideBase&&guideOf(s)||null,form=make('div','trip-form'),row=make('div','guide-time'),label=make('label'),time=make('select'),kids=make('label','idea-tick'),tick=make('input'),ask=make('a','button','1. Copy and open ChatGPT'),paste=make('button','','2. Paste the answer'),said=make('div','note',guideSaid),hand=make('div'),field=make('textarea'),use=make('button','','Make the guide'),go=make('button','',base?'Check it now':'Make the guide');
  label.innerHTML='<b>How long do you have?</b>';label.htmlFor=time.id='guideTime';const near=[30,60,90,120,180].reduce((a,b)=>Math.abs(b-stayMinutes(s))<Math.abs(a-stayMinutes(s))?b:a);[30,60,90,120,180].forEach(m=>time.append(new Option(stayText(m),m,m===near,m===near)));row.append(label,time);
  tick.type='checkbox';tick.id='guideKids';tick.checked=localStorage.getItem('lw-guide-kids')!=='0';tick.onchange=()=>localStorage.setItem('lw-guide-kids',tick.checked?'1':'0');kids.append(tick,make('span','','Children come with us'));
  paste.type=use.type='button';hand.hidden=true;field.id='guideAnswer';field.rows=4;field.placeholder='Paste the answer here';field.setAttribute('aria-label','Answer from ChatGPT');hand.className='guide-hand';hand.append(field,use);said.setAttribute('role','status');said.id='guideSaid';
  externalLink(ask,'https://chatgpt.com/');ask.id='guideAsk';ask.onclick=event=>{const text=guidePrompt(s,Number(time.value),tick.checked,base),done='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-guide-ask',JSON.stringify({key:placeKey(s),at:Date.now(),...(base?{base:true}:{})}));ask.classList.add('secondary');paste.classList.remove('secondary');if(copyNow(text)){said.textContent=done;return}if(!navigator.clipboard?.writeText){event.preventDefault();said.textContent='This browser does not let the app copy.';return}navigator.clipboard.writeText(text).then(()=>{said.textContent=done}).catch(()=>{said.textContent='Could not copy the question. Tap the button again.'})};
  const take=text=>{try{keepGuide(s,readGuide(text,s));passGuide(s);guideSaid='';guideAgain=guideBase=false;localStorage.removeItem('lw-guide-ask');void window.lwSyncGuides?.();showGuide();window.scrollTo(0,0);void checkGuide(s,true)}catch(e){hand.hidden=false;said.textContent=e.message}};
  paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){hand.hidden=false;said.textContent='Paste the answer into the field.';field.focus({preventScroll:true});return}if(!text.trim()){said.textContent='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';return}take(text)};use.onclick=()=>take(field.value);
- form.append(make('div','',base?'ChatGPT looks at every line of this guide again'+(base.lang&&base.lang!==guideLang()?' and writes it in '+langName(guideLang()):'')+'. Everybody after you gets the new one.':'What to see here, in which order, and what is special that day.'),...(base?[]:[row,kids]),ask,paste,said,hand,chatHelp(),...(base?[]:[make('div','note','Visitors after you can read this guide too: only the text about the place, nothing about you.')]),make('div','note','ChatGPT searches the website of the place. It can be wrong, so every line shows its source.'+(catalogueOf(s)?' What is on display is checked with the '+catalogueOf(s).name+' catalogue.':'')));
+ form.append(make('div','',base?(manualAI()?'ChatGPT looks':'We look')+' at every line of this guide again'+(base.lang&&base.lang!==guideLang()?' and '+(manualAI()?'writes':'write')+' it in '+langName(guideLang()):'')+'. Everybody after you gets the new one.':'What to see here, in which order, and what is special that day.'),...(base?[]:[row,kids]),...(manualAI()?[ask,paste,said,hand,chatHelp()]:[go,said]),...(base?[]:[make('div','note','Visitors after you can read this guide too: only the text about the place, nothing about you.')]),make('div','note',(manualAI()?'ChatGPT searches the website of the place. It':'It is made by AI from the website of the place. It')+' can be wrong, so every line shows its source.'+(catalogueOf(s)?' What is on display is checked with the '+catalogueOf(s).name+' catalogue.':'')));
+ go.type='button';go.id='guideMake';go.disabled=guideMaking===placeKey(s);if(go.disabled){go.textContent='Writing…';said.textContent='It takes about half a minute.'}
+ go.onclick=async()=>{
+  if(guideMaking)return;const key=placeKey(s),kidsCome=tick.checked,mins=Number(time.value);guideMaking=key;guideSaid='';go.disabled=true;go.textContent='Writing…';said.textContent='It takes about half a minute.';let bad='';
+  try{const {guides}=await askAI('guides',{city:String(savedMeta().city||'').slice(0,120),kids:kidsCome,places:[guidePlace(s,mins)],...(base?{before:plainGuide(base)}:{})});guideMaking='';keepGuide(s,readGuide(asPasted(guides[0]||{}),s));passGuide(s);guideAgain=guideBase=false;void window.lwSyncGuides?.()}
+  catch(e){guideMaking='';bad=e.code?e.message:'Nothing was found that we could check. Try again later.'}
+  guideSaid=bad;if(guideStop===s){showGuide();if(!bad){window.scrollTo(0,0);void checkGuide(s,true)}}else if(!bad)render();
+ };
  const asked=!!localStorage.getItem('lw-guide-ask');(asked?ask:paste).classList.add('secondary');
  if(guideOf(s)){const keep=make('button','link','Keep the guide I have');keep.type='button';keep.onclick=()=>{guideAgain=guideBase=false;localStorage.removeItem('lw-guide-ask');showGuide();window.scrollTo(0,0)};form.append(keep)}return form;
 }
@@ -106,34 +114,37 @@ function guideForm(s,make){
 function askAway(list){const {near,where}=readAsk(),first=list.find(s=>!baseKind(s))||list[0];if(!near||where||!first||Date.now()-near.at>12*HOUR)return '';const m=metres({lat:Number(near.lat),lon:Number(near.lon)},first);return m<15000?'':' It is far: about '+kmText(m)+' from you in a straight line.'}
 async function importRoute(){
  try{
-  const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');showAskSteps();
-  if(data.walks||ideaPick().length){if(document.body.classList.contains('no-walk'))window.lwShowScreen?.('create');await offerWalks(data.walks||[data]);return}
-  const {ready,lost}=await placesFrom(data.stops,plain(data.city));
-  if(!ready.length)throw Error('None of the places could be found on the map.');
-  plannerMessage('Checking the places on the map…');const later=await exactPlaces(ready.map(x=>x.stop),plain(data.city));
-  // The route that is open now is replaced only with a yes when it has something to lose.
-  if(typeof window.lwMayReplace==='function'&&!await window.lwMayReplace()){plannerMessage('Nothing changed. Your route is still open.');return}
-  const spare=await placesFrom((Array.isArray(data.extras)?data.extras:[]).slice(0,21),plain(data.city));
-  const next=ready.map(x=>x.stop),plan=ready.map(x=>x.p),title=plain(data.title)||plain(data.city)||'My route';
-  plan.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal);rememberBest(next[i],p.best)});
-  // The planner may say which stop is the hotel or the car park when the name does not.
-  plan.forEach((p,i)=>{const kind=/^(hotel|car|station)$/.exec(String(p.base||'').trim().toLowerCase())?.[1];if(kind){next[i].visitMinutes='';if(baseKind(next[i])!==kind)next[i].name=baseTitle(kind,next[i].name);}});
-  localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
-  stops=next;
-  const numbers=[...new Set(plan.map(p=>Number(p.day)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
-  plan.forEach((p,i)=>{const at=numbers.indexOf(Number(p.day));if(numbers.length>1)next[i].day=(at<0?0:at)+1});
-  localStorage.setItem('lw-extras',JSON.stringify(spare.ready.map(({p,stop})=>{const at=numbers.indexOf(Number(p.day));return {name:stop.name,address:stop.address,lat:stop.lat,lon:stop.lon,visitMinutes:Number(p.visitMinutes)||'',why:plain(p.why||p.notes).slice(0,200),day:(at<0?0:at)+1}})));
-  const firstDay=Date.parse((data.date||'')+'T12:00:00Z');
-  setDays(numbers.length>1?numbers.map((n,i)=>({n:i+1,date:Number.isFinite(firstDay)?new Date(firstDay+(n-numbers[0])*86400000).toISOString().slice(0,10):'',startTime:clock(data.startTime)||'10:00'})):[]);
-  // The cloud module keeps its own copy of the route id, so it must be told to detach.
-  if(typeof window.lwDetachCloudRoute==='function')window.lwDetachCloudRoute();
-  else localStorage.removeItem('lw-cloud-route-id');
-  rememberShort(title,plain(data.short));localStorage.setItem('lw-route-meta',JSON.stringify({title,city:plain(data.city),date:Number.isFinite(firstDay)?data.date:'',startTime:clock(data.startTime)||''}));
-  save();document.getElementById('routeJson').value='';document.getElementById('pasteBox').hidden=true;document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');
-  if(later.length)void comparePlaces();
-  window.lwShowScreen?.('route');
-  routeActionMessage('New route: '+title+', '+next.length+(next.length===1?' stop':' stops')+'.'+askAway(next)+(lost.length?' Not found on the map: '+lost.join(', ')+'. Add '+(lost.length===1?'it':'them')+' with “＋ Add”.':''));
+  const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');showAskSteps();await takeRoute(data);
  }catch(e){pasteByHand(e.message)}
+}
+// A new walk from an answer, pasted or from our server. True when it is open now.
+async function takeRoute(data,asked=false){
+ if(data.walks||ideaPick().length){if(document.body.classList.contains('no-walk'))window.lwShowScreen?.('create');await offerWalks(data.walks||[data]);return false}
+ const {ready,lost}=await placesFrom(data.stops,plain(data.city));
+ if(!ready.length)throw Error('None of the places could be found on the map.');
+ plannerMessage('Checking the places on the map…');const later=await exactPlaces(ready.map(x=>x.stop),plain(data.city));
+ // The route that is open now is replaced only with a yes when it has something to lose.
+ if(!asked&&typeof window.lwMayReplace==='function'&&!await window.lwMayReplace()){plannerMessage('Nothing changed. Your route is still open.');return false}
+ const spare=await placesFrom((Array.isArray(data.extras)?data.extras:[]).slice(0,21),plain(data.city));
+ const next=ready.map(x=>x.stop),plan=ready.map(x=>x.p),title=plain(data.title)||plain(data.city)||'My route';
+ plan.forEach((p,i)=>{if(typeof p.indoors==='boolean')rememberPlace(next[i],p.indoors);if(typeof p.meal==='boolean')rememberMeal(next[i],p.meal);rememberBest(next[i],p.best)});
+ // The planner may say which stop is the hotel or the car park when the name does not.
+ plan.forEach((p,i)=>{const kind=/^(hotel|car|station)$/.exec(String(p.base||'').trim().toLowerCase())?.[1];if(kind){next[i].visitMinutes='';if(baseKind(next[i])!==kind)next[i].name=baseTitle(kind,next[i].name);}});
+ localStorage.setItem('lw-previous-stops',JSON.stringify(stops));
+ stops=next;
+ const numbers=[...new Set(plan.map(p=>Number(p.day)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
+ plan.forEach((p,i)=>{const at=numbers.indexOf(Number(p.day));if(numbers.length>1)next[i].day=(at<0?0:at)+1});
+ localStorage.setItem('lw-extras',JSON.stringify(spare.ready.map(({p,stop})=>{const at=numbers.indexOf(Number(p.day));return {name:stop.name,address:stop.address,lat:stop.lat,lon:stop.lon,visitMinutes:Number(p.visitMinutes)||'',why:plain(p.why||p.notes).slice(0,200),day:(at<0?0:at)+1}})));
+ const firstDay=Date.parse((data.date||'')+'T12:00:00Z');
+ setDays(numbers.length>1?numbers.map((n,i)=>({n:i+1,date:Number.isFinite(firstDay)?new Date(firstDay+(n-numbers[0])*86400000).toISOString().slice(0,10):'',startTime:clock(data.startTime)||'10:00'})):[]);
+ // The cloud module keeps its own copy of the route id, so it must be told to detach.
+ if(typeof window.lwDetachCloudRoute==='function')window.lwDetachCloudRoute();
+ else localStorage.removeItem('lw-cloud-route-id');
+ rememberShort(title,plain(data.short));localStorage.setItem('lw-route-meta',JSON.stringify({title,city:plain(data.city),date:Number.isFinite(firstDay)?data.date:'',startTime:clock(data.startTime)||''}));
+ save();document.getElementById('routeJson').value='';document.getElementById('pasteBox').hidden=true;document.getElementById('tripRequest').value='';localStorage.removeItem('lw-trip-request');
+ if(later.length)void comparePlaces();
+ window.lwShowScreen?.('route');
+ routeActionMessage('New route: '+title+', '+next.length+(next.length===1?' stop':' stops')+'.'+askAway(next)+(lost.length?' Not found on the map: '+lost.join(', ')+'. Add '+(lost.length===1?'it':'them')+' with “＋ Add”.':'')+unsureWords(next));return true;
 }
 // What has to be put in order: the stops ahead, with where the day starts and ends.
 function orderTask(chosen=null,fresh=false){

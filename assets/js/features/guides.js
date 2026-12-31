@@ -6,7 +6,7 @@ function allGuides(){try{return JSON.parse(localStorage.getItem('lw-guides')||'{
 function guideOf(s){return s?allGuides()[placeKey(s)]||null:null}
 function keepGuide(s,guide){const all=allGuides();if(guide)all[placeKey(s)]=guide;else delete all[placeKey(s)];localStorage.setItem('lw-guides',JSON.stringify(all))}
 // Making one is for those who change the walk; reading it is for everybody.
-function mayGuide(s){return !!guideOf(s)||!LW_CONFIG.planner&&canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&!isMeal(s)}
+function mayGuide(s){return !!guideOf(s)||!demoPlan()&&canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&!isMeal(s)}
 function guideLang(){
  const own=localStorage.getItem('lw-language');if(LANGUAGES.includes(own))return own;const said=(navigator.language||'').toLowerCase().split(/[-_]/)[0],phone={no:'nb',nn:'nb',iw:'he',in:'id'}[said]||said;if(phone!=='en'&&LANGUAGES.includes(phone))return phone;
  const text=stops.map(s=>s.name+' '+(s.notes||'')).join(' '),cyrillic=(text.match(/[а-яёіїєґ]/gi)||[]).length;return cyrillic>(text.match(/[a-z]/gi)||[]).length*.5?/[іїєґ]/i.test(text)?'uk':'ru':'en';
@@ -35,7 +35,7 @@ In practical give toilets, a café, tickets and anything to book.`;
 }
 // ---- One question for the guides of all stops that have none yet ----
 const GUIDES_AT_ONCE=10;
-let guidesSaid='',guidesByHand=false,guidesNews='';
+let guidesSaid='',guidesByHand=false,guidesNews='',guidesBusy2=false;
 const guidesNow=()=>stops.length+'|'+withoutGuide().length;
 const readGuidesAsk=()=>{try{const a=JSON.parse(localStorage.getItem('lw-guides-ask')||'null');return a&&Date.now()-a.at<86400000?a:null}catch(e){return null}},writeGuidesAsk=a=>{guidesSaid='';guidesByHand=false;if(a)localStorage.setItem('lw-guides-ask',JSON.stringify(a));else localStorage.removeItem('lw-guides-ask');showGuides()};
 const withoutGuide=()=>stops.filter(s=>inDay(s)&&!s.visited&&!s.skip&&mayGuide(s)&&wantsGuide(s));
@@ -53,10 +53,21 @@ Write all texts in ${langName(guideLang())}, in your own words, and do not copy 
 function takeGuides(text){
  const ask=readGuidesAsk(),say=t=>{guidesSaid=t;showGuides()};if(!ask?.keys)return say('First copy the question and send it to ChatGPT.');
  if(/One guide for every place, by its number in stop/.test(text))return say('This is the question, not the answer. In ChatGPT tap Copy on the answer, then come back.');
- const data=readJson(text,d=>Array.isArray(d?.guides)&&d.guides.some(g=>g?.rooms?.length));if(!data){guidesByHand=true;return say(/"guides"/.test(text)?'The answer is cut off or damaged. Ask ChatGPT to send the whole JSON again.':'There are no guides in this text. In ChatGPT tap Copy on the answer, then come back.')}
+ const data=readJson(text,d=>Array.isArray(d?.guides)&&d.guides.some(g=>g?.rooms?.length));if(!data){guidesByHand=true;return say(!manualAI()?'Nothing was found that we could check. Try again later.':/"guides"/.test(text)?'The answer is cut off or damaged. Ask ChatGPT to send the whole JSON again.':'There are no guides in this text. In ChatGPT tap Copy on the answer, then come back.')}
  let made=0;data.guides.forEach(g=>{const s=stops.find(x=>placeKey(x)===ask.keys[Number(g?.stop)-1]);if(!s||!wantsGuide(s))return;const guide=ownGuide(g,s);if(!guide.rooms.length)return;keepGuide(s,guide);passGuide(s);made++});
- if(!made)return say('This answer is about other places. Copy the question again and send it to ChatGPT.');
+ if(!made)return say(manualAI()?'This answer is about other places. Copy the question again and send it to ChatGPT.':'Nothing was found that we could check. Try again later.');
  writeGuidesAsk(null);const left=withoutGuide().length;guidesSaid=(made===1?'1 guide is ready.':made+' guides are ready.')+' Tap “What to see” at a stop.'+(left?' '+(left===1?'1 stop is':left+' stops are')+' still without one.':'');guidesNews=guidesNow();render();void window.lwSyncGuides?.();
+}
+// The same question to our server.
+const guidePlace=(s,minutes)=>({name:s.name.slice(0,200),address:String(s.address||'').slice(0,400),date:visitDate(s)||'',at:clock(s.arrivalTime)||'',minutes:Math.min(1440,Math.max(0,Math.round(minutes??(Number(s.visitMinutes)||0))))});
+function guidesInApp(root,box,make,list,kids,tick,said,cancel){
+ const go=make('button','',guidesBusy2?'Writing…':list.length===1?'Make the guide':'Make the guides');go.id='guidesAsk';go.disabled=guidesBusy2;if(guidesBusy2)said.textContent='It takes about a minute. You can go on meanwhile.';
+ go.onclick=async()=>{
+  if(guidesBusy2)return;const now=withoutGuide().slice(0,GUIDES_AT_ONCE),ask={at:Date.now(),keys:now.map(placeKey)};if(!now.length)return;localStorage.setItem('lw-guides-ask',JSON.stringify(ask));guidesBusy2=true;guidesSaid='';showGuides();
+  try{const answer=await askAI('guides',{city:String(savedMeta().city||'').slice(0,120),kids:tick.checked,places:now.map(s=>guidePlace(s))});guidesBusy2=false;localStorage.setItem('lw-guides-ask',JSON.stringify(ask));takeGuides(asPasted(answer))}
+  catch(e){guidesBusy2=false;guidesSaid=e.message;showGuides()}
+ };
+ box.append(make('b','','What to see at the stops'),make('div','note','A short guide for each: '+list.map(s=>s.name).join(', ')+'. Visitors after you can read them too: only the text about the place, nothing about you.'),kids,go,said,...(guidesBusy2?[]:[cancel]));root.append(box);
 }
 function showGuides(){
  const root=document.getElementById('guidesCard'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},old=document.getElementById('guidesText')?.value||'';root.innerHTML='';
@@ -67,7 +78,7 @@ function showGuides(){
  copy.onclick=e=>{const now=withoutGuide().slice(0,GUIDES_AT_ONCE),text=guidesPrompt(now,tick.checked),said='The question is copied. Paste it in ChatGPT and send it.';localStorage.setItem('lw-guides-ask',JSON.stringify({at:Date.now(),keys:now.map(placeKey),copied:true}));
   if(copyNow(text)){guidesSaid=said;setTimeout(showGuides,300);return}e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{guidesSaid=said;showGuides()}).catch(()=>{guidesSaid='Could not copy the question. Tap the button again.';showGuides()})};
  paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){guidesByHand=true;guidesSaid='Paste the answer into the field.';showGuides();return}if(!text.trim()){guidesSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showGuides();return}takeGuides(text)};
- cancel.onclick=()=>writeGuidesAsk(null);box.append(make('b','','What to see at the stops'),make('div','note','A short guide for each: '+list.map(s=>s.name).join(', ')+'. Visitors after you can read them too: only the text about the place, nothing about you.'),kids,copy,paste);
+ cancel.onclick=()=>writeGuidesAsk(null);if(!manualAI()){guidesInApp(root,box,make,list,kids,tick,said,cancel);return}box.append(make('b','','What to see at the stops'),make('div','note','A short guide for each: '+list.map(s=>s.name).join(', ')+'. Visitors after you can read them too: only the text about the place, nothing about you.'),kids,copy,paste);
  if(guidesByHand){const field=make('textarea'),use=make('button','','Use this answer');field.id='guidesText';field.rows=4;field.value=old;field.placeholder='Paste the answer here';field.setAttribute('aria-label','Answer from ChatGPT');use.onclick=()=>takeGuides(field.value);box.append(field,use)}
  box.append(said,chatHelp(),cancel);root.append(box);
 }

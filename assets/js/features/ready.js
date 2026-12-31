@@ -19,7 +19,7 @@ function readyChecks(r){
  const w=dayWeather();if(!w)add('wait','Weather','No forecast yet.');else add(w.bad?'look':'ok','Weather',w.text+(w.walk?' '+w.walk:'')+(w.later?' '+laterWords(w):w.outside.length?' Outside then: '+names(w.outside)+'.':''),w.later?['Start at '+w.later.start,()=>{startLater(w);showReady()}]:w.bad&&plan?['Options',()=>{openReady(false);if(w.rain&&w.near)void checkRain();else openPlanB(w.outside[0]||null)}]:null);
  const shut=r.plan.rows.filter(x=>!baseKind(x.s)).map(x=>[x.s,hoursTrouble(x.s,x.time,r.date)]).filter(x=>x[1]),left=places.filter(s=>!checkedFor(s,r.date)),unsure=places.filter(s=>checkedFor(s,r.date)?.text==='not confirmed'),holiday=left.length?holidayText(r.date,places):'';
  if(shut.length)add('look','Opening hours',shut.slice(0,2).map(([s,why])=>s.name+': '+why.replace(/^[COL]/,x=>x.toLowerCase())+'.').join(' ')+(shut.length>2?' And '+(shut.length-2)+' more.':''),plan?['Change',()=>toPlan('day')]:null);
- else if(left.length&&LW_CONFIG.planner)add('wait','Opening hours',LW_CONFIG.trial?'Examples of this trial. Look at the site of the place.':'Not checked for this day.');
+ else if(left.length&&demoPlan())add('wait','Opening hours','Examples of this trial. Look at the site of the place.');
  else if(left.length)add('look','Opening hours',(holiday||'Not checked for this day.'),plan?['Check',()=>{toPlan('hours');if(readCheck()?.date!==r.date)writeCheck({date:r.date});showWhen()}]:null);
  else if(unsure.length)add('look','Opening hours','Not confirmed: '+names(unsure)+'.');else add('ok','Opening hours','All places are open when you get there.');
  const late=r.plan.rows.filter(x=>x.late),set=places.filter(hasSetTime);

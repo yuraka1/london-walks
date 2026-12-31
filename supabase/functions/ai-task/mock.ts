@@ -18,7 +18,7 @@ export const mock: Provider = {
         return /take out/.test(q.request) ? { reply: "I took out the last stop.", stops: all.slice(0, -1) } : { reply: "I added a place.", stops: [...all, stop(9, { keep: 0, day: q.plan[0].day, name: "Test new place", meal: /lunch/.test(q.request) })] };
       },
       hours: () => ({ hours: q.places.map((p: { number: number }) => ({ stop: p.number, state: "open", open: "10:00", close: "17:00", lastEntry: "16:30", why: "", source: 1, best: { from: "", to: "", sun: "", why: "" }, today: [], shut: [] })) }),
-      guide: () => ({ place: q.place.name, today: [], closed: [], rooms: [{ room: "", floor: "", items: [{ name: "Test thing", number: "", why: "It is a test.", kids: "", source: 1 }] }], practical: [] }),
+      guide: () => ({ place: q.place.name, today: [], closed: [], rooms: [{ room: "", floor: "", items: ["Test thing", "Test door", "Test view"].map((name) => ({ name, number: "", why: "It is a test.", kids: "", source: 1, quote: "Open daily 10:00 to 17:00" })) }], practical: [{ what: "Tickets", text: "Children pay half.", source: 1, quote: "Adults 15.00, children 7.50" }] }),
       prices: () => ({ currency: "EUR", places: q.places.map((p: { number: number }) => ({ place: p.number, name: "", offers: [{ name: "Online", prices, family: [], best: true, why: "", buy: 1, source: 1 }], check: "", cheaper: [], note: "" })) }),
       passes: () => ({ currency: "EUR", passes: [], transport: [{ name: "Day ticket", length: 24, unit: "hours", prices: prices.map(() => 8), family: [], source: 1 }], discounts: [] }),
       ways: () => ({ currency: "EUR", ways: [], access: [] }),

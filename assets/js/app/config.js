@@ -3,7 +3,7 @@
 const LW_CONFIG={
  url:'https://mvszvfehmexshvolvwnk.supabase.co',
  key:'sb_publishable_jim_eAU1qQZBZO7Kt-TYWA_pX8b4j1r',
- planner:false, // plans are made in the app, also without an account; otherwise the question is copied to ChatGPT
+ guests:true, // the app opens without an account; signing in is asked for when something is saved
  trial:false, // names and passwords in place of Google, example data, no trips with friends and no invitations
  store:'' // stands before the names of everything the app keeps on the phone, so that two copies on one site do not mix
 };

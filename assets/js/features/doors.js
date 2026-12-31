@@ -45,7 +45,7 @@ function wayDays(){
 }
 const wayWanted=()=>!savedMeta().noWay&&wayDays().some(d=>!d.car&&!d.here);
 // With a hotel, or far from home, it is one journey: there on the first day and back on the last one. Otherwise there and back every day.
-function wayTrips(){if(LW_CONFIG.planner)return[]; // the planner has no train tickets yet
+function wayTrips(){if(demoPlan())return[]; // the example has no train tickets
  const home=homeFrom(),days=wayDays();if(!home||savedMeta().noWay||!days.length)return[];const first=days[0],last=days.at(-1),nights=days.length>1&&(stops.some(s=>baseKind(s)==='hotel')||savedMeta().sleep==='hotel'||metres(home,first.first)>150000);
  return (nights?first.car||first.here?[]:[[first,last]]:days.filter(d=>!d.car&&!d.here).map(d=>[d,d])).filter(([a,b])=>b.date>=dayKey()&&metres(home,a.first)<1e6&&Math.max(metres(home,a.first),metres(home,b.back))>1800).slice(0,10)
   .map(([a,b])=>({n:a.n,backN:b.n,out:{date:a.date,at:a.at,to:a.first},back:{date:b.date,at:b.left,from:b.back}}));
@@ -88,7 +88,7 @@ function wayPart(root,make,set,money,ask){
  if(wayFarHome()){box.append(fromPart(make));line('That is too far for one day. Say where you stay.');return}if(!state.trips.length){box.append(fromPart(make));line('It is near: no tickets are needed.');return}
  box.append(fromPart(make));const plan=state.chosen;
  state.access.forEach(a=>{const day=state.trips.length>1?dayWords(a.t.out.date)+': ':'',late=lateBack(a),words=[a.public?'':'No public transport goes to '+wayPlace(a.t.out.to)+' and back on that day.',a.text,late].filter(Boolean).join(' ');if(!words)return;const note=make('div','way-access'+(a.public&&!late?'':' warn'),day+words);if(!a.public&&canPlan()){const car=make('button','link','Go by car');car.onclick=()=>{closeDrop();window.lwShowScreen('route');if(hasDays())showDay(a.t.n);void findBases('car')};note.append(car)}box.append(note)});
- if(!plan){const go=make('button','secondary','Ask for these tickets');go.onclick=ask;if(state.access.length&&!state.unseen.length)return;line(set.way&&!state.unseen.length?'ChatGPT found no tickets for this way.':'Tickets from '+shortTown()+' are not asked yet.');box.append(go);return}
+ if(!plan){const go=make('button','secondary','Ask for these tickets');go.onclick=ask;if(state.access.length&&!state.unseen.length)return;line(set.way&&!state.unseen.length?aiName()+' found no tickets for this way.':'Tickets from '+shortTown()+' are not asked yet.');box.append(go);return}
  const cityWords=p=>!set.ride?'':p.extra>.005?'With '+money(p.extra)+' for city transport':p.city.length>=state.cityDays.length?'City transport is in it':!set.transport.length?'City transport is not in it':'';
  const bookWords=p=>p.uses.some(u=>u.way.book)?'Book ahead':'',byWords=p=>upper([...new Set(p.uses.flatMap(u=>u.way.by||[]))].join(', ')),zoneWords=p=>{const z=[...new Set(p.uses.map(u=>u.way.zones).filter(Boolean))];return z.length?'Zones '+z.join(', '):''};
  if(state.plans.length>1){const list=make('div','way-options');list.setAttribute('role','group');list.setAttribute('aria-label','Ways to pay');state.plans.forEach(p=>{const b=make('button','way-option'),words=make('span');words.append(make('b','',p.names.join(' and ')),...[[byWords(p),zoneWords(p),cityWords(p),bookWords(p)].filter(Boolean).join('. ')].filter(Boolean).map(t=>make('small','',t)));b.append(words,make('strong','',wayMoney(p,money)));b.setAttribute('aria-pressed',String(p===plan));b.onclick=()=>{set.way.pick=p.id;keepTickets(set)};list.append(b)});box.append(list)}

@@ -489,7 +489,7 @@ async function route(origin=null){
   if(!onWalkScreen())fitMap();
   distance.textContent='';duration.textContent='No walking route yet';document.getElementById('routeRetry').style.display='';
   // The plan has its own estimate of the ways, so the order can still be seen: dashed, because nobody walks in straight lines.
-  if(LW_CONFIG.planner){L.polyline(points.map(p=>[Number(p.lat),Number(p.lon)]),{color:'#14684E',weight:3,opacity:.7,dashArray:'6 8'}).addTo(map);distance.textContent='About '+(points.slice(1).reduce((n,p,i)=>n+metres(points[i],p),0)*1.3/1000).toFixed(1)+' km';duration.textContent='estimated'}
+  if(!manualAI()){L.polyline(points.map(p=>[Number(p.lat),Number(p.lon)]),{color:'#14684E',weight:3,opacity:.7,dashArray:'6 8'}).addTo(map);distance.textContent='About '+(points.slice(1).reduce((n,p,i)=>n+metres(points[i],p),0)*1.3/1000).toFixed(1)+' km';duration.textContent='estimated'}
   return false;
  }
 }

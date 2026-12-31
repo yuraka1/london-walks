@@ -1,0 +1,64 @@
+// ---- Everything the app asks an AI: through our server, or by hand in ChatGPT where that old way is switched on ----
+// The page never talks to an AI service and has no key of one. It sends fields to supabase/functions/ai-task, and a checked answer comes back
+// in the same form that used to be copied from ChatGPT, so the code that reads it is one for both ways. docs/AI_TASKS.md
+const readStore=name=>{try{const v=JSON.parse(localStorage.getItem(name)||'null');return v&&typeof v==='object'?v:null}catch(e){return null}};
+
+// The old way, legacy_manual_ai. The server says who may see the switch and how it stands at first (planner_settings, docs/AI_TASKS.md);
+// here it is only turned for this phone. Without a word from the server there is no switch, and the server is asked.
+const manualFlag=()=>{const f=readStore('lw-flags')?.legacy_manual_ai;return{see:f?.see===true,on:f?.see===true&&f.on===true}};
+function manualAI(){const f=manualFlag(),own=localStorage.getItem('lw-legacy-ai');return f.see&&(own==='1'||own!=='0'&&f.on)}
+const aiName=()=>manualAI()?'ChatGPT':'AI';
+let flagsAsked=0,manualBefore=null;
+async function loadFlags(force=false){
+ if(!force&&Date.now()-flagsAsked<HOUR)return;flagsAsked=Date.now();
+ try{
+  const session=await window.lwSession?.(),r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/app_flags',{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...(session?{'Authorization':'Bearer '+session}:{})},body:'{}',signal:AbortSignal.timeout(10000)}),flags=r.ok?await r.json():null;
+  if(flags&&typeof flags.legacy_manual_ai==='object'){localStorage.setItem('lw-flags',JSON.stringify(flags));if(manualBefore!==manualAI())aiModeChanged();else showMoney()}
+ }catch(e){flagsAsked=0} // no connection: what was known stays
+}
+function setManualAI(on){localStorage.setItem('lw-legacy-ai',on?'1':'0');aiModeChanged()}
+// Every place that has two ways is drawn again. What was asked or typed stays.
+function aiModeChanged(){
+ manualBefore=manualAI();document.documentElement.classList.toggle('in-app-ai',!manualBefore);showMoney();showIdeaPick();showAskSteps();showPlanBox();showGuides();showHoursHint();
+ if(guideStop)showGuide();if(openedDrop()?.id==='ticketsSheet')showTickets();if(openedDrop()?.id==='whenSheet')showWhen();if(lwAppActivated)render();window.lwAiChanged?.();
+}
+function manualSwitch(make){
+ if(!manualFlag().see)return [];const label=make('label','manual-ai'),tick=make('input'),words=make('span','','Use ChatGPT by hand');tick.type='checkbox';tick.id='manualAI';tick.checked=manualAI();tick.onchange=()=>setManualAI(tick.checked);
+ words.append(make('small','','The old way: copy the question, paste the answer.'));label.append(tick,words);return[label];
+}
+
+// ---- One question: with the account, or with a guest pass that ends by itself ----
+let passAsked=null;
+function guestPass(){
+ const kept=readStore('lw-guest-pass');if(/^[0-9a-f]{64}$/.test(kept?.pass||'')&&Date.parse(kept.ends)>Date.now()+60000)return Promise.resolve(kept.pass);
+ return passAsked||=sendServer('ai-task',{task:'pass'},{}).then(p=>{localStorage.setItem('lw-guest-pass',JSON.stringify(p));return p.pass}).finally(()=>{passAsked=null});
+}
+async function sendServer(name,body,who){
+ let r;try{r=await fetch(LW_CONFIG.url+'/functions/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...who},body:JSON.stringify(body),signal:AbortSignal.timeout(135000)})}
+ catch(e){throw Object.assign(Error(navigator.onLine===false?'No connection. Your plan is safe. Try again when you are online.':'The planner did not answer. Your plan is safe. Try again.'),{code:'lost'})}
+ const data=await r.json().catch(()=>null);if(r.ok&&data)return data;
+ throw Object.assign(Error(data?.error||'The planner did not answer. Try again.'),{code:data?.code||'down'});
+}
+async function askServer(name,body,again=true){
+ const session=await window.lwSession?.();
+ try{return await sendServer(name,body,session?{'Authorization':'Bearer '+session}:{'x-guest-pass':await guestPass()})}
+ catch(e){if(e.code!=='pass'||!again)throw e;localStorage.removeItem('lw-guest-pass');return askServer(name,body,false)}
+}
+const seenAgain=()=>document.visibilityState==='visible'?Promise.resolve():new Promise(done=>document.addEventListener('visibilitychange',done,{once:true}));
+// The same question keeps its number until an answer came. A phone that was locked or lost its connection asks once more and gets
+// the answer that is ready by then: it is not worked out and counted twice.
+async function askAI(task,fields){
+ const body={v:1,task,language:guideLang().slice(0,2),today:dayKey(),...fields},sign=JSON.stringify(body),sent=readStore('lw-ai-sent'),same=sent?.sign===sign&&Date.now()-sent.at<10*MIN,ask=same?sent.ask:crypto.randomUUID(),done=()=>localStorage.removeItem('lw-ai-sent');
+ localStorage.setItem('lw-ai-sent',JSON.stringify({sign,ask,at:Date.now()}));let again=same,lost=0,until=Date.now()+170000;
+ for(;;)try{const {answer}=await askServer('ai-task',{...body,ask});done();return answer}
+ catch(e){
+  if(e.code!=='lost'&&e.code!=='busy'){done();throw e}
+  if(e.code==='busy'&&!again){done();throw e}
+  if(document.visibilityState!=='visible'){await seenAgain();until=Math.max(until,Date.now()+60000);lost=0}
+  if(e.code==='lost'&&(navigator.onLine===false||++lost>2)||Date.now()>until)throw e;
+  again=true;await new Promise(next=>setTimeout(next,e.code==='busy'?4000:1500));
+ }
+}
+// What comes back is read by the same code as an answer that was pasted.
+const asPasted=answer=>JSON.stringify(answer);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadFlags()});

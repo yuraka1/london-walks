@@ -21,6 +21,8 @@ window.lwUsualTimes=async()=>{
  if(JSON.stringify(ids.map(id=>all[id]||0))!==was&&!editForm)render();
 };
 // The key of the signed-in person for the planner, empty for a guest.
+// The switch between our server and ChatGPT by hand was turned: what is asked here is drawn again.
+window.lwAiChanged=()=>{if(!user||!familyId)return;showTrips();void lwLoadSuggestions()};
 window.lwSession=async()=>{if(!user||offline)return '';const {data}=await db.auth.getSession();return data.session?.access_token||''};
 window.lwSearchPlaces=async(body)=>{
  if(LW_CONFIG.trial)throw new Error('Searching for more places is not a part of this trial.');
@@ -67,7 +69,7 @@ function hasUnsaved(){
 function openName(){return el('cloudRouteTitle').value.trim()||savedMeta().title||'This route'}
 let saving=false;
 // With the planner a guest, or somebody without a family yet, may tap Save too: then the app asks to sign in and makes the rest.
-const maySaveHere=()=>!!user&&!!familyId||LW_CONFIG.planner&&!offline&&!cloudRouteId;
+const maySaveHere=()=>!!user&&!!familyId||LW_CONFIG.guests&&!offline&&!cloudRouteId;
 // On the walk Save stands before Pause.
 function showWalkSave(unsaved){
  const pause=document.getElementById('pauseWalk');let b=document.getElementById('walkSave');if(!pause||!maySaveHere()||!stops.length||!mayEdit()){b?.remove();return}
@@ -81,7 +83,7 @@ function showSaveState(){
  el('cloudEditMode').textContent=!stops.length?'This walk is empty.':!cloudRouteId?'Only on this device so far. Save it and your family can open it too.':unsaved?'You have changes your family does not see yet.':'Saved. Your family sees this version.';
  if(familyRole==='member')el('cloudEditMode').textContent='You can look at family walks. The family owner and admins save changes.';
  el('saveNote').hidden=!(unsaved&&maySaveHere()&&stops.length);el('saveNoteText').textContent=cloudRouteId?'Your family does not see your latest changes.':'This route is only on this phone.';
- el('openRoute').hidden=!(maySaveHere()&&stops.length);if(LW_CONFIG.planner)showPlanBox();el('deleteOpenButton').style.display=cloudRouteId&&mayEdit()?'':'none';
+ el('openRoute').hidden=!(maySaveHere()&&stops.length);showPlanBox();el('deleteOpenButton').style.display=cloudRouteId&&mayEdit()?'':'none';
  {const more=el('walkMore'),news=unsaved&&familyRole!=='member';more.classList.toggle('unsaved',news);nameMore();if(!stops.length&&openedDrop()?.id==='walkSheet')closeDrop()}
  button.style.display=unsaved?'':'none';if(!saving)button.textContent=cloudRouteId?'Save changes':familyId?'Save for the family':'Save';
  showShareButton();showWalkSave(unsaved);
@@ -102,7 +104,7 @@ function authUI(){
  el('suggestionTools').style.display=user&&familyId?'block':'none';
  el('inviteControls').style.display=['owner','admin'].includes(familyRole)?'block':'none';
  el('inviteNote').style.display=familyRole==='member'?'block':'none';
- if(LW_CONFIG.planner)showGuest();
+ if(LW_CONFIG.guests)showGuest();
  showSimpleView();
 }
 // Without an account the app opens as it is; what belongs to an account says so.
@@ -121,13 +123,13 @@ async function loadFamily(){
  familyChecked=true;
  if(data&&data.length){familyId=data[0].family_id;familyRole=data[0].role;localStorage.setItem('lw-role',familyRole);}else{familyRole=null;localStorage.removeItem('lw-role');}
  authUI();
- if(LW_CONFIG.planner){audioWalk='';audioSoon(stops)} // what there is to hear is told only to people with an account, so it is asked for again
+ if(LW_CONFIG.guests){audioWalk='';audioSoon(stops)} // what there is to hear is told only to people with an account, so it is asked for again
  await loadTrips();void loadMeets();void lwSendPlaces().then(lwSendVisits).then(lwUsualTimes).then(lwSharedGuides).catch(()=>{});learnSoon();
- if(!familyId&&!LW_CONFIG.planner)window.lwShowScreen?.(trips.length?'library':'family');
+ if(!familyId&&(!LW_CONFIG.guests||trips.length&&!stops.length))window.lwShowScreen?.(trips.length?'library':'family');
  if(familyId){void loadKid();sendMarksSoon();await refreshCloud();await loadFamilyMembers();}
 }
 // The planner asks in a window of its own, so the plan stays where it is.
-window.lwSignIn=async()=>{if(LW_CONFIG.planner)return askSignIn();return window.lwGoogle()};
+window.lwSignIn=async()=>{if(LW_CONFIG.guests)return askSignIn();return window.lwGoogle()};
 window.lwGoogle=async()=>{
  const button=el('loginGoogle');
  try{
@@ -160,13 +162,13 @@ window.lwTrialSignIn=async(name,password,fresh)=>{
  if(user?.id!==data.user.id)throw Error('Signing in takes too long. Try again.');
 };
 window.lwSignOut=async()=>{
- if(LW_CONFIG.planner&&!await window.lwMayReplace())return;
+ if(LW_CONFIG.guests&&!await window.lwMayReplace())return;
  await dropDevice();
  const {error}=await db.auth.signOut();
  if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
  // The next person on this phone is a guest and finds nothing of this account.
- else if(LW_CONFIG.planner){const keep=/^lw-(currency|language|maps-app|menu-seen|guest-pass)$/;Object.keys(localStorage).map(k=>k.slice(k.startsWith(LW_CONFIG.store)?LW_CONFIG.store.length:0)).filter(k=>k.startsWith('lw-')&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}
+ else if(LW_CONFIG.guests){const keep=/^lw-(currency|language|maps-app|menu-seen|guest-pass|flags|legacy-ai)$/;Object.keys(localStorage).map(k=>k.slice(k.startsWith(LW_CONFIG.store)?LW_CONFIG.store.length:0)).filter(k=>k.startsWith('lw-')&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}
 };
 window.lwCreateFamily=async()=>{
  const name=el('familyName').value.trim();
@@ -415,7 +417,7 @@ function showFamilyIdeas(){
   }
   card.append(top,line);box.append(card);
  });
- if(!LW_CONFIG.planner&&mayEdit()&&list.some(i=>!ideaWalk(i))){const go=make('button');go.type='button';go.id='makeWalks';go.style.width='100%';go.onclick=makeWalks;box.append(go);showMakeWalks();}
+ if(mayEdit()&&list.some(i=>!ideaWalk(i))){const go=make('button');go.type='button';go.id='makeWalks';go.style.width='100%';go.onclick=makeWalks;box.append(go);showMakeWalks();}
 }
 function showMakeWalks(){const b=el('makeWalks');if(!b)return;b.disabled=!pickedIdeas.size;b.textContent=pickedIdeas.size?'Make walks from '+(pickedIdeas.size===1?'this idea':'these '+pickedIdeas.size+' ideas'):'Tick ideas to make walks'}
 async function voteIdea(id,on){
@@ -636,7 +638,7 @@ function closeShared(){history.replaceState({},'',location.origin+location.pathn
 function sharedCopy(data){return {title:String(data.title||'Shared walk').slice(0,160),city:String(data.city||''),stops:(data.stops||[]).filter(s=>s?.name&&Number.isFinite(s.lat)&&Number.isFinite(s.lon)).map(s=>({name:String(s.name),address:String(s.address||s.name),lat:s.lat,lon:s.lon,arrivalTime:'',visitMinutes:Number(s.minutes)||'',openingHours:'',hoursSource:'',notes:'',fixed:false,slack:10}))}}
 async function keepShared(button,said){
  const copy=sharedCopy(sharedWalk);if(!copy.stops.length){said.textContent='These places have no position on the map, so they cannot be copied.';return}
- if(!user&&LW_CONFIG.planner){closeShared();await openCopy(copy);return}
+ if(!user&&LW_CONFIG.guests){closeShared();await openCopy(copy);return}
  if(!user){localStorage.setItem('lw-shared-copy',JSON.stringify(copy));closeShared();loginStatus('Sign in to keep your copy of “'+copy.title+'”.');return}
  if(familyId&&mayEdit()){
   button.disabled=true;button.textContent='Saving…';
@@ -887,6 +889,8 @@ function splitChoices(t,s){
 }
 function readTripAsk(){try{const f=JSON.parse(localStorage.getItem('lw-trip-ask')||'null');if(f&&Date.now()-f.at<86400000)return f;if(f)localStorage.removeItem('lw-trip-ask')}catch(e){}return null}
 function writeTripAsk(f){if(f)localStorage.setItem('lw-trip-ask',JSON.stringify(f));else localStorage.removeItem('lw-trip-ask');planSaid='';planByHand=false;showTrips()}
+const saidPlain=e=>{const t=e?.message||String(e);return !manualAI()&&/ChatGPT|opy the question/.test(t)?'Nothing that fits was found. Try again.':t};
+const withGPT=()=>manualAI()?' with ChatGPT':'';
 const crewLetter=i=>i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i);
 // Crews are letters, people are not mentioned at all.
 function tripPlanPrompt(t,wishes,list){
@@ -907,6 +911,15 @@ Reply with ONE JSON code block and nothing else: no introduction, no explanation
 {"stops":[${list.length?'{"keep":1,"day":1,"arrivalTime":"10:30"},':''}{"wish":[1],"day":1,"name":"Name","address":"Full address, city, country","lat":0.0,"lon":0.0,"arrivalTime":"12:00","visitMinutes":45,"openingHours":"Opening hours for this date","notes":"What to see first, ticket. One or two short sentences"}],"left":[{"wish":2,"why":"Why it does not fit, in a few words"}]}
 
 Rules: ${list.length?'put every stop of our plan in stops exactly once, by its number in keep, on the same day as now. You may change the order and the times inside a day, but never a time marked fixedTime. ':''}The wishes may be in any language and with spelling mistakes: read them as they were meant. Try to fit every wish: turn it into a real place, open on that date. One place may cover several wishes; a wish that holds several things, like “a theatre and a toy shop”, becomes a stop for each of them, all with the number of that wish. ${list.length?'When a stop of our plan already covers a wish, add the number of the wish to that stop, like {"keep":3,"wish":[2]}. ':''}One day is one area, so that nobody travels back and forth; places far from each other go to different days. Put wishes that only some groups go to next to something the others want or can do at the same time, close by. Put a wish in left only when it really does not fit, and say why. ${list.length?'Add nothing that we did not wish for.':'Besides the wishes you may add one lunch place for each full day, close to the way, marked "lunch":true. Add nothing else.'} Use real distances and travel times, leave time to eat and to rest, and check opening hours; if you could not check them, say so in notes and never invent details. kind is what the place is: museum, castle, church, show, food, shop, park, outside, fun or sight. Every new stop has lat and lon. List the stops day by day in the order we visit them.`}
+// The same through our server: groups are letters there too, and nobody is named.
+async function askTripPlan(t,wishes,list){
+ if(planBusy)return;const crews=crewsIn(t).slice(0,40),letter=new Map(crews.map((c,i)=>[c.id,crewLetter(i)])),some=wishes.slice(0,30),who=(w,a)=>crews.filter(c=>(w.votes[c.id]||'')===a).map(c=>letter.get(c.id)),ask={...readTripAsk(),wishes:some.map(w=>({id:w.id,title:w.title})),keys:list.map(s=>s.id)};planBusy=true;planSaid='It takes up to half a minute.';showTrips();
+ try{
+  const answer=await askAI('trip',{title:String(t.title||'').slice(0,120),groups:crews.length,days:Array.from({length:tripDays(t)},(_,i)=>({n:i+1,date:tripDayDate(t,i+1)||'',start:''})),stops:list.map(s=>({name:s.name.slice(0,200),lat:Number(Number(s.lat).toFixed(4)),lon:Number(Number(s.lon).toFixed(4)),day:s.day||1,at:clock(s.time)||'',minutes:Math.min(1440,Number(s.minutes)||0),fixed:!!s.fixed})),
+   away:(t.away||[]).filter(a=>a.whole&&letter.has(a.crew)).map(a=>({group:letter.get(a.crew),day:a.day,from:clock(a.from)||'',to:clock(a.to)||''})),wishes:some.map(w=>({title:w.title.replace(/\s+/g,' ').slice(0,300),yes:who(w,'yes'),either:who(w,'either'),no:who(w,'no')}))});
+  planBusy=false;localStorage.setItem('lw-trip-ask',JSON.stringify({...ask,at:Date.now()}));await takeTripPlan(t,asPasted(answer));planByHand=false;
+ }catch(e){planBusy=false;planSaid=e.message;showTrips()}
+}
 async function takeTripPlan(t,text){
  const ask=readTripAsk();if(!ask||planBusy)return;const field=document.getElementById('tripPlanText');if(field)field.value=text;planBusy=true;planSaid='Checking the places on the map…';showTrips();
  try{
@@ -929,7 +942,7 @@ async function takeTripPlan(t,text){
   (Array.isArray(data.left)?data.left:[]).forEach(l=>{const why=plain(l?.why).slice(0,200);wish(l||{}).forEach(n=>{if(!done.has(n)){done.add(n);answer.left.push({wish:n,why})}})});
   ask.wishes.forEach((_,n)=>{if(!done.has(n)&&!answer.left.some(l=>l.wish===n))answer.left.push({wish:n,why:fresh.some(p=>wish(p).includes(n)&&lost.includes(plain(p.name)))?'the place was not found on the map':''})});
   planBusy=false;writeTripAsk({...ask,answer});document.getElementById('tripPlanNew')?.scrollIntoView({block:'start'});
- }catch(e){planBusy=false;planByHand=true;planSaid=e?.message||String(e);showTrips();const box=document.getElementById('tripPlanText');if(box&&!box.value)box.value=text}
+ }catch(e){planBusy=false;planByHand=manualAI();planSaid=saidPlain(e);showTrips();const box=document.getElementById('tripPlanText');if(box&&!box.value)box.value=text}
 }
 // Who stays away from a stop: crews that said "no" to every wish it answers.
 function stayAway(t,ids){const list=(t.wishes||[]).filter(w=>ids.includes(w.id));return list.length?crewsIn(t).filter(c=>list.every(w=>w.votes[c.id]==='no')).map(c=>c.id):[]}
@@ -975,7 +988,7 @@ function planBox(t){
   gone.forEach(a=>list.append(awayRow(t,a)));box.append(list,...(rows.length?endsPart(t):[]));
   if(!document.body.classList.contains('simple')){box.append(tripButton('Open as my route','secondary',async()=>openTripPlan(t)));if(tripCrew(t)?.speak)box.append(ownForm?ownBox(t):awayForm?awayBox(t):tripButton('＋ Add a place just for us','link',async()=>{ownForm={text:'',list:null,said:'',time:''};showTrips();document.getElementById('ownPlace')?.focus()}),...(t.away&&!ownForm&&!awayForm?[tripButton('I have to be somewhere','link',async()=>{awayForm={whole:true,text:'',spot:null,list:null,from:'',to:'',only_me:false,shown:false,said:''};planSaid='';showTrips()})]:[]));}
  }
- if(t.run&&wanted.length&&t.status==='open'||t.run&&wanted.length&&!all.length)box.append(tripButton(common.length?wanted.length===1?'Fit 1 new wish in with ChatGPT':'Fit '+wanted.length+' new wishes in with ChatGPT':'Make the plan from '+(wanted.length===1?'1 wish':wanted.length===2?'both wishes':'all '+wanted.length+' wishes'),'',async()=>{planSaid='';writeTripAsk({trip:t.id,at:Date.now()})}));
+ if(t.run&&wanted.length&&t.status==='open'||t.run&&wanted.length&&!all.length)box.append(tripButton(common.length?wanted.length===1?'Fit 1 new wish in'+withGPT():'Fit '+wanted.length+' new wishes in'+withGPT():'Make the plan from '+(wanted.length===1?'1 wish':wanted.length===2?'both wishes':'all '+wanted.length+' wishes'),'',async()=>{planSaid='';writeTripAsk({trip:t.id,at:Date.now()})}));
  else if(!all.length&&!t.run&&(t.wishes||[]).length)box.append(tripMake('div','note','The organiser makes the plan from the wishes. It will be here for everybody.'));
  box.append(said);return box;
 }
@@ -988,9 +1001,10 @@ function askBox(t,ask){
    e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{planSaid='The question is copied. Open ChatGPT and paste it.';showTrips()}).catch(()=>{planSaid='Could not copy the question. Tap the button again.';showTrips()})};
   paste.disabled=planBusy;paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){planByHand=true;planSaid='Paste the answer into the field.';showTrips();return}
    if(!text.trim()){planSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showTrips();return}await takeTripPlan(t,text)};
-  box.append(tripMake('b','',common.length?'New wishes into the plan':'One plan for all crews'),tripMake('div','note',(common.length?'The '+common.length+(common.length===1?' stop':' stops')+' of the plan stay. ':'')+'You see it before the others do.'+(silent.length?' Not everybody has answered yet: '+silent.map(c=>c.name).join(', ')+'.':'')),go,paste);
-  if(planByHand){const field=tripMake('textarea'),use=tripMake('button','','Use this answer');field.id='tripPlanText';field.rows=4;field.value=old;field.setAttribute('aria-label','Answer from ChatGPT');field.placeholder='Paste the answer here';use.type='button';use.disabled=planBusy;use.onclick=()=>void takeTripPlan(t,field.value);box.append(field,use);}
-  box.append(said,chatHelp(),cancel);return box;
+  const ours=tripMake('button','',planBusy?'Making the plan…':common.length?'Fit them in':'Make the plan');ours.type='button';ours.id='tripPlanAsk';ours.disabled=planBusy;ours.onclick=()=>void askTripPlan(t,wishes,common);
+  box.append(tripMake('b','',common.length?'New wishes into the plan':'One plan for all crews'),tripMake('div','note',(common.length?'The '+common.length+(common.length===1?' stop':' stops')+' of the plan stay. ':'')+'You see it before the others do.'+(silent.length?' Not everybody has answered yet: '+silent.map(c=>c.name).join(', ')+'.':'')),...(manualAI()?[go,paste]:[ours]));
+  if(manualAI()&&planByHand){const field=tripMake('textarea'),use=tripMake('button','','Use this answer');field.id='tripPlanText';field.rows=4;field.value=old;field.setAttribute('aria-label','Answer from ChatGPT');field.placeholder='Paste the answer here';use.type='button';use.disabled=planBusy;use.onclick=()=>void takeTripPlan(t,field.value);box.append(field,use);}
+  box.append(said,...(manualAI()?[chatHelp()]:[]),cancel);return box;
  }
  const list=newTripPlan(t,ask),fresh=list.filter(x=>x.isNew),title=n=>ask.wishes[n]?.title||'';
  box.append(tripMake('b','',fresh.length===1?'1 new place':fresh.length?fresh.length+' new places':'No new places'));if(common.length)box.append(tripMake('div','note','All '+common.length+' stops of the plan stay.'));
@@ -1240,7 +1254,7 @@ async function openTripInvite(){
  if(error||!data){root.append(tripMake('h2','kid-title',error?'The invitation did not open':'This invitation is turned off'),tripMake('div','note',error?'Check the connection and open the link again.':'Ask the person who sent it for a new one.'),later());return}
  const box=tripMake('div','trip-form');root.append(tripMake('div','',data.invited_by+' invites you to'),tripMake('h2','kid-title',data.title),tripMake('div','note',tripDates(data.from,data.to)),box);
  const toTrip=()=>{localStorage.removeItem('lw-trip-invite');openTrip=data.trip_id||'';closeShared();window.lwShowScreen('library');void loadTrips()};
- if(!user){box.append(tripMake('div','','Sign in with Google to answer. Your family routes stay private.'),tripButton('Sign in to join','',async()=>{localStorage.setItem('lw-trip-invite',token);closeShared();loginStatus('Sign in to join “'+data.title+'”.')}),later());return}
+ if(!user){box.append(tripMake('div','','Sign in with Google to answer. Your family routes stay private.'),tripButton('Sign in to join','',async()=>{localStorage.setItem('lw-trip-invite',token);closeShared();loginStatus('Sign in to join “'+data.title+'”.');if(LW_CONFIG.guests)void askSignIn('Sign in to join','Sign in to join “'+data.title+'”. The invitation waits for you.')}),later());return}
  localStorage.removeItem('lw-trip-invite');
  if(data.mine){box.append(tripMake('div','',data.mine==='in'?'You are in this trip.':'You asked to join. The organiser has not answered yet.'),tripButton('Open the trip','',async()=>toTrip()));return}
  if(data.role==='member'){box.append(tripMake('div','','Ask a grown-up in your family to open this link. When they join, you will see the trip too.'),later());return}
@@ -1317,10 +1331,9 @@ function showFit(){
  const root=el('fitCard'),fit=readFit(),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e};
  const old=document.getElementById('fitText')?.value||'';root.innerHTML='';if(!mayEdit()||chooseBox()!=='walk'||!ideaRoute||document.body.classList.contains('simple'))return;
  const mine=fit&&fit.routeId===ideaRoute&&cloudRouteId===ideaRoute&&!fit.opening?fit:null;
- if(LW_CONFIG.planner)return; // wishes are written into the plan itself
  if(!mine){
   if(!openIdeas.length)return;
-  const go=make('button',openIdeas.length===1?'secondary':'',(openIdeas.length===1?'Find places for this idea':openIdeas.length===2?'Fit both ideas in':'Fit all '+openIdeas.length+' ideas in')+' with ChatGPT');go.id='fitAll';go.style.cssText='width:100%;margin-top:12px';go.onclick=()=>void startFit();root.append(go);if(fitSaid)root.append(make('div','note',fitSaid));return;
+  const go=make('button',openIdeas.length===1?'secondary':'',(openIdeas.length===1?'Find places for this idea':openIdeas.length===2?'Fit both ideas in':'Fit all '+openIdeas.length+' ideas in')+withGPT());go.id='fitAll';go.style.cssText='width:100%;margin-top:12px';go.onclick=()=>void startFit();root.append(go);if(fitSaid)root.append(make('div','note',fitSaid));return;
  }
  const box=make('div','fit'),said=make('div','note',fitSaid),cancel=make('button','link',mine.answer?'Change nothing':'Cancel');said.setAttribute('role','status');cancel.onclick=()=>writeFit(null);
  if(!mine.answer){
@@ -1331,12 +1344,13 @@ function showFit(){
    if(copyNow(text)){fitSaid='The question is copied. Paste it in ChatGPT and send it.';setTimeout(showFit,300);return}
    e.preventDefault();navigator.clipboard?.writeText(text).then(()=>{fitSaid='The question is copied. Open ChatGPT and paste it.';showFit()}).catch(()=>{fitSaid='Could not copy the question. Tap the button again.';showFit()});
   };
+  const ours=make('button','',fitBusy?'Looking for places…':'Find places');ours.id='fitAsk';ours.disabled=fitBusy;ours.onclick=()=>void askFit(mine);
   paste.disabled=fitBusy;paste.onclick=async()=>{let text='';try{text=await navigator.clipboard.readText()}catch(e){fitByHand=true;fitSaid='Paste the answer into the field.';showFit();return}
    if(!text.trim()){fitSaid='Nothing is copied yet. In ChatGPT tap Copy on the answer, then come back.';showFit();return}await takeFit(text)};
   const some=mine.only||!openIdeas.length?mine.ideas:openIdeas;
-  box.append(make('b','',some.length>1?(some.length===2?'Both':'All '+some.length)+' ideas into “'+openName()+'”':'Places for “'+(some[0]?.title||'the idea')+'”'),make('div','note','Your '+fitStops().length+' stops stay. You choose from the options before anything changes.'),ask,paste);
-  if(fitByHand){const field=make('textarea'),use=make('button','','Use this answer');field.id='fitText';field.rows=4;field.value=old;field.setAttribute('aria-label','Answer from ChatGPT');field.placeholder='Paste the answer here';use.disabled=fitBusy;use.onclick=()=>void takeFit(field.value);box.append(field,use);}
-  box.append(said,chatHelp(),cancel);root.append(box);return;
+  box.append(make('b','',some.length>1?(some.length===2?'Both':'All '+some.length)+' ideas into “'+openName()+'”':'Places for “'+(some[0]?.title||'the idea')+'”'),make('div','note','Your '+fitStops().length+' stops stay. You choose from the options before anything changes.'),...(manualAI()?[ask,paste]:[ours]));
+  if(manualAI()&&fitByHand){const field=make('textarea'),use=make('button','','Use this answer');field.id='fitText';field.rows=4;field.value=old;field.setAttribute('aria-label','Answer from ChatGPT');field.placeholder='Paste the answer here';use.disabled=fitBusy;use.onclick=()=>void takeFit(field.value);box.append(field,use);}
+  box.append(said,...(manualAI()?[chatHelp()]:[]),cancel);root.append(box);return;
  }
  const plan=fitPlan(mine),title=n=>mine.ideas[n]?.title||'',fresh=plan.list.filter(x=>x.wishes),names=x=>x.wishes.map(title).filter(Boolean).join(', ');
  box.append(make('b','',fresh.length?fresh.length===1?'1 new place':fresh.length+' new places':'No new places'),make('div','note','All your '+(plan.list.length-fresh.length)+' stops stay.'));
@@ -1375,6 +1389,15 @@ function resumeFit(){
  if(fit.opening){delete fit.opening;localStorage.setItem('lw-fit',JSON.stringify(fit))}
  ideaBox='walk';ideaRoute=fit.routeId;window.lwShowScreen('ideas');void lwLoadSuggestions();
 }
+// The same through our server. Homes and hotels go out without a name and only roughly on the map.
+async function askFit(fit){
+ if(fitBusy)return;const list=fitStops().slice(0,60),ideas=(openIdeas.length&&!fit.only?openIdeas:fit.ideas).slice(0,20);if(!list.length){fitSaid='There are no stops ahead in this walk.';showFit();return}
+ const days=hasDays()?dayPlan.filter(d=>list.some(s=>s.day===d.n)):[{n:1,date:savedMeta().date,startTime:savedMeta().startTime}],ask={...fit,ideas,keys:list.map(fitKey)};localStorage.setItem('lw-fit',JSON.stringify(ask));fitBusy=true;fitSaid='It takes up to half a minute.';showFit();
+ try{
+  const answer=await askAI('fit',{city:String(savedMeta().city||'').slice(0,120),now:onTheWalk()&&walkBegun()?hourText(Date.now()):'',days:days.map(d=>({n:d.n,date:String(d.date||'').slice(0,10),start:clock(d.startTime)||''})),stops:list.map(s=>({...hiddenHome(s),day:hasDays()?s.day:1,at:clock(s.arrivalTime)||'',minutes:Math.min(1440,Number(s.visitMinutes)||0),fixed:!!hasSetTime(s)})),wishes:ideas.map(w=>w.title.replace(/\s+/g,' ').trim().slice(0,300)),tickets:ticketFacts().slice(0,2000)});
+  fitBusy=false;await takeFit(asPasted(answer));fitByHand=false;
+ }catch(e){fitBusy=false;fitSaid=e.message;showFit()}
+}
 async function takeFit(text){
  const fit=readFit();if(!fit||fitBusy)return;const field=document.getElementById('fitText');if(field)field.value=text;
  fitBusy=true;fitSaid='Checking the places on the map…';showFit();
@@ -1404,7 +1427,7 @@ async function takeFit(text){
   fit.ideas.forEach((_,n)=>{if(!done.has(n))answer.left.push({wish:n,why:lost.length&&fresh.some(p=>wish(p).includes(n)&&lost.includes(plain(p.name)))?'the place was not found on the map':''})});
   if(now!==stops&&!fitStops().length)throw Error('The route has changed. Copy the question again.');
   fitBusy=false;writeFit({...fit,answer});el('fitCard').scrollIntoView({block:'start'});window.scrollBy(0,-12);
- }catch(e){fitBusy=false;fitByHand=true;fitSaid=e?.message||String(e);showFit();const box=document.getElementById('fitText');if(box&&!box.value)box.value=text}
+ }catch(e){fitBusy=false;fitByHand=manualAI();fitSaid=saidPlain(e);showFit();const box=document.getElementById('fitText');if(box&&!box.value)box.value=text}
 }
 // The new order day by day. A stop the answer forgot goes back next to its old neighbour; visited and skipped ones keep their place at the start.
 function fitPlan(fit){
@@ -1504,7 +1527,7 @@ async function finishIdea(){
 async function choosePlace(item,from,actions){
  answering=true;const routeId=item.route_id,route=familyRoutes.find(r=>r.id===routeId),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const box=make('div','idea-place'),list=make('div','idea-options'),said=make('div','note','Looking near your walk…'),form=make('form','how-field'),input=make('input'),find=make('button','secondary','Find'),later=make('button','link','Say yes, choose the place later'),back=make('button','link','Back');
- input.value=item.title||'';input.setAttribute('aria-label','Place to look for');find.type='submit';later.type=back.type='button';said.setAttribute('role','status');form.append(input,find);box.append(make('b','','Which place?'),list,said,form);const askAi=make('button','link','Not clear, or several things? Get options from ChatGPT');askAi.type='button';askAi.onclick=()=>{answering=false;void startFit([{id:item.id,title:item.title||'Idea',from}]);void lwLoadSuggestions();el('fitCard').scrollIntoView({block:'center'})};box.append(askAi);if(item.status==='pending')box.append(later);box.append(back);actions.replaceWith(box);
+ input.value=item.title||'';input.setAttribute('aria-label','Place to look for');find.type='submit';later.type=back.type='button';said.setAttribute('role','status');form.append(input,find);box.append(make('b','','Which place?'),list,said,form);const askAi=make('button','link','Not clear, or several things? Get '+(manualAI()?'options from ChatGPT':'more options'));askAi.type='button';askAi.onclick=()=>{answering=false;void startFit([{id:item.id,title:item.title||'Idea',from}]);void lwLoadSuggestions();el('fitCard').scrollIntoView({block:'center'})};box.append(askAi);if(item.status==='pending')box.append(later);box.append(back);actions.replaceWith(box);
  const close=()=>{answering=false;void lwLoadSuggestions()};back.onclick=close;later.onclick=()=>{answering=false;void lwReviewSuggestion(item.id,'accepted')};
  const {data}=await db.from('route_stops').select('name,latitude,longitude,visited').eq('route_id',routeId).order('position'),near=(data||[]).filter(s=>s.latitude!=null&&s.longitude!=null);
  const look=async text=>{
@@ -1594,7 +1617,7 @@ async function saveFirstNow(){
  finally{saving=false;button.disabled=false;showSaveState()}
 }
 window.lwSaveCloud=async(quiet=false)=>{
- if(LW_CONFIG.planner&&!cloudRouteId)return saveFirst();
+ if(LW_CONFIG.guests&&!cloudRouteId)return saveFirst();
  const button=el('saveCloudButton'), feedback=el('cloudActionFeedback');
  const stage=t=>{feedback.textContent=t;status(t);};
  try{
@@ -1626,7 +1649,7 @@ window.lwSaveCloud=async(quiet=false)=>{
   try{storeStopIds(stops,await resolveStopIds(routeId,stops));}catch(e){console.warn('Stop ids will be matched on the next save:',e);}
   let daysNote='';
   if(hasDays()||localStorage.getItem('lw-days-cleared')===routeId){try{await window.lwPersistDayPlan(daysForCloud());localStorage.removeItem('lw-days-cleared');}catch(e){daysNote=' The split into days was not saved: '+(e?.message||e)+'.';}}
-  if(LW_CONFIG.planner){const plan=readStore('lw-plan');if(plan?.ask){const {error}=await db.from('route_plans').upsert({route_id:routeId,data:{ask:plan.ask},updated_at:new Date().toISOString()});if(error)console.warn('The answers to the form were not saved:',error)}}
+  {const plan=readStore('lw-plan');if(plan?.ask){const {error}=await db.from('route_plans').upsert({route_id:routeId,data:{ask:plan.ask},updated_at:new Date().toISOString()});if(error)console.warn('The answers to the form were not saved:',error)}}
   localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),title}));markSaved(sign);
   void syncGuides();await refreshCloud('Saved: '+title+'.'+daysNote);if(document.getElementById('screen-route').classList.contains('active'))routeActionMessage('Saved: '+title+'.'+daysNote);
  }catch(err){const message='Could not save: '+(err?.message||String(err))+'.';status(message);feedback.textContent=message;}
@@ -1774,7 +1797,7 @@ window.lwLoadCloud=async()=>{
  localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:String(route.travel_date||'').slice(0,10),startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
- if(LW_CONFIG.planner){localStorage.removeItem('lw-plan');localStorage.removeItem('lw-save-key');const {data}=await db.from('route_plans').select('data').eq('route_id',id).maybeSingle();if(data?.data?.ask)localStorage.setItem('lw-plan',JSON.stringify({ask:data.data.ask}))}
+ {['lw-plan','lw-plan-wish','lw-save-key'].forEach(k=>localStorage.removeItem(k));const {data}=await db.from('route_plans').select('data').eq('route_id',id).maybeSingle();if(data?.data?.ask)localStorage.setItem('lw-plan',JSON.stringify({ask:data.data.ask}))}
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);localStorage.setItem('lw-screen','route');
  el('cloudRouteTitle').value=route.title||'';
  markSaved('opened');
@@ -1783,7 +1806,7 @@ window.lwLoadCloud=async()=>{
 // Before another walk takes its place: save, do not save, or stay. True when the other one may be opened.
 window.lwMayReplace=async()=>{
  if(!hasUnsaved())return true;const box=el('askSave');if(box.open)return false;
- const able=!!user&&!!familyId&&mayEdit()||LW_CONFIG.planner&&maySaveHere(),yes=el('askSaveYes'),no=el('askSaveNo'),cancel=el('askSaveCancel'),said=el('askSaveSaid');
+ const able=!!user&&!!familyId&&mayEdit()||LW_CONFIG.guests&&maySaveHere(),yes=el('askSaveYes'),no=el('askSaveNo'),cancel=el('askSaveCancel'),said=el('askSaveSaid');
  el('askSaveTitle').textContent=able?'Save “'+openName()+'” first?':'Leave “'+openName()+'”?';
  el('askSaveText').textContent=able?cloudRouteId?'It has changes that are not saved.':'It is only on this phone so far.':'It has changes that cannot be saved'+(user&&familyId?': only the family owner and admins save.':' until you sign in.');
  yes.hidden=!able;no.textContent=able?'Don’t save':'Leave without saving';said.textContent='';yes.textContent='Save';[yes,no,cancel].forEach(b=>b.disabled=false);
@@ -1860,20 +1883,23 @@ async function applySession(session){
    // Keep the token only when the server was not reached, so it can be retried.
    if(!joinError||joinError.code){localStorage.removeItem('lw-pending-invite');history.replaceState({},'',window.location.origin+window.location.pathname);}
   }
-  document.body.classList.toggle('authenticated',!!user||LW_CONFIG.planner);
+  document.body.classList.toggle('authenticated',!!user||LW_CONFIG.guests);
   el('loginGoogle').disabled=!!user;
   if(user){
    loginStatus('Signed in. Loading the app…');
    window.lwActivateApp();void window.lwKeepCurrency();void window.lwKeepLanguage();
    await loadFamily();
    comeBack();
-   loginStatus('Signed in.');
+   // Google took the page away in the middle of a save: it goes on by itself.
+   {const at=Number(localStorage.getItem('lw-save-after'));localStorage.removeItem('lw-save-after');if(at&&Date.now()-at<30*MIN&&stops.length&&!cloudRouteId)void saveFirst()}
+   loginStatus('Signed in.');void loadFlags(true);
    if(inviteError)alert(inviteError);
    await pickUpCopy();await pickUpTrip();await finishIdea();resumeFit();if(!document.body.classList.contains('simple')){resumeGuide();resumeTickets();void lwSyncGuides()}
   }else{
    familyId=null;familyRole=null;
-   if(LW_CONFIG.planner){document.body.classList.add('authenticated');window.lwActivateApp()}
+   if(LW_CONFIG.guests){document.body.classList.add('authenticated');window.lwActivateApp()}
    authUI();
+   if(LW_CONFIG.guests&&inviteToken&&!window.lwInviteConsumed)void askSignIn('You are invited to a family','Sign in with the Google account the invitation was sent to.');
    loginStatus(inviteToken&&!window.lwInviteConsumed?'You have a family invitation. Sign in with the Google account it was sent to.':'Sign in with Google to use Any Walks.');
   }
  }catch(error){
@@ -1932,7 +1958,7 @@ try{
  ]);
 }catch(authError){
  if(rememberedUser()){openOffline();return;}
- if(LW_CONFIG.planner){await applySession(null);return}
+ if(LW_CONFIG.guests){await applySession(null);return}
  loginStatus('Could not check sign-in: '+authError.message);
  const signIn=el('googleSignIn');if(signIn)signIn.style.display='block';
  const button=el('loginGoogle');if(button)button.disabled=false;

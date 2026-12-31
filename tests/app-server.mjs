@@ -1,0 +1,84 @@
+// The server and the phone of the page tests: the database is built from supabase/ with the demo data, the questions go to the real functions
+// with a stand-in for the models, and only the sign-in and the way to the tables are imitated. No answer comes from the internet.
+// Used by planner-page.mjs (the trial) and ask-page.mjs (the app itself).
+import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+export const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1500))); if (!c) process.exitCode = 1 };
+const need = createRequire(import.meta.url), { chromium } = need('playwright-core');
+// site: {base, dir, url, key} - where the page stands, the folder it is read from, and the project it asks.
+export async function appServer(site) {
+const TRIAL = site, out = site.dir;
+// What a test turns: trouble '503' or 'lost' for a plan or a change, the save, places the map does not know.
+const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0 };
+// ---- the server ----
+const D = await need('./db.js')(), file = f => readFileSync(new URL('../supabase/trial/' + f, import.meta.url), 'utf8');
+await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql')); await D.db.exec(file('audio.sql'));
+let line = Promise.resolve(); // one question after the other: the database here has one connection
+const root1 = async (s, p) => { await D.db.exec('reset role'); return (await D.db.query(s, p)).rows };
+const as = (who, s, p) => line = line.catch(() => { }).then(async () => { await D.db.exec(`reset role;select set_config('t.u','${who || ''}',false);set role ${who ? 'authenticated' : 'anon'}`); try { return (await D.db.query(s, p)).rows } finally { await D.db.exec('reset role') } });
+const service = (s, p) => line = line.catch(() => { }).then(() => root1(s, p));
+const real = globalThis.fetch, env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: TRIAL.key, SUPABASE_SERVICE_ROLE_KEY: 'service-key', AI_PROVIDER: 'mock' }, J = (b, s = 200) => new Response(JSON.stringify(b), { status: s });
+let handler; globalThis.Deno = { serve: f => { handler = f }, env: { get: k => env[k] } };
+const people = new Map(), b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url'), exp = Math.floor(Date.now() / 1000) + 48 * 3600;
+const session = p => { const user = { id: p.id, aud: 'authenticated', role: 'authenticated', email: p.email, app_metadata: {}, user_metadata: { full_name: p.name, home_currency: 'EUR' }, created_at: '2026-01-01T00:00:00Z' }; return { access_token: b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: p.id, exp, email: p.email, role: 'authenticated' }) + '.sign', token_type: 'bearer', expires_in: 172800, expires_at: exp, refresh_token: 'r', user } };
+const whoIs = bearer => { try { return JSON.parse(Buffer.from(String(bearer).split('.')[1], 'base64url')).sub || '' } catch { return '' } };
+const args = b => { const k = Object.keys(b || {}); return [k.map((x, i) => `${x}=>$${i + 1}`).join(), k.map(x => b[x] && typeof b[x] === 'object' && !Array.isArray(b[x]) || x === 'p_stops' || x === 'p_days' ? JSON.stringify(b[x]) : b[x])] };
+globalThis.fetch = async (u, o = {}) => {
+  u = String(u); if (!u.startsWith('http://db')) return real(u, o);
+  if (u.endsWith('/auth/v1/user')) { const id = whoIs(o.headers.Authorization); return id ? J({ id }) : J({}, 401) }
+  const [names, values] = args(JSON.parse(o.body)); return J((await service(`select public.${u.split('/').pop()}(${names}) v`, values.map(v => v)))[0].v);
+};
+await import('../supabase/functions/plan-trip/index.ts'); const planTrip = handler; await import('../supabase/functions/ai-task/index.ts'); const aiTask = handler;
+await D.db.exec(`update planner_settings set data=data||'{"guest_looks":20,"person_looks":40,"person_day":200,"legacy_manual_ai":{"who":"everyone","on":false}}'`);
+const asked = [], outside = [], bodies = [];
+async function answer(q) {
+  const url = new URL(q.url()), path = url.pathname, body = q.postData() ? JSON.parse(q.postData()) : null, me = whoIs(q.headers().authorization); asked.push(q.method() + ' ' + path + (body?.task ? ' ' + body.task : ''));
+  if (path === '/functions/v1/plan-trip' || path === '/functions/v1/ai-task') {
+    if (body.task && body.task !== 'pass') bodies.push(body);
+    if (S.trouble && /^(route|change)$/.test(body.task)) return S.trouble === 'lost' ? null : { status: 503, body: { error: 'The planner is busy. Try again in a minute.', code: 'down' } };
+    const r = await (path.endsWith('ai-task') ? aiTask : planTrip)(new Request('http://f', { method: 'POST', headers: { ...q.headers(), 'cf-connecting-ip': '203.0.113.7' }, body: q.postData() })); return { status: r.status, body: await r.json() };
+  }
+  if (path === '/functions/v1/trial-account') { if (people.has(body.name)) return { status: 409, body: { error: 'This name is taken. Sign in with it, or choose another.' } }; const p = { id: crypto.randomUUID(), name: body.name, email: body.name + '@trial.anywalks.test', password: body.password }; people.set(body.name, p); await service('insert into auth.users values($1,$2)', [p.id, p.email]); return { body: { ok: true } } }
+  if (path === '/auth/v1/token') { const p = [...people.values()].find(p => p.email === body.email && p.password === body.password); return p ? { body: session(p) } : { status: 400, body: { error_code: 'invalid_credentials', msg: 'Invalid login credentials' } } }
+  if (path === '/auth/v1/user') { const p = [...people.values()].find(p => p.id === me); return p ? { body: session(p).user } : { status: 401, body: {} } }
+  if (path === '/auth/v1/authorize') { S.google++; return { status: 204, body: null } }
+  if (path.startsWith('/auth/')) return { status: 204, body: null };
+  try {
+    if (path.startsWith('/rest/v1/rpc/')) {
+      const name = path.split('/').pop(), [names, values] = args(body); if (name === 'save_walk_once') { S.saves++; if (S.holdSave) await new Promise(r => setTimeout(r, S.holdSave)) }
+      const rows = await as(me, `select * from public.${name}(${names}) v`, values), one = rows.length === 1 && 'v' in rows[0] && Object.keys(rows[0]).length === 1; if (name === 'save_walk_once' && S.loseAnswer) { S.loseAnswer = false; return null } return { body: one ? rows[0].v : rows };
+    }
+    if (path.startsWith('/rest/v1/')) {
+      const table = path.split('/').pop(), where = [], values = []; let order = '', limit = '';
+      for (const [k, v] of url.searchParams) {
+        if (k === 'order') order = ' order by ' + v.split(',').map(x => x.replace('.', ' ').replace('.nullslast', ' nulls last')).join();
+        else if (k === 'limit') limit = ' limit ' + Number(v);
+        else if (/^eq\./.test(v)) { values.push(v.slice(3)); where.push(`${k}::text=$${values.length}`) } else if (/^in\./.test(v)) { values.push(v.slice(4, -1).split(',')); where.push(`${k}::text=any($${values.length})`) }
+      }
+      const cond = where.length ? ' where ' + where.join(' and ') : '', plain = v => v && typeof v === 'object' ? JSON.stringify(v) : v;
+      if (q.method() === 'GET') { const rows = await as(me, `select * from public.${table}${cond}${order}${limit}`, values); return { body: /vnd.pgrst.object/.test(q.headers().accept || '') ? rows[0] ?? null : JSON.parse(JSON.stringify(rows)) } }
+      if (q.method() === 'DELETE') { await as(me, `delete from public.${table}${cond}`, values); return { status: 204, body: null } }
+      const k = Object.keys(body); if (q.method() === 'PATCH') { await as(me, `update public.${table} set ${k.map((x, i) => `${x}=$${values.length + i + 1}`)}${cond}`, [...values, ...k.map(x => plain(body[x]))]); return { status: 204, body: null } }
+      const key = url.searchParams.get('on_conflict') || (table === 'route_plans' ? 'route_id' : ''); await as(me, `insert into public.${table}(${k}) values(${k.map((_, i) => '$' + (i + 1))})${key ? ` on conflict(${key}) do update set ${k.map(x => `${x}=excluded.${x}`)}` : ''}`, k.map(x => plain(body[x]))); return { status: 201, body: null };
+    }
+  } catch (e) { return { status: 400, body: { message: e.message, code: e.code || '' } } }
+  return { status: 404, body: {} };
+}
+
+// ---- the phone ----
+const B = site.base, type = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json' }, errs = [];
+const br = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 } } = {}) => {
+  const cx = await br.newContext({ viewport: size, serviceWorkers: 'block' });
+  await cx.route('**/*', async r => {
+    const q = r.request(), u = q.url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (u.startsWith(B)) { const p = u.split(/[?#]/)[0].slice(B.length) || 'index.html'; return existsSync(out + p) ? r.fulfill({ contentType: type[p.split('.').pop()] || 'application/octet-stream', body: readFileSync(out + p) }) : r.fulfill({ status: 404, body: '' }) }
+    if (u.startsWith(TRIAL.url)) { if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); const a = await answer(q); return a ? r.fulfill({ status: a.status || 200, headers: h, contentType: 'application/json', body: a.body === null && a.status === 204 ? '' : JSON.stringify(a.body) }) : r.abort() }
+    if (u.startsWith('https://photon.komoot.io/api')) { const w = new URL(u), n = w.searchParams.get('q'), [x0, y0, x1, y1] = w.searchParams.get('bbox').split(',').map(Number); return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ features: S.lostNames.some(l => n.includes(l)) ? [] : [{ properties: { name: n, osm_key: 'tourism', osm_value: 'museum', osm_type: 'N', osm_id: 1 }, geometry: { coordinates: [(x0 + x1) / 2, (y0 + y1) / 2] } }] }) }) }
+    if (u.startsWith('https://api.frankfurter.dev/')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ base: 'EUR', date: '2027-01-04', rates: { USD: 1.1, GBP: .85, CZK: 25 } }) });
+    if (/^(data|blob):/.test(u)) return r.continue(); outside.push(u); return r.abort();
+  });
+  const pg = await cx.newPage(); pg.setDefaultTimeout(15000); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept()); await cx.addInitScript(o => { if (!sessionStorage.begun) { sessionStorage.begun = 1; for (const k in o) localStorage.setItem(k, o[k]) } }, kept); await pg.goto(B + query); return pg;
+};
+return { D, S, asked, outside, bodies, errs, people, as, service, session, phone, close: () => br.close() };
+}
