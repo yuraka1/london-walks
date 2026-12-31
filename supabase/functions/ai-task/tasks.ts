@@ -3,9 +3,12 @@
 // fits, which page a fact comes from, and whether a price really stands on it. Whether a place is on the map the app looks up itself. docs/AI_TASKS.md
 import type { Asked, Change, Day, Fit, Guides, Hours, Ideas, Prices, Route, Spot, Trip } from "./ask.ts";
 import { tidy } from "./ask.ts";
-import { each, metres, middleOf, onEarth, type Point } from "./map.ts";
-import { hourOnPages, numbersOn, onPages, pageList, quoted, type Read, type Run, source } from "./run.ts";
-import type { Message, Page, Shape } from "../_shared/provider.ts";
+import { each, metres, middleOf, onEarth, type Point, way } from "./map.ts";
+export { way };
+import { BadAnswer, hourOnPages, numbersOn, onPages, pageList, quoted, type Read, type Run, source } from "./run.ts";
+import { type Message, type Page, ProviderError, type Shape } from "../_shared/provider.ts";
+import { fitTour, type Left, stopsOf, timeline, type Timed, type TourStop } from "../_shared/tour-time.ts";
+import { bare, type GuideBook, NoTour, type Told, withStories } from "./tours.ts";
 
 type Fields = Record<string, unknown>;
 export class Nothing extends Error {} // the models answered, but there is nothing in it that we can show
@@ -57,11 +60,6 @@ function together<T extends Stop>(stops: T[], middle: Point | null = null): { st
   const there = stops.filter(onEarth), by = middle ?? middleOf(there), astray = stops.filter((s) => !onEarth(s) || by && metres(by, s) > 80000);
   return { stops: stops.filter((s) => !astray.includes(s)).map((s) => ({ ...s, lat: near(s.lat), lon: near(s.lon) })), astray };
 }
-// Streets are longer than a straight line; above half an hour on foot we ride.
-export const way = (a: Point, b: Point) => {
-  const m = metres(a, b) * 1.3, walk = Math.ceil(m / 75);
-  return walk <= 35 ? walk : Math.ceil(15 + m / 300);
-};
 const five = (m: number) => Math.ceil(m / 5) * 5;
 // The times of one day are counted, not taken from the model. A set time stays, and a meal waits a little for its hour.
 export function times<T extends Stop>(day: T[], from: string, before: Point | null = null): { stops: T[]; end: number } {
@@ -83,7 +81,8 @@ const PACE: Record<string, string | undefined> = { easy: "easy: few places, long
 // ---- 1. A new walk ----
 const DAY_RULES = "Keep the stops of one day in one area within walking distance, in the shortest sensible order; a place that needs a ride goes on a day of its own. Name each place once in the whole plan; going back to the hotel or home is not a stop. Never move something with a fixed time: plan the other stops around it. A lunch stop when the day overlaps 12:00 to 14:30, dinner when it overlaps 18:00 to 20:30: real places to eat next to stops on the way. visitMinutes: a normal visit to that very place with queues. fixedTime: true only when they said that they must be there at arrivalTime. indoors: false for places mostly in the open air. meal: true for stops to eat. base: hotel for the place where they sleep, car for a car park where they leave the car, station for the station where they arrive, only when they said so, and then first on the day they arrive; otherwise empty. At most 12 stops a day.";
 const HEAD = { title: str, short: str, city: str }, HEAD_RULES = "title: a short name of the walk. short: where it is, at most 14 letters. city: the town, in English.";
-async function route(q: Route, run: Run) {
+async function route(q: Route, run: Run, book: GuideBook) {
+  if (q.tour) return await followTour(q, run, book);
   const question = [
     system(
       "You plan walks in towns and in nature for a group. " + SAFE, "Plan exactly as many days as days says, each from start to about end.",
@@ -96,7 +95,7 @@ async function route(q: Route, run: Run) {
     user({ where: q.where, near: q.near ?? undefined, days: q.days, firstDay: q.date, weekdays: Array.from({ length: q.days }, (_, i) => weekday(addDays(q.date, i))), start: q.start, end: q.end, likes: [q.interests.join(", "), q.likes].filter(Boolean).join(". ") || "a good first look at the place", group: q.group ?? undefined, pace: PACE[q.pace], food: q.food || undefined, needs: q.access || undefined, budgetForAll: q.budget ?? undefined, today: q.today }),
   ];
   const shape: Shape = { name: "walk", schema: obj({ ...HEAD, stops: arr(obj(stopShape)), extras: arr(obj({ day: int, name: str, address: str, lat: num, lon: num, visitMinutes: int, why: str })) }) };
-  return await run.write(question, shape, (data): Read<unknown> => {
+  const made = await run.write(question, shape, (data): Read<Fields & { stops: Stop[] }> => {
     const d = data as Fields, city = text(d.city, 100) || q.where.split(",")[0], all = noTwice(list(d.stops, 84).flatMap((s) => takeStop(s, q.days) ?? []));
     const { stops, astray } = together(all), wrong = lost(astray), out: Stop[] = [], spare: Stop[] = [];
     for (let day = 1; day <= q.days; day++) {
@@ -117,6 +116,61 @@ async function route(q: Route, run: Run) {
     if (!out.length) return { wrong };
     return { wrong, value: { title: text(d.title, 120) || city, short: text(d.short, 14), city, date: q.date, startTime: q.start, stops: out, extras: extras.map(({ day, name, address, lat, lon, visitMinutes, why }) => ({ day, name, address, lat, lon, visitMinutes, why })) } };
   }, 8000, 1600 + 1200 * q.days);
+  // What guides tell at these places is put in where there is time for it.
+  const told = await withStories(made.stops, q, book, (day, n) => times(day, q.start, n === 1 && !q.where ? q.near : null));
+  return { ...made, ...told };
+}
+
+// A tour of a guide first: its needed parts stay in their order, and the clock decides about the rest. The model is asked only for the time that
+// is left, and when it does not answer the tour is still a plan.
+type Tour = { id: string; title: string; by: string; city: string; lang: string; parts: Parameters<typeof stopsOf>[0] };
+async function followTour(q: Route, run: Run, book: GuideBook) {
+  const tour = await book.tour(q.tour) as Tour | null;
+  if (!tour) throw new NoTour();
+  const { stops, left: closed } = stopsOf(tour.parts, book.hears);
+  if (!stops.length) throw new NoTour();
+  const days = Array.from({ length: q.days }, (_, i) => ({ start: q.start, end: q.end, weekday: q.date ? new Date(addDays(q.date, i) + "T00:00:00Z").getUTCDay() : null })), fitted = fitTour(stops, days);
+  const warnings = [...fitted.warnings], left: Left[] = [...closed, ...fitted.left], end = mins(q.end), plans = fitted.days.map((d) => d.rows.map((r) => ({ stop: r.stop, pieces: r.stop.pieces, extra: null as Stop | null })));
+  const again = (i: number, rows = plans[i]) => timeline(rows, q.start, days[i].weekday), leave = (r: Timed) => r.at + r.stay.total;
+  const free = fitted.days.map((d, i) => ({ day: i + 1, from: clock(d.rows.length ? d.end : mins(q.start)), to: q.end, minutes: end - d.end, lunch: mins(q.start) <= 750 && end >= 810 && !d.rows.some((r) => r.stop.kind === "food") }));
+  // An easy pace leaves free time free, but nobody walks through noon without food.
+  const wanted = free.filter((f) => f.lunch && f.minutes >= 60 || f.minutes >= 90 && q.pace !== "easy" || !plans[f.day - 1].length);
+  if (wanted.length) {
+    try {
+      const question = [
+        system(
+          "A group follows the tour of a guide. Its stops stand in tour with their times, and they stay as they are: never name them again. Add other places only into the time that is left. " + SAFE,
+          "free says for each day from when to when there is time and whether lunch is missing. day: one of these days. after: for a lunch stop the number of the stop of the tour of that day it comes after, 0 for before the first; for every other place -1, because those come after the tour. A lunch stop is close to the stop before it. Other places are close to the last stop of that day, and fit into the time with all ways. When nothing fits, stops is empty.",
+          DAY_RULES, PLACES, NOTES, BEST, `Write notes and why in ${tongue(q.language)}. You cannot ask back.`,
+        ),
+        user({ where: q.where || tour.city, likes: [q.interests.join(", "), q.likes].filter(Boolean).join(". ") || undefined, group: q.group ?? undefined, pace: PACE[q.pace], food: q.food || undefined, needs: q.access || undefined, budgetForAll: q.budget ?? undefined, tour: fitted.days.map((d, i) => ({ day: i + 1, stops: d.rows.map((r, n) => ({ number: n + 1, name: r.stop.name, lat: near(r.stop.lat), lon: near(r.stop.lon), arrivalTime: clock(r.at), leave: clock(leave(r)) })) })), free: wanted.map(({ minutes: _minutes, ...f }) => f) }),
+      ];
+      const shape: Shape = { name: "more", schema: obj({ stops: arr(obj({ after: int, ...stopShape })) }) }, names = new Set(stops.map((s) => s.name.toLowerCase())), middle = middleOf([...stops]);
+      const more = await run.write(question, shape, (data): Read<(Stop & { after: number })[]> => {
+        const rows = noTwice(list((data as Fields).stops, 60).flatMap((s) => {
+          const made = takeStop({ ...s, base: "", fixedTime: false }, q.days);
+          return made && !names.has(made.name.toLowerCase()) ? [{ ...made, after: whole(s.after, -1, 80, -1) }] : [];
+        })), at = together(rows, middle);
+        return Array.isArray((data as Fields).stops) ? { wrong: lost(at.astray), value: at.stops } : { wrong: ["stops is missing."] };
+      }, 6000, 1200 + 700 * q.days);
+      for (const s of more) {
+        const i = s.day - 1, rows = plans[i], room = free[i], stop: TourStop = { place: "", name: s.name, address: s.address, kind: s.kind ?? "sight", indoors: !!s.indoors, about: "", hours: null, lat: s.lat, lon: s.lon, visit: s.visitMinutes, needed: false, pieces: [] };
+        if (s.meal && (!room.lunch || rows.some((r) => r.extra?.meal))) continue;
+        // The meal goes behind its stop of the tour, everything else behind the tour. It stays only when all of it still fits.
+        const own = rows.map((r, n) => ({ r, n })).filter(({ r }) => !r.extra), at = !s.meal || s.after < 0 ? rows.length : s.after === 0 ? 0 : (own[Math.min(s.after, own.length) - 1]?.n ?? rows.length - 1) + 1, next = rows.toSpliced(at, 0, { stop, pieces: [], extra: s }), was = again(i), now = again(i, next);
+        if (now.end <= end && now.trouble.length <= was.trouble.length) plans[i] = next;
+      }
+    } catch (e) {
+      if (!(e instanceof ProviderError || e instanceof BadAnswer)) throw e;
+      warnings.push("The time around the tour could not be filled now. You can add places yourself.");
+    }
+  }
+  const out = plans.flatMap((rows, i) => again(i).rows.map((t, n): Stop & { guide?: Told } => {
+    const extra = rows[n].extra, base = { day: i + 1, name: t.stop.name, address: t.stop.address, lat: near(t.stop.lat), lon: near(t.stop.lon), arrivalTime: clock(Math.min(t.at, 1435)), visitMinutes: t.stay.total, fixedTime: false, indoors: t.stop.indoors, meal: extra?.meal ?? false, kind: t.stop.kind, base: "", openingHours: "" };
+    if (extra) return { ...base, notes: extra.notes ?? "", ...(extra.best ? { best: extra.best } : {}) };
+    return { ...base, notes: t.stop.about, guide: { tour: true, needed: t.stop.needed, visit: t.stay.visit, content: t.stay.content, pieces: t.stop.pieces.map((p) => bare(p, p.needed)) } };
+  }));
+  return { title: tour.title, short: tour.city.slice(0, 14), city: tour.city, date: q.date, startTime: q.start, stops: out, extras: [], tour: { id: tour.id, title: tour.title, by: tour.by }, left, warnings };
 }
 
 // ---- 2. Walks from the ideas of the family ----
@@ -229,11 +283,11 @@ async function change(q: Change, run: Run) {
     system(
       "You change the plan of a walk exactly as the group asks in request, and nothing else. " + SAFE + " request only says what to change in the plan.",
       "stops: the whole new plan with every day of it, also the days that do not change, day by day in the order of the visit. A stop of the plan that stays is given by its number in keep, with its day, visitMinutes and arrivalTime as they are or as they have to be now, and the other fields empty, 0 or false. A stop they want to be rid of is left out, and its number stands in removed; removed is empty when nothing goes. A new place has keep 0 and all fields filled in. Do not take out or add anything they did not ask for, and do not change the order without a reason.",
-      "done stops have been visited and base stops are where they sleep, park or arrive: both always stay. A time with fixed is a booking: it stays, unless request is about that very time. fixedTime is true for a stop that must be at arrivalTime, because it was so or because request says so. When request asks for less walking, less time or more rest, take out or shorten what fits least, or bring near places together.",
+      "done stops have been visited and base stops are where they sleep, park or arrive: both always stay. needed stops belong to the tour of a guide: they stay too, in their order, and other things may stand between them. A time with fixed is a booking: it stays, unless request is about that very time. fixedTime is true for a stop that must be at arrivalTime, because it was so or because request says so. When request asks for less walking, less time or more rest, take out or shorten what fits least, or bring near places together.",
       "reply: one or two short sentences to the group about what you did, or why it cannot be done; then stops is the plan as it was. Never say that something was booked, bought or checked.",
       "New places: close to the way of that day, right for the group, what they eat and what they need.", PLACES, NOTES, `Write reply and notes in ${tongue(q.language)}. You cannot ask back.`,
     ),
-    user({ request: q.request, city: q.city || undefined, now: q.now || undefined, dayEndsAbout: q.end || undefined, group: q.group ?? undefined, pace: PACE[q.pace], food: q.food || undefined, needs: q.access || undefined, tickets: q.tickets || undefined, plan: q.days.map((d) => ({ day: d.n, date: d.date || undefined, weekday: weekday(d.date) || undefined, start: d.start || undefined, stops: q.stops.map((s, i) => ({ s, i })).filter(({ s }) => s.day === d.n).map(({ s, i }) => ({ number: i + 1, name: s.name, lat: near(s.lat), lon: near(s.lon), arrivalTime: s.at || undefined, visitMinutes: s.minutes, fixed: s.fixed || undefined, done: s.done || undefined, base: s.base || undefined, meal: s.meal || undefined })) })) }),
+    user({ request: q.request, city: q.city || undefined, now: q.now || undefined, dayEndsAbout: q.end || undefined, group: q.group ?? undefined, pace: PACE[q.pace], food: q.food || undefined, needs: q.access || undefined, tickets: q.tickets || undefined, plan: q.days.map((d) => ({ day: d.n, date: d.date || undefined, weekday: weekday(d.date) || undefined, start: d.start || undefined, stops: q.stops.map((s, i) => ({ s, i })).filter(({ s }) => s.day === d.n).map(({ s, i }) => ({ number: i + 1, name: s.name, lat: near(s.lat), lon: near(s.lon), arrivalTime: s.at || undefined, visitMinutes: s.minutes, fixed: s.fixed || undefined, done: s.done || undefined, base: s.base || undefined, meal: s.meal || undefined, needed: s.needed || undefined })) })) }),
   ];
   const middle = middleOf([...q.stops]);
   return await run.write(question, shape, (data): Read<unknown> => {
@@ -246,7 +300,7 @@ async function change(q: Change, run: Run) {
         if (!old || seen.has(keep)) continue;
         seen.add(keep);
         const at = time(s.arrivalTime), fixed = old.fixed || s.fixedTime === true && !!at;
-        rows.push({ keep, day: old.done ? old.day : day, name: old.name, address: "", lat: old.lat, lon: old.lon, arrivalTime: old.done || old.fixed && s.fixedTime !== true ? old.at : at || old.at, fixedTime: fixed && !old.done, visitMinutes: old.done || old.base ? old.minutes : whole(s.visitMinutes, 5, 600, old.minutes || 45), meal: old.meal });
+        rows.push({ keep, day: old.done ? old.day : day, name: old.name, address: "", lat: old.lat, lon: old.lon, arrivalTime: old.done || old.fixed && s.fixedTime !== true ? old.at : at || old.at, fixedTime: fixed && !old.done, visitMinutes: old.done || old.base ? old.minutes : Math.max(old.least, whole(s.visitMinutes, 5, 600, old.minutes || 45)), meal: old.meal });
       } else {
         const made = takeStop({ ...s, base: "", best: {} }, 60);
         if (made && !q.stops.some((o) => o.name.toLowerCase() === made.name.toLowerCase() && !seen.has(q.stops.indexOf(o) + 1) && metres(o, made) < 300)) rows.push({ ...made, keep: 0, day });
@@ -255,8 +309,10 @@ async function change(q: Change, run: Run) {
     // What has to stay stays, and so does a stop that was only forgotten: a model that is asked about day 2 sometimes gives nothing but day 2.
     // It comes back behind the stop it stood behind.
     const gone = new Set(Array.isArray(d.removed) ? d.removed : []);
+    const held: string[] = [];
     q.stops.forEach((o, i) => {
-      if (seen.has(i + 1) || gone.has(i + 1) && !(o.done || o.base)) return;
+      if (seen.has(i + 1) || gone.has(i + 1) && !(o.done || o.base || o.needed)) return;
+      if (o.needed && gone.has(i + 1)) held.push(o.name);
       if (o.done || o.base) wrong.push(`Stop ${i + 1} is ${o.done ? "done" : "a base"} and has to stay.`);
       const before = q.stops.slice(0, i).map((x, n) => ({ x, n })).filter(({ x }) => x.day === o.day).map(({ n }) => rows.findIndex((r) => r.keep === n + 1 && r.day === o.day)).filter((n) => n >= 0).at(-1), first = rows.findIndex((r) => r.day === o.day);
       seen.add(i + 1);
@@ -264,7 +320,10 @@ async function change(q: Change, run: Run) {
     });
     const { stops: found, astray } = together(rows.filter((r) => !r.keep), middle), kept = [...rows.filter((r) => r.keep), ...found];
     wrong.push(...lost(astray));
-    const all = rows.flatMap((r) => r.keep ? [r] : kept.filter((k) => !k.keep && k.name === r.name).slice(0, 1)), out: Fields[] = [];
+    const all = rows.flatMap((r) => r.keep ? [r] : kept.filter((k) => !k.keep && k.name === r.name).slice(0, 1)).sort((a, b) => a.day - b.day), out: Fields[] = [];
+    // The tour is told in an order: whatever the model did, its needed stops stand one after the other as before.
+    const chain = all.flatMap((r, i) => q.stops[r.keep - 1]?.needed && !q.stops[r.keep - 1].done ? [i] : []), sorted = chain.map((i) => all[i]).sort((a, b) => a.keep - b.keep), moved = chain.some((i, n) => all[i] !== sorted[n]), slots = chain.map((i) => all[i].day);
+    chain.forEach((i, n) => all[i] = moved ? { ...sorted[n], day: slots[n], arrivalTime: sorted[n].fixedTime ? sorted[n].arrivalTime : "" } : sorted[n]);
     for (const day of q.days) {
       const today = all.filter((r) => r.day === day.n), done = today.filter((r) => q.stops[r.keep - 1]?.done), ahead = today.filter((r) => !done.includes(r)), first = q.stops.filter((s) => s.day === day.n && s.at).map((s) => s.at).sort()[0];
       const made = times(ahead, q.now && day === q.days[0] ? q.now : day.start || first || "10:00", done.at(-1) ?? null);
@@ -272,7 +331,7 @@ async function change(q: Change, run: Run) {
       out.push(...done, ...made.stops);
     }
     if (!out.length) return { wrong: ["No stop is left. Keep at least one, or say in reply why it cannot be done and give the plan as it was."] };
-    return { wrong, value: { reply: note(d.reply, 300), stops: out.map((s) => s.keep ? { keep: s.keep, day: s.day, arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes, fixedTime: s.fixedTime } : { day: s.day, name: s.name, address: s.address, lat: s.lat, lon: s.lon, arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes, fixedTime: s.fixedTime, indoors: s.indoors, meal: s.meal, kind: s.kind, notes: s.notes }) } };
+    return { wrong, value: { reply: note(d.reply, 300), ...(held.length ? { held } : {}), ...(moved ? { order: true } : {}), stops: out.map((s) => s.keep ? { keep: s.keep, day: s.day, arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes, fixedTime: s.fixedTime } : { day: s.day, name: s.name, address: s.address, lat: s.lat, lon: s.lon, arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes, fixedTime: s.fixedTime, indoors: s.indoors, meal: s.meal, kind: s.kind, notes: s.notes }) } };
   }, 6000, 1600 + 80 * q.stops.length);
 }
 
@@ -458,9 +517,9 @@ async function prices(q: Prices, run: Run) {
 }
 
 export const LOOKS = ["hours", "guides", "prices"]; // these search the web and cost more
-export function work(q: Asked, run: Run): Promise<unknown> {
+export function work(q: Asked, run: Run, book: GuideBook): Promise<unknown> {
   switch (q.task) {
-    case "route": return route(q, run);
+    case "route": return route(q, run, book);
     case "change": return change(q, run);
     case "ideas": return ideas(q, run);
     case "fit": return fit(q, run);

@@ -6,9 +6,10 @@ type Fields = Record<string, unknown>;
 export type Spot = { name: string; lat: number; lon: number; day: number; at: string; minutes: number; fixed: boolean };
 export type Day = { n: number; date: string; start: string };
 export type Base = { ask: string; language: string; today: string };
-export type Route = Base & { task: "route"; where: string; near: { lat: number; lon: number } | null; date: string; days: number; start: string; end: string; likes: string; group: Group | null; interests: string[]; pace: string; food: string; access: string; budget: { amount: number; currency: string } | null };
+export type Route = Base & { task: "route"; where: string; near: { lat: number; lon: number } | null; date: string; days: number; start: string; end: string; likes: string; group: Group | null; interests: string[]; pace: string; food: string; access: string; budget: { amount: number; currency: string } | null; tour: string };
 export type Group = { adults: number; children: number[] };
-export type Old = Spot & { done: boolean; base: boolean; meal: boolean };
+// needed: a part of a tour that has to stay, in its order. least: the minutes that what is told there takes.
+export type Old = Spot & { done: boolean; base: boolean; meal: boolean; needed: boolean; least: number };
 export type Change = Base & { task: "change"; city: string; request: string; now: string; days: Day[]; end: string; stops: Old[]; group: Group | null; food: string; access: string; pace: string; tickets: string };
 export type Ideas = Base & { task: "ideas"; brief: string; ideas: string[] };
 export type Fit = Base & { task: "fit"; city: string; now: string; days: Day[]; stops: Spot[]; wishes: string[]; tickets: string };
@@ -100,7 +101,7 @@ const day = (x: unknown): Day => {
   return out;
 };
 const old = (x: unknown): Old => {
-  const r = reader(x, "A stop"), out = { name: r.text("name", 200, 1), ...r.point(), day: r.whole("day", 1, 60, 1), at: r.clock("at"), minutes: r.whole("minutes", 0, 1440, 0), fixed: r.yes("fixed"), done: r.yes("done"), base: r.yes("base"), meal: r.yes("meal") };
+  const r = reader(x, "A stop"), out = { name: r.text("name", 200, 1), ...r.point(), day: r.whole("day", 1, 60, 1), at: r.clock("at"), minutes: r.whole("minutes", 0, 1440, 0), fixed: r.yes("fixed"), done: r.yes("done"), base: r.yes("base"), meal: r.yes("meal"), needed: r.yes("needed"), least: r.whole("least", 0, 600, 0) };
   r.end();
   return out;
 };
@@ -112,6 +113,7 @@ const group = (x: unknown): Group | null => {
   return out;
 };
 const pace = (x: unknown): string => x === undefined || x === "" ? "" : ["easy", "normal", "full"].includes(x as string) ? x as string : no("How much to see is not known.");
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const PERSON = /^(adult|student|senior|child (\d|1[0-7]))$/;
 
 export function checkAsked(b: unknown, now = Date.now()): Asked | { task: "pass" } | string {
@@ -120,7 +122,7 @@ export function checkAsked(b: unknown, now = Date.now()): Asked | { task: "pass"
     if (task === "pass") return r.end(), { task };
     if (r.get("v") !== 1) no("This version of the app is too old or too new. Close it and open it again.");
     const ask = r.get("ask"), language = r.get("language"), today = r.date("today", true);
-    if (typeof ask !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(ask)) no("The question has no number.");
+    if (typeof ask !== "string" || !UUID.test(ask)) no("The question has no number.");
     if (typeof language !== "string" || !/^[a-z]{2}$/.test(language)) no("The language is not known.");
     if (Math.abs(Date.parse(today + "T12:00:00Z") - now) > 2 * 864e5) no("The date of the phone is wrong.");
     const base = { ask: ask as string, language: language as string, today };
@@ -133,7 +135,7 @@ export function checkAsked(b: unknown, now = Date.now()): Asked | { task: "pass"
             return { lat: near(x.lat), lon: near(x.lon) };
           })();
           const o = { ...base, task: "route" as const, where: r.text("where", 120, point ? 0 : 2), near: point, date: r.date("date", true), days: r.whole("days", 1, 7), start: r.clock("start"), end: r.clock("end"), likes: r.text("likes", 500),
-            group: group(r.get("group")), interests: r.list("interests", 0, 12, line(40)), pace: pace(r.get("pace")), food: r.text("food", 200), access: r.text("access", 200),
+            group: group(r.get("group")), interests: r.list("interests", 0, 12, line(40)), pace: pace(r.get("pace")), food: r.text("food", 200), access: r.text("access", 200), tour: r.text("tour", 36),
             budget: (r.get("budget") ?? null) === null ? null : (() => {
               const m = reader(r.get("budget"), "The budget"), y = { amount: m.whole("amount", 1, 1e7), currency: m.text("currency", 3) };
               m.end();
@@ -141,6 +143,7 @@ export function checkAsked(b: unknown, now = Date.now()): Asked | { task: "pass"
               return y;
             })(),
           };
+          if (o.tour && !UUID.test(o.tour)) no("This tour is not known.");
           if (!o.start || !o.end || o.end <= o.start) no("The day has to end after it starts.");
           return o;
         }

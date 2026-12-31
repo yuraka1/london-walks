@@ -3,8 +3,9 @@
 // Asked by people with an account, or by guests with a pass that ends by itself. Nothing of their walks is changed here: the app shows the answer and keeps it in the usual way. docs/AI_TASKS.md
 import { readAsk } from "./ask.ts";
 import { BadAnswer, Run } from "./run.ts";
+import { type GuideBook, NoTour } from "./tours.ts";
 import { Nothing, work } from "./tasks.ts";
-import { chooseProviders, type Link, ProviderError } from "../_shared/provider.ts";
+import { chooseProviders, isLive, type Link, ProviderError } from "../_shared/provider.ts";
 import { addressOf, baseWith, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
 import { mock } from "./mock.ts";
 
@@ -30,6 +31,7 @@ const TROUBLE: Record<string, [number, string]> = {
   cut: [502, "The answer became too long. Ask for less at once."],
   bad_answer: [502, "There was no good answer. Try again, or ask for less."],
   nothing: [502, "Nothing could be confirmed on the web. Try again later, or look at the official sites."],
+  no_tour: [404, "This tour is not there any more, or it is not open for you."],
   error: [500, "This did not work. Try again."],
 };
 const ALL = 125000; // the server stops a function after 150 seconds
@@ -43,7 +45,7 @@ Deno.serve(async (req: Request) => {
   const env = (n: string) => Deno.env.get(n), url = env("SUPABASE_URL"), anon = env("SUPABASE_ANON_KEY"), service = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return log("a setting is missing"), json({ error: "This is not set up yet.", code: "not_set_up" }, 503);
   const base = baseWith(url, service);
-  const began = Date.now();
+  const began = Date.now(), practice = isLive(env) ? {} : { practice: true }; // nobody may take an answer of the stand-in for a real one
   let started = "", run: Run | null = null;
   const finish = (code: string | null, answer: unknown = null) => base("finish_ai_run", { p_run: started, p_code: code, p_answer: answer, p_ms: Date.now() - began, p_tokens_in: run?.tokensIn ?? 0, p_tokens_out: run?.tokensOut ?? 0, p_cost: run?.cost ?? null, p_provider: run?.who ?? "none", p_model: run?.model ?? "none" });
   try {
@@ -54,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const { asked } = read, limit = (code: string) => json({ error: LIMITS[code][1], code }, LIMITS[code][0]);
     if (asked.task === "pass") {
       const opened = await newPass(req, base, service);
-      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends }) : limit(opened.state === "address" ? "guest" : "guests");
+      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends, ...practice }) : limit(opened.state === "address" ? "guest" : "guests");
     }
     if (!user && !guest) return json({ error: pass ? "This pass has ended." : "Sign in first.", code: pass ? "pass" : "sign_in" }, 401);
     // These are about the ideas of a family and about trips with friends, and both need an account.
@@ -62,16 +64,22 @@ Deno.serve(async (req: Request) => {
     if (!chooseProviders(env, null, WRITERS, mock).length) return log("no key"), json({ error: "This is not set up yet.", code: "not_set_up" }, 503);
     // The database counts the question before anything is paid, and knows one it has already answered.
     const start = await base("begin_ai_run", { p_user: user, p_guest: guest, p_address: guest ? await addressOf(req, service) : null, p_ask: asked.ask, p_mark: await fingerprint(JSON.stringify(asked)), p_task: asked.task });
-    if (start?.state === "done") return json({ answer: start.answer, again: true });
+    if (start?.state === "done") return json({ answer: start.answer, again: true, ...practice });
     if (typeof start?.state === "string" && LIMITS[start.state]) return limit(start.state);
     if (start?.state !== "go" || typeof start.run !== "string") throw Error("begin_ai_run said something else");
     started = start.run;
     run = new Run(chooseProviders(env, start.writers, WRITERS, mock), chooseProviders(env, start.lookers, LOOKERS, mock), began + ALL, log);
-    const answer = await work(asked, run);
+    // What guides have made, as this person may see it. Without an answer the plan is made without stories.
+    const book: GuideBook = {
+      hears: !!user,
+      tour: (id) => base("guide_tour_for", { p_user: user, p_tour: id }),
+      here: (places) => base("guide_here_for", { p_user: user, p_places: places }).then((l) => Array.isArray(l) ? l : [], () => (log("no stories"), [])),
+    };
+    const answer = await work(asked, run, book);
     await finish(null, answer);
-    return json({ answer });
+    return json({ answer, ...practice });
   } catch (e) {
-    const code = e instanceof ProviderError ? e.code : e instanceof BadAnswer ? "bad_answer" : e instanceof Nothing ? "nothing" : "error";
+    const code = e instanceof ProviderError ? e.code : e instanceof BadAnswer ? "bad_answer" : e instanceof Nothing ? "nothing" : e instanceof NoTour ? "no_tour" : "error";
     if (code === "error") log(e instanceof Error ? /^\w+ \d+$/.test(e.message) ? e.message : e.name : "error");
     if (started) await finish(code).catch(() => log("the end was not written"));
     return sorry(code, id);
