@@ -38,6 +38,8 @@ The number of the version stands in four places, see `docs/FRONTEND.md`; `script
 | `tours.mjs`, `tours-ai.mjs`, `tours-page.mjs` | tours and stories of guides: rules and access, the whole server, the app |
 | `guides.mjs`, `guides-page.mjs` | profiles, recommendations, several guides at one place, series and lists; putting a recommended place into a plan; nothing closed or unpublished is seen |
 | `earnings.mjs`, `earnings-page.mjs` | the demo of earnings, only in the trial: what counts and what not, shares, versions, refunds, doubles, checks, months; that it cannot be money; the page |
+| `flags.mjs`, `flags-page.mjs` | the five switches: off until set, testers, everyone, each one alone; refused by the server, gone from the page; the old way with ChatGPT in both states |
+| `one-code.mjs` | the live page and the page of the test project are the same files but for their settings, and neither knows the other project |
 | t28, t44, t46, t48 | the museum guide, for the family and for all crews of a trip |
 | t49 | the weather of the day, kinds of places |
 | t50 | the walk screen: the sign, at the place, plans changed |

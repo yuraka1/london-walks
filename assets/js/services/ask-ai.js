@@ -12,13 +12,14 @@ const manualFlag=()=>{const f=readStore('lw-flags')?.legacy_manual_ai;return{see
 function manualAI(){const f=manualFlag(),own=localStorage.getItem('lw-legacy-ai');return f.see&&(!featureOn('ai_planner')||own==='1'||own!=='0'&&f.on)}
 const anyAI=()=>manualAI()||featureOn('ai_planner');
 const aiName=()=>manualAI()?'ChatGPT':'AI';
-let flagsAsked=0;
+let flagsAsked=0,flagsLost=false;
 async function loadFlags(force=false){
  if(!force&&Date.now()-flagsAsked<HOUR)return;flagsAsked=Date.now();
  try{
   const session=await window.lwSession?.(),r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/app_flags',{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...(session?{'Authorization':'Bearer '+session}:{})},body:'{}',signal:AbortSignal.timeout(10000)}),flags=r.ok?await r.json():null;
-  if(flags&&typeof flags.legacy_manual_ai==='object'){const before=localStorage.getItem('lw-flags'),now=JSON.stringify(flags);localStorage.setItem('lw-flags',now);if(before!==now)flagsChanged();else showMoney()}
- }catch(e){flagsAsked=0} // no connection: what was known stays
+  if(typeof flags?.legacy_manual_ai!=='object')throw Error('No switches');
+  flagsLost=false;const before=localStorage.getItem('lw-flags'),now=JSON.stringify(flags);localStorage.setItem('lw-flags',now);if(before!==now)flagsChanged();else showMoney();
+ }catch(e){flagsAsked=0;if(!flagsLost&&!readStore('lw-flags')){flagsLost=true;showPlanForm()}} // no connection: what was known stays
 }
 // Tours, stories and sound are asked for again: what is switched off comes back empty and goes from the screen.
 function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops)}
@@ -72,3 +73,4 @@ const practiceNote=()=>!manualAI()&&localStorage.getItem('lw-practice')==='1'?'P
 // What comes back is read by the same code as an answer that was pasted.
 const asPasted=answer=>JSON.stringify(answer);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadFlags()});
+window.addEventListener('online',()=>{if(!readStore('lw-flags'))void loadFlags(true)});

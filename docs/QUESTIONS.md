@@ -805,3 +805,19 @@ Prices, credits and the share of guides are not asked here: they wait in [Q3](#q
 ### Answers Q7
 
 *Waiting for the product side.*
+
+## Q8. One branch and switches
+
+[CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md) and [FEATURE_FLAGS.md](FEATURE_FLAGS.md). The switches are built. What is asked here is for the product side and the owner.
+
+| | Question | Now | Recommended |
+|---|---|---|---|
+| A | Who gets the AI planner in the first release? | Off for everybody until it is set | Testers first, everyone after two quiet weeks and a look at the cost |
+| B | Does the way with ChatGPT stay for everybody then? | Off until it is set | Yes, on for everyone, as in version 127, until the planner is there for everyone |
+| C | Guides and sound in the first release? | Off | Off. Guides after the first real one and [Q6](#q6-places-stories-and-tours-of-guides), sound after the test on an iPhone |
+| D | Planner off, old way off: what does the form say? | “Planning by AI is switched off for now. Your walks are here as always.” | Keep |
+| E | Name of the one branch | `feature/trial-version` | `develop`. The old name says something that is no longer true |
+
+### Answers Q8
+
+*Waiting for the product side.*

@@ -88,7 +88,7 @@ stories, tours             |            stand-in (default)
 | Walking time as straight line and a bit more, on the server | No key, no cost | Enough for now; one function `way` to replace |
 | Profile, series and lists as more columns and kinds of what is there | One creator, one tour, one place; no copies that drift apart | Keep |
 | Demo of earnings outside the migrations | It cannot go live with a release | Keep until there is a contract |
-| Settings and flags in one row of the database | No new version needed | Keep; only the owner can change it |
+| Settings and [switches](FEATURE_FLAGS.md) in one row of the database, checked by the functions themselves | No new version needed, and a page cannot open anything | Keep; only the owner can change it |
 
 **Weak points.** The free levels of the providers let through only a few price searches a minute. Prices are searched on the web, so they can be missing. Opening hours of guides' places are typed by hand. The sizes of the stand-in's plans say nothing about the quality of real ones: that needs one approved live run.
 
@@ -97,11 +97,12 @@ stories, tours             |            stand-in (default)
 | Step | What | State | Needs |
 |---|---|---|---|
 | A | First complete version in the test project: the eight steps above, tours, practice mode | **Built and tested** | Review |
+| A2 | One branch, five switches | **Built and tested**; name and old pull requests wait | A yes to steps 3 and 4 of the [plan](CONSOLIDATION_PLAN.md#5-plan) |
 | B | Trial page with its own address, iPhone check | Built, not published | Empty public repository `any-walks-trial` |
 | C | One live AI run in the test project: five towns, quality, cost | Prepared | Owner's yes, some credit |
 | D | R1, security of the live project | Ready | Owner's yes, step by step: [RUNBOOK.md](RUNBOOK.md) |
 | E | Privacy Notice of the app | Not started | Owner: who is responsible, wording |
-| F | Main app live: migrations, `ai-task`, secrets, page | Steps written in [RUNBOOK.md](RUNBOOK.md#main-app-with-ai-on-the-server) | B, C, D, E and a yes for each step |
+| F | Main app live, unfinished functions switched off: migrations, `ai-task`, secrets, page | Steps written in [RUNBOOK.md](RUNBOOK.md#main-app-with-ai-on-the-server) | B, C, D, E and a yes for each step |
 | G | First real guide: content put in by hand by us | Data model ready | Creator terms, one guide, answers to [Q6](QUESTIONS.md#q6-places-stories-and-tours-of-guides) |
 | H | Screens for guides, checking before publishing | Not started | Q6 |
 | H2 | Guide discovery | **Built and tested in the trial** | Goes live with F |

@@ -48,11 +48,12 @@ How much is free for whom is a product decision; these are only safe beginnings.
 
 ## The old way with ChatGPT: `legacy_manual_ai`
 
-Copying a question into ChatGPT and pasting the answer is still there, behind a switch.
+Copying a question into ChatGPT and pasting the answer is still there, behind a switch. It is one of the five in [FEATURE_FLAGS.md](FEATURE_FLAGS.md); what is below is only about this one.
 
 | | |
 |---|---|
 | Default | off. Normal users see only the way through the server, and no field of the old one |
+| `ai_planner` off | who may see it has only the old way, without a choice |
 | When on | the old buttons, texts and paste fields are back everywhere; the server is not asked |
 | Where | menu, "Use ChatGPT by hand", only for those who may see it |
 

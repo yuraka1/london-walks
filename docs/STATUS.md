@@ -11,6 +11,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Gaps, architecture, order of work | [ROADMAP.md](ROADMAP.md) | The newest picture of what is done and what comes next |
 | Technical design, as built | [AI_TASKS.md](AI_TASKS.md), [GUIDE_CONTENT.md](GUIDE_CONTENT.md), [GUIDE_DISCOVERY.md](GUIDE_DISCOVERY.md) | All AI questions and the switch `legacy_manual_ai`; places, stories and tours of guides; finding guides |
 | Demo and design | [CREATOR_EARNINGS.md](CREATOR_EARNINGS.md) | Earnings of guides: a demo in the trial, the design of payouts, what is needed before real money |
+| Decision, and how it is done | [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md), [FEATURE_FLAGS.md](FEATURE_FLAGS.md) | One code, one branch, a test project of its own; the audit of the branches; the five switches |
 | Requirements | [GUIDE_REQUIREMENTS.md](GUIDE_REQUIREMENTS.md) | The words of the owner on guides and earnings |
 | Rule | [AI_TESTING.md](AI_TESTING.md) | No live AI in development and tests, and how that is made sure |
 | Product decision | [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) | What works without an account, and when to ask for one. Newer than the plan for the AI: where they differ about signing in, this one counts |
@@ -42,7 +43,7 @@ The one place that says what is done, what is live and what is only planned. The
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
 | `ai-task` and `plan-trip`, planning without an account, tours | not there | work in the test project, in practice mode: [TRIAL.md](TRIAL.md) |
-| Migrations | up to `push_scheduler_secret` | eleven more: `guest_planner`, `ai_tasks`, `guide_content` and `guide_profiles` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
+| Migrations | up to `push_scheduler_secret` | twelve more: `guest_planner`, `ai_tasks`, `guide_content`, `guide_profiles` and `feature_flags` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
 
@@ -128,7 +129,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | Split in small steps, same look, no framework | Tested: `shots.js` (9 screens, 3 sizes, no difference), all tests. `cloud.js` is still one large piece: [FRONTEND.md](FRONTEND.md) |
 | Starts also when a file is missing or something on the phone is damaged, and says so | Tested: `t85`. Live since version 127 |
 | Works without a connection, versions never mix | Tested in Chrome: `t9`, `t22`. **Not seen on a real iPhone** |
-| Screens, families, trips, tickets, map, messages still work | about 2970 checks in 100 runs, on GitHub after every push |
+| Screens, families, trips, tickets, map, messages still work | about 3700 checks in 116 runs, on GitHub after every push |
 
 ## Decisions the owner has to make
 
@@ -142,6 +143,8 @@ A test or a migration in this branch protects nobody until it is live. The colum
 
 8. **Guides:** who may put content in, who checks it, what is shown of closed tours: [Q6](QUESTIONS.md#q6-places-stories-and-tours-of-guides).
 9. **Money and trust of guides:** shares, waiting, ratings: [Q7](QUESTIONS.md#q7-guides-money-and-trust).
+
+10. **One branch:** the name, and closing three old pull requests: [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md#5-plan), [Q8](QUESTIONS.md#q8-one-branch-and-switches).
 
 ## What only the owner can do
 

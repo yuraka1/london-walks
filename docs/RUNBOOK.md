@@ -46,7 +46,7 @@ Not approved. Everything here was done in the test project only. After R1 (the o
 **Forth,** each step with a yes:
 
 1. Backup.
-2. One by one: `20261231130000_ai_runs.sql`, `20270103100000_guest_planner.sql`, `20270104100000_ai_tasks.sql`, `20270105100000_guide_content.sql`. Invitations are not needed for it. Never `supabase/trial/`: that is demonstration.
+2. One by one: `20261231130000_ai_runs.sql`, `20270103100000_guest_planner.sql`, `20270104100000_ai_tasks.sql`, `20270102100000_audio_fragments.sql` if it is not there, `20270105100000_guide_content.sql`, `20270106100000_guide_profiles.sql`, `20270107100000_feature_flags.sql`. Then everything is off. **Before the page goes out** set the [switches](FEATURE_FLAGS.md#values): `legacy_manual_ai` for everyone and on, or people have no way to make a plan. Invitations are not needed for it. Never `supabase/trial/`: that is demonstration.
 3. Secrets: `GROQ_API_KEY`, `OPENROUTER_API_KEY`. **Not yet** `AI_PROVIDER`.
 4. Deploy `ai-task` from the commit of the release, `verify_jwt` off. Call it with `{"task":"pass"}`: the answer has to say `practice: true`.
 5. Limits in `planner_settings`, as decided.
@@ -55,9 +55,11 @@ Not approved. Everything here was done in the test project only. After R1 (the o
 
 **Back,** the smallest that helps:
 
+- One function makes trouble: its [switch](FEATURE_FLAGS.md#turning-a-switch) to `nobody`. At once, without a new version.
 - AI makes trouble: take `AI_PROVIDER` away (practice answers, marked as such), or put the limit `all_day` to 0 (nobody can ask), or bring the old way back for everybody: [legacy_manual_ai](AI_TASKS.md#the-old-way-with-chatgpt-legacy_manual_ai).
 - The page: publish the version before with a **higher** version number. Walks and answers of the form stay; the old page does not read them.
-- Tours: `supabase/rollback/20270105_guide_content.sql`, then `20270102100000_audio_fragments.sql` again. The tables stay, closed. The planner works without them and says nothing of stories.
+- **Any of the ways back below: first `supabase/rollback/20270107_feature_flags.sql`.** They refuse without it.
+- Tours: `supabase/rollback/20270106_guide_profiles.sql`, `20270105_guide_content.sql`, then `20270102100000_audio_fragments.sql` again. The tables stay, closed. The planner works without them and says nothing of stories.
 - Tasks and guests: `20270104_ai_tasks.sql`, then `20270103_guest_planner.sql` in `supabase/rollback/`, as written at their top. Saved walks stay.
 
 ## Only the owner of the project can check

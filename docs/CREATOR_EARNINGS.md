@@ -13,7 +13,7 @@ Requirements: [GUIDE_REQUIREMENTS.md](GUIDE_REQUIREMENTS.md), parts B to D. Stat
 
 ## 1. Why it cannot become money by accident
 
-- It is in `supabase/trial/`, not in `supabase/migrations/`. A release takes only migrations. `tests/earnings.mjs` fails when a migration knows one of its names.
+- It is in `supabase/trial/`, not in `supabase/migrations/`. A release takes only migrations. `tests/earnings.mjs` fails when a migration knows more of it than the name of its [switch](FEATURE_FLAGS.md) `creator_earnings`, and that does nothing where the demo is not installed.
 - Each agreement, event, entry and month has a column `demo` that can only be true; the source can only be `mock`; the currency only `XTS`.
 - There is no table, column or function for a payout, a bank account, a tax number or a document. An event with an unknown field is refused.
 - The page `earnings.html` is put into the trial by `scripts/build_trial.mjs`. The app does not have it.

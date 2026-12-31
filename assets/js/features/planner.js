@@ -66,8 +66,8 @@ function showPlanForm(){
  const go=at('planButton'),example=at('planExample');go.disabled=!!planBusy;go.textContent=ideas?planBusy?'Making walks…':'Make walks':planBusy==='plan'?'Making the plan…':stops.length&&readStore('lw-plan')?'Make a new plan':'Make the plan';example.hidden=ideas||!city||!!planBusy;example.textContent='Or open an example day in '+(city?.name||'');example.classList.toggle('secondary',planTrouble);example.classList.toggle('link',!planTrouble);
  home.setAttribute('aria-busy',String(!!planBusy));
  // The planner is switched off: the form only finds what guides have there, and the places are added by hand. Not yet known: nothing is said.
- const on=featureOn('ai_planner'),small=at('planSmall');wish.hidden=!on;small.textContent=on?PLAN_SMALL:readStore('lw-flags')?'Planning by AI is switched off for now. Your walks are here as always.':'';
- if(!on){box.hidden=true;document.querySelector('label[for=tripRequest]').hidden=example.hidden=true;go.textContent='Add places myself';go.hidden=!readStore('lw-flags')||stops.length>0||!!home.closest('#startForm')}
+ const on=featureOn('ai_planner'),small=at('planSmall');wish.hidden=!on;small.textContent=on?PLAN_SMALL:readStore('lw-flags')?'Planning by AI is switched off for now. Your walks are here as always.':flagsLost?'Planning by AI cannot be reached right now. Your walks are here as always.':'';
+ if(!on){box.hidden=true;document.querySelector('label[for=tripRequest]').hidden=example.hidden=true;go.textContent='Add places myself';go.hidden=!readStore('lw-flags')&&!flagsLost||stops.length>0||!!home.closest('#startForm')}
  home.classList.toggle('by-hand',!on);home.classList.toggle('no-guides',!on&&!featureOn('guide_discovery'));
 }
 // Our own money, for the budget; prices of other money are compared by the rate of the day.
