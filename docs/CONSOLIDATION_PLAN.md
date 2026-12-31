@@ -1,6 +1,6 @@
 # One branch: audit and plan
 
-For [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), section A. Looked at on 31 December 2026, reading only. The owner said yes to steps 3, 4 and 7 on the same day. **`develop` is the one branch for development.** Nothing was merged into `main`, rewritten or deployed.
+For [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), section A. Looked at on 31 December 2026, reading only. The owner said yes to steps 3, 4 and 7 on the same day; 3 and 4 are done, **7 is not**: the cloud session may not delete branches. **`develop` is the one branch for development.** Nothing was merged into `main`, rewritten or deployed.
 
 ## 1. Branches
 
@@ -54,11 +54,11 @@ Bringing branches together changes no database. Two things follow for a release:
 | 4 | Close PR 2, 3 and 4 without a merge, with a word on why | yes of the owner, 31 December |
 | 5 | Protect `main`: only by pull request, only with green tests | **yes needed**, the owner sets it in GitHub |
 | 6 | Move `main` forward. **That publishes** version 128, the page for creators and the sound test at once. Only as a release, after the migrations, by [RELEASE_READINESS.md](RELEASE_READINESS.md) | **separate yes** |
-| 7 | Delete the 40 old branches that are completely inside: [section 7](#7-deleted-branches). The five with commits of their own stay for now | yes of the owner, 31 December |
+| 7 | Delete the 40 old branches that are completely inside: [section 7](#7-branches-to-delete). The five with commits of their own stay for now | yes of the owner, 31 December. **Not done:** GitHub refuses it from the cloud session (403), it has to be done by hand |
 
 Afterwards: short branches from `develop`, back into it with green tests. `main` moves only for a release. The test page is built from `develop`.
 
-Open: 5 and 6.
+Open: 5, 6 and doing 7.
 
 ## 6. Risks
 
@@ -70,9 +70,9 @@ Open: 5 and 6.
 | A switch forgotten on the server | `flags.mjs` tries each one alone; `access.mjs` lists every function |
 | Another session goes on in an old branch | The table above; old branches get no new work |
 
-## 7. Deleted branches
+## 7. Branches to delete
 
-Each was completely inside `develop` when it went, so nothing is lost. To have one back: `git push origin <commit>:refs/heads/<name>`.
+Still there on 31 December. Each is completely inside `develop`, so nothing is lost when it goes. To have one back: `git push origin <commit>:refs/heads/<name>`.
 
 | Branch | Last commit |
 |---|---|
