@@ -43,11 +43,12 @@ async function placesOf(center,kind,near){
  const [,,types,kinds]=NEAR_KINDS.find(k=>k[0]===kind),spot=roughly(center),list=[];let silent=0,asked=0;
  const add=p=>{if(!p.name||!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||list.some(x=>x.osm&&x.osm===p.osm||samePlaceName(x.name,p.name,1)&&metres(x,p)<200))return;const away=metres(center,p);if(kind==='sights'&&!(p.known>.02)&&away>1500)return;list.push({...p,away})};
  const ours=await window.lwKnownPlaces?.([spot],near?2500:5000).catch(()=>[])||[];ours.filter(p=>kinds.includes(MAP_KINDS[p.type]||'')).forEach(p=>add({name:p.name,lat:p.lat,lon:p.lon,osm:p.osm,type:p.type,visit:p.stay||'',known:.1}));
- for(const wide of kind==='food'?[.013,.04]:near?[.02,.07]:[.05,.14]){
+ for(const wide of kind==='food'?[.013,.04]:near?[.02,.07]:[.016,.05,.14]){ // 50 answers are the most the map gives, in no order: a town is asked from its middle outwards, or its best known places are missing
   for(const type of types)try{asked++;(await askMap(type,boxAround(spot,wide))).filter(x=>!/^(highway|boundary|landuse|route)$/.test(x.category)).forEach(x=>add({name:plain(x.name),address:plain(x.display_name).split(', ').slice(0,4).join(', '),lat:Number(x.lat),lon:Number(x.lon),osm:osmId(x),type:KNOWN_TYPES.has(x.category+'='+x.type)?x.category+'='+x.type:type,known:Number(x.importance)||0}))}catch(e){silent++}
-  if(list.length>=5)break;
+  if(near||kind==='food'?list.length>=5:list.filter(p=>p.known>.02).length>=8)break;
  }
  if(kind==='sights'){const small=list.filter(p=>p.type==='historic=castle').sort((x,y)=>y.known-x.known).slice(6);list.splice(0,list.length,...list.filter(p=>!small.includes(p)))} // an old town has fifty palaces, and they are not what one comes for
+ if(!near&&kind!=='food'){const best=list.filter(p=>p.known>.02);if(best.length>=8)list.splice(0,list.length,...best)}
  if(!list.length&&silent===asked)throw Error('no answer');
  return list.sort((a,b)=>near||kind==='food'?a.away-b.away:b.known-a.known||a.away-b.away);
 }

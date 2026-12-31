@@ -53,7 +53,7 @@ The switches count as before: without `guide_discovery` a town has no guides, st
 
 ## Where the places come from
 
-`photon.komoot.io` finds towns, `nominatim.openstreetmap.org` finds places and is the second source for towns. Both are free and were used before. Nominatim allows one question a second, so questions wait in line and each is asked once. In a town the best known places come first, near the phone the nearest. Places without a name are left out.
+`photon.komoot.io` finds towns, `nominatim.openstreetmap.org` finds places and is the second source for towns. Both are free and were used before. Nominatim allows one question a second, so questions wait in line and each is asked once. In a town the best known places come first, near the phone the nearest. Places without a name are left out. The map gives 50 answers at most, in no order, so a town is asked from its middle outwards until there are eight well-known places.
 
 ## Gaps
 
