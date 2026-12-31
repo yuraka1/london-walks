@@ -44,6 +44,10 @@ The switches count as before: without `guide_discovery` a town has no guides, st
 - A form that waits for an answer of ChatGPT, or walks to choose from: the form.
 - Everything else: the first screen. Walks and trips that are not over stand above the three ways.
 
+## Ready walks and the website
+
+London and Prague have ready walks (`routes/`) on the page of the town. A link from the public website can name the town or the walk: [WEBSITE.md](WEBSITE.md#from-the-site-into-the-app).
+
 ## Where the phone is
 
 - Nothing is asked at the start. The question of the phone comes after "Use my location" or "Check with my location", and what it is for is said before.

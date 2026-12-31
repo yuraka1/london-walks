@@ -1,0 +1,12 @@
+{
+  "id": "london-museums-and-park",
+  "title": "Museums, then the park",
+  "about": "Two free museums next to each other, then a playground across the park.",
+  "city": "London, United Kingdom",
+  "stops": [
+    { "name": "Natural History Museum", "address": "Natural History Museum, Cromwell Road, London, United Kingdom", "lat": 51.4967, "lon": -0.1764, "visitMinutes": 105, "kind": "museum", "indoors": true, "notes": "The dinosaurs are the busiest part." },
+    { "name": "Science Museum", "address": "Science Museum, Exhibition Road, London, United Kingdom", "lat": 51.4975, "lon": -0.1746, "visitMinutes": 90, "kind": "museum", "indoors": true, "notes": "" },
+    { "name": "Albert Memorial", "address": "Albert Memorial, Kensington Gardens, London, United Kingdom", "lat": 51.5025, "lon": -0.1777, "visitMinutes": 10, "kind": "sight", "indoors": false, "notes": "The way into Kensington Gardens." },
+    { "name": "Diana Memorial Playground", "address": "Diana Memorial Playground, Kensington Gardens, London, United Kingdom", "lat": 51.5088, "lon": -0.1887, "visitMinutes": 60, "kind": "fun", "indoors": false, "notes": "Rebuilt in 2026 around a wooden ship. Look at the opening times before you go." }
+  ]
+}

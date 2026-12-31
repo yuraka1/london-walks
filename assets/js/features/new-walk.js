@@ -63,7 +63,7 @@ const screenNow=()=>document.querySelector('.lw-screen.active')?.id.slice(7)||'r
 // Every page has a way back: from the plan and a new walk to the list, from the others to where they were opened.
 const formOnRoute=()=>screenNow()==='route'&&document.body.classList.contains('no-walk');
 const wayBack=()=>screenNow()==='town'?'home':formOnRoute()||screenNow()==='create'&&askFrom?askFrom||'home':['ideas','family'].includes(screenNow())&&localStorage.getItem('lw-screen')!=='library'&&stops.length?'route':'library';
-function goBack(){window.lwShowScreen(wayBack())}
+function goBack(){if(screenOn('town')&&townView?.what==='ready')return showTownView({what:'town'});window.lwShowScreen(wayBack())}
 function showHead(){
  const head=document.getElementById('headTitle'),date=routeMeta().date,open=stops.length>0,day=dayInfo(),at=clock(day?.startTime||routeMeta().startTime),when=day?.date||date;
  // The walk has its name on its own screens; everywhere else it is the name of the page, and in the open menu of who is signed in.

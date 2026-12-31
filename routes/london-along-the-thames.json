@@ -1,0 +1,14 @@
+{
+  "id": "london-along-the-thames",
+  "title": "Along the Thames",
+  "about": "From Westminster to Tower Bridge, mostly on the traffic-free path by the river.",
+  "city": "London, United Kingdom",
+  "stops": [
+    { "name": "Westminster Abbey", "address": "Westminster Abbey, London, United Kingdom", "lat": 51.4993, "lon": -0.1273, "visitMinutes": 90, "kind": "church", "indoors": true, "notes": "Big Ben is around the corner." },
+    { "name": "London Eye", "address": "London Eye, London, United Kingdom", "lat": 51.5033, "lon": -0.1196, "visitMinutes": 45, "kind": "sight", "indoors": false, "notes": "" },
+    { "name": "Tate Modern", "address": "Tate Modern, London, United Kingdom", "lat": 51.5076, "lon": -0.0994, "visitMinutes": 75, "kind": "museum", "indoors": true, "notes": "St Paul’s Cathedral is across the Millennium Bridge." },
+    { "name": "Borough Market", "address": "Borough Market, London, United Kingdom", "lat": 51.5055, "lon": -0.091, "visitMinutes": 45, "kind": "food", "indoors": false, "notes": "A good place for lunch." },
+    { "name": "Tower Bridge", "address": "Tower Bridge, London, United Kingdom", "lat": 51.5055, "lon": -0.0754, "visitMinutes": 30, "kind": "sight", "indoors": false, "notes": "" },
+    { "name": "Tower of London", "address": "Tower of London, London, United Kingdom", "lat": 51.5081, "lon": -0.0759, "visitMinutes": 150, "kind": "castle", "indoors": false, "notes": "Leave time for the Crown Jewels." }
+  ]
+}

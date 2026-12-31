@@ -1,0 +1,13 @@
+{
+  "id": "prague-castle-to-old-town",
+  "title": "Castle, bridge and Old Town",
+  "about": "Downhill from the castle, over the river and into the Old Town. The classic first day in Prague.",
+  "city": "Prague, Czechia",
+  "stops": [
+    { "name": "Prague Castle", "address": "Prague Castle, Prague, Czechia", "lat": 50.0909, "lon": 14.4005, "visitMinutes": 120, "kind": "castle", "indoors": false, "notes": "St Vitus Cathedral stands in the middle of the castle." },
+    { "name": "Wallenstein Garden", "address": "Wallenstein Garden, Prague, Czechia", "lat": 50.09, "lon": 14.406, "visitMinutes": 30, "kind": "park", "indoors": false, "notes": "A formal garden below the castle. Open from April to October." },
+    { "name": "Charles Bridge", "address": "Charles Bridge, Prague, Czechia", "lat": 50.0865, "lon": 14.4114, "visitMinutes": 30, "kind": "sight", "indoors": false, "notes": "Quietest early in the morning." },
+    { "name": "Klementinum", "address": "Klementinum, Prague, Czechia", "lat": 50.0867, "lon": 14.4163, "visitMinutes": 50, "kind": "museum", "indoors": true, "notes": "The library hall and the tower are seen with a guide." },
+    { "name": "Old Town Square", "address": "Old Town Square, Prague, Czechia", "lat": 50.0875, "lon": 14.4213, "visitMinutes": 45, "kind": "sight", "indoors": false, "notes": "The Astronomical Clock is on the Old Town Hall." }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "prague-petrin-with-children",
+  "title": "Petřín hill with children",
+  "about": "A tower to climb, a mirror maze and room to run, then down to the river.",
+  "city": "Prague, Czechia",
+  "stops": [
+    { "name": "Petřín Lookout Tower", "address": "Petřín Lookout Tower, Prague, Czechia", "lat": 50.0835, "lon": 14.3951, "visitMinutes": 45, "kind": "sight", "indoors": false, "notes": "Steps to the top, and a lift for those who need it." },
+    { "name": "Mirror Maze on Petřín", "address": "Mirror Maze, Petřín, Prague, Czechia", "lat": 50.0842, "lon": 14.3966, "visitMinutes": 30, "kind": "fun", "indoors": true, "notes": "A few steps from the tower." },
+    { "name": "Kampa Park", "address": "Kampa Park, Prague, Czechia", "lat": 50.0838, "lon": 14.4079, "visitMinutes": 45, "kind": "park", "indoors": false, "notes": "Grass by the river." },
+    { "name": "Charles Bridge", "address": "Charles Bridge, Prague, Czechia", "lat": 50.0865, "lon": 14.4114, "visitMinutes": 25, "kind": "sight", "indoors": false, "notes": "" }
+  ]
+}

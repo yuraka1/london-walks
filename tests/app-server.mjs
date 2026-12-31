@@ -74,13 +74,14 @@ async function answer(q) {
 }
 
 // ---- the phone ----
-const B = site.base, type = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json' }, errs = [];
+const B = site.base, type = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json', json: 'application/json' }, errs = [];
 const br = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }, flags = null, at = null, before = null } = {}) => { // flags: what is answered instead of the real switches; at: where the phone is, when it may tell; before: runs in the page first
   const cx = await br.newContext({ viewport: size, serviceWorkers: 'block', ...(at ? { geolocation: { latitude: at[0], longitude: at[1], accuracy: 30 }, permissions: ['geolocation'] } : {}) }); if (before) await cx.addInitScript(before);
   if (S.form) await cx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const home = document.getElementById('screen-home'); if (!home) return; const look = new MutationObserver(() => go()), go = () => { if (home.classList.contains('active')) { look.disconnect(); lwShowScreen('route') } }; look.observe(home, { attributes: true, attributeFilter: ['class'] }); go() }));
   await cx.route('**/*', async r => {
     const q = r.request(), u = q.url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (S.site && u.startsWith(S.site.base)) { const p = u.split(/[?#]/)[0].slice(S.site.base.length).replace(/(^|\/)$/, '$1index.html'), f = S.site.dir + p; return existsSync(f) ? r.fulfill({ contentType: { svg: 'image/svg+xml', woff2: 'font/woff2', jpg: 'image/jpeg' }[p.split('.').pop()] || type[p.split('.').pop()], body: readFileSync(f) }) : r.fulfill({ status: 404, body: '' }) }
     if (u.startsWith(B)) { const p = u.split(/[?#]/)[0].slice(B.length) || 'index.html'; return existsSync(out + p) ? r.fulfill({ contentType: type[p.split('.').pop()] || 'application/octet-stream', body: readFileSync(out + p) }) : r.fulfill({ status: 404, body: '' }) }
     if (flags && u.endsWith('/rpc/app_flags')) return r.fulfill({ ...flags, headers: h });
     if (u.startsWith(TRIAL.url)) { if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); const a = await answer(q); return a ? r.fulfill({ status: a.status || 200, headers: h, contentType: 'application/json', body: a.body === null && a.status === 204 ? '' : JSON.stringify(a.body) }) : r.abort() }

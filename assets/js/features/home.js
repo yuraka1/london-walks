@@ -24,6 +24,35 @@ async function findTowns(text){
  if(!answered)throw Error('no answer');
  return rows.filter((t,i)=>t.name&&Number.isFinite(t.lat)&&Number.isFinite(t.lon)&&rows.findIndex(x=>x.name===t.name&&metres(x,t)<30000)===i).slice(0,6).map(t=>({name:[t.name,t.country].filter(x=>x&&plain(x)).map(plain).filter((x,i,all)=>all.indexOf(x)===i).join(', '),about:[t.area,t.country].filter((x,i,all)=>x&&x!==t.name&&all.indexOf(x)===i).join(', '),lat:t.lat,lon:t.lon}));
 }
+// ---- 2. The public site and the ready walks. An address may name one of these towns, one of its walks (routes/) and words to look for; nothing else in it counts. ----
+const TOWN_LINKS={
+ london:{name:'London, United Kingdom',lat:51.5074,lon:-0.1278,walks:['london-along-the-thames','london-museums-and-park']},
+ prague:{name:'Prague, Czechia',lat:50.0875,lon:14.4213,walks:['prague-castle-to-old-town','prague-petrin-with-children']},
+};
+const townLink=t=>t&&Object.entries(TOWN_LINKS).find(([,x])=>sameTown(x.name,t.name)),siteLink=path=>/^https:\/\/[^\s]+\/$/.test(LW_CONFIG.site||'')?LW_CONFIG.site+path:'';
+let siteAsked=false;
+function fromSite(){
+ if(siteAsked)return false;siteAsked=true;const q=new URLSearchParams(location.search),id=q.get('town')||'',walk=q.get('walk')||'',find=q.get('find');if(!id&&!walk&&find===null)return false;
+ ['town','walk','find'].forEach(k=>q.delete(k));history.replaceState(history.state,'',location.pathname+(q.size?'?'+q:'')+location.hash);
+ if(location.hash||document.body.classList.contains('simple')||!canPlan())return false;
+ const town=Object.hasOwn(TOWN_LINKS,id)?TOWN_LINKS[id]:null;
+ if(town){chooseTown(town);showTownView(town.walks.includes(walk)?{what:'ready',id:walk}:{what:'town'});return true}
+ if(find===null)return false;const text=find.replace(/\s+/g,' ').trim().slice(0,80);showTownView({what:'find',text});return true;
+}
+const readyWalk=async id=>{const r=await fetch('routes/'+id+'.json',{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+function readyRows(t,run){
+ const link=townLink(t);if(!link)return null;const box=planParts('section','sheet-part');box.id='townReady';box.hidden=true;
+ void Promise.all(link[1].walks.map(id=>readyWalk(id).then(w=>townRow(w.title,countText(w.stops.length,'place')+'. '+w.about,()=>showTownView({what:'ready',id}))).catch(()=>null))).then(l=>{l=l.filter(Boolean);if(!l.length||!nowOn(run))return;box.append(planParts('h3','','Ready walks'),...l);box.hidden=false});return box;
+}
+function readyPage(view,run){
+ const t=destination(),box=planParts('div'),back=()=>actButton('readyBack','Everything in '+townBare(t.name),()=>showTownView({what:'town'}),'secondary');box.id='readyWalk';box.append(sayLine('readySaid','Loading the walk…'));
+ void readyWalk(view.id).then(w=>{
+  if(!nowOn(run))return;const list=planParts('ol','ready-stops'),said=sayLine('readySaid');list.append(...w.stops.map(s=>{const li=planParts('li');li.append(planParts('b','',s.name),planParts('small','',[s.visitMinutes&&'about '+stayText(s.visitMinutes),s.notes].filter(Boolean).join('. ')));return li}));
+  const open=actButton('readyOpen','Open this walk',async()=>{open.disabled=true;said.textContent='Checking the places on the map…';try{if(!await takeRoute({...w,date:'',startTime:'10:00'}))said.textContent='Nothing changed. Your walk is still open.'}catch(e){said.textContent='The walk could not be opened. Try again.'}finally{open.disabled=false}});
+  box.replaceChildren(planParts('h2','',w.title),planParts('p','',w.about),list,open,said,back());
+ }).catch(()=>{if(nowOn(run))box.replaceChildren(sayLine('readySaid',navigator.onLine===false?'The walk could not be loaded without a connection.':'The walk could not be loaded now. Try again in a minute.'),back())});
+ return [box];
+}
 const NEAR_KINDS=[['sights','Sights',['historic=castle','tourism=attraction'],['castle','church','outside','sight','show','fun','']],['museums','Museums',['tourism=museum','tourism=gallery'],['museum']],['parks','Parks',['leisure=park','leisure=garden'],['park']],['food','Food',['amenity=cafe','amenity=restaurant'],['food']]];
 const mapKept=new Map();let mapTurn=Promise.resolve(),mapLast=0;
 function askMap(type,box){
@@ -93,7 +122,7 @@ function showHome(){
  const ways=planParts('div','home-ways');[['goPlan','plan','I’m planning a trip','Places, guides and tickets for a city',()=>showTownView({what:'find'})],['goArrived','arrived','I’ve arrived',t&&walksIn(t).length?'Open your walk or see what is near':'Your trip, today and what is near',()=>void iArrived()],['goAround','around','Explore around me','A map of places near you',()=>void around()]].forEach(([id,sign,title,about,click])=>{
   const b=planParts('button','home-way'),words=planParts('span');b.id=id;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+WAY_SIGNS[sign]+'</svg>';words.append(planParts('strong','',title),planParts('small','',about));b.append(words,planParts('i','','›'));b.onclick=click;ways.append(b)});parts.push(ways);
  if(LW_CONFIG.guests&&!window.lwSignedIn?.()&&!next.length){const b=planParts('button','link','I have an account');b.id='homeSignIn';b.onclick=()=>void window.lwSignIn();parts.push(b)}
- top.classList.toggle('home-small',!!(next.length||t));root.replaceChildren(...parts);skyHead();
+ top.classList.toggle('home-small',!!(next.length||t));if(siteLink('')){const a=planParts('a','town-site','What is Any Walks?');a.id='homeSite';a.href=siteLink('');parts.push(a)}root.replaceChildren(...parts);skyHead();
 }
 // Over the sky the sign and the menu need no glass under them; over the page below it they do.
 function skyHead(){const sky=screenOn('home')&&document.querySelector('.home-top');document.body.classList.toggle('on-sky',!!sky&&sky.getBoundingClientRect().bottom>70)}
@@ -112,14 +141,14 @@ function drawTownView(){const root=document.getElementById('townBody'),view=town
 const nowOn=run=>run===townRun&&screenOn('town'),sayLine=(id,text='')=>{const e=planParts('p','note',text);e.id=id;e.setAttribute('role','status');return e},actButton=(id,text,click,cls='')=>{const b=planParts('button',cls,text);b.id=id;b.onclick=click;return b};
 function openTown(t){if(destination()?.name!==t.name)chooseTown(t);showTownView({what:'town'})}
 // The search. pick gets the town.
-function townSearch(pick,label='City or town'){
+function townSearch(pick,label='City or town',text=''){
  const form=planParts('form','town-search'),name=planParts('label','',label),field=planParts('input'),go=planParts('button','','Search'),found=planParts('div','sheet-list'),told=sayLine('townSaid');form.id='townSearch';field.id='townQuery';name.htmlFor='townQuery';field.type='search';field.placeholder='e.g. Prague';field.autocomplete='off';field.maxLength=80;field.enterKeyHint='search';go.type='submit';found.id='townFound';
  const row=planParts('div','town-field');row.append(field,go);form.append(name,row,told,found);let turn=0;
  form.onsubmit=async e=>{
   e.preventDefault();const text=field.value.replace(/\s+/g,' ').trim(),mine=++turn;found.replaceChildren();if(text.length<2){told.textContent='Write the name of a town.';field.focus();return}told.textContent='Looking on the map…';go.disabled=true;
   try{const list=await findTowns(text);if(mine!==turn)return;told.textContent=list.length?'':'“'+text+'” was not found. Check the spelling, or try a bigger town nearby.';found.replaceChildren(...list.map(t=>townRow(townBare(t.name),t.about,()=>pick(t))))}
   catch(err){if(mine===turn)told.textContent=navigator.onLine===false?'You need a connection to search.':'The map does not answer now. Try again in a minute.'}finally{if(mine===turn)go.disabled=false}
- };return form;
+ };if(text){field.value=text;setTimeout(()=>{if(form.isConnected)form.requestSubmit()},0)}return form;
 }
 function townsBox(title,list,click){if(!list.length)return null;const box=planParts('section','sheet-part');box.id='townMine';box.append(planParts('h3','',title),...list.map(t=>{const w=walksIn(t);return townRow(townBare(t.name),w.length?w[0].title+(w.length>1?' and '+countText(w.length-1,'more walk'):''):t.name.split(',').slice(1).join(',').trim(),()=>click(t))}));return box}
 // ---- 6. The town: everything there is for it, on the pages that are there already ----
@@ -134,7 +163,8 @@ function townPage(view,run){
   if(openHere(t)){openTickets();return}const saved=walksIn(t)[0],box=document.getElementById('townTicketsBox');
   box.replaceChildren(sayLine('townTicketsSaid','Prices and passes are worked out for the places of a walk. '+(saved?'Open your walk in '+bare+' first.':'There is no walk in '+bare+' yet.')),actButton('townTicketsWalk',saved?'Open “'+saved.title+'”':'Make a walk in '+bare,()=>saved?saved.open():openAsk(),'secondary'));
  }),ticketsBox=planParts('div');tickets.id='townTickets';ticketsBox.id='townTicketsBox';more.append(tickets,ticketsBox);
- return [head,box,actButton('townWalk',walks.length?'Make another walk':'Make a walk in '+bare,openAsk,walks.length?'secondary':''),placesPart(run,()=>withPoint(t),false,bare),more];
+ const page=siteLink('destinations/'+(townLink(t)?.[0]||'')+'/'),about=page&&townLink(t)?planParts('a','town-site','Read about '+bare):null;if(about){about.id='townSite';about.href=page}
+ return [head,box,actButton('townWalk',walks.length?'Make another walk':'Make a walk in '+bare,openAsk,walks.length?'secondary':''),readyRows(t,run),placesPart(run,()=>withPoint(t),false,bare),more,about];
 }
 async function townGuides(t,run,row){
  const where=t.name,[tours,area]=await Promise.all([window.lwTours?.(where,null),window.lwGuideArea?.(where,guideLang(),null)]).catch(()=>[null,null]);if(!nowOn(run))return;row.removeAttribute('aria-busy');
@@ -215,8 +245,8 @@ function welcomePage(){
  parts.push(actButton('welcomeMake',today.length?'Make another walk for today':'Make a walk for today',()=>{setAsk({when:'today',start:''});openAsk()},list.length?'secondary':''));return parts;
 }
 const TOWN_VIEWS={
- find:()=>[planParts('h2','','Where are you going?'),townSearch(openTown),townsBox('Your places',myTowns(),openTown)],
- town:townPage,near:nearPage,arrive:arrivePage,welcome:welcomePage
+ find:view=>[planParts('h2','','Where are you going?'),townSearch(openTown,undefined,view.text),townsBox('Your places',myTowns(),openTown)],
+ town:townPage,ready:readyPage,near:nearPage,arrive:arrivePage,welcome:welcomePage
 };
 // Whether the app opens with the first screen: nothing is open, and nothing was left half done in the form.
 const startsHome=()=>!stops.length&&canPlan()&&!ideaPick().length&&!walkOptions().length&&!(manualAI()&&Date.now()-Number(localStorage.getItem('lw-plan-asked')||0)<3*HOUR);
@@ -230,6 +260,6 @@ function goWayBack(){
 // The sign-in and the screens get ready in any order; the later one of the two opens it.
 let troubleSaid=false;
 function openHome(){
- if(!lwAppActivated||!window.lwShowScreen)return;if(startsHome()){window.lwShowScreen('home');void hintArrival()}
+ if(!lwAppActivated||!window.lwShowScreen)return;if(fromSite())return;if(!screenOn('town')&&startsHome()){window.lwShowScreen('home');void hintArrival()}
  if(!lwSignTrouble||troubleSaid||!LW_CONFIG.guests)return;troubleSaid=true;goWayBack();if(!window.lwSignedIn?.())void askSignIn('Sign in','',lwSignTrouble);
 }

@@ -44,7 +44,7 @@ const PARTS = {
     // the chosen town counts
     pg = await phone('', { kept: TO_PRAGUE }); await open(pg); S.mapAsked.length = 0; await find(pg, 'Castle'); await pg.waitForSelector('#addFound button'); t = await pg.innerText('#addFound'); ok('with a town chosen it is looked for there', /Prague Castle/.test(t) && /Castle Steps/.test(t) && !/United States|Romania/.test(t) && S.mapAsked.every(u => /bbox=/.test(u)), [t, S.mapAsked]); await pg.click('#addFound button:has-text("Prague Castle")'); await until(pg, () => stops.length === 1); ok('with a town no country is asked', await pg.isHidden('#addLand')); ok('and the walk belongs to the town', await pg.evaluate(() => savedMeta().city) === 'Prague, Czechia');
     // nothing found, no answer
-    pg = await phone(); await open(pg); await find(pg, 'Qwertyville'); t = await pg.innerText('#addPanel'); ok('not found: said on the page, with what to do', /not found/i.test(t) && /town/i.test(t), t); S.mapDown = true; await find(pg, 'Castle'); t = await pg.innerText('#addPanel'); S.mapDown = false; ok('no answer from the map is not “not found”', /does not answer/i.test(t) && !(await names(pg)).length, t); S.world = null;
+    pg = await phone(); await open(pg); await find(pg, 'Qwertyville'); t = await pg.innerText('#addPanel'); ok('not found: said on the page, with what to do', /not found/i.test(t) && /town/i.test(t), t); S.mapDown = true; await find(pg, 'Castle'); t = await pg.innerText('#addPanel'); S.mapDown = false; ok('no answer from the map is not “not found”', /does not answer/i.test(t) && !(await names(pg)).length, t); S.world = null; S.mapAsked.length = asked.length = 0;
   },
   // ---- a phone that has never seen the app ----
   async first() {
