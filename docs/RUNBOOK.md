@@ -5,7 +5,7 @@ Nothing in this file has been done yet, except the clock of the reminders ([MEET
 ## Order
 
 1. Take a backup or note the time: Supabase → Database → Backups.
-2. Deploy the function `nearby-places` with both files, `index.ts` and `guard.ts`, `verify_jwt` off. **Before** the migrations: the old one does not know the answer "you" and would say "could not be checked".
+2. Deploy the function `nearby-places` with both files, `index.ts` and `guard.ts`, `verify_jwt` off, **from commit 51d57a0**: the newer one asks for the switch `places_search` and refuses everybody until `20270112100000_place_ticket.sql` is there. **Before** the migrations: the old one does not know the answer "you" and would say "could not be checked".
 3. Apply, one by one: `20261231100000_links_expire.sql`, `20261231110000_least_access.sql`, `20261231120000_search_limit_per_person.sql`. Never with `supabase db push`: the numbers of some older files differ from those in the database, see [the checklist](../supabase/DEPLOYMENT_CHECKLIST.md#numbers-of-the-migrations). Write the new numbers there.
 4. Check: open a shared walk, open an invitation, search for a café, open a family walk, save it.
 5. The app needs nothing here: version 127 is live since 30 December and works before and after these steps. Old family invitations with `?invite=` still open.
@@ -46,19 +46,19 @@ Not approved. Everything here was done in the test project only. After R1 (the o
 **Forth,** each step with a yes:
 
 1. Backup.
-2. One by one: `20261231130000_ai_runs.sql`, `20270103100000_guest_planner.sql`, `20270104100000_ai_tasks.sql`, `20270102100000_audio_fragments.sql` if it is not there, `20270105100000_guide_content.sql`, `20270106100000_guide_profiles.sql`, `20270107100000_feature_flags.sql`. Then everything is off. **Before the page goes out** set the [switches](FEATURE_FLAGS.md#values): `legacy_manual_ai` for everyone and on, or people have no way to make a plan. Invitations are not needed for it. Never `supabase/trial/`: that is demonstration.
+2. One by one: `20261231130000_ai_runs.sql`, `20270103100000_guest_planner.sql`, `20270104100000_ai_tasks.sql`, `20270102100000_audio_fragments.sql` if it is not there, `20270105100000_guide_content.sql`, `20270106100000_guide_profiles.sql`, `20270107100000_feature_flags.sql`, `20270108100000_admin_switch.sql`, `20270109100000_counting.sql`, `20270110100000_experiments.sql`, `20270111100000_settings.sql`, `20270112100000_place_ticket.sql`. Then what is new is off, and `places_search` and `together` are on, as people have them. **Before the page goes out** set the [switches](FEATURE_FLAGS.md#values): `ai_planner` for those who shall plan. `legacy_manual_ai` opens only for admins (Q9), so without `ai_planner` people have no way to make a plan. Invitations are not needed for it; when they come later, run `20270111100000_settings.sql` and `20270112100000_place_ticket.sql` once more, so that the switch `together` closes their tables too. Never `supabase/trial/`: that is demonstration.
 3. Secrets: `GROQ_API_KEY`, `OPENROUTER_API_KEY`. **Not yet** `AI_PROVIDER`.
-4. Deploy `ai-task` from the commit of the release, `verify_jwt` off. Call it with `{"task":"pass"}`: the answer has to say `practice: true`.
+4. Deploy `nearby-places` and `ai-task` from the commit of the release, `verify_jwt` off. Call it with `{"task":"pass"}`: the answer has to say `practice: true`.
 5. Limits in `planner_settings`, as decided.
 6. `AI_PROVIDER=live`. Call it again: `practice` is gone.
 7. The page with its new version number. Look at a guest's plan, a change, saving, an old walk, on an iPhone.
 
 **Back,** the smallest that helps:
 
-- One function makes trouble: its [switch](FEATURE_FLAGS.md#turning-a-switch) to `nobody`. At once, without a new version.
-- AI makes trouble: take `AI_PROVIDER` away (practice answers, marked as such), or put the limit `all_day` to 0 (nobody can ask), or bring the old way back for everybody: [legacy_manual_ai](AI_TASKS.md#the-old-way-with-chatgpt-legacy_manual_ai).
+- One function makes trouble: its [switch](FEATURE_FLAGS.md#where-they-are) to empty. At once, without a new version.
+- AI makes trouble: take `AI_PROVIDER` away (practice answers, marked as such), or put the limit `all_day` to 0 (nobody can ask), or empty `ai_planner`.
 - The page: publish the version before with a **higher** version number. Walks and answers of the form stay; the old page does not read them.
-- **Any of the ways back below: first `supabase/rollback/20270107_feature_flags.sql`.** They refuse without it.
+- **Any of the ways back below: first `supabase/rollback/20270112_place_ticket.sql`, `20270111_settings.sql` and `20270107_feature_flags.sql`.** They refuse without it.
 - Tours: `supabase/rollback/20270106_guide_profiles.sql`, `20270105_guide_content.sql`, then `20270102100000_audio_fragments.sql` again. The tables stay, closed. The planner works without them and says nothing of stories.
 - Tasks and guests: `20270104_ai_tasks.sql`, then `20270103_guest_planner.sql` in `supabase/rollback/`, as written at their top. Saved walks stay.
 

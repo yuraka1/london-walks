@@ -1,83 +1,84 @@
 # Switches for functions
 
-One product, one code. What is not for everybody yet stands behind a switch, not in another version of the app. [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) is the decision, this page says how it is built. In the test project since 31 December 2026; nothing of it is live.
+One product, one code, one repository. The live app, the test app and the website are built from `develop` here; `any-walks` and `any-walks-trial` only receive what was built. The only thing that may differ is the database. What is not for everybody yet stands behind a switch, not in another version of the app: no part of the app asks which copy it is (`tests/one-code.mjs`). [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) is the decision, this page says how it is built. In the test project; nothing of it is live.
 
-## The five switches
+## Where they are
 
-| Name | What it opens | When off |
+Supabase → **Table Editor → `app_settings`**. Each row is a key and a value; `about` says what it is for. A change counts at once, without a new version.
+
+| Key | What it opens | When off |
 |---|---|---|
-| `ai_planner` | Everything that asks our server for an AI answer: plan, change in words, ideas, hours, prices, guides of places, fitting in, trip plan. Passes for guests | No button that asks. The server refuses with the code `off`, before anything is counted or paid. Walks made by hand, saved and shared ones work as always |
-| `legacy_manual_ai` | The old way: copy the question into ChatGPT, paste the answer, with all its fields | No field of it can be seen. The way through the server is not touched |
+| `ai_planner` | Everything that asks our server for an AI answer: plan, change in words, ideas, hours, prices, guides of places, trip plan. Passes for guests | No button that asks. The server refuses with the code `off`, before anything is counted or paid. Walks made by hand, saved and shared ones work as always |
+| `legacy_manual_ai` | The old way: copy the question into ChatGPT, paste the answer | No field of it can be seen. The way through the server is not touched |
 | `guide_discovery` | Profiles, towns, tours, series, stories, recommendations of guides | The server answers with nothing. A tour cannot be used in a plan either |
-| `audio` | Sound at places and in the work of guides | Nothing to hear is named, and no file is handed out, also not by its name. Texts stay, and the time of a tour is counted without the sound |
-| `creator_earnings` | The link to the demo of earnings, and its numbers. Always **DEMO, SIMULATED, NOT PAYABLE** | No link, no numbers. **It does nothing where the demo is not installed, so in the live project it cannot be on** |
+| `audio` | Sound at places and in the work of guides | Nothing to hear is named, and no file is handed out, also not by its name |
+| `creator_earnings` | The demo of earnings. Always **DEMO, SIMULATED, NOT PAYABLE** | No link, no numbers |
+| `counting` | Counting visits and experiments: [COUNTING.md](COUNTING.md) | Nobody is asked, nothing is taken |
+| `places_search` | Places on the way, from Google. It costs money | The button is gone, and `nearby-places` refuses before Google is asked |
+| `together` | Inviting into a family, trips with friends | Neither can be seen, and the database takes no new ones. What is there stays |
+| `name_sign_in` | Signing in with a made-up name and a password | Only Google |
+| `example_days` | Example days with made-up prices | They are not offered |
 
-Each works without the others. Two meet in one place: with `ai_planner` off and `legacy_manual_ai` on, the old way is the only one, so there is nothing to choose; with both on, who sees the old way finds “Use ChatGPT by hand” in the menu.
+`creator_earnings`, `name_sign_in` and `example_days` need functions that only the test project has (`supabase/trial/`). **In the live project they do nothing, whatever their value.**
 
-## Who gets it
+## The value: who gets it
 
-| `who` | Means |
+| Value | Means |
 |---|---|
-| `nobody` | off |
-| `testers` | accounts in the list `app_testers`. A guest is never one |
-| `everyone` | also guests. To hear sound needs an account in any case |
-| `admins` | only for `legacy_manual_ai`, and the only word that counts there: accounts in the list `app_admins` |
+| empty | off |
+| `everyone` | everybody, also guests. To hear sound needs an account in any case |
+| `testers` | the accounts in the table `app_testers` and the addresses in `list.testers` |
+| a name, for example `friends` | the addresses in the row `list.friends` |
+| `anna@example.com` | this person |
 
-**What is not set is off**, and so is anything that is not one of these words. A new project starts with everything off.
+Several together, with commas: `testers, friends, anna@example.com`. Big and small letters are the same. Only an address that was confirmed counts. A guest is on no list.
 
-`legacy_manual_ai` has one more part, `on`: how it stands at first for who may see it. Each person can turn it for their own phone.
+`legacy_manual_ai` is the exception: only the word `admins` counts, which is the closed table `app_admins` with numbers of accounts ([Q9](QUESTIONS.md)). An address alone never makes an admin. `legacy_manual_ai.on` = `yes`: the old way is on from the start for who may see it; each person can turn it for their own phone.
 
-Counting visits has its own entry `counting` in the same settings, `everyone` or nothing: [COUNTING.md](COUNTING.md).
+## Where: countries and regions
 
-## Turning a switch
+A second row with `.countries` at the end: `ai_planner.countries` = `GB, CZ`. Without it the switch counts everywhere.
 
-Only the owner of the Supabase project, in its SQL editor. No screen, no function and no account of the app can do it; nobody can read the list of testers. In the live project it is a production change and needs the owner's yes.
+- Two letters are a country. A longer word is a region, a row with a list of countries: `region.eu` is there. `region.uk_and_prague` = `GB, CZ` would be another.
+- **The country is where the phone is connected, not where the person lives.** A VPN or roaming changes it. It is no protection for something secret; for that use a list of people.
+- Smaller than a country is not possible: the network does not tell it.
+- When the country is not known, a switch with countries is closed.
 
-```sql
--- the planner for testers
-update public.planner_settings set data = data || '{"ai_planner": {"who": "testers"}}';
-insert into public.app_testers(user_id) values ('<number of the account>');
--- for everybody
-update public.planner_settings set data = data || '{"ai_planner": {"who": "everyone"}}';
--- off
-update public.planner_settings set data = data || '{"ai_planner": {"who": "nobody"}}';
--- the old way for the listed admins
-update public.planner_settings set data = data || '{"legacy_manual_ai": {"who": "admins", "on": false}}';
-insert into public.app_admins(user_id) values ('<number of the account>');
--- how it stands
-select data from public.planner_settings;
-```
+## Who may change them
 
-The server follows at once. An open app learns it when it is opened again or after an hour; a button that is pressed before that gets a plain refusal.
+Only who has the Supabase project. No screen, no function and no account of the app can read or change `app_settings`; the page learns only what is on for the person who asks. **In the live project each change is a production change and needs the owner's yes.**
+
+An open app learns a change when it is opened again or after an hour; a button that is pressed before that gets a plain refusal. Limits of AI and the order of the models are not switches; they stay in `planner_settings` ([AI_TASKS.md](AI_TASKS.md)).
 
 ## Values
 
-| Switch | Test project | Proposed for the first release (the owner decides) |
+| Key | Test project | Live project after the migration, until the owner decides |
 |---|---|---|
-| `ai_planner` | testers, in practice mode | testers |
-| `legacy_manual_ai` | admins, `on: false` | admins (decided, [Q9](QUESTIONS.md)) |
-| `guide_discovery` | testers | nobody |
-| `audio` | everyone | nobody |
-| `creator_earnings` | everyone | nobody, and it cannot be on |
+| `ai_planner` | `testers` | off |
+| `legacy_manual_ai` | `admins` | off (decided for the release: `admins`, [Q9](QUESTIONS.md)) |
+| `guide_discovery`, `audio`, `creator_earnings` | `testers` | off |
+| `counting` | `everyone` | off |
+| `places_search`, `together` | off | `everyone`, as people have it now |
+| `name_sign_in`, `example_days` | `everyone` | off, and can do nothing |
 
-A guest sees none of these in the test project, so a stop has no “Make a guide” there. Somebody who tests needs an account that is in `app_testers`; both lists are empty on 31 December 2026.
+**With all of these as they are after the migration nobody in the live app could make a plan.** Who gets `ai_planner` has to be set before the page of version 128 goes out.
 
 ## How it is built
 
-- Settings: `planner_settings.data` and `app_testers`, both closed tables that were there for `legacy_manual_ai` already. No second mechanism.
-- `feature_on(person, name)` is the one question. `app_flags()` tells the page what is on for the person who asks, and nothing about others.
-- [`20270107100000_feature_flags.sql`](../supabase/migrations/20270107100000_feature_flags.sql) puts a door before the functions of the planner, the guides and the sound: the function itself gets the ending `_inside` and is closed, the old name asks for the switch first. The functions of the server go through the same doors. When an older migration is run once more, this one has to follow.
-- Page: `featureOn(name)` in `assets/js/services/ask-ai.js`. It only hides. What a phone remembers or forges opens nothing.
-- A phone that has never heard of the switches and cannot reach the server says “Planning by AI cannot be reached right now” and lets people add places by hand. It asks again when the connection is back.
-- **A page of version 128 needs this migration first.** Without it the page knows of no switch, and everything new, the old way too, stays off.
+- [`20270111100000_settings.sql`](../supabase/migrations/20270111100000_settings.sql): the table, `feature_on(person, name)` as the one question, `app_flags()` for the page. It took the values over from `planner_settings`.
+- [`20270107100000_feature_flags.sql`](../supabase/migrations/20270107100000_feature_flags.sql): the doors before the functions of the planner, the guides and the sound. When it is run once more, the two files of 2027-01-11 and 12 have to follow, or everything is closed.
+- [`20270112100000_place_ticket.sql`](../supabase/migrations/20270112100000_place_ticket.sql): the network tells the country to the database and not to our functions. So the database gives the phone a signed ticket for twelve hours, the phone shows it to the function (`x-place`), and the database checks its own signature. A ticket that was changed, made up or is old is worth nothing. Somebody can give theirs to another person, as with a VPN. The key for signing is made in the database (`app_secret`) and nobody can read it from outside.
+- Page: `featureOn(name)` and `switchedOff(name)` in `assets/js/services/ask-ai.js`. They only hide. What a phone remembers or forges opens nothing. `switchedOff` is for what people had before there were switches: it stays until the server says no.
+- A phone that has never heard of the switches and cannot reach the server says “Planning by AI cannot be reached right now” and lets people add places by hand.
+- **A page of version 128 needs the migrations first.**
 - `AI_PROVIDER` is another thing: it decides whether a real model or the stand-in answers. A switch never turns to a live model. [AI_TESTING.md](AI_TESTING.md)
-- Way back: [`rollback/20270107_feature_flags.sql`](../supabase/rollback/20270107_feature_flags.sql), before the ways back of audio, guests, tasks and guides. Those refuse until it has run.
+- Way back: `rollback/20270112_place_ticket.sql`, `20270111_settings.sql`, `20270107_feature_flags.sql`, in this order, before the ways back of audio, guests, tasks and guides.
 
-No key or secret is in a switch or in the page.
+No key of a service is in a switch or in the page. Those are in Edge Functions → Secrets, where only our functions see them; a switch there would not reach the database, and its value could not be looked at again.
 
 ## A new function
 
-1. A name here, with what is off.
+1. A row in `app_settings`, off, and a line here.
 2. The check in the function of the database that gives the thing out, not only in the page.
 3. The name in `app_flags()`, `featureOn()` in the page.
 4. A line in `tests/flags.mjs` and in `tests/flags-page.mjs`: off, testers, everyone.
@@ -86,7 +87,7 @@ When a function is there for everybody and stays, its switch goes.
 
 ## Tests
 
-`flags.mjs`: nothing set, each switch alone and each one missing, for a tester, another account and a guest; nonsense; going round the doors; both functions of the server with keys in place; back and forth. `flags-page.mjs`: the same on the page, the old way in both states, a forged phone. `one-code.mjs`: the live and the test page are the same files but for their settings, and neither knows the other project.
+`settings.mjs`: words, lists, addresses, countries, regions, the ticket, who can read the table. `flags.mjs`: nothing set, each switch alone and each one missing, for a tester, another account and a guest; nonsense; going round the doors; both functions of the server with keys in place; back and forth. `flags-page.mjs`: the same on the page, the old way in both states, a forged phone. `one-code.mjs`: the live and the test page are the same files but for their settings, and neither knows the other project.
 
 ## Known limits
 

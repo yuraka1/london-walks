@@ -57,17 +57,7 @@ Copying a question into ChatGPT and pasting the answer is still there, behind a 
 | When on | the old buttons, texts and paste fields are back everywhere; the server is not asked |
 | Where | menu, "Use ChatGPT by hand", only for those who may see it |
 
-**Who can see the switch:** nobody, listed testers, or everybody, as `planner_settings` says. **Who can change that:** only the owner of the Supabase project, in the SQL editor. No screen, no function and no account of the app can do it.
-
-```sql
--- for testers, off until they switch it on
-update public.planner_settings set data = data || '{"legacy_manual_ai": {"who": "testers", "on": false}}';
-insert into public.app_testers(user_id) values ('<number of the account>');
--- for everybody and on: a day on which the providers do not answer
-update public.planner_settings set data = data || '{"legacy_manual_ai": {"who": "everyone", "on": true}}';
--- away
-update public.planner_settings set data = data || '{"legacy_manual_ai": {"who": "nobody", "on": false}}';
-```
+**Who can see the switch:** the accounts in `app_admins`, while `legacy_manual_ai` in `app_settings` is `admins`. Only the owner of the Supabase project can change either: [FEATURE_FLAGS.md](FEATURE_FLAGS.md).
 
 Whoever sees the switch turns it for their own phone only (`lw-legacy-ai`). When the server takes the right away, the phone goes back to the normal way at the next start.
 

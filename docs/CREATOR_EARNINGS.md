@@ -116,7 +116,7 @@ Not legal or tax advice: a list of what a professional has to answer.
 |---|---|
 | Rules | `supabase/trial/earnings.sql` |
 | Invented events | `supabase/trial/earnings-demo.sql` |
-| Page | `supabase/trial/page/earnings.html` |
+| Page | `earnings.html`, part of the one app; without the switch `creator_earnings` it shows nothing |
 | Away again | `supabase/trial/cleanup.sql` |
 
 | Test | Shows |

@@ -44,7 +44,7 @@ The bars are people with a Yes, because only their steps can be put together. â€
 
 **Another service:** one more entry in `WAYS` with `send(items, visitor)`, `forget(visitor)` and `tries()`, and its name in `LW_CONFIG.count.way`. Nothing else changes, but `numbers.html` reads only our own database.
 
-**On and off:** `update planner_settings set data = data || '{"counting": {"who": "everyone"}}';` and `"nobody"`. With `"nobody"` the server takes nothing. To take the question away too: `count:null` in the settings.
+**On and off:** the row `counting` in `app_settings`, `everyone` or empty; `counting.countries` for some countries only ([FEATURE_FLAGS.md](FEATURE_FLAGS.md)). Where it is off nobody is asked and the server takes nothing.
 
 **Against floods:** anybody can send numbers to an open door, as with every such service. There are limits a call (50), a phone a day (500) and a day in all (50 000), and only known kinds and plain names are taken. Somebody who wants to spoil the numbers still can.
 
