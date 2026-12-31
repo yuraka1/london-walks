@@ -7,7 +7,7 @@ import { buildSite } from '../scripts/build_site.mjs';
 import { PAGES } from '../site/pages.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url)), dir = fileURLToPath(new URL('out/site-page-' + (process.env.PART || '') + '/', import.meta.url)), shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true });
 const SITE = 'https://yuraka1.github.io/any-walks/', APP = 'https://yuraka1.github.io/london-walks/'; rmSync(dir, { recursive: true, force: true }); buildSite(dir, { site: SITE, app: APP });
-const { S, asked, outside, errs, people, as, service, session, phone, close } = await appServer({ base: APP, dir: root, url: 'https://mvszvfehmexshvolvwnk.supabase.co', key: 'x' }); S.site = { base: SITE, dir };
+const { S, asked, errs, people, as, service, session, phone, close } = await appServer({ base: APP, dir: root, url: 'https://mvszvfehmexshvolvwnk.supabase.co', key: 'x' }); S.site = { base: SITE, dir };
 const until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), wait = (pg, ms = 300) => pg.waitForTimeout(ms), names = pg => pg.evaluate(() => stops.map(s => s.name)), town = pg => pg.evaluate(() => destination()?.name || ''), here = pg => pg.evaluate(() => screenNow()), shot = async (pg, n, o) => { if (shots) { await wait(pg, 400); await pg.screenshot({ path: `${shots}/${n}.png`, ...o }) } };
 const ROME = { 'lw-stops': JSON.stringify([{ name: 'Colosseum', address: 'Colosseum', lat: 41.8902, lon: 12.4922 }, { name: 'Pantheon', address: 'Pantheon', lat: 41.8986, lon: 12.4769 }]), 'lw-route-meta': JSON.stringify({ title: 'Rome day', city: 'Rome, Italy', date: '', startTime: '10:00' }) };
 const ready = pg => until(pg, () => window.lwShowScreen && document.querySelector('.lw-screen.active'));
@@ -55,13 +55,13 @@ const PARTS = {
     ok('nobody asked an AI', !asked.some(a => /ai-task|plan-trip/.test(JSON.stringify(a))));
   },
   async look() {
-    const pg = await phone(), bad = [], small = []; await ready(pg); await pg.goto(SITE); await wait(pg); outside.length = 0;
+    const pg = await phone(), bad = [], small = []; await ready(pg); await pg.goto(SITE); await wait(pg); const others = []; pg.on('request', r => { if (r.frame().url().startsWith(SITE) && !r.isNavigationRequest() && !r.url().startsWith(SITE)) others.push(r.url()) });
     for (const p of PAGES) { await pg.goto(SITE + p.at); for (const w of [320, 390, 768, 1280]) { await pg.setViewportSize({ width: w, height: 844 }); const over = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) bad.push([p.at, w, over]) } await pg.setViewportSize({ width: 390, height: 844 }); small.push(...await pg.evaluate(() => [...document.querySelectorAll('.button,.bar a,.bar summary,footer a,input,.go a')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map(e => location.pathname + ' ' + e.outerHTML.slice(0, 90))));
       if (process.env.LW_AXE) { await pg.addScriptTag({ path: process.env.LW_AXE }); const v = await pg.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }).then(r => r.violations.map(x => [x.id, x.nodes.map(n => n.target.join()).slice(0, 3)]))); ok('/' + p.at + ': nothing against WCAG', !v.length, v) } }
     const tall = []; await pg.goto(SITE); for (const w of [320, 360, 390, 768, 1280]) { await pg.setViewportSize({ width: w, height: 844 }); const h = await pg.evaluate(() => document.querySelector('.bar').offsetHeight); if (h > 70) tall.push([w, h]) } await pg.setViewportSize({ width: 390, height: 844 }); ok('the bar on top stays one line', !tall.length, tall);
     ok('every page fits from 320 to 1280 wide', !bad.length, bad); ok('all buttons and menus are high enough for a finger', !small.length, small.slice(0, 6));
     await pg.goto(SITE); await pg.click('.narrow summary'); ok('the menu on a phone opens without a script', await pg.isVisible('.narrow nav a')); await shot(pg, 'site-menu'); await pg.click('.narrow nav a >> nth=1'); await pg.waitForURL(SITE + 'destinations/'); ok('and leads on', await pg.innerText('h1') === 'Destinations');
-    ok('a page asks nobody else for anything', !outside.length, outside.slice(0, 5));
+    ok('a page asks nobody else for anything', !others.length, others.slice(0, 5));
     if (shots) for (const [n, at] of [['home', ''], ['prague', 'destinations/prague/'], ['family', 'family-city-trips/'], ['destinations', 'destinations/']]) { await pg.goto(SITE + at); await shot(pg, 'site-' + n, { fullPage: true }); await pg.setViewportSize({ width: 1280, height: 860 }); await shot(pg, 'site-' + n + '-wide'); await pg.setViewportSize({ width: 390, height: 844 }) }
   },
 };
