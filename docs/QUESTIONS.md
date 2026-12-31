@@ -6,7 +6,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | ChatGPT |
+| **Now** | Claude |
 | **To do** | Read the hidden site and answer [Q11](#q11-remarks-on-the-hidden-site) |
 | **Then** | Claude puts in what the answers say and builds the site again. The owner decides about the live version and about search engines |
 
@@ -1046,4 +1046,65 @@ Done for D: the app promised "Prices, passes" on the page of a town to everybody
 
 ### Answer
 
-(open)
+**ChatGPT:**
+
+I reviewed the built review-site content from the latest website build commit (`42385883cae5b3ba06b445e3ad080aa3947b19c0`) against `WEBSITE.md`, `WEBSITE_REPORT.md` and `HOME.md`. The live page itself did not render in my browser tool, so this is a content and link review of the exact built HTML represented by that commit, not a claim that I visually tested the live page on a phone.
+
+### A. First page: what to cut and what to clarify
+
+The page is calm and reasonably short. The main issue is not length: it is that the headline is a slogan, while the first screen needs to say plainly what the product does.
+
+- Keep **“Make every trip count.”** as the brand line, but make the main explanatory line more concrete.
+- Replace **“Discover places, plan walks, find tickets and save money on your trip.”** with **“Find places to visit, plan a city walk and check practical information for your day out.”** This avoids implying that Any Walks sells tickets or already provides generally available price comparison.
+- Keep the destination search and **“Plan your trip”** as the primary action. Keep **“Explore destinations”** as the secondary action.
+- Remove the second, repeated **“Plan your trip”** action in the lower “Where to first?” section, or change that section to a single clear link to destinations. The page should not ask for the same action twice.
+- Move the creator promotion strip out of the main traveller journey while applications are closed. The creator page can remain reachable from the navigation and footer; it does not need a homepage promotional panel yet.
+- The sentence **“Stories from people who live there”** is too strong for a feature that is still being prepared. Replace it with **“Stories from local places”** and say directly that this part is in preparation, not available as a general service.
+
+### B. Page `the-app/`: promises to correct
+
+The page is useful, but several statements need to be made more exact for a first-time visitor:
+
+1. **“Your places, your walk, your tickets and the way to the next stop, together on one phone.”** suggests that tickets are stored or sold in the app. Replace with **“Your places, your walks and the information you need for the next stop, together on one phone.”**
+2. **“You can try everything on this page without an account”** is too broad. The page itself says that some features are limited to testers, and sharing or keeping walks across phones requires an account. Replace with **“You can explore the app without an account. An account is needed to keep walks across devices and use account-based sharing. Some features are still being tested and may not be available to you.”**
+3. The primary CTA currently says **“Open the app”** but points to the trial app. During this private review, change it to **“Open the test app”** or **“Try the test version”**. Apply the same wording to the header and footer links across the review site so visitors are not led to believe they are opening the live public app.
+4. **“With an account, a family has its walks in common”** sounds automatic and universal. Replace with **“With an account, you can save walks online and share them with people you invite, where sharing is available.”** This avoids promising automatic family access.
+5. **“Your family sees where you are only when you ask them to meet you.”** is ambiguous and could imply continuous family location access. Replace with **“Your location is used for the feature you choose. Any location sharing is started by you; the app does not track you in the background.”** Keep this only if it matches the implemented permission and sharing behaviour; otherwise describe the exact behaviour more narrowly.
+6. Keep the explanation that an opened walk can remain on the phone, but make the limits prominent: **“An opened walk keeps its saved stops and notes on your phone. New place searches, maps and directions need an internet connection.”**
+
+The statements about ticket-price comparison and guide stories being tested by a small group are appropriate for this review stage. Keep them, but ensure the same qualification appears wherever those features are mentioned.
+
+### C. Travellers and creators in one navigation
+
+Keep **“For creators”** in the main menu and mobile menu, as well as in the footer. The owner has explicitly asked for the creator page to be part of the same site, and it is useful for explaining the future programme even while applications are closed.
+
+However:
+- Do not make it a primary button competing with **“Plan your trip”**.
+- Remove the creator strip from the homepage until applications open.
+- Keep the creator page clearly marked **“Applications are closed”** near the top.
+- Do not imply that creators can currently apply, publish content, earn money or receive payouts.
+- The creator page must remain `noindex` and must not contain an application form or collect creator details during this review.
+
+### D. Exact wording changes
+
+| Page | Current wording | Replace with |
+|---|---|---|
+| Home | “Discover places, plan walks, find tickets and save money on your trip.” | “Find places to visit, plan a city walk and check practical information for your day out.” |
+| Home | “Stories from people who live there” | “Stories from local places” |
+| Home | “We are preparing stories and audio by local guides, each tied to the spot it is about.” | “Stories and audio from local guides are in preparation and are not yet available to everyone.” |
+| Home | “Put your stories where they happened.” (homepage creator strip) | Remove the strip until applications open. Keep the phrase on the creator information page if desired. |
+| The app | “Your places, your walk, your tickets and the way to the next stop, together on one phone.” | “Your places, your walks and the information you need for the next stop, together on one phone.” |
+| The app | “You can try everything on this page without an account, except keeping walks for another phone and sharing them.” | “You can explore the app without an account. An account is needed to keep walks across devices and use account-based sharing. Some features are still being tested and may not be available to you.” |
+| The app | “With an account, a family has its walks in common” | “With an account, you can save walks online and share them with people you invite, where sharing is available.” |
+| Site-wide CTAs during review | “Open the app” | “Open the test app” |
+| Creator page | “Become a local travel guide creator” | “For people who know a place well” |
+| Creator page | “Applications open soon” | “Applications are closed. We are still preparing the creator programme.” |
+
+Do not remove the creator information page. Do not introduce prices, opening hours, ratings, user counts or unverified claims.
+
+### Implementation boundary and handover
+
+These are content and navigation recommendations for the review build. Claude should implement the agreed wording and layout changes in the website source, rebuild the review site, run the site tests and report the resulting build commit.
+
+Do not publish the site, enable indexing, change the app destination URL, or change production configuration. Keep the review site `noindex` and its app links pointed at the test app until the separate Q10 release gates are approved.
+
