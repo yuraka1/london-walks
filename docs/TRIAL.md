@@ -2,6 +2,8 @@
 
 Branch `feature/trial-version`. Nothing of it is live: `main`, the live page and the live Supabase project are untouched. The trial costs nobody anything: no payment, no credits, no subscription, no royalties, and no way to buy.
 
+**Since 31 December** the trial uses `ai-task` for plans, changes and prices of any town ([AI_TASKS.md](AI_TASKS.md)), has demo tours and stories ([GUIDE_CONTENT.md](GUIDE_CONTENT.md)), and runs in **practice mode**: a stand-in answers, no live AI is asked ([AI_TESTING.md](AI_TESTING.md)). What is written below about real models was seen before that decision.
+
 ## Contents
 
 1. [What was there and what was missing](#1-what-was-there-and-what-was-missing)
@@ -63,9 +65,14 @@ When the page is there:
 6. Open “Listen” on Prague Castle. Lock the phone and see what happens.
 7. Add the page to the home screen and do steps 1 to 4 again.
 
+8. In the form choose Prague and the tour “Demo: The way of the kings”, four hours. Look at “Left out”. Write “take out Charles Bridge”: it has to stay.
+9. Open a place of the tour and read its story.
+
 What to write down: phone, version of iOS, step, what you saw, a picture.
 
 ## 4. AI: providers, models, limits
+
+*Only with `AI_PROVIDER=live`, which is not set. Limits of `ai-task`: [AI_TASKS.md](AI_TASKS.md#limits).*
 
 | Order | Provider | Model | Tried for real |
 |---|---|---|---|
@@ -103,6 +110,7 @@ They stand in `planner_settings` and can be changed there.
 
 Sights and their positions are real, so that the map makes sense. **Hours, prices and lengths are examples that nobody has checked.** Places to eat are invented and called “Example café”. Example groups are not stored: the form counts people, it does not ask for names.
 
+- **Tours:** `supabase/trial/tours.sql`: 7 places in Prague, 9 stories, a public, an exclusive and a premium tour, all called “Demo”, by “Demo guide”. The cleanup takes them away too.
 - **Put in:** `supabase/trial/seed.sql`, `audio.sql`, then one POST to the function `trial-audio`. Made from `demo.mjs` and `make_audio.mjs`.
 - **Take away:** run [`supabase/trial/cleanup.sql`](../supabase/trial/cleanup.sql) in the SQL editor of the test project. It removes the demo places, the demo sound, passes, trial accounts and their walks, and nothing of anybody else; a real family that let a trial account in stays. It can be run again. The sound files stay in Storage: bucket `audio`, folders `d0000000-…`, delete them by hand.
 
@@ -112,7 +120,7 @@ Only in a test project, never in the live one.
 
 1. Make an empty Supabase project. Put `GROQ_API_KEY` and `OPENROUTER_API_KEY` into Edge Functions → Secrets.
 2. Put the number of the commit into `v_commit` in `supabase/trial/install.sql` and run the file in the SQL editor. It stops when the project is not empty.
-3. Deploy `plan-trip`, and from `supabase/trial/functions/` `trial-account` and `trial-audio`, all with `verify_jwt` off: they check who asks themselves. Call `trial-audio` once.
+3. Deploy `ai-task` and `plan-trip`, and from `supabase/trial/functions/` `trial-account` and `trial-audio`, all with `verify_jwt` off: they check who asks themselves. Call `trial-audio` once.
 4. Put the address and the public key of the project into `TRIAL` in `scripts/build_trial.mjs`, run `node scripts/build_trial.mjs <folder>`, and publish the folder.
 
 **Way back.** Page: publish the folder of the commit before. Function: deploy it from the commit before. Database: `supabase/rollback/20270103_guest_planner.sql`, then `20261231130000_ai_runs.sql` again; saved walks stay. All of it at once: pause or delete the test project. To stop only the AI: `update planner_settings set data = data || '{"all_day": 0}'`.
@@ -124,7 +132,7 @@ Only in a test project, never in the live one.
 | `tests/plan-trip.mjs` | the server function with stand-ins for the models |
 | `tests/trial.mjs` | saving once, limits, demo data in and out, on a local database |
 | `tests/planner-page.mjs` | the built page with the real function and a local database |
-| `tests/trial-live.mjs` | the built page with the **real** test project, Groq included. By hand, not in the daily run: it costs about a cent |
+| `tests/trial-live.mjs` | the built page with the **real** test project in practice mode, 31 December: every check passed. By hand, never in CI. It stops when the project would ask a live AI |
 | everything before | `cd tests && node all.mjs` |
 
 | No. | What was asked for | Result |
@@ -149,8 +157,8 @@ Only in a test project, never in the live one.
 
 - **No address for the page yet**, so nobody but the tests has opened it.
 - **Not tried on an iPhone.** Sound with a locked screen and the home screen icon can only be seen there.
-- Only five cities. For another one the planner says that it does not know it.
-- Example prices, hours and tickets. No partner, no booking, no commission.
+- In practice mode only Prague, London, Paris, Rome and Barcelona have real places; another town gets “Test place 1” and so on.
+- Example prices, hours and tickets, or prices of the stand-in. No partner, no booking, no commission.
 - Ways between stops are estimates. The line on the map comes from a public server; when it does not answer, a dashed straight line is shown and called estimated.
 - Switched off: invitations and trips with friends, search for more places, guides written by ChatGPT, train tickets, notifications.
 - Both apps stand on one site. The live version 127 throws away the offline copy of the trial when it updates itself; the trial makes it again at the next opening. Walks are not touched.

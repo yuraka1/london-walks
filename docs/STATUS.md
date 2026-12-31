@@ -2,12 +2,15 @@
 
 The one place that says what is done, what is live and what is only planned. The other documents say *what we want* and *how to do it*; when one of them says something else about the state of things, this page is right.
 
-**Checked on 30 December 2026** against the code of this branch and, reading only, against the live Supabase project and the live page.
+**Updated on 31 December 2026** for `feature/trial-version`; the live side was checked on 30 December against the code of this branch and, reading only, against the live Supabase project and the live page.
 
 ## Which document is for what
 
 | Kind | Document | Holds |
 |---|---|---|
+| Gaps, architecture, order of work | [ROADMAP.md](ROADMAP.md) | The newest picture of what is done and what comes next |
+| Technical design, as built | [AI_TASKS.md](AI_TASKS.md), [GUIDE_CONTENT.md](GUIDE_CONTENT.md) | All AI questions and the switch `legacy_manual_ai`; places, stories and tours of guides |
+| Rule | [AI_TESTING.md](AI_TESTING.md) | No live AI in development and tests, and how that is made sure |
 | Product decision | [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) | What works without an account, and when to ask for one. Newer than the plan for the AI: where they differ about signing in, this one counts |
 | Product and technical plan | [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md) | The planner on the server, activities and tickets (3A), the split of the page |
 | Questions | [QUESTIONS.md](QUESTIONS.md) | What waits for a product decision, with the facts, and the answers |
@@ -36,8 +39,8 @@ The one place that says what is done, what is live and what is only planned. The
 | Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). **Merging this branch would put it, the sound test and version 128 on the site**: [RELEASE_READINESS.md](RELEASE_READINESS.md) |
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
-| `plan-trip`, planning without an account | not there | works in the test project: [TRIAL.md](TRIAL.md) |
-| Migrations | up to `push_scheduler_secret` | eight more: `guest_planner` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
+| `ai-task` and `plan-trip`, planning without an account, tours | not there | work in the test project, in practice mode: [TRIAL.md](TRIAL.md) |
+| Migrations | up to `push_scheduler_secret` | ten more: `guest_planner`, `ai_tasks` and `guide_content` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
 
@@ -68,6 +71,8 @@ A test or a migration in this branch protects nobody until it is live. The colum
 
 ### The planner on the server
 
+*The first slice, `plan-trip`. What the app uses now is in [AI_TASKS.md](AI_TASKS.md) and [ROADMAP.md](ROADMAP.md#1-gap-analysis); where a line below says something else, those count.*
+
 | Requirement | State |
 |---|---|
 | Form with a version, checked on the server, 8 KB at most | Tested. Missing: a finish point |
@@ -76,9 +81,10 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | Sums, times, ways and budget counted in code | Tested. Ways are a straight line and a bit more, always marked "estimated" |
 | Limits, the same question not paid twice, tokens and cost written down | Tested: `plan-trip.mjs`. Limits are written in the migration, not in a setting |
 | Real places, hours, prices, routes | Planned. Now 14 places of one city by hand, without hours and prices |
-| Form and plan in the app | Planned. The app has a form (`New walk`), but it makes a question for ChatGPT that a person copies |
-| Prices never come from a model | Kept in `plan-trip`. **Contradicted by the app of today:** ticket advice, guides and new walks come from answers of ChatGPT that a person pastes; the app shows their source and date and counts the sums. The owner decided to keep this until the server takes over |
-| `modify-trip`, `revalidate-trip`, usage events | Planned |
+| Form and plan in the app | Tested: `planner-page.mjs`, `ask-page.mjs` |
+| Prices never come from a model | Kept in `plan-trip`. In `ai-task` prices are read from pages found on the web, each with its address and date; without a page there is no price. Sums are counted in code |
+| Changes in words, hours and prices looked up again | Tested: tasks `change`, `hours`, `prices` |
+| Usage events | Planned |
 
 ### Guest first
 
@@ -87,12 +93,11 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | Open a shared walk without an account, read-only | Tested: `t26`, `access.mjs` |
 | The way from a shared walk into the app | Partly: the button leads to the sign-in screen |
 | Keep a copy: sign in, and the copy is there afterwards | Tested: `t26`. The one piece of "plan first, sign in later" that exists. The copy waits on the phone, no server knows it before |
-| Fill in the form, plan, change, count without an account | **Contradicted:** the whole app stands behind the sign-in screen, `nearby-places` and `plan-trip` refuse without a session |
-| Save asks to sign in and keeps the plan and the answers of the form | Planned. The answers already lie on the phone (`lw-new-walk`) |
-| Save into an account | Partly: a walk is saved into a **family**. Somebody without one can only keep it on the phone |
-| Guest pass, limits for guests, taking over exactly once | Planned: proposal in [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md#proposal-for-the-technical-design) |
+| Fill in the form, plan, change, count without an account | Tested: `planner-page.mjs`, `ask-page.mjs`. Live: still behind the sign-in screen |
+| Save asks to sign in and keeps the plan and the answers of the form | Tested, also who goes and the tour |
+| Save into an account | Tested: `save_walk_once` makes a family of one when there is none |
+| Guest pass, limits for guests, taking over exactly once | Tested: `trial.mjs`. How much guests get is open |
 
-Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are met for what exists today (links, sessions, keys); 10 is met by all tests together; 1, 2, 3, 6, 8, 9 and 11 wait for the guest part. For 8 only the shared copy exists.
 
 ### Activities and Viator
 
@@ -125,12 +130,14 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 ## Decisions the owner has to make
 
 1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for the design of handing over a family and a fresh review](REVIEW_STEP2.md#after-this-review). The screens (step 3) are not started. Nothing may be applied.
-2. **How a guest is known to the server**, and how much of the limits guests may use. See the proposal.
-3. **An account without a family.** Suggested: the first save makes a family of one by itself.
-4. **Provider and budget of the AI, source of places:** [PLAN_TRIP.md](PLAN_TRIP.md).
+2. **How much guests may ask for free:** now 8 questions, 3 of them on the web, in [AI_TASKS.md](AI_TASKS.md#limits).
+3. ~~An account without a family~~: built as suggested, the first save makes a family of one.
+4. **Budget of the AI, and a yes to one live run** in the test project: [AI_TESTING.md](AI_TESTING.md#a-live-test-after-a-yes).
 5. **Viator:** ask for access or not. No code before that.
 6. ~~Audio and credits~~: [answered](QUESTIONS.md#answers-q3) on 30 December. Steps 0 and 1 (free audio) are built in the branch and wait for a review; a story goes on when its place is closed, with the player behind the button of the walk: [Q5](QUESTIONS.md#q5-audio-and-the-button-of-the-walk); credits, prices and rates of royalties are not started.
 7. **The next release and the new words for creators:** [RELEASE_READINESS.md](RELEASE_READINESS.md#5-needs-the-product-owner), asked in [Q4](QUESTIONS.md#q4-next-release).
+
+8. **Guides:** who may put content in, who checks it, what is shown of closed tours: [Q6](QUESTIONS.md#q6-places-stories-and-tours-of-guides).
 
 ## What only the owner can do
 
@@ -140,11 +147,6 @@ Of the twelve acceptance tests there, in this branch: 4 is met; 5, 7 and 12 are 
 - The four checks in "Only the owner of the project can check" of the runbook.
 - Accounts and keys: AI provider, Viator, a domain.
 
-## Next steps, in this order
+## Next steps
 
-1. ~~Publish version 127~~: done on 30 December. Look at it on an iPhone. The page for creators comes some days later: [why](PLAN_Q1_Q2.md#7-page-for-creators-exact-changes).
-2. The runbook: function `nearby-places`, then three migrations. This is release R1 of [RELEASE_READINESS.md](RELEASE_READINESS.md). **Before any guest gets in:** guests make the open rights and the missing limit per person matter.
-3. Guest part 1, without the server: the app opens without an account, the plan and the form stay on the phone, Save asks to sign in and puts them into the account.
-4. Decide on the AI provider and places; put `ai_runs` and `plan-trip` live with the stand-in, then with a real model for signed-in people.
-5. Guest part 2: a short-lived pass and limits of their own for search and planner.
-6. Activities, once a provider has given access.
+They stand in one place: [ROADMAP.md](ROADMAP.md#3-roadmap).

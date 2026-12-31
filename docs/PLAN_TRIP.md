@@ -1,5 +1,7 @@
 # The planner on the server: `plan-trip`
 
+**Older than [`ai-task`](AI_TASKS.md), which plans for the app now, for any town.** This one still gives the example days, their prices and passes of the trial. Like `ai-task` it answers with the stand-in unless `AI_PROVIDER` is exactly `live`.
+
 The first slice of [AI_BACKEND_MIGRATION.md](AI_BACKEND_MIGRATION.md) (M1). **In the live project it is not deployed, its migrations are not applied, and the live app does not call it.** It runs in the test project of the [trial version](TRIAL.md), with guests, Groq and OpenRouter, changes in words, example tickets and five demo cities.
 
 ## How it works
@@ -32,7 +34,7 @@ What is not known is said: `hours: "unknown"`, `estimatedCost: null`, `budget.st
 
 ## Settings
 
-`GROQ_API_KEY` and `OPENROUTER_API_KEY`; a provider without a key is left out. Models, their order and prices stand in `provider.ts` and can be replaced by `planner_settings.data.chain`. With `AI_PROVIDER=mock` no key is needed and nothing is paid: only for tests. The owner puts them into Supabase → Edge Functions → Secrets.
+`GROQ_API_KEY` and `OPENROUTER_API_KEY`; a provider without a key is left out. Models, their order and prices stand in `provider.ts` and can be replaced by `planner_settings.data.chain`. They are asked only when `AI_PROVIDER` is exactly `live`; otherwise the stand-in answers and nothing is paid. The owner puts them into Supabase → Edge Functions → Secrets.
 
 ## To try it (each step with the word of the owner)
 

@@ -4,6 +4,8 @@
 
 **Short answer.** The app itself is out already: version 127, and nothing newer of it is waiting. **The next public release is the page for creators, alone.** The code is ready; it waits for a Privacy Notice, a form and an iPhone check, all from the owner. **This branch must not be merged as a whole:** it would put the sound test and version 128 on the site as well.
 
+**Since 31 December** the main app with AI on the server and tours is built and tested in `feature/trial-version` and runs in a test project. It is **not** a release: what it waits for stands in [ROADMAP.md](ROADMAP.md#3-roadmap), steps B to F. The page for creators stays a release of its own: [CREATOR_DEPLOYMENT.md](CREATOR_DEPLOYMENT.md).
+
 ## The release candidate: page for creators
 
 | | |
@@ -49,7 +51,7 @@
 | R3 | Audio step 1: version 128 and `audio_fragments` | Blocked, group 4 |
 | R4 | Page for creators | **Next.** Code ready, waits for the owner |
 | R5 | Invitations: two migrations, `trip_place_and_captain` and `trip_invites` | Blocked, group 4 |
-| R6 | Planner: `plan-trip` and `ai_runs` | Blocked, group 4 |
+| R6 | Main app with AI on the server and tours: `ai-task`, `ai_runs`, `guest_planner`, `ai_tasks`, `guide_content`, version 128 | Built and tested, blocked, group 4 |
 
 There is **no finished improvement of the page itself waiting**: apart from R3 the app in this branch is the one that is live.
 
@@ -79,7 +81,7 @@ There is **no finished improvement of the page itself waiting**: apart from R3 t
 | R3 Audio, step 1 | Result of step 0 on an iPhone · review of the schema · storage rule tried on a test project · at least one real fragment whose creator has accepted terms (there are no creator terms yet) · yes to the migration and to version 128 |
 | R4 Page for creators | Privacy Notice, form, iPhone check, yes: [checklist](CREATOR_LAUNCH.md#checklist) |
 | R5 Invitations | Step 2 is [not approved](REVIEW_STEP2.md#after-this-review): the design for handing over a family is missing. Step 3, the screens, is not started. **The migrations alone would harm:** they close the old way to invite, and page 127 does not know the new one |
-| R6 Planner | Provider, budget and source of places are not decided; never tried with a real model; no screen uses it |
+| R6 Main app | One live run in the test project to look at quality and cost · credit at a provider · how much guests get · Privacy Notice of the app · R1 before guests come in · R3, whose tables the stories use · iPhone check · yes to each step of [the runbook](RUNBOOK.md#main-app-with-ai-on-the-server) |
 
 ### 5. Needs the product owner
 
@@ -108,4 +110,4 @@ Each release is its own small branch from `main` with only its files. After any 
 | Accounts that founded a family cannot be deleted | Question R. A Privacy Notice must not promise what the database refuses |
 | Everything of iPhone | Tested in Chrome only. The owner's look at 127 is the only proof there will be |
 | Migrations in the files and in the live database have different numbers | [Checklist](../supabase/DEPLOYMENT_CHECKLIST.md#numbers-of-the-migrations). By hand, one by one |
-| No test project | Storage rule and address header cannot be checked before the live one |
+| The test project was made on 31 December | It has the same files, but not the eight old rules that exist only in the live one |

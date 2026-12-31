@@ -39,6 +39,27 @@ Afterwards every function, right, policy, index and trigger of before is as it w
 
 Not approved yet: [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md). First on a test project, with a real file. **Forth:** `20270102100000_audio_fragments.sql`; look that the bucket `audio` is there and not public; signed out, and with a file that is not published, an address must be refused; then the page of version 128. **Back:** `supabase/rollback/20270102_audio.sql`; the page may stay.
 
+### Main app with AI on the server
+
+Not approved. Everything here was done in the test project only. After R1 (the order at the top) and audio step 1.
+
+**Forth,** each step with a yes:
+
+1. Backup.
+2. One by one: `20261231130000_ai_runs.sql`, `20270103100000_guest_planner.sql`, `20270104100000_ai_tasks.sql`, `20270105100000_guide_content.sql`. Invitations are not needed for it. Never `supabase/trial/`: that is demonstration.
+3. Secrets: `GROQ_API_KEY`, `OPENROUTER_API_KEY`. **Not yet** `AI_PROVIDER`.
+4. Deploy `ai-task` from the commit of the release, `verify_jwt` off. Call it with `{"task":"pass"}`: the answer has to say `practice: true`.
+5. Limits in `planner_settings`, as decided.
+6. `AI_PROVIDER=live`. Call it again: `practice` is gone.
+7. The page with its new version number. Look at a guest's plan, a change, saving, an old walk, on an iPhone.
+
+**Back,** the smallest that helps:
+
+- AI makes trouble: take `AI_PROVIDER` away (practice answers, marked as such), or put the limit `all_day` to 0 (nobody can ask), or bring the old way back for everybody: [legacy_manual_ai](AI_TASKS.md#the-old-way-with-chatgpt-legacy_manual_ai).
+- The page: publish the version before with a **higher** version number. Walks and answers of the form stay; the old page does not read them.
+- Tours: `supabase/rollback/20270105_guide_content.sql`, then `20270102100000_audio_fragments.sql` again. The tables stay, closed. The planner works without them and says nothing of stories.
+- Tasks and guests: `20270104_ai_tasks.sql`, then `20270103_guest_planner.sql` in `supabase/rollback/`, as written at their top. Saved walks stay.
+
 ## Only the owner of the project can check
 
 - **Sign-in with a password.** Supabase → Authentication → Sign In / Providers. The app offers only Google. If *Email* is on, turn it off: then nobody can make an account with a password, and leaked-password protection has nothing to protect. The protection itself needs the Pro plan. Turning Email off does not change anything for people who sign in with Google.

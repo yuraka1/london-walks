@@ -3,6 +3,7 @@
 **Status:** implementation hand-off / approved technical direction  
 **Date:** 2026-12-30  
 **Audience:** Claude and any engineer continuing this work  
+**Built since then:** the app asks everything through the function `ai-task`, see [AI_TASKS.md](AI_TASKS.md). Tours and stories of guides, which this plan does not know: [GUIDE_CONTENT.md](GUIDE_CONTENT.md). The order of work now: [ROADMAP.md](ROADMAP.md). Tests never ask a live AI: [AI_TESTING.md](AI_TESTING.md).  
 **What is built:** [STATUS.md](STATUS.md); the first slice is described in [PLAN_TRIP.md](PLAN_TRIP.md).  
 **Signing in:** where this plan asks for a user session, [GUEST_FIRST_PLANNING.md](GUEST_FIRST_PLANNING.md) is the newer decision: a verified guest may plan too, an account is needed to save.  
 **Product decision:** Smart Form is the primary trip-entry UX. AI runs server-side; the browser must never call an LLM provider directly.

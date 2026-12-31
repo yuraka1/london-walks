@@ -763,3 +763,24 @@ This resolves the owner-confirmation question in the LIA and deletion launch che
 Tested in Chrome: `t87.js`. **Not tested on a real iPhone:** whether the sound goes on with the screen locked, step 0 of [the audio plan](AUDIO_STEPS_0_1.md).
 
 **Open for the product side:** should a child in the simple view also be able to walk on while listening? It needs a pause button of its own there. Until then it stays as it is.
+
+
+## Q6. Places, stories and tours of guides
+
+**Built on 31 December in `feature/trial-version`,** as asked for that day: [GUIDE_CONTENT.md](GUIDE_CONTENT.md). Nothing is live and there is no content of a real guide. What stands in "Now" is a careful beginning, not a decision. For the product side:
+
+| | Question | Now | Recommended |
+|---|---|---|---|
+| A | What does somebody see of a tour that is not open for them? | Exclusive: nothing at all. Premium: title, length, "It cannot be opened yet" | Keep |
+| B | Somebody with an exclusive walk shares it by link. May others see the names and positions of its hidden places? | Yes; the stories stay closed | Leave hidden places out of a shared walk and say so |
+| C | Who puts content in, and who checks it before it is published? | Only we, by hand, after accepted terms | Begin with one to three guides by hand, build screens later |
+| D | May a guest listen, or only read? | Read. Sound needs an account | Keep: signing in for sound is a fair reason to make an account |
+| E | May a person take a needed stop out by hand? | Yes, after a warning. In a change by words it stays | Keep |
+| F | How is "exclusive" given: by the guide, by us, with a code? | By us, one line for a person or a family | By us until C is answered |
+| G | How much may guests and people with an account ask for free? | 8 questions for a guest, 15 a day with an account | Decide after one live run shows the cost |
+
+Prices, credits and the share of guides are not asked here: they wait in [Q3](#q3-family-audio-and-credits).
+
+### Answers Q6
+
+*Waiting for the product side.*
