@@ -39,7 +39,7 @@ export function releaseCreators(to, env) {
   for (const [n, text] of [['page', page], ['notice', notice]]) { const left = text.match(/<mark|\[[^\]\n]*(?:Conditional|confirmed|safeguards|date)[^\]\n]*\]|PRODUCTION-ADDRESS|data-draft|not approved/i); if (left) throw Error(`Something is left open in the ${n}: ${left[0]}`) }
 
   mkdirSync(join(to, 'creators/privacy'), { recursive: true });
-  writeFileSync(join(to, 'creators/index.html'), page); writeFileSync(join(to, 'creators/privacy/index.html'), notice); cpSync(join(root, 'creators/share.jpg'), join(to, 'creators/share.jpg'));
+  writeFileSync(join(to, 'creators/index.html'), page); writeFileSync(join(to, 'creators/privacy/index.html'), notice); for (const f of ['share.jpg', 'mark.svg', 'icon.png']) cpSync(join(root, 'creators', f), join(to, 'creators', f));
   return { state, search };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

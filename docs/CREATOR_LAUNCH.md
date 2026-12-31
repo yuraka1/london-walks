@@ -39,7 +39,7 @@ Google Forms, exactly this. The owner is the only intended person with access to
 
 | | |
 |---|---|
-| Title | Any Walks creator programme |
+| Title | **Any Walks Creator Programme - Expression of Interest.** Fixed by the owner on 31 December, as it stands in the form |
 | Description | Four short questions about the place and the story you would like to share. We are preparing the programme; sending this is not a contract, and nothing is published. Please don’t include sensitive personal information. Privacy Notice: *its address* |
 | 1, paragraph, required | Which place or area do you know well? |
 | 2, paragraph, required | What story or detail would you like to share there? |
@@ -50,7 +50,9 @@ Google Forms, exactly this. The owner is the only intended person with access to
 
 **In the page:** `data-applications="closed"` or `"open"`, the form in `data-form` and the notice in `data-privacy`. Only "open" together with both shows the button; then the words change by themselves and the approved note stands beside it. Everything else: no button, and the page says that applications are not open. This switch is only the page. **Whether the Google Form takes answers is decided in Google Forms.**
 
-**To add to the form:** in the description "For people aged 18 and over." and the address of the notice; as a last question a required tick box "I am 18 or over". No date of birth.
+**What the form shows,** seen from outside on 31 December in its preview picture: the title, a welcome text and "Eligibility: You must be aged 18 or over to apply." The owner keeps its title, words and questions as they are. It says "approximately 5-7 minutes", which is long for the four questions above: **page and Privacy Notice name exactly four, so the real questions have to be compared with them before the launch.** Still to come into the form: the address of the notice.
+
+**Logo.** By the owner's last word on 31 December only the pin changes: it is the pin with headphones from the header of the form, with the man and the colours of the app inside, beside the name with its orange brackets. One file, `creators/mark.svg`, drawn after the small picture of the form; it stands on both pages, in the tab (`creators/icon.png` for phones) and in the picture for shared links. The app and its icon are as before.
 
 ### The whole way, tried once with the real form
 

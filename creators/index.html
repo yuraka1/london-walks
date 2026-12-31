@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Become a local travel guide creator"><meta name="twitter:description" content="Any Walks is building a way for people to publish place-based stories and local knowledge for city walking tours. See how creators will take part.">
 <meta name="twitter:image:alt" content="London at sunset, with map pins on the places that stories belong to">
 <link rel="preload" href="../lib/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" type="image/svg+xml" href="mark.svg"><link rel="alternate icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 /* Colours, type and buttons are those of the app: assets/css/base.css and walk.css. */
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../lib/fonts/overpass-latin.woff2) format('woff2')}
@@ -39,13 +39,15 @@ a{color:var(--go)}
 :focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 26px 2px;border-radius:14px;background:var(--orange);color:var(--ink);font-size:19px;font-weight:800;text-decoration:none}
 .logo{font-family:var(--sans);font-weight:800;letter-spacing:-.5px}.logo em{font-style:normal;color:var(--orange)}
+/* The pin with headphones of the application form, with the man and the colours of the app. */
+.logo{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.mark{display:block;flex:none}
 
 .skip{position:absolute;z-index:2;left:12px;top:-80px;padding:12px 18px;border-radius:12px;background:#fff;font-weight:700}.skip:focus{top:12px}
 
 .top{position:relative;overflow:hidden;color:#fff;background:linear-gradient(#111827,#23344f 48%,#7b6b83 74%,#e7a978 92%)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(16px + env(safe-area-inset-top))}
 .bar a{color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.bar .logo{font-size:23px}
-.bar nav{display:flex;gap:26px;font-size:17px;font-weight:600}.bar nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.bar nav{white-space:nowrap;display:flex;gap:26px;font-size:17px;font-weight:600}.bar nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .hero{padding:clamp(34px,6vw,72px) 0 calc(max(215px,25vw) + 84px)}
 .hero h1{max-width:17ch;font-size:clamp(44px,8.2vw,88px);line-height:.98}
 .hero .say{text-wrap:balance;margin-top:16px;color:#fff;font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.2}
@@ -125,6 +127,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}foote
  .city li:nth-child(2){display:none}.city li:nth-child(3){left:68.4%;bottom:28.5%}
  .city span{position:relative}.city li:nth-child(1) span{left:max(0px,216px - 50vw)}.city li:nth-child(3) span{left:min(0px,50vw - 278px)}
 }
+@media(max-width:380px){.bar{gap:8px}.bar .logo{font-size:19px;gap:5px}.bar .mark{width:28px;height:32px}.bar nav{font-size:15px}}
 @media(max-width:350px){.city li:nth-child(3){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -132,7 +135,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}foote
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top">
- <div class="wrap bar"><a href="../" aria-label="Any Walks, open the app"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>
+ <div class="wrap bar"><a href="../" aria-label="Any Walks, open the app"><span class="logo"><img class="mark" src="mark.svg" width="33" height="37" alt="" aria-hidden="true"><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></span></a>
   <nav aria-label="On this page"><a href="#how">How it will work</a><a href="#earnings">Earnings</a><a href="#join" data-open="Become a creator">Creator programme</a></nav></div>
  <div class="wrap hero">
   <h1>Become a local travel guide creator</h1>
@@ -211,7 +214,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}foote
  </div>
 </div></section>
 </main>
-<footer><div class="wrap"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span><a href="privacy/">Privacy Notice for creators</a><a href="../">Open the app</a></div></footer>
+<footer><div class="wrap"><span class="logo"><img class="mark" src="mark.svg" width="33" height="37" alt="" aria-hidden="true"><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></span><a href="privacy/">Privacy Notice for creators</a><a href="../">Open the app</a></div></footer>
 <script>
 (()=>{
  const box=document.getElementById('apply'),web=(a,base)=>{try{const u=new URL(a,base);return a&&(u.protocol==='https:'||base&&u.origin===location.origin)?u.href:''}catch(e){return ''}},form=web(box.dataset.form),privacy=web(box.dataset.privacy,location.href);if(box.dataset.applications!=='open'||!form||!privacy)return;

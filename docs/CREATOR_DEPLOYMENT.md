@@ -6,7 +6,7 @@
 
 | Page | File in this branch | Address |
 |---|---|---|
-| Page for creators | [creators/index.html](../creators/index.html), `creators/share.jpg` | `https://yuraka1.github.io/london-walks/creators/` |
+| Page for creators | [creators/index.html](../creators/index.html), `share.jpg`, `mark.svg`, `icon.png` beside it | `https://yuraka1.github.io/london-walks/creators/` |
 | Privacy Notice | [creators/privacy/index.html](../creators/privacy/index.html) | `https://yuraka1.github.io/london-walks/creators/privacy/` |
 
 **The files in the branch are drafts and must not go to the site as they are.** `scripts/release_creators.mjs` makes the real ones. It writes nothing while something is open and names all that is missing. Nothing of the app, its database or its functions changes, and version 127 stays.
@@ -46,12 +46,12 @@ Words for `CREATORS_CONFIRMED`, each one only when it is true:
 | | Blocker | Who |
 |---|---|---|
 | 1 | The name for the notice, for the official launch | Owner |
-| 2 | 18 and over: yes or no. The pages are written for yes | Owner |
+| 2 | 18 and over: the form says it already. A last yes that page and notice say it too | Owner |
 | 3 | [Assessment](CREATOR_LIA_DRAFT.md): answer section 7, sign section 8 | Owner |
 | 4 | Sentence about data Google keeps abroad. First: is it an ordinary Google account? Then its terms, best with advice | Owner, ChatGPT helps |
 | 5 | Access checked: form without other editors, no linked Sheet, no forwarding or delegate in the mailbox, nothing shared in Drive | Owner |
 | 6 | Deletion: reminder in the calendar, test with made-up answers. The test needs the form open for a short time | Owner |
-| 7 | Form: questions as agreed, "18 and over" with a tick box, address of the notice, no collecting of email addresses, no sign-in needed, no summary for others | Owner; a screenshot of the form is enough for Claude to compare |
+| 7 | **The real questions of the form.** Page and notice say that there are four; the form speaks of 5 to 7 minutes. If it asks for more, page, notice and assessment have to say so. Besides: address of the notice in the form, no collecting of email addresses, no sign-in needed, no summary for others | Owner; screenshots of the form are enough for Claude to compare |
 | 8 | Both ICO links and the one of Google opened by hand | Owner |
 | 9 | Yes to the words of both pages and to the address | Owner |
 | 10 | [iPhone check of version 127](IPHONE_CHECK_127.md), and not before 3 January, because of phones that still have version 123 | Owner |
@@ -63,8 +63,8 @@ Words for `CREATORS_CONFIRMED`, each one only when it is true:
 
 1. Close the blockers. Write the answers of the owner into the settings.
 2. Make a small branch **from `main`**, not from this one: `git switch -c release/creators origin/main`.
-3. Run the script from this branch into it, `closed` and `hidden`. It adds three files under `creators/`.
-4. Check: `git diff --stat origin/main` shows only these three files.
+3. Run the script from this branch into it, `closed` and `hidden`. It adds five files under `creators/`.
+4. Check: `git diff --stat origin/main` shows only these five files.
 5. **Owner says yes.** Merge `release/creators` into `main`.
 6. After a few minutes open both addresses, on an iPhone too. The page says that applications are not open.
 
@@ -90,7 +90,7 @@ Order in C: first the form, then the button. When closing: first the button, the
 |---|---|
 | Refusing: each setting and each word missing, a placeholder as the name, a wrong address | `creators-release.mjs` |
 | Both pages at six sizes from 320 to 1920, links between them, one first heading, first key press | `t86.js`, `creators-release.mjs` |
-| Made into a copy of `main` | Three files, nothing missing |
+| Made into a copy of `main` | Five files, nothing missing |
 | Accessibility, by the tool axe with the rules of WCAG 2.2 AA | No problems in both pages, phone and computer. White words on the sunset were counted by hand: at least 4.9 to 1 |
 | For search engines | Title, description and headings fit. Hidden: no address in the page. Shown: canonical, og:url and pictures agree |
 | Not checked | A real iPhone. VoiceOver. Links to Google and the ICO by hand |

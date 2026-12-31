@@ -42,7 +42,7 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 | What could go wrong | Answers seen by strangers through a wrongly shared form or sheet; an idea used without agreement; data kept for too long; sensitive data or data of others in answer 2; a language read as a hint to origin |
 | How bad | Mostly low: unwanted contact, annoyance. Higher when answer 2 holds something private |
 | How likely | **Not known before the form is set up and tested** |
-| Children | The programme is for people aged 18 and over (*proposed*, the owner still has to confirm). It is said on the page, in the notice and in the form, where people tick that they are 18 or over. Nobody's age is proved, so an answer of a child cannot be ruled out; when it is noticed, it is deleted |
+| Children | The programme is for people aged 18 and over (*proposed*, the owner still has to confirm). It is said on the page, in the notice and in the form. Nobody's age is proved, so an answer of a child cannot be ruled out; when it is noticed, it is deleted |
 | Sensitive data or other people in answer 2 | People are asked to leave it out and may write it all the same. Then it is not used, and the enquiry is deleted unless it can be answered without it |
 
 *Proposed result, to be confirmed:* the interests of the people do not outweigh the purpose, **provided that every safeguard of section 4 is really there.** Today none of them has been checked.
@@ -53,7 +53,7 @@ It follows the three tests of the ICO: [purpose, necessity, balancing](https://i
 |---|---|
 | Privacy Notice linked from the page and the form, before sending | Draft, not published |
 | No button to the form without a notice, and none before the owner's word | Built and tested in the page |
-| 18 and over: words beside the button, words in the notice, a tick box in the form | Page and notice: in the draft. **Form: to be added and checked** |
+| 18 and over: words beside the button, in the notice and in the form | Page and notice: in the draft. Form: "You must be aged 18 or over to apply", seen in its preview. Whether people have to confirm it there: to be checked |
 | Text that asks people to leave out sensitive data and details of others | In the planned words of the form |
 | Answers are not published | Rule in the notice. The summary of results has to be switched off in the form |
 | Only the owner can read them; two-step sign-in | **Owner-confirmed:** the owner is the only intended user and two-step sign-in is enabled. Actual Form, mailbox, Drive and sharing permissions still need technical verification before launch. |
@@ -72,7 +72,7 @@ Google Forms, in the account `anywalks.uk@gmail.com`. That the form lies in this
 Taken as true to write this draft. Each one can change the result.
 
 1. UK law applies, because the Data Controller is in the UK.
-2. The form has exactly the four questions and settings of [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md#the-form).
+2. **Not checked, and in doubt:** the form has exactly the four questions and settings of [CREATOR_LAUNCH.md](CREATOR_LAUNCH.md#the-form).
 3. Few enquiries, read by one or two people.
 4. No answer decides about money, work or a contract.
 5. Whoever joins gets separate terms and a notice of its own.

@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <!-- DRAFT. Everything in <mark> is open. scripts/release_creators.mjs fills it in and refuses to make the page while something is missing. docs/CREATOR_DEPLOYMENT.md -->
 <link rel="preload" href="../../lib/fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" href="../../icon-192.png"><link rel="apple-touch-icon" href="../../icon-192.png">
+<link rel="icon" type="image/svg+xml" href="../mark.svg"><link rel="alternate icon" type="image/png" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
 <style>
 /* Colours and type are those of the page for creators. */
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../../lib/fonts/overpass-latin.woff2) format('woff2')}
@@ -26,10 +26,12 @@ a{color:var(--go);overflow-wrap:anywhere}
 mark{padding:2px 4px 0;border-radius:4px;background:var(--here);color:var(--ink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .wrap{width:min(820px,100% - 40px);margin:0 auto}
 .logo{font-family:var(--sans);font-weight:800;letter-spacing:-.5px;font-size:23px}.logo em{font-style:normal;color:var(--orange)}
+.logo{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.mark{display:block;flex:none}
+@media(max-width:380px){header .wrap{gap:8px}header .logo{font-size:19px;gap:5px}header .mark{width:28px;height:32px}header a:last-child{font-size:15px}}
 .skip{position:absolute;z-index:2;left:12px;top:-80px;padding:12px 18px;border-radius:12px;background:#fff;font-weight:700}.skip:focus{top:12px}
 header{color:#fff;background:var(--ink)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(12px + env(safe-area-inset-top)) 0 12px}
-header a,footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}header a:first-child{text-decoration:none}
+header a,footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}header a{white-space:nowrap}header a:first-child{text-decoration:none}
 main{padding:44px 0 72px}
 .quiet{color:var(--quiet)}
 .draft{padding:16px 20px 13px;border-radius:14px;background:var(--here);font-weight:700;max-width:none;margin:0 0 30px}
@@ -38,7 +40,7 @@ footer{color:#dce6e3;background:var(--ink)}footer .wrap{display:flex;flex-wrap:w
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="wrap"><a href="../../" aria-label="Any Walks, open the app"><span class="logo"><em>&lt;</em>Any<em>&gt;</em>Walks</span></a><a href="../">Creator programme</a></div></header>
+<header><div class="wrap"><a href="../../" aria-label="Any Walks, open the app"><span class="logo"><img class="mark" src="../mark.svg" width="33" height="37" alt="" aria-hidden="true"><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></span></a><a href="../">Creator programme</a></div></header>
 <main id="main"><div class="wrap">
 <p class="draft" data-draft>Draft, not approved for publication. The marked words are still open.</p>
 <h1>Privacy Notice: Any Walks creator programme</h1>
