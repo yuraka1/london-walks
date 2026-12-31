@@ -76,6 +76,33 @@ An open app learns a change when it is opened again or after an hour; a button t
 
 No key of a service is in a switch or in the page. Those are in Edge Functions → Secrets, where only our functions see them; a switch there would not reach the database, and its value could not be looked at again.
 
+## Keeping the switches near: a proposal, not built
+
+The owner's question of 31 December 2026: the switches should be at hand in the database and on the phone, without going to the database each time.
+
+**Today.** The database reads its own table; all switches for one person take it about half a millisecond (measured in the test project). The phone keeps the last answer (`lw-flags`) and shows the screen from it at once, also without a connection. But it asks again at every start, and then once an hour. The question about counting (`count_here`) is a second request.
+
+**Proposed: one card, good for an hour.** `app_flags()` answers with one card: what is on for this person, counting included, the country ticket, and until when it is good. The phone keeps it. The app and the site stand on one address, so both read the same card.
+
+| When | What happens |
+|---|---|
+| The card is fresh | No request, also at a new start |
+| It is older than an hour | The screen comes from the old card at once, a new one is fetched behind it |
+| Somebody signs in or out, or a function answers `off` | A new card at once |
+| No connection | The old card stays |
+
+- **The card only decides what is shown.** Who may really do something is still asked in the database, inside the call that goes there anyway to count the limits. So a forged card opens nothing, and a switch that is turned off stops costs at once, not after an hour.
+- `legacy_manual_ai` stays out of the card: nothing asks the server after it, so it is never read from the memory of a phone.
+- No list, no address of another person and no reason is in the card: only yes or no.
+
+**Not proposed:**
+
+| Way | Why not |
+|---|---|
+| A file with all settings beside the page | Everybody could read the lists with e-mail addresses |
+| Functions trust a signed card and do not ask the database | Turning off would take up to an hour, and `ai-task`, `plan-trip` and `nearby-places` go to the database anyway |
+| A separate cache (Redis or the like) | Another service to pay and to look after, to save half a millisecond |
+
 ## A new function
 
 1. A row in `app_settings`, off, and a line here.
