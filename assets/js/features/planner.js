@@ -25,7 +25,8 @@ function setPeople(kind,by){
  else if(by>0)g.adult++;else if(g.adult)g.adult--;else if(g.senior)g.senior--;else if(g.student)g.student--;
  peopleChanged(g);
 }
-function peopleChanged(g){localStorage.setItem('lw-ticket-group',JSON.stringify(g));refitTickets();showPlanForm();if(demoPlan())void recountPlan();else showPlanBox()}
+// Who goes is kept with the walk too, so a phone that does not know it yet counts for the same people.
+function peopleChanged(g){localStorage.setItem('lw-ticket-group',JSON.stringify(g));const k=readStore('lw-plan');if(k?.ask?.v===2)localStorage.setItem('lw-plan',JSON.stringify({...k,ask:{...k.ask,group:g}}));refitTickets();showPlanForm();if(demoPlan())void recountPlan();else showPlanBox()}
 // Prices we already have for these kinds of people are counted for the new number of them; for another age they are asked again.
 function refitTickets(){const set=ticketsOf(),people=ticketPeople();if(!set||set.way||!people.length||JSON.stringify(set.people)===JSON.stringify(people))return;const next=setFor(set,people);if(next)localStorage.setItem('lw-tickets',JSON.stringify(ticketSets().map(t=>t.at===set.at?next:t)))}
 const planCities=()=>LW_CONFIG.trial&&readStore('lw-cities')?.cities||[];
@@ -86,7 +87,7 @@ async function makePlan(){
  planWait('plan');plannerMessage('Making your plan. It takes up to half a minute.');
  try{
   const answer=await askAI('route',ask);planBefore=null;planOpen2=false;planSaid='';
-  toldStart();if(await takeRoute(answer,true)){const guide=takeTold(answer),{start,end,food,access,pace,interests,budget}=ask;localStorage.setItem('lw-plan',JSON.stringify({ask:{v:2,start,end,food,access,pace,interests,budget,...(guide?{guide}:{})}}));plannerMessage('');save();showPlanBox()}
+  toldStart();if(await takeRoute(answer,true)){const guide=takeTold(answer),{start,end,food,access,pace,interests,budget}=ask;localStorage.setItem('lw-plan',JSON.stringify({ask:{v:2,group:ticketGroup(),start,end,food,access,pace,interests,budget,...(guide?{guide}:{})}}));plannerMessage('');save();showPlanBox()}
  }catch(e){planTrouble=!!cityOf(ask.where);plannerMessage(e.message+(['guest','guests','you'].includes(e.code)?'':' Your answers are kept.'))}
  finally{planWait('')}
 }

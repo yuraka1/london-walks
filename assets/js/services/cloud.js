@@ -1802,7 +1802,7 @@ window.lwLoadCloud=async()=>{
  localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',localStorage.getItem('lw-stops')||'[]');
  localStorage.setItem('lw-stops',JSON.stringify(next));
  localStorage.setItem('lw-route-meta',JSON.stringify({title:route.title,city:route.city||'',date:String(route.travel_date||'').slice(0,10),startTime:route.start_time||'',travelMode:route.travel_mode||'walking'}));
- {['lw-plan','lw-plan-wish','lw-save-key'].forEach(k=>localStorage.removeItem(k));const {data}=await db.from('route_plans').select('data').eq('route_id',id).maybeSingle();if(data?.data?.ask)localStorage.setItem('lw-plan',JSON.stringify({ask:data.data.ask}))}
+ {['lw-plan','lw-plan-wish','lw-save-key'].forEach(k=>localStorage.removeItem(k));const {data}=await db.from('route_plans').select('data').eq('route_id',id).maybeSingle();if(data?.data?.ask){localStorage.setItem('lw-plan',JSON.stringify({ask:data.data.ask}));const g=data.data.ask.v===2&&data.data.ask.group;if(g&&!localStorage.getItem('lw-ticket-group'))localStorage.setItem('lw-ticket-group',JSON.stringify(g))}}
  cloudRouteId=id;localStorage.setItem('lw-cloud-route-id',id);localStorage.setItem('lw-screen','route');
  el('cloudRouteTitle').value=route.title||'';
  markSaved('opened');
