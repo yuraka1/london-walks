@@ -35,7 +35,7 @@ One small doubt, no reason to wait: "Write a story" in step 1, while only audio 
 
 ## The form
 
-Google Forms, exactly this. Nobody else gets access to it or its answers.
+Google Forms, exactly this. The owner is the only intended person with access to the form and its answers. Verify actual Google permissions before launch.
 
 | | |
 |---|---|
@@ -81,7 +81,7 @@ Google Forms, exactly this. Nobody else gets access to it or its answers.
 >
 > You don’t have to give us anything; without a contact we can’t answer. No decision is made automatically. We don’t use your answers for advertising and don’t sell them.
 >
-> **Who gets it.** The form is a Google Form: Google stores your answers for us and handles technical data of your visit under [its own privacy policy](https://policies.google.com/privacy). Only [who has access] can read them. We don’t publish them. Google may keep data in other countries, [safeguards that apply].
+> **Who gets it.** The form is a Google Form: Google stores your answers for us and handles technical data of your visit under [its own privacy policy](https://policies.google.com/privacy). Only the owner can read them. [Publish this statement only after actual Form, mailbox and Drive permissions have been verified.] We don’t publish them. Google may keep data in other countries, [safeguards that apply].
 >
 > **How long.** If you don’t join, we delete your answers within six months, sooner if you ask, longer only if a law requires it. Google may need longer to remove its own backup copies. If you join, the creator terms will say what we keep. [Conditional: six months is proposed. This paragraph may be published only after the deletion process has been set up and tested. It has not been.]
 >
