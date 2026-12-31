@@ -783,7 +783,19 @@ Prices, credits and the share of guides are not asked here: they wait in [Q3](#q
 
 ### Answers Q6
 
-*Waiting for the product side.*
+**Product decision - approve the recommended starting model, with the safeguards below.**
+
+| Question | Decision |
+|---|---|
+| A. Visibility of a tour the user cannot access | **Keep.** Exclusive tours and their protected content are not exposed at all to unauthorised users. For future premium items, a neutral public teaser may show title and duration plus an unavailable message, but must not expose protected story text, audio, coordinates or hidden stops. |
+| B. Sharing a walk containing exclusive places | **Change the current behaviour.** Hidden/exclusive stops must be omitted from the shared walk for recipients without access. Do not expose their names, coordinates, order or identifying details. Tell the sender that restricted stops were omitted. Keep entitlement checks on the server. |
+| C. Who adds and reviews guide content? | **Manual editorial pilot.** Start with one to three invited guides. The guide supplies drafts and supporting rights/source information; Any Walks owner/editor enters or imports the material, checks it, and publishes it. No creator self-publishing in the first pilot. Require agreed creator terms/licence before accepting material. Review authorship/permission, factual accuracy, attribution, language, accessibility, safety of directions, and whether content is public or restricted. Use draft -> submitted -> needs revision/approved -> published -> unpublished/removed states with an audit trail. Build creator submission screens only after the manual process is validated. |
+| D. Can guests listen? | **Keep the current rule.** Guests may read available content; audio playback requires an account. Do not start audio automatically. |
+| E. Can a user remove a mandatory stop? | **Keep, with an explicit warning and confirmation.** The user owns their itinerary and may override a mandatory stop manually after being told that this changes the guide's intended sequence. A natural-language change must not silently remove a mandatory stop; ask or explain the consequence. |
+| F. Who grants exclusive access? | **Any Walks grants it.** For the pilot, an owner/admin assigns an explicit entitlement to a user or family. Do not let a guide grant access or invent/share access codes. Record who granted it, what it covers and any expiry/revocation. Revisit self-service codes only after access-control and abuse requirements are designed. |
+| G. Free AI usage limits | **Do not finalise 8 guest / 15 account questions as a public promise yet.** Keep conservative server-enforced test quotas. After the approved live test, calculate cost by operation and user type, then set daily limits, abuse controls and a clear exhausted-quota message. A single live run provides an initial estimate, not a statistically reliable long-term cost model. |
+
+The first real guide should be onboarded manually. The guide profile and content must not be presented as published until rights, editorial checks and access settings are complete.
 
 ## Q7. Guides: money and trust
 
@@ -804,7 +816,23 @@ Prices, credits and the share of guides are not asked here: they wait in [Q3](#q
 
 ### Answers Q7
 
-*Waiting for the product side.*
+**Product decision - no commercial percentages or payout promises are approved now.** The trial remains simulated and non-payable. The following principles are approved for future design; final terms require provider facts, financial modelling and legal/accounting review.
+
+| Question | Decision |
+|---|---|
+| A. Guide share and calculation base | **No percentage yet.** Do not use demo percentages as a promise. Model the share against clearly defined qualifying revenue, excluding VAT/sales tax and any app-store/payment-provider share that is explicitly applicable and disclosed. Decide the exact net-revenue definition and creator percentage only after provider costs, one approved live AI cost test (for product economics), likely sales economics and accountant/legal review. |
+| B. Payment costs deducted? | Use one transparent rule in the creator terms. Only specified, evidenced and contractually permitted transaction costs may be deducted. Do not silently deduct general platform overhead or change the calculation after earnings accrue. |
+| C. Another creator's story in a tour | Each content item keeps its own creator, rights and applicable agreement. A tour agreement cannot override another creator's content agreement. The tour organiser's agreement covers only their own contribution or rights they are authorised to grant. Preserve agreement versions and attribution per item. |
+| D. A contributor has not agreed | **Do not sell or commercially publish the tour.** Do not merely hold the sale proceeds while proceeding. Resolve the missing permission or remove that content and re-review the experience before any commercial sale. |
+| E. Refund waiting period | Do not adopt the demo's 30 days as a rule. Set the hold period from the actual store, payment provider, affiliate programme and chargeback/refund terms, with an appropriate reserve where needed. Publish the rule in creator terms before commercial use. |
+| F. Minimum payout | No threshold yet. Set it only after choosing a payout provider and confirming its fixed fees, supported countries/currencies, legal requirements and operational costs. Disclose the threshold and any fees in the agreement. |
+| G. Rounding remainder | Keep high precision in the ledger and preserve each creator's fractional remainder. Apply a deterministic, auditable rounding/allocation rule at settlement, disclosed in the agreement. Do not silently retain creator residuals as platform income. |
+
+**H. Ratings - later, not a first-release blocker.** Add ratings only after real guide content is published and moderation/reporting is ready. Require meaningful verified engagement: completion for a tour, and a suitable completion/consumption threshold for an individual story or audio item. One rating per account per item, editable by its author; prevent duplicate and abusive submissions. Do not display a public average or rating count until there are at least 10 genuine eligible ratings. Below that threshold, show no score (or a neutral "not enough ratings yet"), never synthetic/demo ratings. Keep separate ratings for content, tours and guide profiles as described in the product requirements.
+
+**I. Verified badge - later, with a written policy.** A badge must mean something specific, such as identity and/or stated professional credentials checked against documented criteria. Define who checks, what evidence is accepted, how evidence is protected, when verification expires and how the badge is removed. Editorial approval of a story alone is not a "verified guide" badge.
+
+**J. Following a guide - later.** Defer follow/follower counts and notifications until discovery, privacy controls and notification preferences are designed.
 
 ## Q8. One branch and switches
 
@@ -820,4 +848,16 @@ Prices, credits and the share of guides are not asked here: they wait in [Q3](#q
 
 ### Answers Q8
 
-*Waiting for the product side.*
+**Product decision - approve the proposed first-release direction, with the following precise defaults.**
+
+| Switch | First-release setting | Conditions |
+|---|---|---|
+| `ai_planner` | **testers only** | Allowlisted signed-in testers; not guests and not everyone. Start with the deterministic stand-in in development/test. Live provider use in the test project requires separate explicit owner approval. Broaden access only after quality, cost, security, limits and failure handling have been reviewed and the owner explicitly approves it. Do not use "two quiet weeks" alone as the release criterion. |
+| `legacy_manual_ai` | **everyone, on by default** | Preserve the version 127 manual ChatGPT workflow so existing users do not lose the current path. Keep it independently switchable. When backend AI is enabled for testers, the legacy option remains available to everyone unless separately changed by the owner. |
+| `guide_discovery` | **off for general release** | Enable only for controlled testing. Public release waits for the first real guide, accepted creator terms/licence, content review, attribution and access-control checks. |
+| `audio` | **off for general release** | Enable only for controlled testing. Public release waits for real-device iPhone testing, including background/locked-screen playback, interruption handling, controls and permission behaviour. |
+| `creator_earnings` | **off in the main release** | Demo earnings remain in the test environment only. They are always DEMO / SIMULATED / NOT PAYABLE. The production flag must not expose the demo or enable real payouts. |
+
+If both AI flags are off, keep the exact fallback message already documented: “Planning by AI is switched off for now. Your walks are here as always.”
+
+The single development branch is `develop`, as already decided. A separate public trial URL/repository may host a generated build from this same codebase, but must not become a separately maintained application or divergent source branch.
