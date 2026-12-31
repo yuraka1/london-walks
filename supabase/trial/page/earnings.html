@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Demo earnings, not payable</title>
+<!-- Only in the trial: scripts/build_trial.mjs puts it there, the app itself does not have it. The rules are in supabase/trial/earnings.sql. docs/CREATOR_EARNINGS.md -->
+<style>
+:root{--bg:#f5f5f2;--ink:#18201d;--soft:#4b5852;--line:#e2e5df;--accent:#1d5c4b;--warn:#8a3415}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.demo-bar{position:sticky;top:0;z-index:2;background:#ffd97a;color:#3a2500;font-weight:700;text-align:center;padding:calc(9px + env(safe-area-inset-top)) 12px 9px}
+main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}h1{font-size:24px;line-height:1.2;margin:14px 0 6px}h2{font-size:19px;margin:30px 0 8px}p{margin:0 0 10px}.soft,small{color:var(--soft)}small{font-size:14px}
+a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;text-decoration:none}
+.sum{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.sum>strong{display:block;font-size:32px;line-height:1.15}.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 16px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}.states div>b{display:block;font-size:18px}
+.rows{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.rows>li{border-top:1px solid var(--line)}.rows>li:first-child{border-top:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 14px;min-height:52px;align-items:center;overflow-wrap:anywhere}.row small{display:block}.row>b{white-space:nowrap;text-align:right}.minus{color:var(--warn)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}details[open]>summary{background:#eef4f1}.how{padding:4px 14px 14px;margin:0}.how div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:4px 0}.how dt{color:var(--soft)}.how dd{margin:0;overflow-wrap:anywhere}
+.steps{margin:0;padding-left:22px}.steps li{padding:3px 0}.steps .off{color:var(--soft)}.none{background:#fff;border:1px dashed #b9c2bc;border-radius:16px;padding:14px;margin:0}
+button{min-height:48px;width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--accent);font:600 16px inherit;font-family:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="demo-bar" role="note">DEMO · SIMULATED · NOT PAYABLE</div>
+<main id="page"><a class="back" href="./">‹ Any Walks trial</a><p id="wait">Loading…</p></main>
+<script src="assets/js/app/config.js"></script>
+<script>
+'use strict';
+const make=(tag,cls,...inside)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...inside.filter(x=>x!==''&&x!==null&&x!==undefined));return e};
+// XTS is the code for tests: it is no money of any country, so no sign of a currency stands anywhere.
+const sum=n=>{const v=n/1e6;return (v<0?'−':'')+Math.abs(v).toFixed(Math.abs(n)%10000?4:2)+' demo'},plus=n=>(n>0?'+':'')+sum(n),day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),percent=s=>s/100+' %';
+const amount=n=>make('b',n<0?'minus':'',plus(n)),row=(title,about,value)=>make('div','row',make('span','',title,make('small','',about)),value),list=(...items)=>make('ul','rows',...items.map(x=>make('li','',x))),none=text=>make('p','none',text);
+const SOURCES={fee:'Fees for accepted work',listen:'Paid listening',affiliate:'Confirmed commission of shops',correction:'Corrections'},KINDS={accepted:'Work accepted',listen:'Paid listening',confirmed:'Commission confirmed',refund:'Given back to the customer',chargeback:'Taken back by the bank',cancelled:'Cancelled',reversed:'Taken back by the shop',adjusted:'Correction',submitted:'Handed in',returned:'Sent back for changes',click:'Click on a link',bought:'Sale, not confirmed'};
+const STATES={pending:'Waiting',held:'Being checked',approved:'Approved',available:'In a closed month'},shareOf=t=>t.fixed!==null&&t.fixed!==undefined?'A fixed amount: '+sum(t.fixed):t.share!==null&&t.share!==undefined?percent(t.share)+' of what is left after tax':'';
+function facts(...pairs){const l=make('dl','how');pairs.filter(([,v])=>v).forEach(([k,v])=>l.append(make('div','',make('dt','',k),make('dd','',v))));return l}
+function show(d){
+ const page=document.getElementById('page'),o=d.overview,section=(title,...inside)=>page.append(make('h2','',title),...inside);page.replaceChildren(make('a','back','‹ Any Walks trial'));page.firstChild.href='./';
+ page.append(make('h1','','Demo earnings of '+d.name),make('p','','Everything here is invented to show how counting could work: the guide, the sales, the shares and the amounts. Nobody owes or gets anything.'));
+ const state=(name,text,n)=>make('div','',make('small','',name),make('b','',sum(n)),make('small','',text));
+ page.append(make('div','sum',make('small','','Counted in this demo'),make('strong','',sum(o.total)),make('div','states',state('Waiting','For '+d.waitDays+' days, in case of a refund',o.pending),state('Being checked','Somebody has a doubt',o.held),state('Approved','For the next closed month',o.approved),state('In closed months','Would be next. Not payable here',o.available),state('Paid','Always nothing: the trial cannot pay',o.paid))));
+ section('Where it comes from',d.bySource.length?list(...d.bySource.map(s=>row(SOURCES[s.what],s.back?sum(s.earned)+' counted, '+sum(-s.back)+' taken back':'',make('b',s.sum<0?'minus':'',sum(s.sum))))):none('Nothing is counted yet.'));
+ section('For which work',d.byContent.length?list(...d.byContent.map(s=>row(s.title,s.events+(s.events===1?' event':' events'),make('b',s.sum<0?'minus':'',sum(s.sum))))):none('Nothing is counted yet.'));
+ const all=d.transactions,box=make('div',''),draw=n=>{box.replaceChildren(all.length?list(...all.slice(0,n).map(t=>{
+  const x=make('details',''),s=make('summary','',row(t.title,KINDS[t.kind]+' · '+day(t.at)+' · '+STATES[t.status],amount(t.amount)));x.append(s,facts(['Customer paid',t.gross&&t.kind!=='adjusted'?sum(t.gross):''],['Tax in it',t.tax?sum(t.tax):''],['Costs of paying',t.costs?sum(t.costs):''],['Your part',t.of?'The same part of what was given back':shareOf(t)],['Agreement',t.version?'Version '+t.version:''],['Free from',day(t.free)],['Why',t.note],['Belongs to',t.of?'Row '+t.of:''],['Row',t.id+' · event '+t.event]));return x})):none('Nothing is counted yet.'));if(all.length>n){const b=make('button','','Show all '+all.length);b.onclick=()=>draw(all.length);box.append(b)}};draw(8);section('Every row',make('p','soft','A row is never changed. What is taken back is a row of its own.'),box);
+ section('Not counted, and why',d.notCounted.length?list(...d.notCounted.map(n=>row(n.reason+'.',[n.title,KINDS[n.kind],day(n.at)].filter(Boolean).join(' · '),make('small','',n.outcome==='held'?'Held':n.outcome==='waiting'?'Waits':'')))):none('Nothing.'));
+ section('Agreements of the demo',d.agreements.length?list(...d.agreements.map(a=>{const x=make('details','');x.append(make('summary','',row(a.title,'Version '+a.version+' · from '+day(a.starts)+(a.ends?' to '+day(a.ends):'')+(a.with?.length?' · with '+a.with.join(', '):''),make('span','','›'))),facts(['Words',a.words],...a.lines.map(l=>[l.who,(l.what==='fee'?'fee '+sum(l.amount):(l.share!==null?percent(l.share):sum(l.amount))+' of '+(l.what==='listen'?'paid listening':'confirmed commission'))+(l.part?', only for “'+l.part+'”':'')+(l.afterCosts?', after costs':'')])));return x})):none('No agreement.'));
+ section('Closed months',d.statements.length?list(...d.statements.map(s=>row(new Date(s.month+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),'Before '+sum(s.opening)+', this month '+plus(s.added),make('b','',sum(s.closing))))):none('No month is closed yet.'));
+ section('Payouts',none('None. This trial has no way to pay: no bank details, no payment service, no request for a payout.'));
+ const steps=make('ol','steps');[['Something happens: accepted work, paid listening, a confirmed sale'],['It is checked: who paid, whether it was told before, whose work it is'],['The shares of the agreement of that day are counted'],['It waits, in case the customer gets the money back'],['It is approved, and the month is closed'],['The guide asks for a payout',1],['Who they are, tax and account are checked',1],['The payout is sent, and only then it says “paid”',1]].forEach(([t,off])=>steps.append(make('li',off?'off':'',t+(off?' (not built, not a part of the trial)':''))));section('The way of an amount',steps);
+}
+(async()=>{
+ const id=new URLSearchParams(location.search).get('guide')||'',say=t=>{document.getElementById('wait').textContent=t};if(!LW_CONFIG.trial||!/^[0-9a-f-]{36}$/.test(id))return say('Open this page from the profile of a guide in the trial.');
+ try{const r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/demo_earnings',{method:'POST',headers:{'Content-Type':'application/json',apikey:LW_CONFIG.key,Authorization:'Bearer '+LW_CONFIG.key},body:JSON.stringify({p_creator:id})}),d=r.ok?await r.json():null;if(!d||d.demo!==true||d.canPay!==false)return say(r.ok?'There is no demo for this guide.':'The demo did not load. Try again.');show(d)}catch(e){say('The demo did not load. Try again.')}
+})();
+</script>
+</body>
+</html>

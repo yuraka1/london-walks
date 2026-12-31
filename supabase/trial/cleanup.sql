@@ -5,6 +5,12 @@ begin;
 --    From then on the planner says that it does not know the city.
 delete from public.demo_cities;
 
+-- 2. The demo of earnings goes first, with its tables: it is only a demo, and it points at the guides.
+drop function if exists public.demo_earnings(uuid), public.demo_close(date), public.demo_look(bigint, text, text, text, timestamptz), public.demo_event(jsonb), public.demo_count(bigint, boolean), public.demo_agree(jsonb), public.demo_makers(uuid, uuid, uuid);
+drop view if exists public.demo_book;
+drop table if exists public.demo_statement_entries, public.demo_statements, public.demo_checks, public.demo_entries, public.demo_events, public.demo_lines, public.demo_parties, public.demo_agreements, public.demo_guides, public.demo_settings;
+drop function if exists public.demo_stays();
+
 -- 2a. The demo tours and stories: only what belongs to the demo guides. Before the sound, because they stand at the same places.
 create temporary table demo_terms as select id from public.creator_terms where terms = 'Demo guide terms';
 delete from public.guide_tour_parts p using public.guide_tours t, demo_terms d where p.tour_id = t.id and t.terms_id = d.id;
@@ -20,7 +26,7 @@ delete from public.creator_terms t using demo_terms d where t.id = d.id;
 delete from public.creators c where c.name in ('Demo guide', 'Demo storyteller', 'Demo local', 'Demo draft') and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
 drop table demo_terms;
 
--- 2. The demo sound: only what belongs to the demo creator. The files: Storage, bucket "audio", the folders named after the fragments.
+-- 2b. The demo sound: only what belongs to the demo creator. The files: Storage, bucket "audio", the folders named after the fragments.
 create temporary table demo_sound as
   select v.fragment_id as id, f.osm from public.audio_versions v join public.creator_terms t on t.id = v.terms_id join public.audio_fragments f on f.id = v.fragment_id where t.terms = 'Demo terms';
 alter table public.audio_versions disable trigger audio_version_stays; -- a published version cannot be deleted otherwise

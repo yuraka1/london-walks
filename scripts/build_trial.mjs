@@ -11,6 +11,8 @@ export function buildTrial(to) {
   if (existsSync(join(to, 'supabase')) || resolve(to) === resolve(root)) throw Error('This folder is the app itself.');
   mkdirSync(to, { recursive: true });
   for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib', 'assets']) if (existsSync(at(f))) cpSync(at(f), join(to, f), { recursive: true });
+  // The demo of earnings is a page of the trial only: the app itself does not have it. docs/CREATOR_EARNINGS.md
+  cpSync(at('supabase/trial/page/earnings.html'), join(to, 'earnings.html'));
   // Every change has to find its place, so a change of the app cannot quietly send the trial to the live database.
   const change = (f, ...pairs) => {
     let text = readFileSync(join(to, f), 'utf8');

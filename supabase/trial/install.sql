@@ -57,7 +57,9 @@ begin
     'trial/seed.sql',
     'trial/audio.sql',
     'trial/tours.sql',
-    'trial/guides.sql'
+    'trial/guides.sql',
+    'trial/earnings.sql',
+    'trial/earnings-demo.sql'
   ] loop
     v_answer := extensions.http_get('https://raw.githubusercontent.com/yuraka1/london-walks/' || v_commit || '/supabase/' || v_file);
     if v_answer.status <> 200 then raise exception '% could not be read: %', v_file, v_answer.status; end if;

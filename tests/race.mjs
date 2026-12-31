@@ -79,6 +79,14 @@ try {
   ok('the whole way back, and forth again, also runs in a real PostgreSQL with these trips in it', await sql("select to_regprocedure('public.share_route(uuid,uuid[],text,text)') is not null and to_regprocedure('public.share_route(uuid,uuid[],text)') is null") === 't');
   ok('nobody has waited for each other for ever', !seen.some(x => /deadlock|duplicate key|could not/.test(x)), seen.filter(x => /deadlock|duplicate key|could not/.test(x)));
   ok('no ordinary crew without a captain who is in it', await count("trip_crews c where family_id is null and status='in' and not exists(select 1 from trip_people p where p.crew_id=c.id and p.user_id=c.captain and p.status='in')") === 0);
+  // The demo of earnings (supabase/trial, not a migration): the same event from many sides, and more refunds than there is money.
+  await sql(['schema', 'audio', 'tours', 'guides', 'earnings', 'earnings-demo'].map(n => f(`trial/${n}.sql`)).join('\n')); const demo = o => [null, `select demo_event('${JSON.stringify(o)}'::jsonb)->>'outcome'`], heard = k => ({ key: k, kind: 'listen', at: '2026-10-20T10:00:00Z', tour: 'e0000000-0000-4000-8000-000000000034', content: 'e0000000-0000-4000-8000-000000000014', listener: k, funded: 'purchase', captured: true, gross: 1000000 });
+  for (let i = 0; i < 4; i++) { const r = watch(await together(Array.from({ length: 10 }, () => demo(heard('at-once-' + i))))); check(r.every(x => x === 'counted') && await count(`demo_events where key='at-once-${i}'`) === 1 && await count(`demo_entries n join demo_events e on e.id=n.event_id where e.key='at-once-${i}'`) === 2, r) }
+  tell('the same paid listening told ten times at once: one event, one row for each of the two guides');
+  for (let i = 0; i < 4; i++) { const r = watch(await together(Array.from({ length: 6 }, (_, j) => demo({ key: `back-${i}-${j}`, kind: 'refund', at: '2026-11-01T00:00:00Z', of: 'at-once-' + i, gross: 400000 })))); const left = +await sql(`select sum(n.amount) from demo_entries n join demo_events e on e.id=n.event_id where e.key='at-once-${i}' or e.of_key='at-once-${i}'`); check(r.filter(x => x === 'counted').length === 2 && r.filter(x => x === 'held').length === 4 && left === 70000, [r, left]) }
+  tell('six refunds at once, each of forty percent: two fit, four are held, and a fifth of the earning is left');
+  for (let i = 0; i < 4; i++) { const k = 'same-person-' + i, r = watch(await together(Array.from({ length: 5 }, (_, j) => demo({ ...heard(k + '-' + j), listener: k })))); check(r.filter(x => x === 'counted').length === 1 && r.filter(x => x === 'refused').length === 4, r) }
+  tell('one person, five payments for the same story at once: one earns');
 } catch (e) { console.log('FAIL ' + e.message); process.exitCode = 1 } finally {
   if (existsSync(join(data, 'postmaster.pid'))) spawnSync(join(bin, 'pg_ctl'), ['-D', data, '-m', 'immediate', 'stop'], { ...who, cwd: dir });
   rmSync(dir, { recursive: true, force: true });

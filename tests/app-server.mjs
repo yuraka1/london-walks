@@ -13,7 +13,7 @@ const TRIAL = site, out = site.dir;
 const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0 };
 // ---- the server ----
 const D = await need('./db.js')(), file = f => readFileSync(new URL('../supabase/trial/' + f, import.meta.url), 'utf8');
-await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql')); await D.db.exec(file('audio.sql')); await D.db.exec(file('tours.sql')); await D.db.exec(file('guides.sql'));
+await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql')); await D.db.exec(file('audio.sql')); await D.db.exec(file('tours.sql')); await D.db.exec(file('guides.sql')); await D.db.exec(file('earnings.sql')); await D.db.exec(file('earnings-demo.sql'));
 let line = Promise.resolve(); // one question after the other: the database here has one connection
 const root1 = async (s, p) => { await D.db.exec('reset role'); return (await D.db.query(s, p)).rows };
 const as = (who, s, p) => line = line.catch(() => { }).then(async () => { await D.db.exec(`reset role;select set_config('t.u','${who || ''}',false);set role ${who ? 'authenticated' : 'anon'}`); try { return (await D.db.query(s, p)).rows } finally { await D.db.exec('reset role') } });
