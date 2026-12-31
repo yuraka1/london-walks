@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildTrial, TRIAL } from '../scripts/build_trial.mjs';
 const out = fileURLToPath(new URL('out/trial-earnings/', import.meta.url)), shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true }); buildTrial(out);
-const { outside, asked, errs, service, phone, close } = await appServer({ base: 'https://yuraka1.github.io/any-walks-trial/', dir: out, url: TRIAL.url, key: TRIAL.key }), id = n => 'e0000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const { S, outside, asked, errs, service, phone, close } = await appServer({ base: 'https://yuraka1.github.io/any-walks-trial/', dir: out, url: TRIAL.url, key: TRIAL.key }), id = n => 'e0000000-0000-4000-8000-' + String(n).padStart(12, '0');
+S.form = true;
 const root = new URL('..', import.meta.url), here = f => existsSync(new URL(f, root)), read = f => readFileSync(new URL(f, root), 'utf8'), shot = async (pg, n) => { if (shots) await pg.screenshot({ path: `${shots}/${n}.png`, fullPage: n.endsWith('all') }) };
 try {
   ok('the app itself has no such page and never asks for it', !here('earnings.html') && !/earnings/.test(read('index.html') + read('sw.js') + read('assets/js/services/cloud.js')) && /featureOn\('creator_earnings'\)&&earningsLink/.test(read('assets/js/features/discover.js')));

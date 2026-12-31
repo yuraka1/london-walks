@@ -419,19 +419,26 @@ function toggleVisited(i){
 }
 function move(i,d){const j=stops[i]?neighbour(i,d):-1;if(j<0)return;[stops[i],stops[j]]=[stops[j],stops[i]];const timed=tidyTimes([stops[i].day]);save();routeActionMessage('Stop order changed. '+(timed?'Planned times are worked out again. ':'')+finishText())}
 function removeStop(i){const s=stops[i];if(!s)return;changeWithUndo(()=>{stops.splice(i,1);retimeDay(s.day||0)},s.name+' is out of the route',finishText())}
-function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){const known=document.getElementById('addKnown');known.added=()=>{if(p.style.display==='block')toggleAdd()};void showKnown(known,'Or a known place nearby',1500);p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
-async function addStop(){
- const name=document.getElementById('placeName').value.trim();
- const address=document.getElementById('placeAddress').value.trim();
- const panel=document.getElementById('addPanel');
- if(!name||!address){alert('Enter the place name and address');return}
- const button=panel.querySelector('button');
+function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){document.getElementById('addSaid').textContent='';document.getElementById('addFound').replaceChildren();const known=document.getElementById('addKnown');known.added=()=>{if(p.style.display==='block')toggleAdd()};void showKnown(known,'Or a known place nearby',1500);p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
+async function addStop(picked=null){
+ const field=document.getElementById('placeName'),name=field.value.trim(),address=document.getElementById('placeAddress').value.trim(),panel=document.getElementById('addPanel'),said=document.getElementById('addSaid'),found=document.getElementById('addFound');
+ said.textContent='';found.replaceChildren();if(!name&&!address){said.textContent='Write the name of the place.';field.focus();return}
+ const button=panel.querySelector('.row button');
  const originalLabel=button.textContent;
- button.disabled=true;button.textContent='Searching for place…';
+ button.disabled=true;button.textContent='Searching…';
  try{
-  const coords=await findNearRoute(address);
-  if(!coords)throw Error('Address not found. Check your connection, or enter a more precise address or place name.');
-  const newStop={name,address,lat:coords.lat,lon:coords.lon};rememberExact(newStop);
+  if(!picked){
+   const {anchor,around,list}=await placeChoices(address||name),where=anchor?(anchor.town?'in ':'near ')+anchor.name:'';
+   if(!list.length){said.textContent='“'+(address||name)+'” was not found. Check the spelling, or add the name of the town.';return}
+   if(!around||list.length>1){
+    said.textContent=around?'Which one?':anchor?'Not found '+where+'. Is it one of these?':'Which one? Add the name of the town to see others.';
+    found.replaceChildren(...list.map(p=>{const b=sheetRow(p.name,[p.about,p.away===null?'':around?farText(p.away):Math.round(p.away/1000)+' km away'].filter(Boolean).join(' · '),()=>void addStop({...p,town:anchor?.town||''}));b.classList.add('place-choice');return b}));return;
+   }
+   picked={...list[0],town:anchor?.town||''};
+  }
+  if(picked.feature)shareAsked(address||name,picked.feature);
+  const newStop={name:name||picked.name,address:address||[picked.name,picked.about].filter(Boolean).join(', '),lat:picked.lat,lon:picked.lon};rememberExact(newStop);
+  if(!stops.length&&picked.town&&!savedMeta().city)localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),city:picked.town}));
   // Insert the new stop where it adds the least extra walking distance,
   // preserving the relative order of all existing unvisited stops.
   const active=activeStopsNow(),start=walkStart(),places=[...active,...(start&&!active.includes(start)?[start]:[]),newStop];
@@ -452,7 +459,7 @@ async function addStop(){
   document.getElementById('placeAddress').value='';
   toggleAdd();save();
   routeActionMessage('Stop added at the most convenient point in the route. Check the order and adjust it with the arrows if needed.');
- }catch(e){alert(e.message||'Could not find the place.')}
+ }catch(e){said.textContent=navigator.onLine===false?'You need a connection to search.':'The map does not answer now. Try again in a minute.'}
  finally{button.disabled=false;button.textContent=originalLabel}
 }
 let routeBuildToken=0;

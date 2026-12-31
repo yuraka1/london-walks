@@ -171,7 +171,7 @@
 
 <div id="tripBar" hidden aria-live="polite"></div><div id="howCard" hidden aria-live="polite"></div>
 <div class="section"><h2>Stops</h2><span class="stops-do"><button type="button" class="secondary" id="changePlan" aria-label="Change the plan" onclick="openTools()">Change</button><button class="secondary" onclick="toggleAdd()">＋ Add</button></span></div>
-<div id="addPanel"><b>New stop</b><input id="placeName" placeholder="Place name"><input id="placeAddress" placeholder="Address or place name to search"><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div><div id="addKnown" class="known"></div></div>
+<div id="addPanel"><b>New stop</b><input id="placeName" aria-label="Name of the place" placeholder="Place name"><input id="placeAddress" aria-label="Address, if you know it" placeholder="Address, if you know it"><p id="addSaid" class="note" role="status"></p><div id="addFound" class="known"></div><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div><div id="addKnown" class="known"></div></div>
 <div id="hoursHint"></div><div id="orderHint" aria-live="polite"></div>
 <div id="stops"></div>
 <div id="guidesCard" aria-live="polite" hidden></div>

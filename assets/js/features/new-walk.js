@@ -233,6 +233,25 @@ async function findNearRoute(query){
  }
  return findOnMap(query);
 }
+// A place added by hand is looked for around the walk, or in the chosen town, and only then anywhere. More than one answer, or one from
+// elsewhere, is for the person to choose: a name alone fits places on every continent.
+async function placeAnchor(){
+ const at=dayStops()[0]||stops[0];if(at)return {lat:Number(at.lat),lon:Number(at.lon),name:'the walk'};
+ const {near}=walkAsk();if(near)return {lat:Number(near.lat),lon:Number(near.lon),name:'you'};
+ const t=destination();if(!t)return null;const full=await withPoint(t).catch(()=>t);return Number.isFinite(full.lat)?{...full,name:townBare(t.name),town:t.name}:null;
+}
+async function placeChoices(query){
+ const anchor=await placeAnchor(),q=encodeURIComponent(query);let answered=false;
+ const ask=async box=>{
+  let list=[];
+  try{list=((await mapAnswer('https://photon.komoot.io/api/?limit=8&lang=en'+(box?'&bbox='+[box.w,box.s,box.e,box.n].join():'')+'&q='+q)).features||[]).map(f=>({name:f.properties?.name||query,about:[...new Set([f.properties?.city||f.properties?.county||f.properties?.state,f.properties?.country].filter(Boolean).map(plain))].join(', '),lat:Number(f.geometry?.coordinates?.[1]),lon:Number(f.geometry?.coordinates?.[0]),feature:f}));answered=true}catch(e){}
+  if(!list.length)try{list=(await mapAnswer('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&accept-language=en'+(box?'&bounded=1&viewbox='+[box.w,box.n,box.e,box.s].join():'')+'&q='+q)).map(x=>({name:x.name||query,about:[...new Set([x.address?.city||x.address?.town||x.address?.village||x.address?.county||x.address?.state,x.address?.country].filter(Boolean).map(plain))].join(', '),lat:Number(x.lat),lon:Number(x.lon)}));answered=true}catch(e){}
+  return list.filter((p,i)=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&list.findIndex(x=>x===p||samePlaceName(x.name,p.name,1)&&metres(x,p)<400)===i).slice(0,6).map(p=>({...p,away:anchor?metres(anchor,p):null}));
+ };
+ const here=anchor?await ask(boxAround(anchor,.3)):[],list=here.length?here:await ask(null);
+ if(!list.length&&!answered)throw Error('no answer');
+ return {anchor,around:!!here.length,list};
+}
 function clearIdeaPick(){localStorage.removeItem('lw-idea-pick');showIdeaPick()}
 async function offerWalks(walks){
  const picked=ideaPick(),options=[];
