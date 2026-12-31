@@ -1,14 +1,14 @@
 # Deleting creator enquiries: DRAFT
 
-**State: draft of 31 December 2026, prepared by Claude. Not in operation.** There is no form and there are no enquiries. No setting, access or deletion described here has been configured or tested. **Six months is a proposal**, not a promise, until [the test](#5-test-before-the-form-is-opened) has passed and somebody has taken on the job.
+**State: draft of 31 December 2026, prepared by Claude. Not in operation.** There is no form and there are no enquiries. No deletion process has been configured or tested. The owner has confirmed that they alone are intended to access the form responses and mailbox, and that two-step sign-in is enabled; actual sharing permissions still need to be checked. **Six months is a proposal**, not a promise, until [the test](#5-test-before-the-form-is-opened) has passed and somebody has taken on the job.
 
 ## 1. Who does it
 
 | Role | Task | Who |
 |---|---|---|
 | Responsible | Answers for all of it | [Data Controller name / legal entity - to be confirmed before official launch] |
-| Reviewer | Monthly review, requests, record | [to be named] |
-| Stand-in | When the reviewer is away for more than two weeks | [to be named, or: none, then the form is closed for that time] |
+| Reviewer | Monthly review, requests, record | **Owner (confirmed 31 December 2026)** |
+| Stand-in | When the reviewer is away for more than two weeks | **None. Keep the form closed while the owner cannot perform the review.** |
 
 ## 2. Where enquiries can be
 
