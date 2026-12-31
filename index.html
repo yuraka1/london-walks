@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/css/walk.css?v=128">
 <link rel="stylesheet" href="assets/css/walks.css?v=128">
 <link rel="stylesheet" href="assets/css/planner.css?v=128">
+<link rel="stylesheet" href="assets/css/home.css?v=128">
 </head>
 <body>
 <div id="appShell">
@@ -27,6 +28,7 @@
   <button class="secondary" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="accountMenu" onclick="lwToggleAccountMenu()" style="background:#263244;color:white;border:1px solid #526071;padding:10px 13px;font-size:20px;line-height:1"><span class="menu-lines">☰</span><svg class="menu-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><i class="menu-dot"></i></button>
   <div id="accountMenu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(290px,85vw);padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003">
    <nav class="lw-bottom-nav" aria-label="Main navigation">
+    <button class="lw-tab" type="button" data-screen="home" onclick="lwShowScreen('home')"><span>Home</span><small>Plan or look around</small></button>
     <button class="lw-tab active" type="button" data-screen="route" onclick="lwShowScreen('route')"><span>This walk</span><small id="menuStops"></small></button>
     <button class="lw-tab" type="button" data-screen="library" onclick="lwShowScreen('library')"><span>My walks</span><small>Open another</small><span id="tripsBadge" class="tab-badge" hidden></span></button>
     <button class="lw-tab" type="button" data-screen="ideas" onclick="lwShowScreen('ideas')"><span>My ideas</span><small>Places to see</small><span id="ideasBadge" class="tab-badge" hidden></span></button>
@@ -55,6 +57,8 @@
 <section id="pushCard" hidden aria-label="Messages"></section>
 <section id="kidScreen" aria-label="Our walk"><div id="kidWalk" aria-live="polite"></div><div id="kidChoose" hidden></div><div id="kidIdeas"></div></section>
 <div class="lw-screens" id="lwScreens">
+ <section class="lw-screen" id="screen-home" aria-label="Home"></section>
+ <section class="lw-screen" id="screen-town" aria-label="Places and towns"><div id="townBody"></div></section>
  <section class="lw-screen active" id="screen-route" aria-label="My route"><div id="readyCard"></div><div id="startHost"><div class="section"><h2>New walk</h2></div><div id="startForm"></div><div id="startOther"><button type="button" class="secondary" onclick="lwShowScreen('library')">Open a saved walk<i>›</i></button><button type="button" class="secondary" onclick="startMyself()">Add places myself<i>›</i></button></div></div></section>
  <section class="lw-screen" id="screen-library" aria-label="My walks"></section>
  <section class="lw-screen" id="screen-create" aria-label="Create route"></section>
@@ -233,6 +237,7 @@ const APP_VERSION=128;
 <script src="assets/js/features/audio.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/tours.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/discover.js?v=128" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/home.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/planner.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/services/walk-server.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/order.js?v=128" onerror="lwPartMissing()"></script>

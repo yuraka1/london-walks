@@ -4,7 +4,7 @@
 
 ## Styles: `assets/css/`
 
-`base` → `screens` → `trips` → `plan` → `walk` → `walks`. The order matters: a later file overrules an earlier one.
+`base` → `screens` → `trips` → `plan` → `walk` → `walks` → `planner` → `home`. The order matters: a later file overrules an earlier one.
 
 ## Scripts: `assets/js/`
 

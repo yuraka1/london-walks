@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { appServer, ok } from './app-server.mjs';
 const URL_ = 'https://mvszvfehmexshvolvwnk.supabase.co', root = fileURLToPath(new URL('..', import.meta.url));
 const { D, S, asked, outside, bodies, errs, people, as, service, session, phone, close } = await appServer({ base: 'https://yuraka1.github.io/london-walks/', dir: root, url: URL_, key: 'x' });
+S.form = true;
 const until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), names = pg => pg.evaluate(() => stops.map(s => s.name)), see = pg => pg.evaluate(() => document.body.innerText), wait = (pg, ms = 400) => pg.waitForTimeout(ms);
 // Everything of the old way that can be seen now.
 const OLD = ['#askButton', '#pasteButton', '#pasteBox', '#planHelp', '#guideAsk', '#guideAnswer', '#ticketsText', '#tripPlanText', '#fitText', 'a[href*="chatgpt.com"]'];

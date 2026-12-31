@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { appServer, ok } from './app-server.mjs';
 const shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true });
 const { S, asked, outside, errs, people, as, service, session, phone, close } = await appServer({ base: 'https://yuraka1.github.io/london-walks/', dir: fileURLToPath(new URL('..', import.meta.url)), url: 'https://mvszvfehmexshvolvwnk.supabase.co', key: 'x' });
+S.form = true;
 const NAMES = ['ai_planner', 'legacy_manual_ai', 'guide_discovery', 'audio', 'creator_earnings'], all = who => Object.fromEntries(NAMES.map(n => [n, { who: n === 'legacy_manual_ai' ? 'admins' : who, on: false }]));
 const set = o => service("update planner_settings set data=(data - $1::text[]) || $2::jsonb", [NAMES, JSON.stringify(o)]), until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), wait = (pg, ms = 900) => pg.waitForTimeout(ms), see = pg => pg.evaluate(() => document.body.innerText), wide = pg => pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const seen = (pg, l) => pg.evaluate(l => l.filter(q => [...document.querySelectorAll(q)].some(e => e.checkVisibility())), l), shot = async (pg, n) => { if (shots) { await wait(pg, 350); await pg.screenshot({ path: `${shots}/${n}.png` }) } };

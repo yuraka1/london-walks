@@ -9,8 +9,11 @@ const need = createRequire(import.meta.url), { chromium } = need('playwright-cor
 // site: {base, dir, url, key} - where the page stands, the folder it is read from, and the project it asks.
 export async function appServer(site) {
 const TRIAL = site, out = site.dir;
-// What a test turns: trouble '503' or 'lost' for a plan or a change, the save, places the map does not know.
-const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0 };
+// What a test turns: form - the app opens with the form of a new walk instead of the first screen, for the tests of what is behind it (home-page.mjs has the way there); trouble '503' or 'lost' for a plan or a change, the save, places the map does not know.
+const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0, googleOn: false, form: false, mapDown: false, mapAsked: [] };
+// The towns and the places the stand-in for the open map knows. Real names, a few of them; the numbers are how well known the map says a place is.
+const TOWNS = [['Prague', 'Czechia', 'CZ', 50.0875, 14.4213], ['Rome', 'Italy', 'IT', 41.8933, 12.4829], ['York', 'United Kingdom', 'GB', 53.9591, -1.0815], ['York', 'United States', 'US', 39.9626, -76.7277]];
+const PLACES = [['Prague Castle', 'historic=castle', .57, 50.0909, 14.4005], ['Old Town City Hall', 'tourism=attraction', .41, 50.087, 14.4207], ['flamingos', 'tourism=attraction', 0, 50.1165, 14.411], ['', 'tourism=attraction', 0, 50.0871, 14.4209], ['National Technical Museum', 'tourism=museum', .39, 50.0973, 14.425], ['Letná Park', 'leisure=park', .2, 50.096, 14.42], ['Café Golem', 'amenity=cafe', 0, 50.0886, 14.4176], ['Colosseum', 'tourism=attraction', .6, 41.8902, 12.4922]];
 // ---- the server ----
 const D = await need('./db.js')(), file = f => readFileSync(new URL('../supabase/trial/' + f, import.meta.url), 'utf8');
 await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql')); await D.db.exec(file('audio.sql')); await D.db.exec(file('tours.sql')); await D.db.exec(file('guides.sql')); await D.db.exec(file('earnings.sql')); await D.db.exec(file('earnings-demo.sql'));
@@ -43,7 +46,8 @@ async function answer(q) {
   if (path === '/functions/v1/trial-account') { if (people.has(body.name)) return { status: 409, body: { error: 'This name is taken. Sign in with it, or choose another.' } }; const p = { id: crypto.randomUUID(), name: body.name, email: body.name + '@trial.anywalks.test', password: body.password }; people.set(body.name, p); await service('insert into auth.users values($1,$2)', [p.id, p.email]); return { body: { ok: true } } }
   if (path === '/auth/v1/token') { const p = [...people.values()].find(p => p.email === body.email && p.password === body.password); return p ? { body: session(p) } : { status: 400, body: { error_code: 'invalid_credentials', msg: 'Invalid login credentials' } } }
   if (path === '/auth/v1/user') { const p = [...people.values()].find(p => p.id === me); return p ? { body: session(p).user } : { status: 401, body: {} } }
-  if (path === '/auth/v1/authorize') { S.google++; return { status: 204, body: null } }
+  if (path === '/auth/v1/settings') return S.googleOn === 'lost' ? null : { body: { external: { google: !!S.googleOn, email: true } } };
+  if (path === '/auth/v1/authorize') { S.google++; return S.googleOn ? { status: 200, body: { page: 'of Google' } } : { status: 204, body: null } }
   if (path.startsWith('/auth/')) return { status: 204, body: null };
   try {
     if (path.startsWith('/rest/v1/rpc/')) {
@@ -70,13 +74,22 @@ async function answer(q) {
 // ---- the phone ----
 const B = site.base, type = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json' }, errs = [];
 const br = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }, flags = null } = {}) => { // flags: what is answered instead of the real switches
-  const cx = await br.newContext({ viewport: size, serviceWorkers: 'block' });
+const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }, flags = null, at = null, before = null } = {}) => { // flags: what is answered instead of the real switches; at: where the phone is, when it may tell; before: runs in the page first
+  const cx = await br.newContext({ viewport: size, serviceWorkers: 'block', ...(at ? { geolocation: { latitude: at[0], longitude: at[1], accuracy: 30 }, permissions: ['geolocation'] } : {}) }); if (before) await cx.addInitScript(before);
+  if (S.form) await cx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const home = document.getElementById('screen-home'), look = new MutationObserver(() => go()), go = () => { if (home.classList.contains('active')) { look.disconnect(); lwShowScreen('route') } }; look.observe(home, { attributes: true, attributeFilter: ['class'] }); go() }));
   await cx.route('**/*', async r => {
     const q = r.request(), u = q.url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (u.startsWith(B)) { const p = u.split(/[?#]/)[0].slice(B.length) || 'index.html'; return existsSync(out + p) ? r.fulfill({ contentType: type[p.split('.').pop()] || 'application/octet-stream', body: readFileSync(out + p) }) : r.fulfill({ status: 404, body: '' }) }
     if (flags && u.endsWith('/rpc/app_flags')) return r.fulfill({ ...flags, headers: h });
     if (u.startsWith(TRIAL.url)) { if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); const a = await answer(q); return a ? r.fulfill({ status: a.status || 200, headers: h, contentType: 'application/json', body: a.body === null && a.status === 204 ? '' : JSON.stringify(a.body) }) : r.abort() }
+    if (/^https:\/\/(photon\.komoot\.io\/(reverse|api\/\?.*\blayer=)|nominatim\.openstreetmap\.org\/)/.test(u)) {
+      const w = new URL(u), v = k => w.searchParams.get(k), text = v('q') || '', near = (a, b, c, d) => Math.hypot(a - c, (b - d) * .64), json = b => r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify(b) }); S.mapAsked.push(decodeURIComponent(u)); if (S.mapDown) return r.fulfill({ status: 503, headers: h, body: '' });
+      const town = ([name, country, countrycode, lat, lon]) => ({ properties: { name, country, countrycode, osm_key: 'place', osm_value: 'city', type: 'city' }, geometry: { coordinates: [lon, lat] } });
+      if (w.pathname.startsWith('/reverse') && w.host.startsWith('photon')) return json({ features: TOWNS.filter(t => near(t[3], t[4], +v('lat'), +v('lon')) < .3).slice(0, 1).map(town) });
+      if (w.host.startsWith('photon')) return json({ features: TOWNS.filter(t => t[0].toLowerCase().startsWith(text.toLowerCase().split(',')[0].trim())).map(town) });
+      if (/^\[/.test(text) && v('viewbox')) { const [x0, y0, x1, y1] = v('viewbox').split(',').map(Number); return json(PLACES.filter(p => '[' + p[1] + ']' === text && p[4] >= x0 && p[4] <= x1 && p[3] <= y0 && p[3] >= y1).map(([name, type, importance, lat, lon], i) => ({ name, category: type.split('=')[0], type: type.split('=')[1], importance, lat: String(lat), lon: String(lon), osm_type: 'node', osm_id: 900 + PLACES.findIndex(p => p[0] === name), display_name: name + ', Some street, Town' }))) }
+      return json([]);
+    }
     if (u.startsWith('https://photon.komoot.io/api')) { const w = new URL(u), n = w.searchParams.get('q'), [x0, y0, x1, y1] = w.searchParams.get('bbox').split(',').map(Number); return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ features: S.lostNames.some(l => n.includes(l)) ? [] : [{ properties: { name: n, osm_key: 'tourism', osm_value: 'museum', osm_type: 'N', osm_id: 1 }, geometry: { coordinates: [(x0 + x1) / 2, (y0 + y1) / 2] } }] }) }) }
     if (u.startsWith('https://api.frankfurter.dev/')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ base: 'EUR', date: '2027-01-04', rates: { USD: 1.1, GBP: .85, CZK: 25 } }) });
     if (/^(data|blob):/.test(u)) return r.continue(); outside.push(u); return r.abort();

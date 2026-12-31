@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { buildTrial, TRIAL } from '../scripts/build_trial.mjs';
 const out = fileURLToPath(new URL('out/trial-guides/', import.meta.url)), shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true }); buildTrial(out);
 const { S, outside, errs, people, service, phone, close } = await appServer({ base: 'https://yuraka1.github.io/any-walks-trial/', dir: out, url: TRIAL.url, key: TRIAL.key });
+S.form = true;
 const until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), shot = async (pg, n) => { if (shots) { await pg.waitForTimeout(350); await pg.screenshot({ path: `${shots}/${n}.png` }) } }, card = pg => pg.innerText('#tourSheet'), names = pg => pg.evaluate(() => stops.map(s => s.name));
 const ready = pg => until(pg, () => document.getElementById('tourSheet').open && !/^(Loading…)?$/.test(document.getElementById('tourCard').innerText)), tap = async (pg, sel) => { await pg.click(sel); await ready(pg) }, next = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10) };
 const fits = async (pg, where) => {

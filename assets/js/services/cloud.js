@@ -109,6 +109,7 @@ function authUI(){
 }
 // Without an account the app opens as it is; what belongs to an account says so.
 function showGuest(){
+ window.lwHomeChanged?.();
  const guest=!user&&!offline;document.body.classList.toggle('guest',guest);
  if(guest)el('authStatus').textContent='No account yet. Your plan is kept on this phone.';else if(user&&LW_CONFIG.trial)el('authStatus').textContent='Signed in: '+crewName('')+(offline?'. No connection.':'');
  el('googleSignIn').textContent='Sign in';el('googleSignIn').onclick=()=>{lwToggleAccountMenu(false);void window.lwSignIn()};
@@ -202,9 +203,12 @@ function walkPlace(r){
  const when=day.date?(many?dayWords(day.date).replace(/^(Today|Tomorrow|Yesterday)$/,x=>x.toLowerCase()):dayWords(day.date))+(day.startTime&&!past?', from '+day.startTime:''):'No date yet',words=[many&&dated&&!past?at>0||day.date===today?'Day '+(at+1)+' of '+list.length:list.length+' days':'',when].filter(Boolean);
  return {rank:on?0:past?4:!dated?3:day.date===today?1:2,key:day.date+' '+(day.startTime||'99'),n:many?at+1:0,again:half||many&&at>0&&!past,text:(on?'The walk is on. ':'')+words.join(', ')+(half&&count?'. '+count.done+' of '+count.all+' stops done':'')};
 }
+const walkRows=()=>{const all=familyRoutes.map(r=>({r,p:walkPlace(r)}));if(!cloudRouteId&&stops.length)all.push({r:{id:'',title:openName()==='This route'?walkName2():openName()},p:walkPlace({id:''}),fresh:true});
+ all.sort((a,b)=>a.p.rank-b.p.rank||(a.p.rank===4?b.p.key.localeCompare(a.p.key):a.p.rank===3?+!!b.fresh-+!!a.fresh:a.p.key.localeCompare(b.p.key)));return all};
+// The same walks for the first screen and the towns, with the trips with friends.
+window.lwWalkList=()=>[...walkRows().map(({r,p})=>{const open=(r.id||null)===(cloudRouteId||null);return {id:r.id,title:(r.title==='New walk'?'':r.title)||(open&&savedMeta().city?'A walk in '+townBare(savedMeta().city):'New walk'),city:String((open?savedMeta().city:r.city)||''),rank:p.rank,text:p.text,point:open?stops.find(s=>Number.isFinite(Number(s.lat))):null,open:()=>void openWalk(r)}}),...trips.filter(t=>t.mine==='in'&&t.city&&!(t.to<dayKey())).map(t=>({id:t.id,title:t.title||'A trip',city:t.city,rank:t.from<=dayKey()?1:2,text:'A trip with friends',open:()=>{openTrip=t.id;window.lwShowScreen('library')}}))].sort((a,b)=>a.rank-b.rank);
 function drawWalks(){
- const cards=el('familyRouteCards');cards.innerHTML='';const all=familyRoutes.map(r=>({r,p:walkPlace(r)}));if(!cloudRouteId&&stops.length)all.push({r:{id:'',title:openName()==='This route'?walkName2():openName()},p:walkPlace({id:''}),fresh:true});
- all.sort((a,b)=>a.p.rank-b.p.rank||(a.p.rank===4?b.p.key.localeCompare(a.p.key):a.p.rank===3?+!!b.fresh-+!!a.fresh:a.p.key.localeCompare(b.p.key)));
+ const cards=el('familyRouteCards');cards.innerHTML='';const all=walkRows();window.lwHomeChanged?.();
  if(!all.length){const none=document.createElement('div');none.className='note';none.textContent='No walks yet. Start with “New walk”.';cards.append(none);return}
  let past=null;
  all.forEach(({r,p,fresh})=>{
@@ -226,7 +230,7 @@ async function openWalk(r,go){
 function comeBack(){
  let go=null;try{go=JSON.parse(localStorage.getItem('lw-go')||'null')}catch(e){}localStorage.removeItem('lw-go');
  if(go&&go.id===cloudRouteId&&Date.now()-go.at<MIN&&stops.length){if(go.n&&hasDays())showDay(go.n);startWalk();return}
- if(localStorage.getItem('lw-screen')==='library'&&familyId&&!onWalkScreen()&&!document.body.classList.contains('simple')&&!document.body.classList.contains('shared'))window.lwShowScreen('library');
+ if(localStorage.getItem('lw-screen')==='library'&&!startsHome()&&familyId&&!onWalkScreen()&&!document.body.classList.contains('simple')&&!document.body.classList.contains('shared'))window.lwShowScreen('library');
 }
 async function refreshCloud(note=''){
  if(!familyId){status('Your family was not found. Sign out and sign in again.');return}

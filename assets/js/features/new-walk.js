@@ -17,13 +17,14 @@ function showAskSteps(){
 }
 // ---- A new walk in four questions: where, when, how long, what do you like. The same form stands on Create and on an empty Route. ----
 const ASK_LONG=[['2','2 hours'],['4','4 hours'],['day','Whole day'],['days','A few days']];
-let startOwn=false;
+let startOwn=false,askFrom=''; // askFrom: the page the form was opened from, for the way back
 function readAsk(){try{return JSON.parse(localStorage.getItem('lw-new-walk')||'{}')||{}}catch(e){return {}}}
+// "Near me" is about this one walk: the town that was chosen stays under it and comes back when the place is old.
 // What is not chosen yet: today while there is time left for a walk, tomorrow at ten in the evening.
 function walkAsk(){
- const a=readAsk(),today=dayKey(),late=new Date().getHours()>=17,when=a.when==='date'&&!(a.date>=today)?'':a.when||'',chosen=when||(late?'tomorrow':'today'),date=chosen==='date'?a.date:chosen==='tomorrow'?addDays(today,1):today;
+ const a=readAsk(),today=dayKey(),near=a.near&&!(String(a.where||'').trim()&&nearOld(a.near))?a.near:null,late=new Date().getHours()>=17,when=a.when==='date'&&!(a.date>=today)?'':a.when||'',chosen=when||(late?'tomorrow':'today'),date=chosen==='date'?a.date:chosen==='tomorrow'?addDays(today,1):today;
  const now=new Date(),half=Math.ceil((now.getHours()*60+now.getMinutes()+10)/30)*30,soon=half<9*60?'10:00':half>=24*60?'23:30':String(Math.floor(half/60)).padStart(2,'0')+':'+String(half%60).padStart(2,'0');
- return {where:String(a.where||''),near:a.near||null,when:chosen,date,long:a.long||'4',days:Math.min(7,Math.max(2,Number(a.days)||2)),start:clock(a.start)||(date===today?soon:'10:00')};
+ return {where:near?'':String(a.where||''),near,when:chosen,date,long:a.long||'4',days:Math.min(7,Math.max(2,Number(a.days)||2)),start:clock(a.start)||(date===today?soon:'10:00')};
 }
 function askEnd(a){const at=Number(a.start.slice(0,2))*60+Number(a.start.slice(3)),end=a.long==='day'||a.long==='days'?Math.max(18*60,Math.min(22*60,at+4*60)):at+Number(a.long)*60;return String(Math.floor(end/60)%24).padStart(2,'0')+':'+String(end%60).padStart(2,'0')}
 const askTimes=a=>a.long==='days'?dayWords(a.date,true)+' to '+dayWords(addDays(a.date,a.days-1),true)+', '+a.start+' to about '+askEnd(a)+' each day.':dayWords(a.date,true)+', '+a.start+' to about '+askEnd(a)+'.';
@@ -37,7 +38,7 @@ let askFinding=false,askFound='',askInstead=false;
 function findAsk(found,instead=false){
  askFound=found;askInstead=instead;if(askFinding)return;const none=()=>{askFinding=false;if(!String(readAsk().where||'').trim())setAsk({near:null});plannerMessage('The phone did not give its place. Write the city in “Where?”.')};
  if(!navigator.geolocation)return none();askFinding=true;plannerMessage('Looking for you…');
- navigator.geolocation.getCurrentPosition(p=>{askFinding=false;if(!askInstead&&String(readAsk().where||'').trim())return plannerMessage('');setAsk({where:'',near:{lat:p.coords.latitude.toFixed(3),lon:p.coords.longitude.toFixed(3),at:Date.now()}});plannerMessage(askFound)},none,{timeout:12000,maximumAge:120000});
+ navigator.geolocation.getCurrentPosition(p=>{askFinding=false;if(!askInstead&&String(readAsk().where||'').trim())return plannerMessage('');setAsk({near:{lat:p.coords.latitude.toFixed(3),lon:p.coords.longitude.toFixed(3),at:Date.now()}});plannerMessage(askFound)},none,{timeout:12000,maximumAge:120000});
 }
 function setAsk(change){localStorage.setItem('lw-new-walk',JSON.stringify({...readAsk(),...change}));showAsk()}
 function showAsk(){
@@ -57,17 +58,18 @@ function walkName(){
  return [Object.hasOwn(shortNames(),title)?shortNames()[title]:'',first(city),title,first(title)].map(t=>t.replace(/\s+walks?$/i,'')).find(t=>t&&t.length<=20&&!/^(my route|new|my|shared)$/i.test(t))||'';
 }
 // "Any" gives way to the place once, when the top is first seen.
-const SCREEN_NAMES={route:'New walk',library:'My walks',create:'New walk',ideas:'My ideas',family:'My family'};
+const SCREEN_NAMES={home:'Home',town:'Explore',route:'New walk',library:'My walks',create:'New walk',ideas:'My ideas',family:'My family'};
 const screenNow=()=>document.querySelector('.lw-screen.active')?.id.slice(7)||'route';
 // Every page has a way back: from the plan and a new walk to the list, from the others to where they were opened.
-const wayBack=()=>['ideas','family'].includes(screenNow())&&localStorage.getItem('lw-screen')!=='library'&&stops.length?'route':'library';
+const formOnRoute=()=>screenNow()==='route'&&document.body.classList.contains('no-walk');
+const wayBack=()=>screenNow()==='town'?'home':formOnRoute()||screenNow()==='create'&&askFrom?askFrom||'home':['ideas','family'].includes(screenNow())&&localStorage.getItem('lw-screen')!=='library'&&stops.length?'route':'library';
 function goBack(){window.lwShowScreen(wayBack())}
 function showHead(){
  const head=document.getElementById('headTitle'),date=routeMeta().date,open=stops.length>0,day=dayInfo(),at=clock(day?.startTime||routeMeta().startTime),when=day?.date||date;
  // The walk has its name on its own screens; everywhere else it is the name of the page, and in the open menu of who is signed in.
  const here=screenNow();
  head.children[0].textContent=open&&here==='route'&&!document.body.classList.contains('no-walk')?walkName()||String(routeMeta().title||'').trim()||'My walk':document.body.classList.contains('menu-open')&&window.lwMyName||SCREEN_NAMES[here]||'Menu';
- document.getElementById('toWalks').textContent=wayBack()==='route'?walkOn()?'‹ The walk':'‹ This walk':'‹ My walks';
+ document.getElementById('toWalks').textContent={home:'‹ Home',town:'‹ '+(townBare(destination()?.name)||'Back')}[wayBack()]||(wayBack()==='route'?walkOn()?'‹ The walk':'‹ This walk':'‹ My walks');
  head.children[1].textContent=[day?'Day '+day.n:'',when?day?dayWords(when).replace(/^(Today|Tomorrow|Yesterday)$/,x=>x.toLowerCase()):dayWords(when):'',at?(when||day?'from ':'From ')+at:''].filter(Boolean).join(', ');
  document.getElementById('menuStops').textContent=open?stops.length+(stops.length===1?' stop':' stops'):'Not planned yet';
  placeHead();queueMicrotask(dressMan);

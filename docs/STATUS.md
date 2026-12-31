@@ -30,6 +30,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
 | Security, results | [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) | What became of each finding, who may do what, what is left open |
 | Instructions | [RUNBOOK.md](RUNBOOK.md), [MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md), [../supabase/DEPLOYMENT_CHECKLIST.md](../supabase/DEPLOYMENT_CHECKLIST.md), [../tests/README.md](../tests/README.md) | Putting changes live, the clock, a new project and the check by hand, the tests |
+| Technical design, as built | [HOME.md](HOME.md) | The first screen, the one destination, arriving, the map of how the pages are connected |
 | Trial version | [TRIAL.md](TRIAL.md) | how it is made, opened, tested and taken away |
 | Research | [RESEARCH_AND_DEPLOYMENT.md](RESEARCH_AND_DEPLOYMENT.md) | AI providers and hosting on one day; check again before deciding |
 

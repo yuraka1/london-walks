@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { buildTrial, TRIAL } from '../scripts/build_trial.mjs';
 const out = fileURLToPath(new URL('out/trial-tours/', import.meta.url)), shots = process.argv[2]; if (shots) mkdirSync(shots, { recursive: true }); buildTrial(out);
 const { S, outside, bodies, errs, people, service, phone, close } = await appServer({ base: 'https://yuraka1.github.io/any-walks-trial/', dir: out, url: TRIAL.url, key: TRIAL.key });
+S.form = true;
 const until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), names = pg => pg.evaluate(() => stops.map(s => s.name)), store = (pg, k) => pg.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k), shot = (pg, n) => shots && pg.screenshot({ path: `${shots}/${n}.png` });
 const change = async (pg, text) => { await pg.fill('#planChange', text); await pg.click('.plan-change button'); await until(pg, () => !planBusy && planSaid); return pg.innerText('#planSaid') };
 // long: 'day' is from ten to six, a number is so many hours.

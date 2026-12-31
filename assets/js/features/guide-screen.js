@@ -111,7 +111,7 @@ function guideForm(s,make){
  if(guideOf(s)){const keep=make('button','link','Keep the guide I have');keep.type='button';keep.onclick=()=>{guideAgain=guideBase=false;localStorage.removeItem('lw-guide-ask');showGuide();window.scrollTo(0,0)};form.append(keep)}return form;
 }
 // A walk asked for near us that begins far away says so at once.
-function askAway(list){const {near,where}=readAsk(),first=list.find(s=>!baseKind(s))||list[0];if(!near||where||!first||Date.now()-near.at>12*HOUR)return '';const m=metres({lat:Number(near.lat),lon:Number(near.lon)},first);return m<15000?'':' It is far: about '+kmText(m)+' from you in a straight line.'}
+function askAway(list){const {near,where}=walkAsk(),first=list.find(s=>!baseKind(s))||list[0];if(!near||where||!first||Date.now()-near.at>12*HOUR)return '';const m=metres({lat:Number(near.lat),lon:Number(near.lon)},first);return m<15000?'':' It is far: about '+kmText(m)+' from you in a straight line.'}
 async function importRoute(){
  try{
   const data=readPlan(document.getElementById('routeJson').value);localStorage.removeItem('lw-plan-asked');showAskSteps();await takeRoute(data);

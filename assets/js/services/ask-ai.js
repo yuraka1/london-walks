@@ -29,7 +29,7 @@ function setManualAI(on){localStorage.setItem('lw-legacy-ai',on?'1':'0');aiModeC
 // Every place that has two ways is drawn again. What was asked or typed stays.
 function aiModeChanged(){
  document.documentElement.classList.toggle('in-app-ai',!manualAI());showMoney();showIdeaPick();showAskSteps();showPlanBox();showGuides();showHoursHint();
- if(guideStop)showGuide();if(openedDrop()?.id==='ticketsSheet')showTickets();if(openedDrop()?.id==='whenSheet')showWhen();if(lwAppActivated)render();window.lwAiChanged?.();
+ if(guideStop)showGuide();if(openedDrop()?.id==='ticketsSheet')showTickets();if(openedDrop()?.id==='whenSheet')showWhen();if(lwAppActivated)render();if(screenOn('town')&&townView?.what==='town')drawTownView();window.lwAiChanged?.();
 }
 function manualSwitch(make){
  if(!manualFlag().see||!featureOn('ai_planner'))return [];const label=make('label','manual-ai'),tick=make('input'),words=make('span','','Use ChatGPT by hand');tick.type='checkbox';tick.id='manualAI';tick.checked=manualAI();tick.onchange=()=>setManualAI(tick.checked);

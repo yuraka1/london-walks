@@ -80,8 +80,8 @@ function footMinutes(a,b){return legTimes.get(legKey(a,b))??legTimes.get(legKey(
 const LONG_WALK=20,TOO_FAR=60;
 const kmText=m=>m>=9500?Math.round(m/1000)+' km':(m/1000).toFixed(1)+' km';
 const INDOORS=/museum|galler|theatre|theater|cinema|cathedral|church|abbey|chapel|minster|library|arcade|shop|store|mall|café|\bcafe|coffee|restaurant|\bpub\b|\bbar\b|kitchen|bakery|tea ?room|hotel|\bhall\b|palace|aquarium|station|exhibition|centre|bookshop|\binn\b|tavern|covered market/i;
-const OUTDOORS=/\bparks?\b|garden|square|bridge|heath|common\b|\bhill\b|river|canal|lake|\bpond|pier\b|view|terrace|roof|street|\blane\b|\bwalk\b|embankment|\bzoo\b|market|cemetery|beach|trail|mews|\byard\b|wood\b|woods|forest|meadow|monument|statue|circus|\bwharf|dock/i;
-const MUDDY=/heath|common\b|\bhill\b|trail|wood\b|woods|forest|meadow/i;
+const OUTDOORS=/\bparks?\b|garden|square|bridge|heath\b|common\b|\bhill\b|river|canal|lake|\bpond|pier\b|view|terrace|roof|street|\blane\b|\bwalk\b|embankment|\bzoo\b|market|cemetery|beach|trail|mews|\byard\b|wood\b|woods|forest|meadow|monument|statue|circus|\bwharf|dock/i;
+const MUDDY=/heath\b|common\b|\bhill\b|trail|wood\b|woods|forest|meadow/i;
 function placeKey(s){return (s.name||'')+'|'+(s.address||'')}
 // [key, sign, words, under a roof?, how it is called]. Cyrillic words are matched by their beginning.
 const KINDS=[
@@ -92,7 +92,7 @@ const KINDS=[
  ['fun','🎡','For fun',null,/\bzoo\b|aquarium|playground|\bfair\b|funfair|theme park|legoland|\bice rink\b|london eye|science cent|planetarium/i,/зоопарк|аквариум|акваріум|аттракцион|атракціон|детск[а-я]+ площадк|дитяч[а-яі]+ майданчик|каток|ковзанк|планетари|планетарі/i],
  ['food','🍽️','Food',true,null,null],
  ['shop','🛍️','Shop',true,/\bshops?\b|\bstore\b|\bmall\b|\barcade\b|bookshop|souvenir|hamleys|harrods|selfridges|\bmarkets?\b|department/i,/магазин|крамниц|торгов[а-яі]+ (центр|дом)|сувенир|сувенір|универмаг|універмаг|пассаж|рынок|ринок|ярмар/i],
- ['park','🌳','Park or garden',false,/\bparks?\b|\bgardens?\b|heath|\bcommon\b|forest|\bwoods?\b|meadow|botanic/i,/парк(?![а-яё])|парку|сад(?![а-яё])|сады|сади|лес(?![а-яё])|ліс(?![а-яіїє])|ботанич|ботаніч/i],
+ ['park','🌳','Park or garden',false,/\bparks?\b|\bgardens?\b|heath\b|\bcommon\b|forest|\bwoods?\b|meadow|botanic/i,/парк(?![а-яё])|парку|сад(?![а-яё])|сады|сади|лес(?![а-яё])|ліс(?![а-яіїє])|ботанич|ботаніч/i],
  ['outside','🌉','Outside',false,/bridge|\bsquare\b|embankment|river|canal|\blake\b|\bpier\b|viewpoint|\bview\b|\bhill\b|\bstreet\b|\blane\b|\bwalk\b|beach|harbour|\bdocks?\b|\bwharf\b|monument|statue|\bquay\b|circus|\bisland\b|\bmost\b|náměstí/i,/мост|міст(?![а-я])|площад|площ[аі]|набереж|улиц|вулиц|остров|острів|смотров|оглядов|холм|пагорб|гора(?![а-я])|озер|река(?![а-я])|пляж|гаван|памятник|пам.ятник|статуя|фонтан|стена(?![а-я])|стіна(?![а-я])/i],
  ['sight','📍','Sight',null,null,null]];
 const kindRow=k=>KINDS.find(x=>x[0]===k)||null;

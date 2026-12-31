@@ -18,6 +18,7 @@ ok('the trial has a store of its own and is kept from search engines', readFileS
 let refused = ''; try { buildTrial(root) } catch (e) { refused = e.message } ok('it is never built over the app itself', /app itself/.test(refused));
 
 const { S, outside, bodies, errs, people, as, service, phone, close } = await appServer({ base: 'https://yuraka1.github.io/any-walks-trial/', dir: out, url: TRIAL.url, key: TRIAL.key });
+S.form = true;
 const until = (pg, f, a) => pg.waitForFunction(f, a, { timeout: 15000 }), names = pg => pg.evaluate(() => stops.map(s => s.name)), store = (pg, k) => pg.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k), counted = pg => until(pg, () => !planBusy && JSON.parse(localStorage.getItem('lw-plan') || '{}').sign === planSign());
 const see = pg => pg.evaluate(() => document.body.innerText), change = async (pg, text) => { await pg.fill('#planChange', text); await pg.click('.plan-change button'); await until(pg, () => !planBusy && planSaid) };
 

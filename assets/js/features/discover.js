@@ -52,7 +52,7 @@ function earningsLink(g){const a=planParts('a','link demo-money','Demo: how the 
 async function areaPage(page){
  const a=page.area,near=page.near;return {title:page.title,parts:[
   partOf('Guides',...a.guides.map(g=>sheetRow(g.name,[g.works&&countText(g.works,'tour or collection','tours and collections'),g.places&&countText(g.places,'recommended place'),g.langs.map(langName).join(', ')].filter(Boolean).join(' · '),()=>openPage({what:'guide',id:g.id,title:g.name})))),
-  partOf('Series and lists',...a.works.map(cardRow)),partOf('Places they recommend',...a.recommendations.map(r=>recRow(r))),
+  partOf('Tours',...(a.tours||[]).map(cardRow)),partOf('Series and lists',...a.works.map(cardRow)),partOf('Places they recommend',...a.recommendations.map(r=>recRow(r))),
   planParts('p','note','Guides who speak your language come first, then those with more to show here. Nobody can pay for a better place.')]};
 }
 // ---- 3. A series or a list. What was opened is remembered on this phone only. ----
@@ -109,9 +109,11 @@ function changeWords(t){
 const pickNote=r=>('Recommended by '+plain(r.by).replace(/[.:]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)+'. '+plain(r.why)).slice(0,700);
 function addPlace(p,rec,t){
  const extra={name:p.name,address:p.address||p.name,lat:p.lat,lon:p.lon,visitMinutes:p.visit||'',openingHours:t.stop.openingHours,why:rec?pickNote(rec):plain(p.about),kind:p.kind,...(t.day?{day:t.day}:{})};
+ if(!stops.length&&p.city&&!savedMeta().city)localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),city:p.city})); // a walk that begins with a place belongs to its town
  if(p.osm)keepIn('lw-osm',placeKey(extra),p.osm);if(p.type)rememberType(extra,...p.type.split('='));if(typeof p.indoors==='boolean')rememberPlace(extra,p.indoors);rememberExact(extra);
  addExtra(extra,t.i);if(guideStop)closeGuide();if(screenNow()!=='route')window.lwShowScreen('route');
 }
+const newWalkHere=(p,rec)=>{const b=planParts('button','','Start a new walk with this place');b.id='placeNew';b.onclick=async()=>{if(await window.lwNewRoute())addPlace(p,rec,{i:0,day:0,stop:{openingHours:hoursOfPlace(p.hours)}})};return b};
 async function placePage(page){
  const p=page.place,mine=page.rec,parts=[],may=canPlan()&&!document.body.classList.contains('simple'),ask={name:p.name,lat:p.lat,lon:p.lon,...(p.osm?{osm:p.osm}:{})};
  const [recs,stories]=await Promise.all([window.lwRecommended?.([ask]),window.lwStories?.([ask])]),others=(recs||[]).filter(r=>r.here&&r.id!==mine?.id),said=r=>{const q=planParts('blockquote','guide-says');q.append(planParts('strong','',r.title),planParts('p','',r.why),byLine(r));return q};
@@ -121,7 +123,7 @@ async function placePage(page){
  if(may){
   const box=planParts('div','place-do'),there=inWalk(p),near=stops.length?Math.min(...stops.map(s=>metres(s,p))):0;
   if(there)box.append(planParts('p','note','It is in your walk'+(there.day&&hasDays()?', on day '+there.day:'')+'.'));
-  else if(stops.length&&near>FAR_AWAY)box.append(planParts('p','note','The walk that is open is in another place, about '+Math.round(near/1000)+' km away.'));
+  else if(stops.length&&near>FAR_AWAY)box.append(planParts('p','note','The walk that is open is in another place, about '+Math.round(near/1000)+' km away.'),newWalkHere(p,mine));
   else{
    const add=planParts('button','',stops.length?'Add to the walk':'Start a walk with this place');add.id='placeAdd';let t=null;
    if(stops.length){t=tryPlace(p);const w=changeWords(t),l=planParts('div','place-change');l.id='placeChange';l.append(...w.good.map(x=>planParts('div','',x)),...w.bad.map(x=>planParts('div','plan-over',x)));box.append(l);if(w.bad.length)add.textContent='Add it anyway'}
@@ -136,7 +138,9 @@ async function placePage(page){
  if(stories?.length)parts.push(partOf('Stories here',...stories.filter(s=>s.kind==='story'||s.locked).map(s=>storyRow(s,{more:'by '+s.by}))));
  return {title:p.name,parts};
 }
-const PAGES={guide:guidePage,area:areaPage,tour:tourPage,story:storyPage,closed:closedPage,place:placePage};
+// The stories of a town, each with its place.
+const storiesPage=async page=>({title:page.title,parts:[planParts('p','note','Told by guides. Each belongs to a place.'),...page.list.map(s=>storyRow(s,{more:[page.places[s.at]&&'at '+page.places[s.at].name,'by '+s.by].filter(Boolean).join(' · ')}))]});
+const PAGES={stories:storiesPage,guide:guidePage,area:areaPage,tour:tourPage,story:storyPage,closed:closedPage,place:placePage};
 // ---- 6. What guides recommend at the places of the walk and around it ----
 let picksWalk='',picksAsked=0,picksBusy=false,picksNear=[];const picksFound=new Map(),picksAt=s=>!!s&&picksFound.get(placeKey(s))||[];
 async function askPicks(list){
