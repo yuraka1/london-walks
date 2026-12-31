@@ -1,71 +1,8 @@
-// Who writes the plan. Groq is asked first, OpenRouter stands in. The keys are secrets of the function; which models are asked, in which
-// order and what they cost stands in the database (planner_settings, "chain"), so it can be changed without a new version. docs/TRIAL.md
+// Who writes the plans of the trial: the shared door to the models, and a stand-in for the tests.
 import type { Ask } from "./ask.ts";
 import type { Place } from "./places.ts";
-
-export type Message = { role: "system" | "user" | "assistant"; content: string };
-export type Said = { text: string; tokensIn: number; tokensOut: number; cost: number | null; model: string };
-export type Shape = { name: string; schema: Record<string, unknown> };
-export interface Provider {
-  name: string;
-  model: string;
-  say(messages: Message[], shape: Shape, wait: number): Promise<Said>;
-}
-// The reasons a person can be told about. What the provider itself said is never passed on.
-export class ProviderError extends Error {
-  code: "timeout" | "busy" | "refused" | "down" | "cut";
-  status: number;
-  constructor(code: ProviderError["code"], status = 0) {
-    super(code);
-    this.code = code;
-    this.status = status;
-  }
-}
-
-const MAX_TOKENS = 4000;
-type Env = (name: string) => string | undefined;
-type Link = { provider: string; models: string[]; in: number; out: number }; // dollars for a million tokens
-// Both speak the language of chat completions. What is different: how several models are named, and what may happen with the question.
-const SERVERS: Record<string, { url: string; key: string; more(models: string[]): Record<string, unknown> }> = {
-  groq: { url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY", more: ([model]) => ({ model, ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}) }) },
-  // It goes to the next model by itself when one is down. Only servers that keep to the form and do not keep the question.
-  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", key: "OPENROUTER_API_KEY", more: (models) => ({ models, provider: { require_parameters: true, data_collection: "deny" } }) },
-};
-export const CHAIN: Link[] = [
-  { provider: "groq", models: ["openai/gpt-oss-120b"], in: 0.33, out: 0.71 },
-  { provider: "openrouter", models: ["openai/gpt-oss-120b", "google/gemma-4-31b-it"], in: 0.1, out: 0.5 },
-];
-
-function chat(link: Link, key: string): Provider {
-  const server = SERVERS[link.provider];
-  return {
-    name: link.provider, model: link.models[0],
-    async say(messages, shape, wait) {
-      let response: Response, body;
-      try {
-        response = await fetch(server.url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
-          body: JSON.stringify({ ...server.more(link.models), messages, max_tokens: MAX_TOKENS, temperature: 0.3, response_format: { type: "json_schema", json_schema: { ...shape, strict: true } } }),
-          signal: AbortSignal.timeout(wait),
-        });
-        body = await response.json().catch((e) => {
-          if (e?.name === "TimeoutError") throw e;
-          return null;
-        });
-      } catch (e) {
-        throw new ProviderError(e instanceof Error && e.name === "TimeoutError" ? "timeout" : "down");
-      }
-      if (!response.ok) throw new ProviderError(response.status === 429 ? "busy" : response.status >= 500 ? "down" : "refused", response.status);
-      const choice = body?.choices?.[0], text = choice?.message?.content;
-      if (choice?.finish_reason === "length") throw new ProviderError("cut");
-      if (typeof text !== "string") throw new ProviderError("down");
-      const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 ? n as number : 0;
-      const tokensIn = count(body.usage?.prompt_tokens), tokensOut = count(body.usage?.completion_tokens), said = body.usage?.cost;
-      return { text, tokensIn, tokensOut, cost: typeof said === "number" && said >= 0 ? said : (tokensIn * link.in + tokensOut * link.out) / 1e6, model: typeof body.model === "string" ? body.model.slice(0, 120) : link.models[0] };
-    },
-  };
-}
+import { chooseProviders as choose, type Env, type Provider } from "../_shared/provider.ts";
+export { CHAIN, type Message, type Provider, ProviderError, type Said, type Shape } from "../_shared/provider.ts";
 
 // Plans without a model, always in the same way: for the tests.
 export const mock: Provider = {
@@ -90,14 +27,4 @@ export const mock: Provider = {
   },
 };
 
-const price = (n: unknown): n is number => typeof n === "number" && n >= 0 && n < 1000;
-const good = (l: unknown): l is Link => {
-  const x = l as Link;
-  return !!x && Object.hasOwn(SERVERS, x.provider) && Array.isArray(x.models) && x.models.length > 0 && x.models.length <= 3 && x.models.every((m) => typeof m === "string" && /^[\w.:/-]{1,120}$/.test(m)) && price(x.in) && price(x.out);
-};
-// Everybody who can be asked, in order. A provider without a key is left out; settings that make no sense give the usual order.
-export function chooseProviders(env: Env, chain: unknown = null): Provider[] {
-  if ((env("AI_PROVIDER") || "").trim().toLowerCase() === "mock") return [mock];
-  const links = Array.isArray(chain) && chain.length && chain.length <= 4 && chain.every(good) ? chain as Link[] : CHAIN;
-  return links.flatMap((l) => env(SERVERS[l.provider].key) ? [chat(l, env(SERVERS[l.provider].key)!)] : []);
-}
+export const chooseProviders = (env: Env, chain: unknown = null): Provider[] => choose(env, chain, undefined, mock);

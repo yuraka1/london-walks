@@ -5,12 +5,8 @@ import { readAsk } from "./ask.ts";
 import { type City, readCity } from "./places.ts";
 import { build, question, recount, repair, shape, ticketsFor, toSpots } from "./plan.ts";
 import { chooseProviders, type Provider, ProviderError } from "./provider.ts";
+import { addressOf, baseWith, fingerprint, headersFor, newPass, whoAsks } from "../_shared/who.ts";
 
-const HOME = "https://yuraka1.github.io";
-function originFor(req: Request): string {
-  const allowed = [HOME, ...(Deno.env.get("APP_ORIGINS") || "").split(",").map((o) => o.trim()).filter((o) => /^https:\/\/[a-z0-9.-]+$/.test(o))], asked = req.headers.get("Origin") || "";
-  return allowed.includes(asked) ? asked : HOME;
-}
 const LIMITS: Record<string, [number, string]> = {
   you: [429, "You have used all your plans for today. There will be more tomorrow."],
   guest: [429, "You have used the plans we give without an account. Sign in to go on, or come back tomorrow."],
@@ -33,17 +29,8 @@ const TROUBLE: Record<string, [number, string]> = {
 };
 const CALLS = 4, WAIT = 25000, ALL = 70000; // at most four questions to a model for one plan, and a bit more than a minute
 
-const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-const fingerprint = async (text: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
-// Only a fingerprint with a secret is kept, so nobody can find the address again by trying all of them.
-async function addressOf(req: Request, secret: string): Promise<string> {
-  const ip = req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "none", net = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("guest address " + net)));
-}
-
 Deno.serve(async (req: Request) => {
-  const headers = { "Access-Control-Allow-Origin": originFor(req), "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-guest-pass", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store", "Vary": "Origin" };
+  const headers = headersFor(req);
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
   const limit = (code: string) => json({ error: LIMITS[code][1], code }, LIMITS[code][0]);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
@@ -54,38 +41,21 @@ Deno.serve(async (req: Request) => {
     log("a setting is missing");
     return json({ error: "The planner is not set up yet.", code: "not_set_up" }, 503);
   }
-  const ask4 = async (name: string, body: unknown) => {
-    const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Type": "application/json", "apikey": service, "Authorization": `Bearer ${service}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
-    if (!r.ok) throw Error(`${name} ${r.status}`);
-    return await r.json();
-  };
+  const ask4 = baseWith(url, service);
   let run: string | null = null, last: Provider | null = null, model = "";
   const began = Date.now(), used = { p_tokens_in: 0, p_tokens_out: 0 };
   let cost: number | null = null;
   const finish = (code: string | null, answer: unknown = null) => ask4("finish_ai_run", { p_run: run, p_code: code, p_answer: answer, p_ms: Date.now() - began, ...used, p_cost: cost, p_provider: last?.name ?? "none", p_model: model || last?.model || "none" });
   try {
     // Who asks: an account, or a guest pass. A pass is good for the planner only, never for anybody's walks.
-    const authorization = req.headers.get("Authorization") || "", pass = req.headers.get("x-guest-pass") || "";
-    let user: string | null = null, guest: string | null = null;
-    if (/^[0-9a-f]{64}$/.test(pass)) {
-      const found = await ask4("find_guest_pass", { p_mark: await fingerprint(pass) });
-      if (typeof found === "string") guest = found;
-    } else if (/^Bearer \S+$/.test(authorization) && authorization !== `Bearer ${anon}`) {
-      const who = await fetch(`${url}/auth/v1/user`, { headers: { "apikey": anon, "Authorization": authorization }, signal: AbortSignal.timeout(6000) });
-      if (!who.ok) {
-        await who.body?.cancel();
-        if (who.status >= 500) return log(`sign-in ${who.status}`), json({ error: "The sign-in could not be checked. Try again.", code: "sign_in_down" }, 503);
-      } else {
-        const known = (await who.json())?.id;
-        if (typeof known === "string") user = known;
-      }
-    }
+    const { user, guest, pass, down } = await whoAsks(req, ask4, url, anon);
+    if (down) return log(`sign-in ${down}`), json({ error: "The sign-in could not be checked. Try again.", code: "sign_in_down" }, 503);
     const read = await readAsk(req);
     if (!("asked" in read)) return json({ error: read.error, code: read.code }, read.status);
     const asked = read.asked;
     if (asked.task === "pass") {
-      const fresh = hex(crypto.getRandomValues(new Uint8Array(32)).buffer), opened = await ask4("open_guest_pass", { p_mark: await fingerprint(fresh), p_address: await addressOf(req, service) });
-      return opened?.state === "ok" ? json({ pass: fresh, ends: opened.ends }) : limit(opened?.state === "address" ? "guest" : "guests");
+      const opened = await newPass(req, ask4, service);
+      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends }) : limit(opened.state === "address" ? "guest" : "guests");
     }
     const who = user ?? guest;
     if (!who) return json({ error: pass ? "This pass has ended." : "Sign in first.", code: pass ? "pass" : "sign_in" }, 401);

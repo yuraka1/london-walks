@@ -50,6 +50,7 @@ begin
     'migrations/20261231130000_ai_runs.sql',
     'migrations/20270102100000_audio_fragments.sql',
     'migrations/20270103100000_guest_planner.sql',
+    'migrations/20270104100000_ai_tasks.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql'
