@@ -60,6 +60,7 @@ begin
     'migrations/20270109100000_counting.sql',
     'migrations/20270110100000_experiments.sql',
     'migrations/20270111100000_settings.sql',
+    'migrations/20270112100000_place_ticket.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',

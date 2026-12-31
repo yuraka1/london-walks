@@ -16,13 +16,15 @@ let manualSaid=null;const manualFlag=()=>({see:manualSaid?.see===true,on:manualS
 function manualAI(){const f=manualFlag(),own=localStorage.getItem('lw-legacy-ai');return f.see&&(!featureOn('ai_planner')||own==='1'||own!=='0'&&f.on)}
 const anyAI=()=>manualAI()||featureOn('ai_planner');
 const aiName=()=>manualAI()?'ChatGPT':'AI';
-let flagsAsked=0,flagsLost=false;
+let flagsAsked=0,flagsLost=false,placeTicket='';
+// A switch may be for some countries only. The network tells the country to the database and not to our functions, so they get what the database signed.
+const placeHeader=()=>placeTicket?{'x-place':placeTicket}:{};
 async function loadFlags(force=false){
  if(!force&&Date.now()-flagsAsked<HOUR)return;flagsAsked=Date.now();
  try{
   const session=await window.lwSession?.(),r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/app_flags',{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...(session?{'Authorization':'Bearer '+session}:{})},body:'{}',signal:AbortSignal.timeout(10000)}),flags=r.ok?await r.json():null;
   if(typeof flags?.legacy_manual_ai!=='object')throw Error('No switches');
-  flagsLost=false;const {legacy_manual_ai:said,...rest}=flags,other=JSON.stringify(manualSaid)!==JSON.stringify(said),before=localStorage.getItem('lw-flags'),now=JSON.stringify(rest);manualSaid=said;localStorage.setItem('lw-flags',now);if(before!==now||other)flagsChanged();else showMoney();
+  flagsLost=false;placeTicket=typeof flags.place==='string'?flags.place:'';const {legacy_manual_ai:said,place,...rest}=flags,other=JSON.stringify(manualSaid)!==JSON.stringify(said),before=localStorage.getItem('lw-flags'),now=JSON.stringify(rest);manualSaid=said;localStorage.setItem('lw-flags',now);if(before!==now||other)flagsChanged();else showMoney();
  }catch(e){flagsAsked=0;if(force&&manualSaid){manualSaid=null;flagsChanged()}if(!flagsLost&&!readStore('lw-flags')){flagsLost=true;showPlanForm()}} // no connection: what was known stays, but the old way goes where somebody else may have signed in
 }
 // Tours, stories and sound are asked for again: what is switched off comes back empty and goes from the screen.
@@ -46,7 +48,7 @@ function guestPass(){
  return passAsked||=sendServer('ai-task',{task:'pass'},{}).then(p=>{localStorage.setItem('lw-guest-pass',JSON.stringify({pass:p.pass,ends:p.ends}));setPractice(p);return p.pass}).finally(()=>{passAsked=null});
 }
 async function sendServer(name,body,who){
- let r;try{r=await fetch(LW_CONFIG.url+'/functions/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...who},body:JSON.stringify(body),signal:AbortSignal.timeout(135000)})}
+ let r;try{r=await fetch(LW_CONFIG.url+'/functions/v1/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...placeHeader(),...who},body:JSON.stringify(body),signal:AbortSignal.timeout(135000)})}
  catch(e){throw Object.assign(Error(navigator.onLine===false?'No connection. Your plan is safe. Try again when you are online.':'The planner did not answer. Your plan is safe. Try again.'),{code:'lost'})}
  const data=await r.json().catch(()=>null);if(r.ok&&data)return data;
  throw Object.assign(Error(data?.error||'The planner did not answer. Try again.'),{code:data?.code||'down'});

@@ -4,7 +4,7 @@ export function originFor(req: Request): string {
   const allowed = [HOME, ...(Deno.env.get("APP_ORIGINS") || "").split(",").map((o) => o.trim()).filter((o) => /^https:\/\/[a-z0-9.-]+$/.test(o))], asked = req.headers.get("Origin") || "";
   return allowed.includes(asked) ? asked : HOME;
 }
-export const headersFor = (req: Request) => ({ "Access-Control-Allow-Origin": originFor(req), "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-guest-pass", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store", "Vary": "Origin" });
+export const headersFor = (req: Request) => ({ "Access-Control-Allow-Origin": originFor(req), "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-guest-pass, x-place", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store", "Vary": "Origin" });
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 export const fingerprint = async (text: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
@@ -16,11 +16,11 @@ export async function addressOf(req: Request, secret: string): Promise<string> {
 }
 
 export type Base = (name: string, body: unknown) => Promise<any>;
-// The country the person asks from, as the network in front of us says it. The database lets a switch be for some countries only.
-export const countryOf = (req: Request) => (req.headers.get("cf-ipcountry") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 2);
+// The ticket with the country of the person, which the database gave their phone. We are not told the country; the database checks what it signed.
+export const placeOf = (req: Request) => (req.headers.get("x-place") || "").match(/^[a-z]{2}\.\d{10}\.[0-9a-f]{64}$/)?.[0] || "";
 // Calls a function of the database with the rights of the server.
-export const baseWith = (url: string, service: string, country = ""): Base => async (name, body) => {
-  const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Type": "application/json", "apikey": service, "Authorization": `Bearer ${service}`, "x-person-country": country }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+export const baseWith = (url: string, service: string, place = ""): Base => async (name, body) => {
+  const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: "POST", headers: { "Content-Type": "application/json", "apikey": service, "Authorization": `Bearer ${service}`, "x-place": place }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
   if (!r.ok) throw Error(`${name} ${r.status}`);
   return await r.json();
 };

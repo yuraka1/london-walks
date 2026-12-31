@@ -10,7 +10,7 @@ const need = createRequire(import.meta.url), { chromium } = need('playwright-cor
 export async function appServer(site) {
 const TRIAL = site, out = site.dir;
 // What a test turns: form - the app opens with the form of a new walk instead of the first screen, for the tests of what is behind it (home-page.mjs has the way there); trouble '503' or 'lost' for a plan or a change, the save, places the map does not know.
-const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0, googleOn: false, form: false, world: null, mapDown: false, mapAsked: [] };
+const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0, googleOn: false, form: false, world: null, mapDown: false, mapAsked: [], country: '', sent: null };
 // The towns and the places the stand-in for the open map knows. Real names, a few of them; the numbers are how well known the map says a place is.
 const TOWNS = [['Prague', 'Czechia', 'CZ', 50.0875, 14.4213], ['Rome', 'Italy', 'IT', 41.8933, 12.4829], ['York', 'United Kingdom', 'GB', 53.9591, -1.0815], ['York', 'United States', 'US', 39.9626, -76.7277]];
 const PLACES = [['Prague Castle', 'historic=castle', .57, 50.0909, 14.4005], ['Old Town City Hall', 'tourism=attraction', .41, 50.087, 14.4207], ['flamingos', 'tourism=attraction', 0, 50.1165, 14.411], ['', 'tourism=attraction', 0, 50.0871, 14.4209], ['National Technical Museum', 'tourism=museum', .39, 50.0973, 14.425], ['Letná Park', 'leisure=park', .2, 50.096, 14.42], ['Café Golem', 'amenity=cafe', 0, 50.0886, 14.4176], ['Colosseum', 'tourism=attraction', .6, 41.8902, 12.4922]];
@@ -21,7 +21,7 @@ const D = await need('./db.js')(), file = f => readFileSync(new URL('../supabase
 await D.db.exec(`reset role;create or replace function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.u',true),'')::uuid$$;`); await D.db.exec(file('schema.sql')); await D.db.exec(file('seed.sql')); await D.db.exec(file('audio.sql')); await D.db.exec(file('tours.sql')); await D.db.exec(file('guides.sql')); await D.db.exec(file('earnings.sql')); await D.db.exec(file('earnings-demo.sql'));
 let line = Promise.resolve(); // one question after the other: the database here has one connection
 const root1 = async (s, p) => { await D.db.exec('reset role'); return (await D.db.query(s, p)).rows };
-const as = (who, s, p) => line = line.catch(() => { }).then(async () => { await D.db.exec(`reset role;select set_config('t.u','${who || ''}',false);set role ${who ? 'authenticated' : 'anon'}`); try { return (await D.db.query(s, p)).rows } finally { await D.db.exec('reset role') } });
+const as = (who, s, p) => line = line.catch(() => { }).then(async () => { await D.db.exec(`reset role;select set_config('t.u','${who || ''}',false),set_config('request.headers','${S.country ? JSON.stringify({ 'cf-ipcountry': S.country }) : ''}',false);set role ${who ? 'authenticated' : 'anon'}`); try { return (await D.db.query(s, p)).rows } finally { await D.db.exec('reset role') } });
 const service = (s, p) => line = line.catch(() => { }).then(() => root1(s, p));
 const real = globalThis.fetch, env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: TRIAL.key, SUPABASE_SERVICE_ROLE_KEY: 'service-key', AI_PROVIDER: 'mock' }, J = (b, s = 200) => new Response(JSON.stringify(b), { status: s });
 let handler; globalThis.Deno = { serve: f => { handler = f }, env: { get: k => env[k] } };
@@ -41,7 +41,7 @@ const asked = [], outside = [], bodies = [];
 async function answer(q) {
   const url = new URL(q.url()), path = url.pathname, body = q.postData() ? JSON.parse(q.postData()) : null, me = whoIs(q.headers().authorization); asked.push(q.method() + ' ' + path + (body?.task ? ' ' + body.task : ''));
   if (path === '/functions/v1/plan-trip' || path === '/functions/v1/ai-task') {
-    if (body.task && body.task !== 'pass') bodies.push(body);
+    if (body.task && body.task !== 'pass') bodies.push(body); S.sent?.push(q.headers()['x-place'] || '');
     if (S.trouble && /^(route|change)$/.test(body.task)) return S.trouble === 'lost' ? null : { status: 503, body: { error: 'The planner is busy. Try again in a minute.', code: 'down' } };
     const r = await (path.endsWith('ai-task') ? aiTask : planTrip)(new Request('http://f', { method: 'POST', headers: { ...q.headers(), 'cf-connecting-ip': '203.0.113.7' }, body: q.postData() })); return { status: r.status, body: await r.json() };
   }

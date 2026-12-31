@@ -37,7 +37,7 @@ ok('not sent as JSON', no(await ask(JSON.stringify(GOOD), { 'Content-Type': 'tex
 let read = 0; r = await ask(new ReadableStream({ pull(c) { read++; c.enqueue(new Uint8Array(1024).fill(32)) } })); ok('endless: reading stops', no(r, 413) && read < 20, [r, read]);
 for (const method of ['GET', 'PUT', 'DELETE']) ok(method + ': refused', (await handler(new Request('http://f', { method }))).status === 405);
 // ---- the switch places_search ----
-r = await ask(GOOD, { 'cf-ipcountry': 'CZ', 'x-person-country': 'GB' }); g = calls.find(c => c.u.endsWith('/feature_on')); ok('the switch is asked for this person and the country they ask from', g?.b.p_user === 'x' && g.b.p_name === 'places_search' && g.h['x-person-country'] === 'CZ' && g.h.Authorization === 'Bearer service-key', g);
+r = await ask(GOOD, { 'cf-ipcountry': 'CZ', 'x-place': `gb.1798757285.${'a'.repeat(64)}` }); g = calls.find(c => c.u.endsWith('/feature_on')); ok('the switch is asked for this person with the ticket of their country', g?.b.p_user === 'x' && g.b.p_name === 'places_search' && g.h['x-place'] === `gb.1798757285.${'a'.repeat(64)}` && g.h.Authorization === 'Bearer service-key', g);
 may = false; r = await ask(GOOD); ok('switched off: refused in words, nothing is counted or paid', no(r, 403) && /switched off/.test(r.json.error), r); may = null; ok('the switch cannot be read: nothing is paid', no(await ask(GOOD), 503)); may = true;
 // ---- limits ----
 for (const [word, says] of [['you', /your searches/], ['day', /daily/], ['month', /monthly/]]) { limit = word; r = await ask(GOOD); ok('limit "' + word + '": nothing is paid', r.status === 429 && !r.paid && says.test(r.json.error), r) }

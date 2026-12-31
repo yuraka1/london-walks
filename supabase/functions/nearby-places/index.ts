@@ -1,6 +1,6 @@
 // Places near points of a walk, from Google. The key of Google stays here; the person has to be signed in,
 // and the database counts every paid request before it is made: for the person, for the day and for the month.
-import { baseWith, countryOf } from "../_shared/who.ts";
+import { baseWith, placeOf } from "../_shared/who.ts";
 import { originFor, readSearch } from "./guard.ts";
 
 const FIELDS = ["id", "displayName", "formattedAddress", "location", "types", "primaryType", "rating", "userRatingCount", "priceLevel", "currentOpeningHours",
@@ -14,7 +14,7 @@ const LIMITS: Record<string, string> = {
 Deno.serve(async (req: Request) => {
   const headers = {
     "Access-Control-Allow-Origin": originFor(req, Deno.env.get("APP_ORIGINS")),
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-place",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Content-Type": "application/json",
     "Vary": "Origin",
@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
     if (who.status >= 500) return trouble(`sign-in ${who.status}`, 503, "The sign-in could not be checked");
     if (!who.ok || typeof person !== "string") return json({ error: "A valid signed-in session is required." }, 401);
     // The switch places_search, for this person and their country. Only its question goes with the rights of the server.
-    const may = await baseWith(url, service, countryOf(req))("feature_on", { p_user: person, p_name: "places_search" }).catch(() => null);
+    const may = await baseWith(url, service, placeOf(req))("feature_on", { p_user: person, p_name: "places_search" }).catch(() => null);
     if (typeof may !== "boolean") return trouble("the switch", 503, "The search could not be checked");
     if (!may) return json({ error: "Searching for more places is switched off for now." }, 403);
 

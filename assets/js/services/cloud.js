@@ -30,7 +30,7 @@ window.lwSearchPlaces=async(body)=>{
  const {data,error}=await db.auth.getSession();
  if(error)throw error;
  if(!data.session?.access_token)throw new Error('Sign in to your family account before searching Google Places.');
- const response=await fetch(SUPABASE_URL+'/functions/v1/nearby-places',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+data.session.access_token},body:JSON.stringify(body)});
+ const response=await fetch(SUPABASE_URL+'/functions/v1/nearby-places',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+data.session.access_token,...placeHeader()},body:JSON.stringify(body)});
  const result=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(result.error||'Google Places request failed ('+response.status+')');
  return result;
