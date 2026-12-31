@@ -15,8 +15,8 @@ export const mock: Provider = {
       change: () => {
         const all = q.plan.flatMap((d: { day: number; stops: { number: number; arrivalTime?: string; visitMinutes: number }[] }) => d.stops.map((s) => stop(0, { keep: s.number, day: d.day, arrivalTime: s.arrivalTime ?? "", visitMinutes: s.visitMinutes })));
         if (/nothing/.test(q.request)) return { reply: "This cannot be done.", removed: [], stops: all };
-        if (/forget/.test(q.request)) return { reply: "Day 2 begins later.", removed: [], stops: all.filter((s) => s.day !== 1).concat(all.filter((s) => s.day === 1).slice(0, 1)) };
-        return /take out/.test(q.request) ? { reply: "I took out the last stop.", removed: all.slice(-1).map((s) => s.keep), stops: all.slice(0, -1) } : { reply: "I added a place.", removed: [], stops: [...all, stop(9, { keep: 0, day: q.plan[0].day, name: "Test new place", meal: /lunch/.test(q.request) })] };
+        if (/forget/.test(q.request)) return { reply: "Day 2 begins later.", removed: [], stops: all.filter((s: { day: number }) => s.day !== 1).concat(all.filter((s: { day: number }) => s.day === 1).slice(0, 1)) };
+        return /take out/.test(q.request) ? { reply: "I took out the last stop.", removed: all.slice(-1).map((s: { keep: number }) => s.keep), stops: all.slice(0, -1) } : { reply: "I added a place.", removed: [], stops: [...all, stop(9, { keep: 0, day: q.plan[0].day, name: "Test new place", meal: /lunch/.test(q.request) })] };
       },
       hours: () => ({ hours: q.places.map((p: { number: number }) => ({ stop: p.number, state: "open", open: "10:00", close: "17:00", lastEntry: "16:30", why: "", source: 1, best: { from: "", to: "", sun: "", why: "" }, today: [], shut: [] })) }),
       guide: () => ({ place: q.place.name, today: [], closed: [], rooms: [{ room: "", floor: "", items: ["Test thing", "Test door", "Test view"].map((name) => ({ name, number: "", why: "It is a test.", kids: "", source: 1, quote: "Open daily 10:00 to 17:00" })) }], practical: [{ what: "Tickets", text: "Children pay half.", source: 1, quote: "Adults 15.00, children 7.50" }] }),
