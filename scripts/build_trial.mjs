@@ -10,6 +10,8 @@ export function buildTrial(to) {
   const root = fileURLToPath(new URL('..', import.meta.url)), at = f => join(root, f);
   if (existsSync(join(to, 'supabase')) || resolve(to) === resolve(root)) throw Error('This folder is the app itself.');
   mkdirSync(to, { recursive: true });
+  // The number of the copy that is in the folder already. A phone keeps the parts under it, so the next copy gets a higher one: 128, then 12801, 12802…
+  const before = existsSync(join(to, 'sw.js')) ? Number(readFileSync(join(to, 'sw.js'), 'utf8').match(/-v(\d+)/)?.[1]) || 0 : 0;
   for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib', 'assets']) if (existsSync(at(f))) cpSync(at(f), join(to, f), { recursive: true });
   // The demo of earnings is a page of the trial only: the app itself does not have it. docs/CREATOR_EARNINGS.md
   cpSync(at('supabase/trial/page/earnings.html'), join(to, 'earnings.html'));
@@ -27,6 +29,8 @@ export function buildTrial(to) {
   change('assets/js/services/updates.js', ['london-walks-v', 'any-walks-trial-v']);
   change('manifest.webmanifest', ['"name": "Any Walks"', '"name": "Any Walks trial"'], ['"short_name": "Any Walks"', '"short_name": "Walks trial"']);
   change('index.html', [/<title>[^<]*<\/title>/, '<title>Any Walks trial</title>\n<meta name="robots" content="noindex,nofollow">'], [/(<meta name="apple-mobile-web-app-title" content=")[^"]*"/, '$1Walks trial"']);
+  const own = readFileSync(join(to, 'sw.js'), 'utf8').match(/-v(\d+)/)[1], next = String(Math.max(Number(own) * 100 + 1, before + 1));
+  if (before) { change('sw.js', ['-trial-v' + own, '-trial-v' + next]); change('index.html', ['const APP_VERSION=' + own + ';', 'const APP_VERSION=' + next + ';'], [new RegExp('\\?v=' + own + '"', 'g'), '?v=' + next + '"']) }
   writeFileSync(join(to, '.nojekyll'), '');
   const live = ['index.html', 'sw.js', 'assets/js/app/config.js', 'assets/js/services/supabase.js', 'assets/js/services/cloud.js'].filter(f => readFileSync(join(to, f), 'utf8').includes('mvszvfehmexshvolvwnk'));
   if (live.length) throw Error('The live project is still named in ' + live.join(', '));
