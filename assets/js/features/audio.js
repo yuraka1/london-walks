@@ -1,6 +1,6 @@
 // ---- Audio of a place: what there is to hear, by whom, for whom, and a player on this phone only ----
 // Nobody else in the family hears, sees or stops it. Nothing about who listens leaves the phone, and nothing is paid here.
-let audioWalk='',audioAsked=0,audioTimer=0,audioBusy=false,audioNow=null,audioSaid='',audioPick={};const audioFound=new Map(),audioUrls=new Map(),audioPlayer=new Audio();audioPlayer.preload='none';
+let audioWalk='',audioAsked=0,audioTimer=0,audioBusy=false,audioNow=null,audioSaid='',audioPick={},audioFor='',audioRest=0;const audioFound=new Map(),audioUrls=new Map(),audioPlayer=new Audio();audioPlayer.preload='none';
 const AUDIENCES={children:'For children',adults:'For adults',general:'For everybody'};
 const audioAt=s=>!!s&&audioFound.get(placeKey(s))||[];
 const audioCount=n=>n===1?'1 story to hear':n+' stories to hear';
@@ -38,14 +38,40 @@ audioPlayer.addEventListener('error',()=>{if(audioPlayer.getAttribute('src'))aud
 audioPlayer.addEventListener('waiting',()=>{if(audioNow){audioSaid='Loading…';audioDraw()}});
 // The headphones on the button of the walk move only while something is really heard.
 const audioHeard=()=>!!audioNow&&!audioPlayer.paused&&!audioPlayer.ended&&!audioSaid;
+// Its place may be closed: the story goes on, and the button with the man leads to the player. Paused, or in the simple view, which has no such button, closing is the end of it.
+const audioRuns=()=>!!audioNow&&!audioPlayer.paused&&!!audioPlayer.getAttribute('src'),audioAway=()=>!guideStop||placeKey(guideStop)!==audioFor;
+function audioLeave(s){if(!audioNow){document.getElementById('audioBox')?.remove();return}if(document.body.classList.contains('simple')||!audioRuns()&&placeKey(s)===audioFor)audioStop();document.getElementById('audioBox')?.remove();audioMini()}
+function audioMini(){
+ // Another walk, the place taken out of this one, or signed out: nothing is heard any more.
+ if(audioNow&&(!stops.some(s=>placeKey(s)===audioFor)||!guideStop&&document.body.classList.contains('simple')))audioStop();
+ const runs=audioRuns(),sign=runs?'pause':'',at=id=>document.getElementById(id),hear=at('walkHear'),top=at('audioMiniGuide'),panel=at('walkAudio'),said=JSON.stringify(audioNow&&!guideStop?[audioNow.version,runs,audioSaid]:'');
+ hear.hidden=!audioNow;top.hidden=!audioNow||!guideStop||!audioAway();hear.firstElementChild.className=top.firstElementChild.className=sign;if(audioNow)top.setAttribute('aria-label',(runs?'Pause ':'Play ')+audioNow.title);nameMore();
+ // The player is drawn again only when something changed, so that a finger on the bar is not lost.
+ if(panel.dataset.said===said)return;panel.dataset.said=said;panel.hidden=!audioNow||!!guideStop;const id=panel.contains(document.activeElement)?document.activeElement.id:'';panel.replaceChildren(...panel.hidden?[]:[audioItem(audioNow,stops.find(s=>placeKey(s)===audioFor))]);if(id)at(id)?.focus({preventScroll:true});
+}
+audioPlayer.addEventListener('ended',()=>{if(audioNow&&audioAway())audioStop()});
+// Paused on the map and forgotten: the button goes after five minutes. The place keeps where the story was.
+audioPlayer.addEventListener('playing',()=>clearTimeout(audioRest));audioPlayer.addEventListener('pause',()=>{clearTimeout(audioRest);audioRest=setTimeout(()=>{if(audioNow&&!audioRuns()&&audioAway()){audioStop();audioMini()}},5*MIN)});
 ['playing','pause','ended','waiting','error'].forEach(name=>audioPlayer.addEventListener(name,()=>dressMan()));
 audioPlayer.addEventListener('timeupdate',()=>{
  const bar=document.getElementById('audioBar'),at=document.getElementById('audioTime');if(audioNow&&bar){if(document.activeElement!==bar||!bar.dataset.held)bar.value=Math.floor(audioPlayer.currentTime);at.textContent=audioTime(audioPlayer.currentTime)+' of '+audioTime(audioNow.seconds)}
  if(audioNow&&Math.floor(audioPlayer.currentTime)%5===0)audioSave();
 });
+const audioMake=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 function audioDraw(){const old=document.getElementById('audioBox');if(!old||!guideStop)return;const id=old.contains(document.activeElement)?document.activeElement.id:'',now=audioBox(guideStop);if(!now){old.remove();return}old.replaceWith(now);if(id)document.getElementById(id)?.focus({preventScroll:true})}
+// One story: play, what it is, and while it is chosen where in it one is.
+function audioItem(r,s){
+ const make=audioMake,own=guideLang();
+ const on=audioNow?.version===r.version,playing=on&&!audioPlayer.paused,item=make('div','audio-item'+(on?' on':'')),play=make('button','audio-play'),words=make('div');play.type='button';play.id='audioPlay-'+r.id;play.setAttribute('aria-label',(playing?'Pause ':'Play ')+r.title);play.append(make('i',playing?'pause':''));play.onclick=()=>{audioFor=placeKey(s);void audioPlay(r)};
+ words.append(make('strong','',r.title),make('div','note',[r.by,AUDIENCES[r.audience],...(guideStop?[]:[s.name]),r.topic,Math.max(1,Math.round(r.seconds/60))+' min',...(r.lang===own?[]:[langName(r.lang)])].join(' · ')));item.append(play,words);
+ if(on){
+  const now=make('div','audio-now'),bar=make('input'),time=make('span','note',audioTime(audioPlayer.currentTime||0)+' of '+audioTime(r.seconds)),back=make('button','link','Back 15 s');bar.type='range';bar.id='audioBar';bar.min=0;bar.max=r.seconds;bar.step=1;bar.value=Math.floor(audioPlayer.currentTime||0);bar.setAttribute('aria-label','Where in the story');bar.oninput=()=>{bar.dataset.held='1';time.textContent=audioTime(Number(bar.value))+' of '+audioTime(r.seconds)};bar.onchange=()=>{delete bar.dataset.held;audioPlayer.currentTime=Number(bar.value)};
+  time.id='audioTime';back.type='button';back.id='audioBack';back.onclick=()=>{audioPlayer.currentTime=Math.max(0,audioPlayer.currentTime-15)};now.append(bar,time,back);const said=make('div','note',audioSaid);said.id='audioSaid';said.setAttribute('role','status');item.append(now,said);
+ }
+ return item;
+}
 function audioBox(s){
- const all=audioAt(s);if(!all.length)return null;const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},own=guideLang(),kids=document.body.classList.contains('simple');
+ const all=audioAt(s);if(!all.length)return null;const make=audioMake,own=guideLang(),kids=document.body.classList.contains('simple');
  const box=make('section','audio-box');box.id='audioBox';box.append(make('h3','','Listen'));if(all[0].place&&all[0].place.toLowerCase()!==s.name.trim().toLowerCase())box.append(make('div','note','About '+all[0].place));
  // Something to choose from: only what really differs here is asked.
  const kinds=[['audience','For whom',r=>r.audience,v=>AUDIENCES[v]],['lang','Language',r=>r.lang,langName],['by','Guide',r=>r.by,v=>v],['topic','Topic',r=>r.topic,v=>v]],row=make('div','audio-pick');
@@ -56,12 +82,6 @@ function audioBox(s){
  const rank=r=>(r.lang===own?0:2)+(kids&&r.audience!=='children'?1:0),list=all.filter(fits).sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title));
  if(!list.length)box.append(make('div','note','Nothing fits all of this. Choose “all” somewhere.'));
  list.forEach(r=>{
-  const on=audioNow?.version===r.version,playing=on&&!audioPlayer.paused,item=make('div','audio-item'+(on?' on':'')),play=make('button','audio-play'),words=make('div');play.type='button';play.id='audioPlay-'+r.id;play.setAttribute('aria-label',(playing?'Pause ':'Play ')+r.title);play.append(make('i',playing?'pause':''));play.onclick=()=>void audioPlay(r);
-  words.append(make('strong','',r.title),make('div','note',[r.by,AUDIENCES[r.audience],r.topic,Math.max(1,Math.round(r.seconds/60))+' min',...(r.lang===own?[]:[langName(r.lang)])].join(' · ')));item.append(play,words);
-  if(on){
-   const now=make('div','audio-now'),bar=make('input'),time=make('span','note',audioTime(audioPlayer.currentTime||0)+' of '+audioTime(r.seconds)),back=make('button','link','Back 15 s');bar.type='range';bar.id='audioBar';bar.min=0;bar.max=r.seconds;bar.step=1;bar.value=Math.floor(audioPlayer.currentTime||0);bar.setAttribute('aria-label','Where in the story');bar.oninput=()=>{bar.dataset.held='1';time.textContent=audioTime(Number(bar.value))+' of '+audioTime(r.seconds)};bar.onchange=()=>{delete bar.dataset.held;audioPlayer.currentTime=Number(bar.value)};
-   time.id='audioTime';back.type='button';back.id='audioBack';back.onclick=()=>{audioPlayer.currentTime=Math.max(0,audioPlayer.currentTime-15)};now.append(bar,time,back);const said=make('div','note',audioSaid);said.id='audioSaid';said.setAttribute('role','status');item.append(now,said);
-  }
-  box.append(item);
+  box.append(audioItem(r,s));
  });return box;
 }

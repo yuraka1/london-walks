@@ -551,7 +551,7 @@ Architecture guardrail for the future product roadmap: keep creator identity, co
 - **B. Written stories.** The page invites people to write as well as to record, but only audio is planned to earn. *Suggested:* leave it for the early programme; the four questions ask for ideas, not for finished sound.
 - **C. Schema of audio step 1.** Review of the [four tables, two functions and the rule for files](AUDIO_STEPS_0_1.md#step-1-proposed-schema). Approval of the design, not of applying it.
 - **D. Withdrawn while free.** *Now:* a withdrawn free fragment is gone for everybody at once. Answer O keeps it only for those who have paid. *Suggested:* keep.
-- **E. The place is closed, the sound stops.** *Now:* yes. *Other way:* it goes on while the map is open, with a small player on the walk screen. *Suggested:* first see what an iPhone does in step 0.
+- **E. The place is closed, the sound stops.** *Now:* yes. *Other way:* it goes on while the map is open, with a small player on the walk screen. *Suggested:* first see what an iPhone does in step 0. **Answered on 31 December: it goes on, see [Q5](#q5-audio-and-the-button-of-the-walk).**
 
 For the owner, not for the product review: [what the page for creators needs](CREATOR_LAUNCH.md#what-the-owner-has-to-supply), release R1 (security on the server), and publishing the sound test R2.
 
@@ -751,12 +751,15 @@ This resolves the owner-confirmation question in the LIA and deletion launch che
 
 **Built on 31 December in `feature/trial-version`, wanted by the owner:** the round button of the walk carries the pin with headphones. The man, the weather and the START sign are as before. The headphones stand still; they nod, with waves beside them, only while a story is really heard. The icon of the app has the same pin. Tested: `t87.js`.
 
-**Found while building:** a story plays only while its place is open, and that screen covers the button. Closing the place stops the sound. So today nobody sees the headphones move.
+**Decided by the owner on 31 December:** the story goes on when its place is closed. The button of the walk itself carries the sign of a pause, and a tap on it shows the controls. No separate button on the map.
 
-| | What happens | Meaning |
-|---|---|---|
-| A, recommended | Closing the place does not stop the sound. One sees the map and walks on; the button shows that something is heard, and a small Pause stands beside it | Listening while walking, with the way in view. A change of the flow and of the test "closing the place stops the sound" |
-| B | The sound stops as today; the moving pin stands also at the top of the place that is open | Small change, only for the eye |
-| C | As it is | The movement is built and not seen |
+**Built the same day, in this branch only:**
 
-**Answer:** open, the owner decides.
+- **On the map:** a small green sign on the round button, pause while it plays, play while it waits. A tap opens the panel of the walk as always, now with the player on top: play and pause, the bar, back 15 seconds. The rest of the panel is as before.
+- **Another place is opened:** the story goes on; a round pause button is at the top, as the button of the walk is not seen there. Another story takes the place of the first, never two.
+- **It ends** when the story is over, when the place is taken out of the walk, when another walk is opened, when its place is closed while it is paused, and five minutes after a pause on the map. The place remembers where the story was.
+- **Simple view for children:** as before, closing the place stops the sound, because that view has no button of the walk.
+
+Tested in Chrome: `t87.js`. **Not tested on a real iPhone:** whether the sound goes on with the screen locked, step 0 of [the audio plan](AUDIO_STEPS_0_1.md).
+
+**Open for the product side:** should a child in the simple view also be able to walk on while listening? It needs a pause button of its own there. Until then it stays as it is.

@@ -68,7 +68,7 @@ New file `assets/js/features/audio.js`; the page becomes version 128 **in the br
 - A stop with something to hear has "Listen"; the list stands on top of its guide. Also in the simple view, where the ones for children come first.
 - Title, creator, for whom, topic, length, language. Choosing by audience, language, creator and topic appears only where these really differ.
 - Play, pause, a bar, back 15 seconds. One sound at a time. It remembers where it stopped, on this phone only.
-- **Each phone for itself:** nothing is sent to the family and nothing comes from it. Closing the place stops the sound.
+- **Each phone for itself:** nothing is sent to the family and nothing comes from it. Since 31 December the sound goes on when the place is closed: [Q5](QUESTIONS.md#q5-audio-and-the-button-of-the-walk).
 - Only with a connection (answer N); no sound is stored.
 - **With a database that has no audio** the page asks once, shows nothing and works as today. So page and migration can come in any order.
 

@@ -64,7 +64,7 @@ function showNews(){
  row.querySelector('span').textContent=news?.title||'';row.querySelector('b').textContent=news?.action||'';row.onclick=()=>{closeDrop();if(screenNow()!=='route')window.lwShowScreen('route');openSheet()};
  nameMore();
 }
-function nameMore(){const more=document.getElementById('walkMore'),said=document.getElementById('walkCount').hidden?'':document.querySelector('#walkNews span').textContent+'. ';more.setAttribute('aria-label',said+(more.classList.contains('unsaved')?'Not saved yet. ':'')+'This walk: save, share and more')}
+function nameMore(){const more=document.getElementById('walkMore'),said=document.getElementById('walkCount').hidden?'':document.querySelector('#walkNews span').textContent+'. ';more.setAttribute('aria-label',(audioNow?(audioRuns()?'Playing: ':'Paused: ')+audioNow.title+'. ':'')+said+(more.classList.contains('unsaved')?'Not saved yet. ':'')+'This walk: save, share and more')}
 function updateNotice(){
  if(startAsk?.state==='show'&&startAskOver(startAsk))endStartAsk();
  const kind=sheetNow(),sheet=document.getElementById('sheet'),bar=document.getElementById('notice');
