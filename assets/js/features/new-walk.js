@@ -248,7 +248,7 @@ async function placeChoices(query){
   if(!list.length)try{list=(await mapAnswer('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=30&addressdetails=1&accept-language=en'+(box?'&bounded=1&viewbox='+[box.w,box.n,box.e,box.s].join():'')+'&q='+q)).sort((a,b)=>(b.importance||0)-(a.importance||0)).map(x=>({name:x.name||query,about:[...new Set([x.address?.city||x.address?.town||x.address?.village||x.address?.county||x.address?.state,x.address?.country].filter(Boolean).map(plain))].join(', '),lat:Number(x.lat),lon:Number(x.lon)}));answered=true}catch(e){}
   return list.filter((p,i)=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&list.findIndex(x=>x===p||samePlaceName(x.name,p.name,1)&&metres(x,p)<400)===i).slice(0,6).map(p=>({...p,away:anchor?metres(anchor,p):null}));
  };
- const here=anchor?await ask(boxAround(anchor,.3)):[],list=here.length?here:await ask(null);
+ const here=anchor?await ask(boxAround(anchor,.3)):[],list=here.length?here:(await ask(null)).sort((a,b)=>anchor?a.away-b.away:0);
  if(!list.length&&!answered)throw Error('no answer');
  return {anchor,around:!!here.length,list};
 }
