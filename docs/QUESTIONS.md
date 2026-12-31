@@ -646,3 +646,81 @@ The notice stays a draft and is not approved for publication. This stays a condi
 - **Deleting:** [CREATOR_DELETION_DRAFT.md](CREATOR_DELETION_DRAFT.md). Nothing is set up, nothing is tested. Six months is proposed.
 - **ICO.** Since 30 September 2026 it is called [Information Commission's Office](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/09/ico-governance-changes-confirmed-for-30-september-2026/), still ICO. Since 19 June 2026 people have to be told that they can [complain to the organisation itself](https://ico.org.uk/for-organisations/advice-for-small-organisations/what-s-the-right-way-to-handle-a-data-protection-complaint/) as well, and it confirms within 30 days. Both are in the draft. **How the links were checked:** on 31 December, by a search limited to ico.org.uk, which gave their titles and text. The pages themselves could not be opened by Claude: the site turns programs away. Somebody has to open both links of the notice once by hand before it is approved.
 - **Data portability** is not in the draft: [by the ICO](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-data-portability/) it belongs to consent and contracts, not to legitimate interests. Getting a copy of one's data stays.
+
+
+---
+
+## Creator page: review of LIA, deletion procedure and Privacy Notice
+
+**Reviewed:** 31 December 2026. **Branch:** `feature/trial-version`. **Reviewed commit supplied:** `e3f66f1`. The owner has confirmed the country is the United Kingdom and the Google account intended for the form is `anywalks.uk@gmail.com`. The Data Controller's identity is known to the owner but must remain a placeholder until official launch.
+
+**Decision: the drafts are a good and appropriately cautious basis, but they are not approved as final or for publication.** The LIA and deletion procedure correctly say that they are drafts, that no form exists, and that access controls and deletion have not been tested. Keep those statements. This review does not authorise opening the form, publishing the page, removing `noindex`, merging or deploying.
+
+### 1. Legitimate Interests Assessment
+
+**Wording: approved in principle, with changes and factual checks below.** The proposed purpose - assess a voluntary creator enquiry and reply where appropriate - is narrow and could support legitimate interests. The three-part purpose, necessity and balancing structure is appropriate. The ICO says all three parts must be satisfied and the result should be documented before relying on this basis.
+
+Before the Data Controller signs the LIA:
+
+1. Make the assessment consistent with an **18+ only** application rule (see recommendation below). Remove the unresolved children row/question once the age restriction is adopted, and add the actual age-screening safeguard.
+2. Do not describe assumptions as facts. In particular, verify the expected number of reviewers, enquiry volume, mailbox access, account security, and whether any linked Sheet or exports will exist.
+3. The four-question necessity analysis is reasonable, but keep question 2 narrowly framed and warn applicants not to include sensitive information or details identifying other people. The LIA should acknowledge that applicants may nevertheless submit such information and state how it will be handled and deleted.
+4. Complete the Google account section only after checking the actual account type, applicable Google terms, account security and sharing settings. Knowing the Gmail address does not establish whether it is a consumer or Workspace account, Google's role for each processing activity, or the applicable international-transfer mechanism. Do not fill in a guessed safeguard.
+5. The balancing conclusion must remain conditional until the safeguards are actually configured and verified. The Data Controller must complete and sign section 8 before the form collects real enquiries.
+
+The Privacy Notice's legitimate-interests paragraph is suitable as a proposed explanation, but its conditional marker must remain until the signed LIA supports it. Do not treat the paragraph as approved for publication yet.
+
+### 2. Deletion procedure
+
+**Wording: approved as a draft operating procedure, not approved as an operational promise.** The procedure is thoughtful in covering Forms, Sheets, exports, local copies, mailbox correspondence and backups. Keep the distinction between deleting data from the account and Google's separate backup-retention cycle.
+
+Changes/checks before it can be adopted:
+
+- Confirm whether a linked Sheet will be disabled. If one is created, test deletion of a response in both Forms and Sheets, including version history and trash. Do not assume deleting a Form response removes every copy.
+- Add an explicit rule that no applicant response is copied into AI tools, personal notes or other untracked systems. If an accidental copy occurs, treat it as an incident to contain and document; do not assume deleting a chat alone proves erasure.
+- Define the mailbox search/deletion method for replies and notifications, and make sure the reviewer can identify the relevant correspondence without keeping an unnecessary duplicate list of applicants.
+- Keep the private deletion log free of names, contact details and answer text. It should record completion and exceptions, not recreate the deleted enquiry.
+- Name the reviewer and any stand-in, set the reminder, and test the full process with synthetic data before opening the form.
+- The Data Controller must explicitly accept responsibility for the process. If nobody is available to perform the monthly review, keep the form closed.
+
+### 3. Privacy Notice
+
+**Wording: mostly approved in principle, subject to the following corrections and factual completion.**
+
+- Keep the Data Controller name/legal-entity placeholder exactly as it is. The country may say **United Kingdom**.
+- Keep `anywalks.uk@gmail.com` as the contact address, but verify that the mailbox works and access is restricted before launch.
+- Keep the legitimate-interests wording conditional on the completed and signed LIA.
+- Keep the six-month wording conditional on the deletion process being configured, tested and assigned to a named responsible person.
+- Replace `[who has access]` only after the actual Google Form, mailbox and any Sheet permissions have been checked. Do not infer that only the owner can access them from the email address.
+- Keep `[safeguards that apply]` unresolved until the actual Google account type, service terms, Google's role and the relevant transfer position have been checked. The Google account address alone is not enough.
+- The ICO complaint links in the draft should point to the official ICO data-protection complaint route. The current `/make-a-complaint/data-protection-complaints/` page is live. Before approval, manually test every link in the final notice.
+- The notice is correctly limited to the creator enquiry form. Do not imply that it covers the main Any Walks app.
+- Data portability need not be added as a general right for this legitimate-interests processing: retain the right to access and obtain a copy, rectification, erasure and restriction, as applicable. Do not add a consent-withdrawal right when consent is not the lawful basis.
+- Add the final update date only when the notice is approved.
+
+### 4. Owner decisions: recommendations
+
+**A. Applicants aged 18 and over only - recommend YES for the initial programme.**
+
+This is a proportionate simplification for an early creator-enquiry form: it avoids intentionally collecting children's contact details and story ideas before Any Walks has designed appropriate safeguarding, consent/contracting and child-specific privacy arrangements. Add a clear 18+ statement beside the CTA and in the form, with a simple self-confirmation. Do not collect date of birth or identity documents for this enquiry. This is a product safeguard, not a claim that UK GDPR categorically prohibits children from applying.
+
+**B. Creators outside the UK - recommend DEFER active recruitment and onboarding outside the UK, not a permanent worldwide exclusion.**
+
+For the first pilot, focus applications and active recruitment on the UK. If an unsolicited enquiry arrives from someone living abroad, do not automatically promise acceptance; assess the person's country and the proposed relationship before inviting them into the programme or signing creator terms. The UK controller remains subject to UK data-protection obligations, and additional local rules may apply depending on the country and activity. Record the applicant's country only if it becomes genuinely necessary; do not add a country-of-residence question to the current four-question form solely for speculation.
+
+**C. Six months - recommend YES as the maximum retention period for unsuccessful enquiries, subject to the operational test.**
+
+Count from the date the enquiry is submitted. Review monthly and delete at the first review after the five-month point, so that ordinary monthly processing removes it before it reaches six months. Delete sooner when an application is declined and the reply has been sent, or when the person asks for deletion or objects, unless a specific legal reason requires retention. If someone joins, move only necessary information into a separately documented creator relationship with its own notice and retention rules; do not keep the original enquiry indefinitely by default. The six-month statement must not be used publicly until the procedure has been assigned, configured and passed with test data.
+
+### 5. Remaining launch gates
+
+1. Data Controller identity inserted only at official launch.
+2. 18+ rule reflected in the page, form and LIA.
+3. Data Controller completes and signs the LIA.
+4. Google account type, terms, access, security and international processing checked.
+5. Actual response-access wording and any Google transfer wording completed.
+6. Deletion reviewer/stand-in assigned, reminder configured and synthetic-data deletion test passed.
+7. Final Privacy Notice links and wording checked manually.
+8. Form and notice tested together end to end.
+
+**No merge, publication, deployment, form opening or removal of `noindex` is authorised by this review.**
