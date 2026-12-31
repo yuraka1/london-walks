@@ -87,7 +87,7 @@ async function makePlan(){
  planWait('plan');plannerMessage('Making your plan. It takes up to half a minute.');
  try{
   const answer=await askAI('route',ask);planBefore=null;planOpen2=false;planSaid='';
-  toldStart();if(await takeRoute(answer,true)){const guide=takeTold(answer),{start,end,food,access,pace,interests,budget}=ask;localStorage.setItem('lw-plan',JSON.stringify({ask:{v:2,group:ticketGroup(),start,end,food,access,pace,interests,budget,...(guide?{guide}:{})}}));plannerMessage('');save();showPlanBox()}
+  toldStart();if(await takeRoute(answer,true)){const guide=takeTold(answer),{start,end,food,access,pace,interests,budget}=ask;localStorage.setItem('lw-plan',JSON.stringify({ask:{v:2,group:ticketGroup(),start,end,food,access,pace,interests,budget,...(guide?{guide}:{}),made:madeOf(stops)}}));plannerMessage('');save();showPlanBox()}
  }catch(e){planTrouble=!!cityOf(ask.where);plannerMessage(e.message+(['guest','guests','you'].includes(e.code)?'':' Your answers are kept.'))}
  finally{planWait('')}
 }
@@ -172,7 +172,7 @@ async function changeInWords(text){
   list.filter(s=>s.visited&&!used.has(s)).forEach(s=>next.unshift(s));stops.filter(s=>!list.includes(s)).forEach(s=>next.push(s));
   const facts=[answer.held?.length?names2(answer.held)+(answer.held.length===1?' stays: it is a main stop':' stay: they are main stops')+' of the tour. You can take '+(answer.held.length===1?'it':'them')+' out by hand.':'',answer.order?'The main stops of the tour keep their order.':'',added.length?'Added: '+added.map(s=>s.name).join(', ')+'.':'',out.length?'Taken out: '+out.map(s=>s.name).join(', ')+'.':'',moved.length?'Moved: '+moved.join(', ')+'.':'',order&&!moved.length?'Another order.':'',times.length?'New times: '+times.slice(0,3).join(', ')+(times.length>3?' and '+(times.length-3)+' more':'')+'.':'',lost.length?'Not found on the map: '+lost.join(', ')+'.':'',unsureWords(added).trim()].filter(Boolean),changed=added.length||out.length||moved.length||order||JSON.stringify(next)!==was;
   planSaid=[plain(answer.reply),...facts].filter(Boolean).join(' ')||'Nothing had to change.';localStorage.removeItem('lw-plan-wish');{const field=document.getElementById('planChange');if(field)field.value=''}
-  planBusy='';if(changed){stops=next;sortIntoDays();planBefore={...before,after:JSON.stringify(stops)};save()}else planBefore=null;
+  planBusy='';if(changed){stops=next;sortIntoDays();rememberMade(added);planBefore={...before,after:JSON.stringify(stops)};save()}else planBefore=null;
  }catch(e){planSaid=e.message+' Your plan is as it was.'}
  finally{planWait2()}
 }

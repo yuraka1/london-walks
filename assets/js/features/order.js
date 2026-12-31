@@ -217,28 +217,29 @@ function extraPlaces(){let list=[];try{list=JSON.parse(localStorage.getItem('lw-
 function showExtras(){
  const box=document.getElementById('morePlaces'),list=extraPlaces().filter(p=>!hasDays()||!dayView||p.day===dayView);box.hidden=!list.length||!stops.length;if(box.hidden)return;
  document.getElementById('morePlacesCount').textContent=list.length===1?'1 more near your way':list.length+' more near your way';
- const root=document.getElementById('morePlacesList');root.innerHTML='';
+ const root=document.getElementById('morePlacesList');root.innerHTML='';if(!manualAI()&&!demoPlan())root.append(planParts('div','note',madeWords()));
  list.forEach(p=>{
   const line=document.createElement('div'),text=document.createElement('div'),name=document.createElement('div'),about=document.createElement('small'),add=document.createElement('button');line.className='extra-place';name.className='name';name.textContent=p.name;
   about.textContent=[hasDays()&&!dayView?'Day '+p.day:'',stayText(p.visitMinutes)&&'About '+stayText(p.visitMinutes),p.why].filter(Boolean).join(' · ');text.append(name,about);add.type='button';add.className='secondary';add.textContent='Add';add.setAttribute('aria-label','Add '+p.name);add.onclick=()=>addExtra(p);line.append(text,add);root.appendChild(line);
  });
 }
 // Goes where it makes the walk longest by the least, never before a place that was already visited.
-function addExtra(p){
+function addExtra(p,spot){
  const day=hasDays()?p.day||dayView||1:0,own=stops.filter(s=>!hasDays()||s.day===day),last=own.reduce((n,s,i)=>s.visited?i:n,-1),far=(a,b)=>a&&b?haversine(Number(a.lat),Number(a.lon),Number(b.lat),Number(b.lon)):0;let best=own.length,cost=Infinity;
  for(let i=Math.max(1,last+1);i<=own.length;i++){const more=far(own[i-1],p)+far(p,own[i])-far(own[i-1],own[i]);if(more<cost-1){cost=more;best=i;}}
- const stop={name:p.name,address:p.address,lat:p.lat,lon:p.lon,arrivalTime:'',visitMinutes:p.visitMinutes||'',openingHours:'',hoursSource:'',notes:p.why||'',fixed:false,slack:10,...(day?{day}:{})};
+ if(Number.isInteger(spot))best=spot;
+ const stop={name:p.name,address:p.address,lat:p.lat,lon:p.lon,arrivalTime:'',visitMinutes:p.visitMinutes||'',openingHours:p.openingHours||'',hoursSource:'',notes:p.why||'',fixed:false,slack:10,...(kindRow(p.kind)?{kind:p.kind}:{}),...(day?{day}:{})};
  changeWithUndo(()=>{const before=own[best],at=before?stops.indexOf(before):own.length?stops.indexOf(own[own.length-1])+1:stops.length;stops=[...stops.slice(0,at),stop,...stops.slice(at)];retimeDay(day)},p.name+' is added',finishText());
 }
 function stopMenu(s,i){
  if(editForm?.stop===s)return [stopForm(s)];
- const parts=[],{from,note}=noteParts(s.notes),told2=toldWords(s),usual=s.visited||told2?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[demoPlan()&&planFact(s),isUnsure(s)&&'The map does not know this place by name. Check that it is there before you go.',told2||stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.'].filter(Boolean),told=note&&noteBlock(note,150,110);
+ const parts=[],{from,note}=noteParts(s.notes),told2=toldWords(s),usual=s.visited||told2?0:usualOf(s),own=Number(s.visitMinutes)||0,facts=[demoPlan()&&planFact(s),isUnsure(s)&&'The map does not know this place by name. Check that it is there before you go.',told2||stayText(own)&&'Plan about '+stayText(own)+' here.',usual&&Math.abs(usual-own)>=(own?15:1)&&'Visits usually take about '+stayText(usual)+'.',from&&from+'.',!from&&originOf(s)].filter(Boolean),told=note&&noteBlock(note,150,110);
  if(facts.length){const text=document.createElement('div');text.className='stop-about';text.append(...facts.map(t=>{const line=document.createElement('div');line.textContent=t;return line}));parts.push(text);}
  if(told){told.className='stop-note';parts.push(told)}
  if(s.openingHours){const hours=document.createElement('div');hours.className='stop-hours';hours.textContent=s.openingHours;if(/^https:\/\//.test(s.hoursSource||'')){const from=externalLink(document.createElement('a'),s.hoursSource);from.textContent='Where this is from';hours.append(' · ',from)}parts.push(hours);}
  const menu=document.createElement('div');menu.className='stop-menu';
  const add=(text,click,{cls='secondary',disabled=false}={})=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.disabled=disabled;b.onclick=click;menu.appendChild(b)};
- if(mayGuide(s)||audioAt(s).length||storiesAt(s).length)add(guideOf(s)?'Open the guide':audioAt(s).length?'Listen':storiesAt(s).length?'Read the stories':'Make a guide',()=>openGuide(s));
+ if(mayGuide(s)||audioAt(s).length||storiesAt(s).length||picksAt(s).length)add(guideOf(s)?'Open the guide':audioAt(s).length?'Listen':storiesAt(s).length?'Read the stories':picksAt(s).length?'What guides say':'Make a guide',()=>openGuide(s));
  add(s.visited?'Not visited':'Visited',()=>{openStop=null;toggleVisited(i)});
  if(own&&usual&&Math.abs(usual-own)>=15&&isAhead(s))add('Plan '+stayText(usual),()=>changeWithUndo(()=>{s.visitMinutes=usual;retimeDay(s.day||0)},s.name+': '+stayText(usual),finishText()));
  if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;planOpen=false;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});

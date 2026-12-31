@@ -123,10 +123,10 @@ async function route(q: Route, run: Run, book: GuideBook) {
 
 // A tour of a guide first: its needed parts stay in their order, and the clock decides about the rest. The model is asked only for the time that
 // is left, and when it does not answer the tour is still a plan.
-type Tour = { id: string; title: string; by: string; city: string; lang: string; parts: Parameters<typeof stopsOf>[0] };
+type Tour = { id: string; kind?: string; title: string; by: string; city: string; lang: string; parts: Parameters<typeof stopsOf>[0] };
 async function followTour(q: Route, run: Run, book: GuideBook) {
   const tour = await book.tour(q.tour) as Tour | null;
-  if (!tour) throw new NoTour();
+  if (!tour || !["tour", "route"].includes(tour.kind ?? "tour")) throw new NoTour(); // nobody plans a day with a list
   const { stops, left: closed } = stopsOf(tour.parts, book.hears);
   if (!stops.length) throw new NoTour();
   const days = Array.from({ length: q.days }, (_, i) => ({ start: q.start, end: q.end, weekday: q.date ? new Date(addDays(q.date, i) + "T00:00:00Z").getUTCDay() : null })), fitted = fitTour(stops, days);

@@ -56,7 +56,7 @@ function showGuide(){
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},guide=guideOf(s);
  const source=(url,date)=>{const u=guideLink(url),e=make(u?'a':'span','guide-source',u?u.hostname.replace(/^www\./,'')+' ↗':'No source. Check on site');if(u)externalLink(e,u.href);return e};
  document.getElementById('guideTitle').textContent=guide?.place||s.name;
- const audio=audioBox(s);if(audio)root.append(audio);const story=storyBox(s);if(story)root.append(story);
+ const audio=audioBox(s);if(audio)root.append(audio);const story=storyBox(s);if(story)root.append(story);const picks=pickBox(s);if(picks)root.append(picks);
  if(!guide&&!mayGuide(s))return;
  if(!guide||guideAgain){root.append(guideForm(s,make));return}
  const mayMake=!demoPlan()&&canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';

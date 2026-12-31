@@ -79,7 +79,6 @@
 <dialog id="askSave" aria-labelledby="askSaveTitle"><h2 id="askSaveTitle"></h2><p id="askSaveText"></p><p id="askSaveSaid" role="alert"></p><button type="button" id="askSaveYes">Save</button><button type="button" id="askSaveNo" class="secondary">Don’t save</button><button type="button" id="askSaveCancel" class="secondary">Cancel</button></dialog>
 <dialog class="drop" id="ticketsSheet" aria-label="Tickets"><div class="drop-back" onclick="closeDrop()"></div><div class="drop-box" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeDrop()">×</button><h2>Tickets</h2><div id="ticketsCard"></div></div></dialog>
 <dialog id="codeSheet" aria-labelledby="codeName"><div class="code-head"><div><b id="codeName"></b><span id="codeCount" role="status"></span></div><button type="button" class="sheet-x" aria-label="Close" onclick="document.getElementById('codeSheet').close()">×</button></div><div id="codeRow"></div><div class="code-foot"><button type="button" id="codeBack" class="secondary">Back</button><button type="button" id="codeNext">Next</button></div><p>Turn up the brightness if the scanner cannot read it.</p><div class="code-own"><button type="button" id="codeSeen" class="link"></button><button type="button" id="codeDelete" class="link">Delete this ticket</button></div></dialog>
-<dialog class="drop" id="tourSheet" aria-labelledby="tourName"><div class="drop-back" onclick="closeDrop()"></div><div class="drop-box" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeDrop()">×</button><h2 id="tourName">Tour</h2><div id="tourCard"></div></div></dialog>
 <dialog class="drop" id="walkSheet" aria-label="This walk"><div class="drop-back" onclick="closeDrop()"></div><div class="drop-box" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeDrop()">×</button><h2 id="walkSheetName">This walk</h2><section id="walkAudio" class="audio-box" aria-label="Listening" hidden></section><button type="button" id="walkNews" hidden><span></span><b></b></button><div id="menuWalk" class="menu-walk" role="group" aria-label="What to do"></div><div id="openRoute" hidden>
  <input id="cloudRouteTitle" aria-label="Name of the walk" placeholder="Name this walk" oninput="window.lwShowSaveState?.()">
  <div id="cloudEditMode" class="note" role="status"></div>
@@ -173,10 +172,12 @@
 <div id="stops"></div>
 <div id="guidesCard" aria-live="polite" hidden></div>
 <details class="more" id="morePlaces" hidden><summary><span>More places<span id="morePlacesCount"></span></span></summary><div class="more-body" id="morePlacesList"></div></details>
+<details class="more" id="guidePicks" hidden><summary><span>Recommended by guides<span id="guidePicksCount"></span></span></summary><div class="more-body" id="guidePicksList"></div></details>
 <div id="saveNote" class="note" hidden><span id="saveNoteText"></span> <button type="button" class="link" onclick="window.lwSaveCloud?.()">Save</button></div>
 </div></div>
 </main>
 </div>
+<dialog class="drop" id="tourSheet" aria-labelledby="tourName"><div class="drop-back" onclick="closeDrop()"></div><div class="drop-box" tabindex="-1"><button type="button" class="sheet-x" aria-label="Close" onclick="closeDrop()">×</button><h2 id="tourName">Tour</h2><div id="tourCard"></div></div></dialog>
 <section id="guideScreen" aria-labelledby="guideTitle"><header><h1 id="guideTitle"></h1><button type="button" id="audioMiniGuide" class="audio-play audio-mini" onclick="void audioPlay(audioNow)" hidden><i></i></button><button type="button" class="secondary" id="guideClose" onclick="closeGuide()">Close</button></header><main id="guideBody"></main></section>
 <section id="sharedScreen" aria-label="Shared walk"><div id="sharedMap" hidden></div><div class="shared-top"><span id="sharedMark" class="glass" aria-hidden="true"></span><h1 id="sharedName" class="glass"><b>Any Walks</b><small></small></h1></div><button type="button" id="sharedApp" class="glass" onclick="closeShared()">Open the app</button><main><div id="sharedWalk" aria-live="polite"></div><div id="sharedPlaces"></div></main></section>
 <section id="loginScreen" aria-live="polite">
@@ -231,6 +232,7 @@ const APP_VERSION=128;
 <script src="assets/js/features/guide-screen.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/audio.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/tours.js?v=128" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/discover.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/planner.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/services/walk-server.js?v=128" onerror="lwPartMissing()"></script>
 <script src="assets/js/features/order.js?v=128" onerror="lwPartMissing()"></script>

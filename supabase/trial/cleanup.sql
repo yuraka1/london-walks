@@ -5,15 +5,19 @@ begin;
 --    From then on the planner says that it does not know the city.
 delete from public.demo_cities;
 
--- 2a. The demo tours and stories: only what belongs to the demo guide. Before the sound, because they stand at the same places.
+-- 2a. The demo tours and stories: only what belongs to the demo guides. Before the sound, because they stand at the same places.
 create temporary table demo_terms as select id from public.creator_terms where terms = 'Demo guide terms';
+delete from public.guide_tour_parts p using public.guide_tours t, demo_terms d where p.tour_id = t.id and t.terms_id = d.id;
 delete from public.guide_tours t using demo_terms d where t.terms_id = d.id;
+alter table public.guide_recommendations disable trigger guide_recommendation_stays;
+delete from public.guide_recommendations r using demo_terms d where r.terms_id = d.id;
+alter table public.guide_recommendations enable trigger guide_recommendation_stays;
 alter table public.guide_content disable trigger guide_content_stays; -- published content cannot be deleted otherwise
 delete from public.guide_content c using demo_terms d where c.terms_id = d.id;
 alter table public.guide_content enable trigger guide_content_stays;
-delete from public.guide_places p using public.creators c where c.id = p.creator_id and c.name = 'Demo guide';
+delete from public.guide_places p using public.creators c where c.id = p.creator_id and c.name in ('Demo guide', 'Demo storyteller', 'Demo local', 'Demo draft');
 delete from public.creator_terms t using demo_terms d where t.id = d.id;
-delete from public.creators c where c.name = 'Demo guide' and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
+delete from public.creators c where c.name in ('Demo guide', 'Demo storyteller', 'Demo local', 'Demo draft') and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
 drop table demo_terms;
 
 -- 2. The demo sound: only what belongs to the demo creator. The files: Storage, bucket "audio", the folders named after the fragments.

@@ -52,9 +52,9 @@ function shortNote(text,most=320,part=220,brief=false){
  const short=parts.filter((p,i)=>{const keep=WARNS.test(p)||!warned&&(!i||used+p.length<=part);if(keep)used+=p.length;return keep}).join('').trim();
  return {short,full:note};
 }
-const ONLY_IDEA=/^(Idea from [^:]{1,60}(: [^.]{1,120})?(\. )?)+\.?$/;
+const ONLY_IDEA=/^((?:Idea from|Recommended by) [^:]{1,60}(: [^.]{1,120})?(\. )?)+\.?$/;
 // Whose idea a place was stands at the start of its note.
-function noteParts(text){const all=String(text||'').trim(),from=all.match(/^(Idea from [^:.]{1,60}(: [^.]{1,120})?(\. ?|$))+/)?.[0]||'';return {from:from.trim().replace(/\.$/,''),note:all.slice(from.length).trim()}}
+function noteParts(text){const all=String(text||'').trim(),from=all.match(/^((?:Idea from|Recommended by) [^:.]{1,60}(: [^.]{1,120})?(\. ?|$))+/)?.[0]||'';return {from:from.trim().replace(/\.$/,''),note:all.slice(from.length).trim()}}
 function noteBlock(text,most,part,brief){
  if(ONLY_IDEA.test(String(text||'').trim()))return null;
  const {short,full}=shortNote(text,most,part,brief),box=document.createElement('div');if(!full)return null;box.className='card-note';box.textContent=short;
@@ -397,7 +397,7 @@ function render(){
  // The way back is a part of the walk, so it stands at the end of the list.
  if(!manyDays()&&before)backTo().forEach((home,i,all)=>{const leg=document.createElement('div');leg.className='leg home';document.getElementById('stops').appendChild(leg);legRows.push({node:leg,a:all[i-1]||before,b:home,home:i?'Then to ':'Back to ',last:i===all.length-1});});
  if(!manyDays()&&before&&!backTo().length&&!howStep()?.auto)document.getElementById('stops').appendChild(edgeRow('•','Finish: at the last stop','',()=>openHow({step:'finish'}),'none'));
- showRowTimes();showWhen();showGuides();showExtras();showLegs();showTrain();showMapsLink();window.lwShowSaveState?.();window.lwSendMarksSoon?.();
+ showRowTimes();showWhen();showGuides();showExtras();showPicks();showLegs();showTrain();showMapsLink();window.lwShowSaveState?.();window.lwSendMarksSoon?.();
  // Keep an open question in step with the list; ask what is still open once nothing is left.
  if(document.getElementById('passedCard').firstChild||(!remaining&&unsure&&!passed))showPassed();
  refreshTimes();askOrderHint();if(!document.body.classList.contains('simple'))audioSoon(stops);

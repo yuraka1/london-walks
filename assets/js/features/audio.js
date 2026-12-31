@@ -5,7 +5,7 @@ const AUDIENCES={children:'For children',adults:'For adults',general:'For everyb
 const audioAt=s=>!!s&&audioFound.get(placeKey(s))||[];
 const audioCount=n=>n===1?'1 story to hear':n+' stories to hear';
 // Asked once for a walk and again after an hour. Without the function on the server, or without a connection, there is simply no audio.
-function audioSoon(list){clearTimeout(audioTimer);audioTimer=setTimeout(()=>{void askAudio(list);void askStories(list)},600)}
+function audioSoon(list){clearTimeout(audioTimer);audioTimer=setTimeout(()=>{void askAudio(list);void askStories(list);void askPicks(list)},600)}
 async function askAudio(list){
  const osm=storedMap('lw-osm'),seen=new Set(),places=list.filter(s=>s?.name&&Number.isFinite(Number(s.lat))&&s.lat!=null&&s.lat!==''&&!baseKind(s)&&!isMeal(s)&&!seen.has(placeKey(s))&&seen.add(placeKey(s))).slice(0,60),walk=JSON.stringify(places.map(s=>[placeKey(s),osm[placeKey(s)]||'']));
  if(!places.length||audioBusy||typeof window.lwAudioHere!=='function'||walk===audioWalk&&Date.now()-audioAsked<HOUR)return;audioBusy=true;

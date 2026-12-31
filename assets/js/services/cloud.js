@@ -1700,9 +1700,21 @@ async function syncTripGuides(){
 let noAudio=false;
 window.lwAudioHere=async places=>{if(!user||offline||noAudio)return null;const {data,error}=await db.rpc('audio_here',{p_places:places});if(error?.code==='PGRST202')noAudio=true;return error||!Array.isArray(data)?null:data};
 // What guides made: open for guests too. null is no answer, and then it is asked again later.
-let noTours=false;const askTours=async(name,args)=>{if(offline||noTours)return null;try{const {data,error}=await db.rpc(name,args);if(error?.code==='PGRST202')noTours=true;return error?null:data}catch(e){return null}};
+const noTours=new Set(),askTours=async(name,args)=>{if(offline||noTours.has(name))return null;try{const {data,error}=await db.rpc(name,args);if(error?.code==='PGRST202')noTours.add(name);return error?null:data}catch(e){return null}};
 window.lwTours=async(city,near)=>{const list=await askTours('guide_tours_near',{p_city:city,p_lat:near?.lat??null,p_lon:near?.lon??null});return Array.isArray(list)?list:null};
 window.lwTour=id=>askTours('guide_tour',{p_tour:id});
+window.lwGuideProfile=id=>askTours('guide_profile',{p_creator:id});
+window.lwGuideStory=id=>askTours('guide_story',{p_content:id});
+window.lwGuideArea=(city,lang,near)=>askTours('guide_area',{p_city:city,p_lang:lang,p_lat:near?.lat??null,p_lon:near?.lon??null});
+window.lwRecommended=async places=>{const list=await askTours('guide_recommended',{p_places:places});return Array.isArray(list)?list:null};
+window.lwSignedIn=()=>!!user;
+// A place for later goes to the ideas of the family. Empty when it is kept, otherwise what is wrong.
+window.lwKeepIdea=async title=>{
+ if(offline)return 'You need a connection for this.';if(!user)return 'Sign in first.';
+ if(!familyId&&LW_CONFIG.guests){const {error}=await db.rpc('create_family',{p_name:'My walks'});if(!error)await loadFamily()} // as with the first walk that is saved
+ if(!familyId)return 'Make your family in the menu first.';
+ const {error}=await db.from('family_ideas').insert({family_id:familyId,proposed_by:user.id,title:title.slice(0,120)});if(error)return 'It could not be saved. Try again.';void window.lwLoadSuggestions?.();return '';
+};
 window.lwStories=async places=>{const list=await askTours('guide_here',{p_places:places});return Array.isArray(list)?list:null};
 window.lwAudioFiles=async files=>{if(!user||offline)return [];try{const {data,error}=await db.storage.from('audio').createSignedUrls(files,3600);return error?[]:data||[]}catch(e){return []}};
 window.lwShowKid=()=>showKid();
