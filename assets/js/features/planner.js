@@ -33,7 +33,7 @@ const planCities=()=>LW_CONFIG.trial&&readStore('lw-cities')?.cities||[];
 const cityOf=name=>{const n=String(name||'').trim().toLowerCase();return n&&planCities().find(c=>c.name.toLowerCase()===n||n.startsWith(c.name.toLowerCase()+','))||null};
 let citiesAsked=false;
 async function loadCities(){
- const kept=readStore('lw-cities');if(!LW_CONFIG.trial||citiesAsked||kept?.cities?.length&&Date.now()-kept.at<DAY)return;citiesAsked=true;
+ const kept=readStore('lw-cities');if(!LW_CONFIG.trial||citiesAsked||!featureOn('ai_planner')||kept?.cities?.length&&Date.now()-kept.at<DAY)return;citiesAsked=true;
  try{const {cities}=await askPlanner({task:'cities'});localStorage.setItem('lw-cities',JSON.stringify({at:Date.now(),cities}));showPlanForm()}catch(e){citiesAsked=false}
 }
 const DAY=24*3600000;
@@ -41,16 +41,17 @@ function stepper(name,n,low,high,change){
  const row=planParts('div','ticket-step'),less=planParts('button','secondary','−'),more=planParts('button','secondary','+');less.setAttribute('aria-label','Fewer: '+name);more.setAttribute('aria-label','More: '+name);less.disabled=n<=low;more.disabled=n>=high;less.onclick=()=>change(-1);more.onclick=()=>change(1);
  row.append(planParts('span','',name),less,planParts('b','',String(n)),more);return row;
 }
+const PLAN_SMALL='The plan is made by AI and can be wrong: check what matters. Do not write names or home addresses here.';
 function showPlanForm(){
  const at=id=>document.getElementById(id),home=at('newWalk'),inApp=!manualAI(),ideas=!!ideaPick().length,wish=at('tripRequest');let box=at('planForm');if(inApp)void loadCities();
  if(!box){
-  if(!inApp)return;box=planParts('div');box.id='planForm';wish.before(box);const cities=planParts('div','ask-chips three plan-cities'),go=planParts('button','','Make the plan'),example=planParts('button','link'),tours=planParts('div','plan-tours'),small=planParts('div','note plan-small','The plan is made by AI and can be wrong: check what matters. Do not write names or home addresses here.');cities.id='planCities';tours.id='planTours';tours.setAttribute('role','group');tours.setAttribute('aria-label','Tours by guides');document.querySelector('#walkAsk .ask-where').after(cities,tours);small.id='planSmall';
+  if(!inApp)return;box=planParts('div');box.id='planForm';wish.before(box);const cities=planParts('div','ask-chips three plan-cities'),go=planParts('button','','Make the plan'),example=planParts('button','link'),tours=planParts('div','plan-tours'),small=planParts('div','note plan-small',PLAN_SMALL);cities.id='planCities';tours.id='planTours';tours.setAttribute('role','group');tours.setAttribute('aria-label','Tours by guides');document.querySelector('#walkAsk .ask-where').after(cities,tours);small.id='planSmall';
   wish.addEventListener('input',e=>{if(!manualAI())localStorage.setItem('lw-trip-request',e.target.value)});
-  go.id='planButton';go.onclick=()=>void(ideaPick().length?ideasInApp():makePlan());example.id='planExample';example.onclick=()=>void openExample();at('plannerStatus').after(go,example,small);
+  go.id='planButton';go.onclick=()=>{if(featureOn('ai_planner'))void(ideaPick().length?ideasInApp():makePlan());else{window.lwShowScreen('route');startMyself()}};example.id='planExample';example.onclick=()=>void openExample();at('plannerStatus').after(go,example,small);
  }
  // The way through ChatGPT and this one are never on the screen together.
  for(const id of ['askButton','pasteButton','planHelp'])at(id).hidden=inApp;if(inApp)at('pasteBox').hidden=true;at('askButton').style.display=inApp?'none':'';for(const id of ['planCities','planForm','planButton','planExample','planSmall'])at(id).hidden=!inApp;showTours();if(inApp&&!ideas)toursSoon();
- document.querySelector('label[for=tripRequest]').hidden=inApp&&!ideas;if(!inApp){wish.removeAttribute('maxlength');wish.removeAttribute('aria-label');home.removeAttribute('aria-busy');return}
+ document.querySelector('label[for=tripRequest]').hidden=inApp&&!ideas;if(!inApp){wish.hidden=false;home.classList.remove('by-hand','no-guides');wish.removeAttribute('maxlength');wish.removeAttribute('aria-label');home.removeAttribute('aria-busy');return}
  wish.maxLength=ideas?500:300;if(ideas)wish.removeAttribute('aria-label');else{wish.placeholder='Anything else? e.g. my son loves trains';wish.setAttribute('aria-label','Anything else?')}box.hidden=ideas;
  const f=planForm(),typing=box.contains(document.activeElement)?document.activeElement.id:'',city=cityOf(walkAsk().where),chips=(id,list,on,pick)=>{const row=planParts('div','ask-chips'+(list.length===3?' three':' plan-likes'));if(id)row.id=id;list.forEach(([key,text])=>{const b=planParts('button','',text);b.setAttribute('aria-pressed',String(on(key)));b.onclick=()=>{pick(key);if(id)[...document.querySelectorAll('#'+id+' button')].find(x=>x.textContent===text)?.focus({preventScroll:true})};row.append(b)});return row},part=(name,...inside)=>{const row=planParts('div','ask-row');row.setAttribute('role','group');row.setAttribute('aria-label',name);row.append(planParts('b','',name),...inside);return row};
  const cities=at('planCities'),known=planCities();cities.hidden=!known.length;cities.replaceChildren(...chips('',known.map(c=>[c.name,c.name]),k=>city?.name===k,k=>{setAsk({where:k,near:null})}).children);
@@ -64,6 +65,10 @@ function showPlanForm(){
  }
  const go=at('planButton'),example=at('planExample');go.disabled=!!planBusy;go.textContent=ideas?planBusy?'Making walks…':'Make walks':planBusy==='plan'?'Making the plan…':stops.length&&readStore('lw-plan')?'Make a new plan':'Make the plan';example.hidden=ideas||!city||!!planBusy;example.textContent='Or open an example day in '+(city?.name||'');example.classList.toggle('secondary',planTrouble);example.classList.toggle('link',!planTrouble);
  home.setAttribute('aria-busy',String(!!planBusy));
+ // The planner is switched off: the form only finds what guides have there, and the places are added by hand. Not yet known: nothing is said.
+ const on=featureOn('ai_planner'),small=at('planSmall');wish.hidden=!on;small.textContent=on?PLAN_SMALL:readStore('lw-flags')?'Planning by AI is switched off for now. Your walks are here as always.':'';
+ if(!on){box.hidden=true;document.querySelector('label[for=tripRequest]').hidden=example.hidden=true;go.textContent='Add places myself';go.hidden=!readStore('lw-flags')||stops.length>0||!!home.closest('#startForm')}
+ home.classList.toggle('by-hand',!on);home.classList.toggle('no-guides',!on&&!featureOn('guide_discovery'));
 }
 // Our own money, for the budget; prices of other money are compared by the rate of the day.
 const planCurrency=()=>planForm().currency||homeCurrency();
@@ -202,8 +207,8 @@ function planCosts(){
 }
 function setBudget(amount){const kept=readStore('lw-plan'),n=Math.round(Number(amount));localStorage.setItem('lw-plan',JSON.stringify({...kept,ask:{...(kept?.ask||{v:2}),budget:n>0&&n<=1e7?{amount:n,currency:kept?.ask?.budget?.currency||planCurrency()||planCosts().set?.currency||'EUR'}:null}}));showPlanBox()}
 function costParts(kept){
- const c=planCosts(),limit=kept?.ask?.budget||null,parts=[],check=text=>{const b=planParts('button','secondary',pricesBusy?'Looking for prices…':text);b.id='planPrices';b.disabled=pricesBusy;b.onclick=()=>void askPrices();return b},wait=()=>planParts('div','note',pricesBusy?'It takes up to two minutes. You can go on meanwhile.':pricesSaid);
- if(!c.set){if(!c.left.length)return parts;const row=planParts('div','plan-prices');row.append(planParts('span','',limit?'Your budget is '+moneyText(limit.amount,limit.currency)+'. Prices are not checked yet.':'Prices are not checked yet.'),check('Check prices'));parts.push(row);if(pricesBusy||pricesSaid)parts.push(wait());return parts}
+ const c=planCosts(),limit=kept?.ask?.budget||null,parts=[],check=text=>{if(!featureOn('ai_planner'))return '';const b=planParts('button','secondary',pricesBusy?'Looking for prices…':text);b.id='planPrices';b.disabled=pricesBusy;b.onclick=()=>void askPrices();return b},wait=()=>planParts('div','note',pricesBusy?'It takes up to two minutes. You can go on meanwhile.':pricesSaid);
+ if(!c.set){if(!c.left.length||!featureOn('ai_planner'))return parts;const row=planParts('div','plan-prices');row.append(planParts('span','',limit?'Your budget is '+moneyText(limit.amount,limit.currency)+'. Prices are not checked yet.':'Prices are not checked yet.'),check('Check prices'));parts.push(row);if(pricesBusy||pricesSaid)parts.push(wait());return parts}
  void askRates(c.set.currency);const money=n=>moneyText(n,c.set.currency),sum=planParts('button','plan-sum'),words=planParts('span'),rate=limit&&(limit.currency===c.set.currency?1:rateFor(c.set)?.to===limit.currency?rateFor(c.set).value:0),mine=n=>moneyText(Math.round(n),limit.currency),part=c.unknown.length||c.left.length;
  words.append(planParts('b','',(part?'At least ':'About ')+money(c.sum)+(c.people>1?' for '+c.people:'')),planParts('small','','Tickets'+(c.set.ride?' and city transport':'')+(c.way?', and the way there':'')+'. Food is not in it.'));
  if(limit){const over=rate?c.sum*rate-limit.amount:0;words.append(planParts('small',over>0?'plan-over':'',!rate?'Your budget: '+mine(limit.amount):over>0?mine(over)+' over your budget':mine(-over)+' left of your budget of '+mine(limit.amount)))}
@@ -237,7 +242,7 @@ function showPlanBox(){
    const tickets=planParts('button','secondary','Tickets'),again=planParts('button','secondary','Change our answers');tickets.id='planTickets';tickets.onclick=()=>openTickets();again.id='planAgain';again.onclick=()=>window.lwShowScreen('create');const row=planParts('div','row');row.append(tickets,again);lines.append(row);parts.push(lines);
   }
  }else if(recountFailed!==planSign())parts.push(planParts('div','note','Counting the costs…'));
- const form=planParts('form','plan-change'),field=planParts('input'),go=planParts('button','',planBusy==='change'?'Changing…':'Change');field.id='planChange';field.maxLength=300;field.value=wish;field.placeholder='Change: e.g. add lunch';field.setAttribute('aria-label','What to change in the plan');field.enterKeyHint='go';field.oninput=()=>localStorage.setItem('lw-plan-wish',field.value);go.type='submit';go.disabled=field.disabled=!!planBusy;form.onsubmit=e=>{e.preventDefault();void askChange(field.value)};form.append(field,go);parts.push(form);
+ const form=planParts('form','plan-change'),field=planParts('input'),go=planParts('button','',planBusy==='change'?'Changing…':'Change');field.id='planChange';field.maxLength=300;field.value=wish;field.placeholder='Change: e.g. add lunch';field.setAttribute('aria-label','What to change in the plan');field.enterKeyHint='go';field.oninput=()=>localStorage.setItem('lw-plan-wish',field.value);go.type='submit';go.disabled=field.disabled=!!planBusy;form.onsubmit=e=>{e.preventDefault();void askChange(field.value)};form.append(field,go);if(featureOn('ai_planner'))parts.push(form);else if(!parts.length&&!planBefore){box.hidden=true;return}
  const said=planParts('div','plan-said',planBusy==='change'?planSaid||'It takes about 10 seconds. Your plan stays until the new one is here.':planSaid);said.id='planSaid';said.setAttribute('role','status');
  if(planBefore&&!planBusy){const back=planParts('button','link','Undo');back.id='planUndo';back.onclick=undoPlan;said.append(' ',back)}
  parts.push(said);if(practiceNote())parts.push(planParts('div','note plan-practice',practiceNote()));box.replaceChildren(...parts);if(typing&&!planBusy){field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length)}
@@ -266,6 +271,7 @@ async function askPrices(all=false){
  pricesShown();
 }
 function pricesInApp(root,make,list,people,g,set){
+ if(!featureOn('ai_planner')){root.append(make('div','note','Looking for prices is switched off for now.'));return}
  const go=make('button','',pricesBusy?'Looking for prices…':set?'Check prices again':'Find tickets and prices'),said=make('div','note',pricesBusy?'It takes up to two minutes. You can close this and go on.':pricesSaid||ticketsSaid);go.id='ticketsAsk';go.disabled=pricesBusy;said.setAttribute('role','status');go.onclick=()=>void askPrices(true);
  root.append(go,said,make('div','note','We look at the official sites. Every price has its link, and what was not found is said.'));if(set&&!pricesBusy){const back=make('button','link','Back to the tickets');back.onclick=()=>{ticketsAgain=false;ticketsSaid='';pricesSaid='';showTickets()};root.append(back)}
 }

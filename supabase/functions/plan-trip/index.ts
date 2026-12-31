@@ -17,6 +17,7 @@ const LIMITS: Record<string, [number, string]> = {
   busy: [409, "A plan is being made already. Wait a moment."],
   other: [409, "This number belongs to another question."],
   uses: [429, "That was a lot for one day. Try again tomorrow."],
+  off: [503, "The planner is switched off for now."],
 };
 const TROUBLE: Record<string, [number, string]> = {
   timeout: [504, "The planner took too long. Try again."],
@@ -56,7 +57,7 @@ Deno.serve(async (req: Request) => {
     const asked = read.asked;
     if (asked.task === "pass") {
       const opened = await newPass(req, ask4, service);
-      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends, ...(isLive(env) ? {} : { practice: true }) }) : limit(opened.state === "address" ? "guest" : "guests");
+      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends, ...(isLive(env) ? {} : { practice: true }) }) : limit(opened.state === "off" ? "off" : opened.state === "address" ? "guest" : "guests");
     }
     const who = user ?? guest;
     if (!who) return json({ error: pass ? "This pass has ended." : "Sign in first.", code: pass ? "pass" : "sign_in" }, 401);

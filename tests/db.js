@@ -21,3 +21,6 @@ module.exports=async({before='~'}={})=>{const back=process.env.LW_DB==='back';if
  await db.exec('set role authenticated');
  return {db,q,mk,rep,fam}};
 module.exports.BACK=BACK;
+// The switches of docs/FEATURE_FLAGS.md. Everything is off until somebody turns it on, so a test of a feature says so first. The switches themselves: flags.mjs.
+module.exports.ON={ai_planner:{who:'everyone'},guide_discovery:{who:'everyone'},audio:{who:'everyone'},creator_earnings:{who:'everyone'}};
+module.exports.turnOn=D=>D.db.exec(`update public.planner_settings set data='${JSON.stringify(module.exports.ON)}'::jsonb||data`);

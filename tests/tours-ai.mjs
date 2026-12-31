@@ -3,7 +3,7 @@ import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1600))); if (!c) process.exitCode = 1 };
-const D = await createRequire(import.meta.url)('./db.js')(); await D.db.exec('reset role');
+const connect = createRequire(import.meta.url)('./db.js'), D = await connect(); await D.db.exec('reset role'); await connect.turnOn(D);
 const file = f => readFileSync(new URL('../supabase/' + f, import.meta.url), 'utf8'), q = async (s, p) => (await D.db.query(s, p)).rows; for (const f of ['trial/schema.sql', 'trial/audio.sql', 'trial/tours.sql']) await D.db.exec(file(f));
 const ME = (await q('select id from auth.users limit 1'))[0].id, env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service-key' }, logs = []; let handler, broken = '', asked = [], sent = [];
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s }), realTimeout = setTimeout; globalThis.setTimeout = (f, ms, ...a) => realTimeout(f, ms > 1000 ? 5 : ms, ...a);

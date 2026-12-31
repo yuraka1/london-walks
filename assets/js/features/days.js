@@ -166,7 +166,7 @@ function showHours(root,list,date,make){
  trouble.slice(0,4).forEach(([s,why])=>notes.append(make('div','when-warn',s.name+': '+why.replace(/^[COL]/,x=>x.toLowerCase())+'.')));if(trouble.length>4)notes.append(make('div','when-warn','And '+(trouble.length-4)+' more in the list.'));
  if(unsure.length)notes.append(make('div','note','Could not be confirmed: '+names(unsure)+'. Look at the site or call.'));
  if(!left.length&&!trouble.length&&!unsure.length)notes.append(make('div','note','Everything is open when you get there.'));if(notes.childNodes.length)root.append(notes);
- if(demoPlan())return; // hours come with the example
+ if(demoPlan()||!anyAI())return; // hours come with the example
  if(!check){const go=make('button',left.length?'secondary when-fill':'link',left.length?'Check what may be closed':'Check opening hours again');go.id='checkHours';go.onclick=()=>{hoursSaid='';writeCheck({date});showWhen()};root.append(go);return}
  if(!manualAI()){root.append(hoursInApp(list,date,make));return}
  const box=make('div','fit when-fill'),ask=make('a','button'+(check.copied?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',check.copied?'':'secondary','2. Paste the answer'),said=make('div','note',hoursSaid),cancel=make('button','link','Cancel');box.style.margin='0';said.setAttribute('role','status');externalLink(ask,'https://chatgpt.com/');
@@ -200,8 +200,8 @@ function hintRow(text,about,action,click,no){
 }
 // Not looked up yet: a quiet line above the stops. What is closed or not confirmed is written under the stop itself.
 function showHoursHint(){
- const root=document.getElementById('hoursHint'),date=routeMeta().date||'',list=activeStopsNow().filter(s=>!baseKind(s)),left=!demoPlan()&&dayOpen()&&date>=dayKey()?list.filter(s=>!checkedFor(s,date)):[],text=left.length?holidayText(date,list)||'':'',sign=left.length?text+'|1':'';
- document.getElementById('hoursTool').hidden=demoPlan()||!(dayOpen()&&date>=dayKey()&&list.length);if(root.dataset.sign===sign)return;root.dataset.sign=sign;root.replaceChildren();if(!left.length)return;
+ const root=document.getElementById('hoursHint'),date=routeMeta().date||'',list=activeStopsNow().filter(s=>!baseKind(s)),left=anyAI()&&!demoPlan()&&dayOpen()&&date>=dayKey()?list.filter(s=>!checkedFor(s,date)):[],text=left.length?holidayText(date,list)||'':'',sign=left.length?text+'|1':'';
+ document.getElementById('hoursTool').hidden=!anyAI()||demoPlan()||!(dayOpen()&&date>=dayKey()&&list.length);if(root.dataset.sign===sign)return;root.dataset.sign=sign;root.replaceChildren();if(!left.length)return;
  const row=hintRow('Opening hours are not checked',text,'Check',()=>{openWhen('hours');writeCheck({date});showWhen()});row.classList.add('quiet');root.append(row);
 }
 let skyPill=null;

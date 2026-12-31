@@ -59,7 +59,7 @@ function showGuide(){
  const audio=audioBox(s);if(audio)root.append(audio);const story=storyBox(s);if(story)root.append(story);const picks=pickBox(s);if(picks)root.append(picks);
  if(!guide&&!mayGuide(s))return;
  if(!guide||guideAgain){root.append(guideForm(s,make));return}
- const mayMake=!demoPlan()&&canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';
+ const mayMake=anyAI()&&!demoPlan()&&canPlan()&&!document.body.classList.contains('simple'),foreign=!!guide.lang&&guide.lang!==guideLang(),kidsCome=!guide.shared||localStorage.getItem('lw-guide-kids')!=='0',madeOn=new Date(guide.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(guide.made.slice(0,4)===dayKey().slice(0,4)?{}:{year:'numeric'})});root.dataset.lang=guide.lang||'';
  const items=guide.rooms.flatMap(r=>r.items),seen=items.filter(i=>i.seen).length,book=catalogueOf(s,guide),away=items.filter(i=>i.look&&!i.look.on).length;
  const here=onTheWalk()&&walkOn()&&!document.body.classList.contains('simple')?whereNow():null,until=here?.current&&placeKey(here.current)===placeKey(s)?here.free:0;
  root.append(make('div','guide-count',seen+' of '+items.length+' seen'+(until-Date.now()>5*MIN?' · here until about '+about(until):'')));

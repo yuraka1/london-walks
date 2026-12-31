@@ -3,27 +3,33 @@
 // in the same form that used to be copied from ChatGPT, so the code that reads it is one for both ways. docs/AI_TASKS.md
 const readStore=name=>{try{const v=JSON.parse(localStorage.getItem(name)||'null');return v&&typeof v==='object'?v:null}catch(e){return null}};
 
-// The old way, legacy_manual_ai. The server says who may see the switch and how it stands at first (planner_settings, docs/AI_TASKS.md);
-// here it is only turned for this phone. Without a word from the server there is no switch, and the server is asked.
+// What is switched on for the person who asks: ai_planner, guide_discovery, audio, creator_earnings. docs/FEATURE_FLAGS.md
+// The page only hides; the server refuses by itself. Without a word from the server everything of these is off.
+const featureOn=name=>readStore('lw-flags')?.[name]?.on===true;
+// The old way, legacy_manual_ai. The server says who may see it and how it stands at first; here it is only turned for this phone.
+// Where the planner is off, the old way is the only one for who may see it, and there is nothing to choose.
 const manualFlag=()=>{const f=readStore('lw-flags')?.legacy_manual_ai;return{see:f?.see===true,on:f?.see===true&&f.on===true}};
-function manualAI(){const f=manualFlag(),own=localStorage.getItem('lw-legacy-ai');return f.see&&(own==='1'||own!=='0'&&f.on)}
+function manualAI(){const f=manualFlag(),own=localStorage.getItem('lw-legacy-ai');return f.see&&(!featureOn('ai_planner')||own==='1'||own!=='0'&&f.on)}
+const anyAI=()=>manualAI()||featureOn('ai_planner');
 const aiName=()=>manualAI()?'ChatGPT':'AI';
-let flagsAsked=0,manualBefore=null;
+let flagsAsked=0;
 async function loadFlags(force=false){
  if(!force&&Date.now()-flagsAsked<HOUR)return;flagsAsked=Date.now();
  try{
   const session=await window.lwSession?.(),r=await fetch(LW_CONFIG.url+'/rest/v1/rpc/app_flags',{method:'POST',headers:{'Content-Type':'application/json','apikey':LW_CONFIG.key,...(session?{'Authorization':'Bearer '+session}:{})},body:'{}',signal:AbortSignal.timeout(10000)}),flags=r.ok?await r.json():null;
-  if(flags&&typeof flags.legacy_manual_ai==='object'){localStorage.setItem('lw-flags',JSON.stringify(flags));if(manualBefore!==manualAI())aiModeChanged();else showMoney()}
+  if(flags&&typeof flags.legacy_manual_ai==='object'){const before=localStorage.getItem('lw-flags'),now=JSON.stringify(flags);localStorage.setItem('lw-flags',now);if(before!==now)flagsChanged();else showMoney()}
  }catch(e){flagsAsked=0} // no connection: what was known stays
 }
+// Tours, stories and sound are asked for again: what is switched off comes back empty and goes from the screen.
+function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops)}
 function setManualAI(on){localStorage.setItem('lw-legacy-ai',on?'1':'0');aiModeChanged()}
 // Every place that has two ways is drawn again. What was asked or typed stays.
 function aiModeChanged(){
- manualBefore=manualAI();document.documentElement.classList.toggle('in-app-ai',!manualBefore);showMoney();showIdeaPick();showAskSteps();showPlanBox();showGuides();showHoursHint();
+ document.documentElement.classList.toggle('in-app-ai',!manualAI());showMoney();showIdeaPick();showAskSteps();showPlanBox();showGuides();showHoursHint();
  if(guideStop)showGuide();if(openedDrop()?.id==='ticketsSheet')showTickets();if(openedDrop()?.id==='whenSheet')showWhen();if(lwAppActivated)render();window.lwAiChanged?.();
 }
 function manualSwitch(make){
- if(!manualFlag().see)return [];const label=make('label','manual-ai'),tick=make('input'),words=make('span','','Use ChatGPT by hand');tick.type='checkbox';tick.id='manualAI';tick.checked=manualAI();tick.onchange=()=>setManualAI(tick.checked);
+ if(!manualFlag().see||!featureOn('ai_planner'))return [];const label=make('label','manual-ai'),tick=make('input'),words=make('span','','Use ChatGPT by hand');tick.type='checkbox';tick.id='manualAI';tick.checked=manualAI();tick.onchange=()=>setManualAI(tick.checked);
  words.append(make('small','','The old way: copy the question, paste the answer.'));label.append(tick,words);return[label];
 }
 
@@ -40,6 +46,7 @@ async function sendServer(name,body,who){
  throw Object.assign(Error(data?.error||'The planner did not answer. Try again.'),{code:data?.code||'down'});
 }
 async function askServer(name,body,again=true){
+ if(!featureOn('ai_planner'))throw Object.assign(Error('This is switched off for now.'),{code:'off'});
  const session=await window.lwSession?.();
  try{return await sendServer(name,body,session?{'Authorization':'Bearer '+session}:{'x-guest-pass':await guestPass()})}
  catch(e){if(e.code!=='pass'||!again)throw e;localStorage.removeItem('lw-guest-pass');return askServer(name,body,false)}
@@ -52,7 +59,7 @@ async function askAI(task,fields){
  localStorage.setItem('lw-ai-sent',JSON.stringify({sign,ask,at:Date.now()}));let again=same,lost=0,until=Date.now()+170000;
  for(;;)try{const data=await askServer('ai-task',{...body,ask});done();setPractice(data);return data.answer}
  catch(e){
-  if(e.code!=='lost'&&e.code!=='busy'){done();throw e}
+  if(e.code!=='lost'&&e.code!=='busy'){done();if(e.code==='off')void loadFlags(true);throw e}
   if(e.code==='busy'&&!again){done();throw e}
   if(document.visibilityState!=='visible'){await seenAgain();until=Math.max(until,Date.now()+60000);lost=0}
   if(e.code==='lost'&&(navigator.onLine===false||++lost>2)||Date.now()>until)throw e;

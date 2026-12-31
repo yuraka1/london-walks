@@ -5,8 +5,8 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1500))); if (!c) process.exitCode = 1 };
-const D = await createRequire(import.meta.url)('./db.js')(); await D.db.exec('reset role');
-const file = f => readFileSync(new URL('../supabase/' + f, import.meta.url), 'utf8'), q = async (s, p) => (await D.db.query(s, p)).rows, set = o => q('update planner_settings set data=$1', [JSON.stringify(o)]);
+const connect = createRequire(import.meta.url)('./db.js'), D = await connect(); await D.db.exec('reset role'); await connect.turnOn(D);
+const file = f => readFileSync(new URL('../supabase/' + f, import.meta.url), 'utf8'), q = async (s, p) => (await D.db.query(s, p)).rows, set = o => q('update planner_settings set data=$1', [JSON.stringify({ ...connect.ON, ...o })]);
 const ME = (await q('select id from auth.users limit 1'))[0].id, YOU = '22222222-2222-4222-8222-222222222222'; await q('insert into auth.users values($1,$2) on conflict do nothing', [YOU, 'you@e.com']);
 const env = { SUPABASE_URL: 'http://db', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service-key', AI_PROVIDER: 'mock' }, logs = []; let handler, calls = [], groq = null, router = null, broken = '';
 const J = (b, s = 200, h = {}) => new Response(JSON.stringify(b), { status: s, headers: h });
@@ -116,6 +116,6 @@ await set({ legacy_manual_ai: { who: 'everyone', on: false } }); ok('for everyon
 for (const role of ['anon', 'authenticated']) { await D.db.exec('set role ' + role); const open = []; for (const s of ['select * from app_testers', 'select * from planner_settings', `insert into app_testers values('${YOU}')`, 'select planner_number(\'person_day\')', 'update planner_settings set data=\'{}\'']) await q(s).then(() => open.push(s), () => {}); ok(role + ' cannot change the switch, the limits or the testers', !open.length, open); await D.db.exec('reset role') }
 
 // ---- the way back ----
-const task = async () => (await q("select pg_get_constraintdef(oid) d from pg_constraint where conname='ai_runs_task_check'"))[0].d; await D.db.exec(file('rollback/20270104_ai_tasks.sql')); await D.db.exec(file('migrations/20270103100000_guest_planner.sql')); ok('the way back brings the state of before', !/prices/.test(await task()) && !(await q("select 1 from pg_proc where proname='app_flags'")).length && !/lookers/.test((await q("select prosrc from pg_proc where proname='begin_ai_run'"))[0].prosrc));
+const task = async () => (await q("select pg_get_constraintdef(oid) d from pg_constraint where conname='ai_runs_task_check'"))[0].d; await D.db.exec(file('rollback/20270107_feature_flags.sql')); await D.db.exec(file('rollback/20270104_ai_tasks.sql')); await D.db.exec(file('migrations/20270103100000_guest_planner.sql')); ok('the way back brings the state of before', !/prices/.test(await task()) && !(await q("select 1 from pg_proc where proname='app_flags'")).length && !/lookers/.test((await q("select prosrc from pg_proc where proname='begin_ai_run'"))[0].prosrc));
 await D.db.exec(file('migrations/20270104100000_ai_tasks.sql')); await D.db.exec(file('migrations/20270104100000_ai_tasks.sql')); ok('and forth again, twice', /prices/.test(await task()));
 process.exit();

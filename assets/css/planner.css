@@ -30,3 +30,5 @@
 .guide-says{margin:0;padding:2px 0 2px 14px;border-left:3px solid #9cc4b4;line-height:1.5}.guide-says strong{display:block;font-size:16px}#tourCard .guide-says p,.guide-says p{margin:4px 0 0}.guide-says .by-line{margin:-2px 0 -8px}.pick-box .guide-says{margin:10px 0}.story-text{font-size:16px;line-height:1.6}
 .place-do{display:grid;gap:10px}.place-change{padding:12px 14px;border-radius:12px;background:#eef4f1;display:grid;gap:5px}.place-change .plan-over{color:#a33a1c;font-weight:600}#placeSaid:empty{display:none}#tourCard audio{width:100%}.demo-money{display:flex;align-items:center;min-height:44px}
 #guidePicksCount,#morePlacesCount{color:#4b5852!important}
+/* Planning by AI is switched off: of the form only the town stays, for the guides of it. docs/FEATURE_FLAGS.md */
+#newWalk.by-hand #walkAsk>:not(:first-child),#newWalk.by-hand #askSum,#newWalk.no-guides #walkAsk{display:none}

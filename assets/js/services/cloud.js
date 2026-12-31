@@ -988,7 +988,7 @@ function planBox(t){
   gone.forEach(a=>list.append(awayRow(t,a)));box.append(list,...(rows.length?endsPart(t):[]));
   if(!document.body.classList.contains('simple')){box.append(tripButton('Open as my route','secondary',async()=>openTripPlan(t)));if(tripCrew(t)?.speak)box.append(ownForm?ownBox(t):awayForm?awayBox(t):tripButton('＋ Add a place just for us','link',async()=>{ownForm={text:'',list:null,said:'',time:''};showTrips();document.getElementById('ownPlace')?.focus()}),...(t.away&&!ownForm&&!awayForm?[tripButton('I have to be somewhere','link',async()=>{awayForm={whole:true,text:'',spot:null,list:null,from:'',to:'',only_me:false,shown:false,said:''};planSaid='';showTrips()})]:[]));}
  }
- if(t.run&&wanted.length&&t.status==='open'||t.run&&wanted.length&&!all.length)box.append(tripButton(common.length?wanted.length===1?'Fit 1 new wish in'+withGPT():'Fit '+wanted.length+' new wishes in'+withGPT():'Make the plan from '+(wanted.length===1?'1 wish':wanted.length===2?'both wishes':'all '+wanted.length+' wishes'),'',async()=>{planSaid='';writeTripAsk({trip:t.id,at:Date.now()})}));
+ if(anyAI()&&t.run&&wanted.length&&(t.status==='open'||!all.length))box.append(tripButton(common.length?wanted.length===1?'Fit 1 new wish in'+withGPT():'Fit '+wanted.length+' new wishes in'+withGPT():'Make the plan from '+(wanted.length===1?'1 wish':wanted.length===2?'both wishes':'all '+wanted.length+' wishes'),'',async()=>{planSaid='';writeTripAsk({trip:t.id,at:Date.now()})}));
  else if(!all.length&&!t.run&&(t.wishes||[]).length)box.append(tripMake('div','note','The organiser makes the plan from the wishes. It will be here for everybody.'));
  box.append(said);return box;
 }
@@ -1332,7 +1332,7 @@ function showFit(){
  const old=document.getElementById('fitText')?.value||'';root.innerHTML='';if(!mayEdit()||chooseBox()!=='walk'||!ideaRoute||document.body.classList.contains('simple'))return;
  const mine=fit&&fit.routeId===ideaRoute&&cloudRouteId===ideaRoute&&!fit.opening?fit:null;
  if(!mine){
-  if(!openIdeas.length)return;
+  if(!openIdeas.length||!anyAI())return;
   const go=make('button',openIdeas.length===1?'secondary':'',(openIdeas.length===1?'Find places for this idea':openIdeas.length===2?'Fit both ideas in':'Fit all '+openIdeas.length+' ideas in')+withGPT());go.id='fitAll';go.style.cssText='width:100%;margin-top:12px';go.onclick=()=>void startFit();root.append(go);if(fitSaid)root.append(make('div','note',fitSaid));return;
  }
  const box=make('div','fit'),said=make('div','note',fitSaid),cancel=make('button','link',mine.answer?'Change nothing':'Cancel');said.setAttribute('role','status');cancel.onclick=()=>writeFit(null);
@@ -1527,7 +1527,7 @@ async function finishIdea(){
 async function choosePlace(item,from,actions){
  answering=true;const routeId=item.route_id,route=familyRoutes.find(r=>r.id===routeId),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const box=make('div','idea-place'),list=make('div','idea-options'),said=make('div','note','Looking near your walk…'),form=make('form','how-field'),input=make('input'),find=make('button','secondary','Find'),later=make('button','link','Say yes, choose the place later'),back=make('button','link','Back');
- input.value=item.title||'';input.setAttribute('aria-label','Place to look for');find.type='submit';later.type=back.type='button';said.setAttribute('role','status');form.append(input,find);box.append(make('b','','Which place?'),list,said,form);const askAi=make('button','link','Not clear, or several things? Get '+(manualAI()?'options from ChatGPT':'more options'));askAi.type='button';askAi.onclick=()=>{answering=false;void startFit([{id:item.id,title:item.title||'Idea',from}]);void lwLoadSuggestions();el('fitCard').scrollIntoView({block:'center'})};box.append(askAi);if(item.status==='pending')box.append(later);box.append(back);actions.replaceWith(box);
+ input.value=item.title||'';input.setAttribute('aria-label','Place to look for');find.type='submit';later.type=back.type='button';said.setAttribute('role','status');form.append(input,find);box.append(make('b','','Which place?'),list,said,form);const askAi=make('button','link','Not clear, or several things? Get '+(manualAI()?'options from ChatGPT':'more options'));askAi.type='button';askAi.onclick=()=>{answering=false;void startFit([{id:item.id,title:item.title||'Idea',from}]);void lwLoadSuggestions();el('fitCard').scrollIntoView({block:'center'})};if(anyAI())box.append(askAi);if(item.status==='pending')box.append(later);box.append(back);actions.replaceWith(box);
  const close=()=>{answering=false;void lwLoadSuggestions()};back.onclick=close;later.onclick=()=>{answering=false;void lwReviewSuggestion(item.id,'accepted')};
  const {data}=await db.from('route_stops').select('name,latitude,longitude,visited').eq('route_id',routeId).order('position'),near=(data||[]).filter(s=>s.latitude!=null&&s.longitude!=null);
  const look=async text=>{
@@ -1698,9 +1698,9 @@ async function syncTripGuides(){
 }
 // Audio of the places of the walk, and the addresses of files for an hour. The server decides what is published.
 let noAudio=false;
-window.lwAudioHere=async places=>{if(!user||offline||noAudio)return null;const {data,error}=await db.rpc('audio_here',{p_places:places});if(error?.code==='PGRST202')noAudio=true;return error||!Array.isArray(data)?null:data};
+window.lwAudioHere=async places=>{if(!featureOn('audio'))return [];if(!user||offline||noAudio)return null;const {data,error}=await db.rpc('audio_here',{p_places:places});if(error?.code==='PGRST202')noAudio=true;return error||!Array.isArray(data)?null:data};
 // What guides made: open for guests too. null is no answer, and then it is asked again later.
-const noTours=new Set(),askTours=async(name,args)=>{if(offline||noTours.has(name))return null;try{const {data,error}=await db.rpc(name,args);if(error?.code==='PGRST202')noTours.add(name);return error?null:data}catch(e){return null}};
+const noTours=new Set(),askTours=async(name,args)=>{if(!featureOn('guide_discovery'))return /near|here|recommended/.test(name)?[]:null;if(offline||noTours.has(name))return null;try{const {data,error}=await db.rpc(name,args);if(error?.code==='PGRST202')noTours.add(name);return error?null:data}catch(e){return null}};
 window.lwTours=async(city,near)=>{const list=await askTours('guide_tours_near',{p_city:city,p_lat:near?.lat??null,p_lon:near?.lon??null});return Array.isArray(list)?list:null};
 window.lwTour=id=>askTours('guide_tour',{p_tour:id});
 window.lwGuideProfile=id=>askTours('guide_profile',{p_creator:id});
@@ -1716,7 +1716,7 @@ window.lwKeepIdea=async title=>{
  const {error}=await db.from('family_ideas').insert({family_id:familyId,proposed_by:user.id,title:title.slice(0,120)});if(error)return 'It could not be saved. Try again.';void window.lwLoadSuggestions?.();return '';
 };
 window.lwStories=async places=>{const list=await askTours('guide_here',{p_places:places});return Array.isArray(list)?list:null};
-window.lwAudioFiles=async files=>{if(!user||offline)return [];try{const {data,error}=await db.storage.from('audio').createSignedUrls(files,3600);return error?[]:data||[]}catch(e){return []}};
+window.lwAudioFiles=async files=>{if(!user||offline||!featureOn('audio'))return [];try{const {data,error}=await db.storage.from('audio').createSignedUrls(files,3600);return error?[]:data||[]}catch(e){return []}};
 window.lwShowKid=()=>showKid();
 window.lwSyncGuides=async()=>{void window.lwSyncTickets();await syncTripGuides();await syncGuides();await window.lwSharedGuides()};
 // ---- Guides of everybody: one for a place in each language. The first who needs it makes it, the others just read ----
@@ -1915,7 +1915,7 @@ async function applySession(session){
   }else{
    familyId=null;familyRole=null;
    if(LW_CONFIG.guests){document.body.classList.add('authenticated');window.lwActivateApp()}
-   authUI();
+   authUI();void loadFlags(true);
    if(LW_CONFIG.guests&&inviteToken&&!window.lwInviteConsumed)void askSignIn('You are invited to a family','Sign in with the Google account the invitation was sent to.');
    loginStatus(inviteToken&&!window.lwInviteConsumed?'You have a family invitation. Sign in with the Google account it was sent to.':'Sign in with Google to use Any Walks.');
   }

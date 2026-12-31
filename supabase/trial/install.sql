@@ -53,6 +53,7 @@ begin
     'migrations/20270104100000_ai_tasks.sql',
     'migrations/20270105100000_guide_content.sql',
     'migrations/20270106100000_guide_profiles.sql',
+    'migrations/20270107100000_feature_flags.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',

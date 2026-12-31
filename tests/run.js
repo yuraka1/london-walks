@@ -5,7 +5,7 @@ const u={id:uid,aud:'authenticated',role:'authenticated',email:'test@example.com
 const b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const exp=Math.floor(Date.now()/1000)+48*3600;
 const jwt=b({alg:'HS256',typ:'JWT'})+'.'+b({sub:uid,exp,email:u.email,role:'authenticated'})+'.'+Buffer.from('test').toString('base64url');
-const MANUAL={legacy_manual_ai:{see:true,on:true}};
+const ON={on:true},MANUAL={legacy_manual_ai:{see:true,on:true},ai_planner:ON,guide_discovery:ON,audio:ON,creator_earnings:{on:false}};
 module.exports=async(file,fn,{signedIn='hash',stops=[],query=''}={})=>{
  const br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
  // No service worker here: in Chrome 159 a reload under Playwright now and then hangs with one (13 of 60 runs of t15 with it, 0 of 60 without).

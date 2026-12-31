@@ -29,7 +29,7 @@ function readyChecks(r){
  if(tickets){const have=[...tickets.have.map(h=>h.name+(Number.isFinite(h.until??NaN)?' until '+(dayOfMs(h.until)===r.date?'':dayWords(dayOfMs(h.until))+' ')+hourText(h.until):'')),...tickets.paid],more=tickets.unknown.length?' No price for '+names2(tickets.unknown)+'.':'',got=have.length?'You have: '+have.join('; ')+'.':'';
   if(tickets.need.length)add('look','Tickets',(got?got+' ':'')+'To buy: '+tickets.need.slice(0,3).join('; ')+(tickets.need.length>3?' and '+(tickets.need.length-3)+' more':'')+', about '+ticketMoney(tickets.cost)+(ownMoney(tickets.cost)?' ('+ownMoney(tickets.cost).slice(2)+')':'')+'.'+more+onPhone,['Buy',()=>openTickets()]);else if(have.length||more||paidKinds.length||onPhone)add(more?'look':'ok','Tickets',((got||(more?'':'Nothing to buy for this day.'))+more+onPhone).trim(),more?['Tickets',()=>openTickets()]:null)}
  else if(onPhone)add('ok','Tickets',onPhone.trim());
- else if(paidKinds.length)add('wait','Tickets','Prices and passes are not checked.',['Check',()=>openTickets()]);
+ else if(paidKinds.length&&anyAI())add('wait','Tickets','Prices and passes are not checked.',['Check',()=>openTickets()]);
  if(r.plan.over)add('look','The end of the day','The last stop would be after midnight.',plan?['Change',()=>toPlan('day')]:null);
  if(readyWhere==='granted')add('ok','Location','On. While the app is open it marks the places you visit.');
  else if(readyWhere==='denied')add('look','Location','Off for this app. Turn it on in the settings of the phone, or tap “We are here” yourself.');

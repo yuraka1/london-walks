@@ -8,7 +8,7 @@ const S=[P('Town Clock',50.0870,14.4207),P('Stone Bridge',50.0865,14.4114),P('Qu
 const id=n=>String(n).padStart(8,'0')+'-0000-4000-8000-000000000000',H=c=>c.repeat(64);
 (async()=>{
  const D=await require('./db.js')(),ME='11111111-1111-4111-8111-111111111111',root=async q=>{await D.db.exec('reset role');return (await D.db.query(q)).rows};
- await D.db.exec(`reset role;insert into places(osm,name,lat,lon,type) values('W1','Town Clock',50.0870,14.4207,'tourism=attraction'),('W2','Stone Bridge',50.0865,14.4114,'tourism=attraction');
+ await D.db.exec('reset role');await require('./db.js').turnOn(D);await D.db.exec(`reset role;insert into places(osm,name,lat,lon,type) values('W1','Town Clock',50.0870,14.4207,'tourism=attraction'),('W2','Stone Bridge',50.0865,14.4114,'tourism=attraction');
   insert into creators(id,name) values('${id(1)}','Creator One'),('${id(2)}','Creator Two');insert into creator_terms(id,creator_id,terms,terms_sha256,licence,accepted_at) values('${id(11)}','${id(1)}','Creator terms 1','${H('a')}','Free test',now()),('${id(12)}','${id(2)}','Creator terms 1','${H('a')}','Free test',now());
   insert into audio_fragments(id,osm,lang,audience,topic,title) values('${id(21)}','W1','en','children','Stories','The little skeleton'),('${id(22)}','W1','en','adults','History','Who built the clock'),('${id(23)}','W1','cs','general','History','<b>Orloj</b>'),('${id(24)}','W2','en','general','Legends','Eggs in the mortar');`);
  for(const [f,t] of [[21,11],[22,12],[23,12],[24,11]])await root(`insert into audio_versions(id,fragment_id,number,terms_id,seconds,file,sha256,published_at) values('${id(f+10)}','${id(f)}',1,'${id(t)}',20,'${id(f)}/1.mp3','${H('b')}',now())`);

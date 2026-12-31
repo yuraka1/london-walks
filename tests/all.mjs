@@ -8,7 +8,7 @@ if(process.env.CI&&['GROQ_API_KEY','OPENROUTER_API_KEY','AI_PROVIDER'].some(k=>p
 // A throwaway certificate for the two tests that serve the page over https on this computer.
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout','out/k.pem','-out','out/c.pem','-days','2','-subj','/CN=localhost'],{stdio:'ignore'});
 const wanted=process.argv.slice(2).map(n=>'t'+n+'.js'),files=readdirSync('.').filter(f=>/^t\d+\.js$/.test(f)).sort((a,b)=>a.slice(1,-3)-b.slice(1,-3)).filter(f=>!wanted.length||wanted.includes(f));
-if(!wanted.length)files.push('push.mjs','push-auth.mjs','access.mjs','invites.mjs','race.mjs','rollback.mjs','nearby.mjs','ai-guard.mjs','tours.mjs', 'guides.mjs','guides-page.mjs','earnings.mjs','earnings-page.mjs','tours-ai.mjs','tours-page.mjs','plan-trip.mjs','ai-task.mjs','trial.mjs','planner-page.mjs','ask-page.mjs','audio.mjs','creators-release.mjs');
+if(!wanted.length)files.push('push.mjs','push-auth.mjs','access.mjs','invites.mjs','race.mjs','rollback.mjs','nearby.mjs','ai-guard.mjs','tours.mjs', 'guides.mjs','guides-page.mjs','earnings.mjs','earnings-page.mjs','tours-ai.mjs','tours-page.mjs','plan-trip.mjs','ai-task.mjs','trial.mjs','planner-page.mjs','ask-page.mjs','audio.mjs','creators-release.mjs','flags.mjs','flags-page.mjs','one-code.mjs');
 // These two listen on the same port, so they go alone at the end.
 // The page of before on the database after the whole way back: sharing, links to a trip, votes, splitting up, "Meet here", the guide.
 if(!wanted.length)files.push(...[26,27,35,37,39,41,46].map(n=>'t'+n+'.js back'));

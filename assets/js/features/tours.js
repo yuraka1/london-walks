@@ -35,7 +35,7 @@ async function tourPage(page){
   if(p.place.id!==last){last=p.place.id;li=planParts('li');const need=tour.parts.some(x=>x.place?.id===last&&x.needed);li.append(planParts('strong','',p.place.name),planParts('small','',(need?'':'If there is time · ')+'visit '+stayText(p.visit)));list.append(li)}
   if(p.content){const c=p.content;li.append(planParts('small','tour-told',c.locked?'A story that is not open for you':(c.kind==='audio'?'Listen: ':'Read: ')+c.title+(c.by===tour.by?'':' by '+c.by)+', '+minutesOf60(c.seconds)+' min'+({way:' on the way there',apart:' on top of the visit'}[c.heard]||'')+(p.needed?'':' · if there is time')))}
  }
- const on=tourPick()?.id===tour.id,go=planParts('button',on?'secondary':'',on?'Plan without this tour':'Use this tour'),may=!manualAI()&&canPlan()&&!document.body.classList.contains('simple');go.id='tourUse';
+ const on=tourPick()?.id===tour.id,go=planParts('button',on?'secondary':'',on?'Plan without this tour':'Use this tour'),may=featureOn('ai_planner')&&!manualAI()&&canPlan()&&!document.body.classList.contains('simple');go.id='tourUse';
  go.onclick=()=>{if(on)localStorage.removeItem('lw-tour-pick');else{localStorage.setItem('lw-tour-pick',JSON.stringify({id:tour.id,title:tour.title}));if(!cityOf(walkAsk().where)&&!walkAsk().where.trim())setAsk({where:tour.city,near:null})}closeDrop();if(screenNow()!=='create')window.lwShowScreen('create');showPlanForm()};
  return {title:tour.title,parts:[...intro,list,planParts('p','note','The stops of the tour stay in this order. What says “if there is time” is left out when your day is too short, and the plan tells you why.'),...may?[go]:[]]};
 }

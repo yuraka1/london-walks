@@ -6,7 +6,7 @@ function allGuides(){try{return JSON.parse(localStorage.getItem('lw-guides')||'{
 function guideOf(s){return s?allGuides()[placeKey(s)]||null:null}
 function keepGuide(s,guide){const all=allGuides();if(guide)all[placeKey(s)]=guide;else delete all[placeKey(s)];localStorage.setItem('lw-guides',JSON.stringify(all))}
 // Making one is for those who change the walk; reading it is for everybody.
-function mayGuide(s){return !!guideOf(s)||!demoPlan()&&canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&!isMeal(s)}
+function mayGuide(s){return !!guideOf(s)||anyAI()&&!demoPlan()&&canPlan()&&!document.body.classList.contains('simple')&&!baseKind(s)&&!isMeal(s)}
 function guideLang(){
  const own=localStorage.getItem('lw-language');if(LANGUAGES.includes(own))return own;const said=(navigator.language||'').toLowerCase().split(/[-_]/)[0],phone={no:'nb',nn:'nb',iw:'he',in:'id'}[said]||said;if(phone!=='en'&&LANGUAGES.includes(phone))return phone;
  const text=stops.map(s=>s.name+' '+(s.notes||'')).join(' '),cyrillic=(text.match(/[а-яёіїєґ]/gi)||[]).length;return cyrillic>(text.match(/[a-z]/gi)||[]).length*.5?/[іїєґ]/i.test(text)?'uk':'ru':'en';
@@ -71,7 +71,7 @@ function guidesInApp(root,box,make,list,kids,tick,said,cancel){
 }
 function showGuides(){
  const root=document.getElementById('guidesCard'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},old=document.getElementById('guidesText')?.value||'';root.innerHTML='';
- const all=withoutGuide(),list=all.slice(0,GUIDES_AT_ONCE),ask=readGuidesAsk();if(!ask&&guidesSaid&&guidesNews!==guidesNow())guidesSaid='';root.hidden=onWalkScreen()||!canPlan()||!all.length&&!guidesSaid;if(root.hidden)return;
+ const all=withoutGuide(),list=all.slice(0,GUIDES_AT_ONCE),ask=readGuidesAsk();if(!ask&&guidesSaid&&guidesNews!==guidesNow())guidesSaid='';root.hidden=!anyAI()||onWalkScreen()||!canPlan()||!all.length&&!guidesSaid;if(root.hidden)return;
  if(!ask){if(all.length){const go=make('button','secondary',all.length===1?'Make a guide for 1 stop':'Make guides for '+(all.length>list.length?'the first '+list.length:'the '+list.length)+' stops');go.id='makeGuides';go.onclick=()=>writeGuidesAsk({at:Date.now()});root.append(go)}if(guidesSaid){const n=make('div','note',guidesSaid);n.setAttribute('role','status');root.append(n)}return}
  const box=make('div','fit'),copy=make('a','button'+(ask.copied?' secondary':''),'1. Copy and open ChatGPT'),paste=make('button',ask.copied?'':'secondary','2. Paste the answer'),said=make('div','note',guidesSaid),cancel=make('button','link','Cancel'),kids=make('label','idea-tick'),tick=make('input');
  tick.type='checkbox';tick.checked=localStorage.getItem('lw-guide-kids')!=='0';tick.onchange=()=>localStorage.setItem('lw-guide-kids',tick.checked?'1':'0');kids.append(tick,make('span','','Children come with us'));said.setAttribute('role','status');externalLink(copy,'https://chatgpt.com/');

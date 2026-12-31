@@ -44,9 +44,9 @@ async function guidePage(page){
   partOf(g.name+' recommends',...g.recommendations.map(r=>recRow({...r,by:''}))),
   partOf('Stories',...g.stories.map(s=>storyRow(s,{more:[s.place&&'at '+s.place,access(s),within(s)].filter(Boolean).join(' · ')}))),
   partOf('In the work of other guides',...g.others.map(cardRow)),
-  LW_CONFIG.trial&&earningsLink(g)].map(x=>x||null)};
+  featureOn('creator_earnings')&&earningsLink(g)].map(x=>x||null)};
 }
-// The trial shows how earnings could be counted, with made-up numbers. The page is built only for the trial.
+// How earnings could be counted, with made-up numbers. The switch is on only where the demonstration is installed, in the test project.
 function earningsLink(g){const a=planParts('a','link demo-money','Demo: how the earnings of a guide could look (made up, not payable)');a.href='earnings.html?guide='+encodeURIComponent(g.id);return a}
 // ---- 2. A town: who knows it, what they have put together, where they send people ----
 async function areaPage(page){

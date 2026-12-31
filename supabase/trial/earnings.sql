@@ -350,7 +350,7 @@ $$;
 -- The page of one guide. Every answer says that it is a demo. Who listened is never in it, only that somebody did.
 create or replace function public.demo_earnings(p_creator uuid)
 returns jsonb language sql stable security definer set search_path = '' as $$
-  with me as (select g.creator_id id, c.name from public.demo_guides g join public.creators c on c.id = g.creator_id where g.creator_id = p_creator and (g.user_id is null or g.user_id = auth.uid())),
+  with me as (select g.creator_id id, c.name from public.demo_guides g join public.creators c on c.id = g.creator_id where g.creator_id = p_creator and (g.user_id is null or g.user_id = auth.uid()) and public.feature_on(auth.uid(), 'creator_earnings')),
   title as (select t.id, t.title from public.guide_tours t union all select c.id, c.title from public.guide_content c union all select r.id, r.title from public.guide_recommendations r),
   book as (select b.*, l.what, l.share, l.amount fixed, e.gross, e.tax, e.costs, e.funded, e.key, e.note, a.version, coalesce((select title from title where id = b.content_id), (select title from title where id = coalesce(b.tour_id, b.rec_id)), 'Correction') title
     from me join public.demo_book b on b.creator_id = me.id join public.demo_events e on e.id = b.event_id left join public.demo_lines l on l.id = b.line_id left join public.demo_agreements a on a.id = b.agreement_id),

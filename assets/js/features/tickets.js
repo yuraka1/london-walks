@@ -252,7 +252,7 @@ function showTickets(){
  if(set.discounts.length){const box=make('div','ticket-other');box.append(make('h3','','Discounts and vouchers'));set.discounts.forEach(d=>{const row=make('div','ticket-text',d.text+' ');if(d.source)row.append(site(d.source));box.append(row)});root.append(box)}
  if(r.missing.length)root.append(make('div','note','Not checked yet: '+r.missing.map(s=>s.name).join(', ')+'.'));
  const unknown=r.best.rows.filter(x=>!x.x.ride&&x.unknown);if(unknown.length)root.append(make('div','note','Not in the sum, no price found: '+unknown.map(x=>x.x.name).join(', ')+'.'));
- const again=make('button','secondary','Ask for prices again');again.onclick=ask;root.append(currencyLine(make,set),make('div','note',set.demo?DEMO_PRICES:aiName()+' found these prices on '+new Date(set.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'. They can be wrong: check them on the official site before you pay.'),again);
+ const again=make('button','secondary','Ask for prices again');again.onclick=ask;root.append(currencyLine(make,set),make('div','note',set.demo?DEMO_PRICES:aiName()+' found these prices on '+new Date(set.made+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'. They can be wrong: check them on the official site before you pay.'),anyAI()?again:'');
 }
 // One list to tick: passes, tickets for city transport and places. When a pass began is asked only for what is ticked.
 function ticketHaveForm(root,make,set){

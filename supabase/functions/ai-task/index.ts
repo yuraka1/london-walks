@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const { asked } = read, limit = (code: string) => json({ error: LIMITS[code][1], code }, LIMITS[code][0]);
     if (asked.task === "pass") {
       const opened = await newPass(req, base, service);
-      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends, ...practice }) : limit(opened.state === "address" ? "guest" : "guests");
+      return opened.state === "ok" ? json({ pass: opened.pass, ends: opened.ends, ...practice }) : limit(opened.state === "off" ? "off" : opened.state === "address" ? "guest" : "guests");
     }
     if (!user && !guest) return json({ error: pass ? "This pass has ended." : "Sign in first.", code: pass ? "pass" : "sign_in" }, 401);
     // These are about the ideas of a family and about trips with friends, and both need an account.
