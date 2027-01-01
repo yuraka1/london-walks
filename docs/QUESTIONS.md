@@ -1368,3 +1368,108 @@ The homepage is strongest when it describes a real planning frustration and show
 - **Proposed:** “We’re creating a new way to discover a place: through stories from people who know it. A small group is testing it now.”
 - **Why:** “We’re building this” does not say what is being built, while the rest of the current paragraph puts the emphasis on what is missing and sounds defensive. The proposed wording explains the visitor benefit first and states the testing status plainly, without implying a launch date or suggesting that stories are already available. The following section can then describe the experience in the future tense.
 - **Scope:** copy recommendation only. Do not change either website file as part of this review.
+
+
+### ChatGPT full copy review of the current hidden site, 1 January 2027
+
+Reviewed the visitor-facing wording in `site/pages.mjs` and `creators/index.html` on `develop`. The notes below are disagreements or material clarity/credibility issues only. They are copy recommendations, not approval to publish. Do not change the website files as part of this review.
+
+**Homepage and general app explanation**
+
+- **Current:** “You don’t need an account.”
+  **Proposed:** “You can start without an account.”
+  **Why:** The current absolute wording can be read as saying no account is ever needed, while some functions require one. “Start” sets the right boundary.
+
+- **Current:** “Nothing is followed while the app is closed.”
+  **Proposed:** “We only ask for your location when you use a feature that needs it. We don’t track your location in the background.”
+  **Why:** “Nothing is followed” is unnatural and vague. The replacement names the thing people care about: location.
+
+- **Current:** “Not to look around, make a walk or follow it. It’s kept on your phone.”
+  **Proposed:** “You can explore, make a walk and follow it without an account. Your walk is saved on your phone.”
+  **Why:** “Follow it” and “It’s” are unclear; the new version names what is saved.
+
+- **Current:** “The next stop is always on the screen, so you can put the phone away between them.”
+  **Proposed:** “You can check the next stop, then put your phone away while you walk there.”
+  **Why:** “Always on the screen” suggests the phone must remain on and the screen visible. The proposed line describes the intended use without that implication.
+
+- **Current:** “One screen shows the next stop and how to get there.”
+  **Proposed:** “See your next stop and open directions in Google Maps or Apple Maps.”
+  **Why:** The current wording can imply turn-by-turn navigation inside Any Walks, while the following sentence says directions open in another app.
+
+- **Current:** “You can also share walks with the people you invite.”
+  **Proposed:** “You can share a walk with people you invite, where sharing is available.”
+  **Why:** The current line sounds like sharing is universally available. Keep the qualifier if availability is limited by account, rollout or feature state.
+
+- **Current:** “It’s easier to try than to read about.”
+  **Proposed:** “Open Any Walks and try it with a city you know.”
+  **Why:** The current line is a generic slogan and does not tell the visitor what to do.
+
+**Guides and stories**
+
+- **Current:** “You walk past a house with a date over the door. The sign tells you who built it. The neighbour knows why one window was bricked up. We’d like you to hear it from the neighbour.”
+  **Proposed:** “A date above the door tells you when a house was built. But a local might know why one window was bricked up, or what happened there. Imagine hearing that story while you’re standing outside.”
+  **Why:** The current version asserts a specific neighbour knows a particular fact and repeats “neighbour”. The replacement keeps the vivid example without inventing a real person or story.
+
+- **Current:** “Until then” / “You can still find a story or two on your own.”
+  **Proposed heading:** “While you explore”
+  **Proposed text:** “Look for the details that bring a place to life. A date above a door, an unusual street name, or a small museum where someone has time to tell you more.”
+  **Why:** “Until then” makes the whole page feel like an apology for a missing feature. “A story or two on your own” is also vague. The replacement gives useful visitor value without dwelling on the product’s current state.
+
+- **Current:** “We’re building this, and it’s being tested by a small group. We haven’t published any stories yet. We’d rather wait for real ones, from people who know these places, than make some up.”
+  **Proposed:** “We’re creating a new way to discover a place: through stories from people who know it. A small group is testing it now.”
+  **Why:** The current paragraph leads with absence and sounds defensive. The replacement explains the idea and states the test status plainly. The future-experience section can then show what visitors will be able to do.
+
+- **Current:** “You’ll be able to pick the ones you like and add them to your own walk, or follow a whole walk that one person has put together.”
+  **Proposed:** “You’ll be able to choose the stories you want to hear and add them to your walk, or follow a walk built around stories from one local creator.”
+  **Why:** “The ones” has an unclear reference, and “a whole walk that one person has put together” is clumsy. The replacement makes the choice and creator’s role clearer. Keep only if both actions are genuinely in the planned product scope.
+
+**Creator page**
+
+- **Current:** “We’re building a way for visitors to hear those stories while they’re there.”
+  **Proposed:** “We’re creating a way for visitors to discover those stories at the places they’re about.”
+  **Why:** “Hear” implies audio only, while the page promises both reading and listening. “While they’re there” is also less precise than connecting a story to its place.
+
+- **Current:** “Somebody stops and listens” / “They’re on a walk, and they’ve just reached your corner.”
+  **Proposed heading:** “A visitor finds your story”
+  **Proposed text:** “They reach the place you wrote about and can read or listen to your story there.”
+  **Why:** “Somebody” is vague and the heading promises listening only, despite the page describing written stories too.
+
+- **Current:** “We’ll choose the stories that fit each walk, so we won’t be able to use every one.”
+  **Proposed:** “We’ll choose stories that fit each walk, so every story will be reviewed before it appears.”
+  **Why:** The current line leads with rejection. The replacement explains the editorial selection process. Use only if every submission will in fact be reviewed.
+
+- **Current:** “You know which story makes a whole group go quiet. Tell that one.”
+  **Proposed:** “You know the stories that make people stop and listen. Start with one of those.”
+  **Why:** “Makes a whole group go quiet” can sound theatrical and slightly unnatural. The replacement is more conversational and still values the guide’s experience.
+
+- **Current:** “The best local stories aren’t in the guidebook.”
+  **Proposed:** “Some of the best local stories never make it into a guidebook.”
+  **Why:** The current sentence makes an absolute claim. The replacement keeps the point without implying that guidebooks never contain good local stories.
+
+- **Current:** “Words people really use” / “What everybody here calls that building, said the way you say it.”
+  **Proposed:** “The name locals use” / “The name people here use for that building, in the words they use every day.”
+  **Why:** The current example is difficult to parse and repeats “say”.
+
+- **Current:** “Will I earn money?” followed by “You might. We can’t promise it.” and a detailed explanation of paid audio royalties.
+  **Proposed:** Remove the earnings section for now. If a brief status line is needed: “Creator payment arrangements are still being worked out. We’ll explain them before inviting applications.”
+  **Why:** The programme is closed and the paid-listening model and creator terms are still being prepared. Describing a possible royalty mechanism now creates an expectation before the model, eligibility, rights, accounting and terms are settled. A disclaimer that earnings are not guaranteed does not remove that impression.
+
+- **Current:** “Start with one place and one story. That’s all you need. You can think about it now, and tell us when we open.”
+  **Proposed:** “Start with one place and one story. Think about what makes it worth sharing.”
+  **Why:** “Tell us when we open” implies that the page can notify or collect interest, but there is no open application or notification mechanism. The replacement gives the reader a useful prompt without implying a service that does not exist.
+
+- **Current:** “Applications are closed. We are still preparing the creator programme.” followed by “You can’t apply yet.”
+  **Proposed:** Keep the heading “Applications are closed. We are still preparing the creator programme.” Remove “You can’t apply yet.” and replace the next line with “When applications open, we’ll ask four short questions:”
+  **Why:** The current wording repeats the same restriction twice. The heading already makes the status unmistakable.
+
+- **Current:** “This is only an example. The walk does not exist yet.”
+  **Proposed:** “An example of how stories from different people could come together in one walk.”
+  **Why:** The current disclaimer breaks the imagined experience and again centres what is missing. The replacement labels the illustration as an example without sounding defensive. Keep it clear that this is a concept, not a real published walk.
+
+- **Current:** “How it will work” (navigation) and “Your story, right where it happened” (section heading).
+  **Proposed navigation:** “The idea”
+  **Why:** “How it will work” can sound like a confirmed, fully defined process, while the programme is still being prepared. “The idea” is honest and does not overstate readiness.
+
+**Overall**
+
+The main visitor pages are generally clear and practical. The strongest remaining issues are a few ambiguous product claims and repeated “not ready yet” explanations. The creator page needs more care: it should sell the value of sharing local knowledge, show a future visitor experience, and state that applications are closed once. It should not describe an unsettled royalty model as if the payment mechanism has already been designed.
