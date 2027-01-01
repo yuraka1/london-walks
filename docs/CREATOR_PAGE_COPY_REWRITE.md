@@ -2,24 +2,23 @@
 
 1 January 2027, by Claude, from the product direction of the owner of the same day. **A proposal. Nothing on the page has changed.** `creators/index.html` stays as it is until the owner has approved these words. Applications stay closed and the page stays `noindex`.
 
-It takes in the review of ChatGPT at the end of [Q12](QUESTIONS.md). Where the direction of the owner goes further, the direction wins.
+**Second version.** The owner about the first one and about the line "Put your stories where they happened": the style has to be simple and native, the story should flow, make people read on and lead them to the app or the creator page. "Put: why should that interest me?" So the page no longer explains a programme. It follows one story, a blue door, from the person who knows it to the person who stops in front of it.
 
 ## 1. Structure
 
-| | Section | What it does | Today |
-|---|---|---|---|
-| 1 | First screen | Speaks to somebody who knows a place. Says once that applications are closed | Kept, new text |
-| 2 | Why a story matters | What local knowledge does for a visitor | **New** |
-| 3 | How a visitor finds it | One visitor, from walking to listening | Was three steps of the creator, now seen by the visitor |
-| 4 | What makes a good story | Gives the reader an idea of their own | Kept, clearer examples |
-| 5 | From one story to a walk | How stories join a walk, with the TV series | Kept, moved up |
-| 6 | Who it’s for | Takes away "I’m not a guide" and "nobody follows me" | Kept, shorter, moved down |
-| 7 | You and Any Walks | Who does what, with the editorial process | **New** |
-| 8 | The invitation | Leaves the reader with one place in mind | Was the panel about applications |
-| – | Will I earn money? | | **Removed, not replaced** |
-| – | "You can’t apply yet", four questions, 18 and over | | **Removed while applications are closed**, see [section 4](#4-claims-and-decisions-to-confirm) |
+Each part ends where the reader wants to know what comes next.
 
-The order follows the questions of a reader: why would anybody care, what happens with my story, have I got one, what becomes of it, is this for me, what would I have to do.
+| | Section | What makes one read on |
+|---|---|---|
+| 1 | Everyone walks past it. You know the story. | What if they could hear it from you? |
+| 2 | Say there’s a blue door on your street | Somebody painted it, and the neighbours had something to say. It’s never been told at the door |
+| 3 | Then one day, somebody stops | The visitor finds the story and looks again |
+| 4 | And now they want the next one | One story becomes a walk. Link to the app |
+| 5 | So what’s your blue door? | Four ideas, each with something left open |
+| 6 | What happens to your story | Who does what, with the editorial process and the terms |
+| 7 | You’ll know it when you say it | One moment to look out for. Button to the app |
+
+Gone: "Will I earn money?", without a replacement. Gone while applications are closed: "You can’t apply yet", the four questions, 18 and over, see [section 4](#4-claims-and-decisions-to-confirm).
 
 ## 2. Full copy
 
@@ -29,121 +28,108 @@ Words in `code` are labels for us and do not appear on the page.
 
 | | Text |
 |---|---|
-| `Title` | Share Local Stories Where They Happened \| Any Walks |
-| `Description` | Share the story behind a place you know. Visitors discover it on the spot, read it or listen to it, and make it part of their own walk around the city. |
-| `Title for shared links` | Know the story behind a place? |
-| `Words on the shared picture` | Know the story behind a place? / Share the stories only someone who knows the place can tell. |
+| `Title` | Local Stories, Told Where They Happened \| Any Walks |
+| `Description` | Everyone walks past it, and you know the story. See how visitors could hear it from you on the very spot, and how a few local stories make a walk. |
+| `Title for shared links` | Everyone walks past it. You know the story. |
+| `Words on the shared picture` | Everyone walks past it. You know the story. / What if they could hear it from you? |
 
 ### Navigation on the page
 
 | Label | Leads to |
 |---|---|
-| The idea | 3. How a visitor finds it |
-| Good stories | 4. What makes a good story |
-| Your part | 7. You and Any Walks |
+| The idea | 3. Then one day, somebody stops |
+| Your story | 5. So what’s your blue door? |
+| What happens to it | 6. What happens to your story |
 
 The menu and the foot of the website keep **For creators**. On the hidden site the menu of the website stands in place of these three labels.
 
 ### 1. First screen
 
-`Heading` **Know the story behind a place?**
+`Heading` **Everyone walks past it. You know the story.**
 
-`Line` **Share the stories only someone who knows the place can tell.**
+`Line` **What if they could hear it from you, right there on the doorstep?**
 
-`Text` Maybe you grew up on that street. Maybe you’ve worked there for years and you know why one door is a different colour. Visitors walk past it every day. With your story, they’d stop and look.
+`Text` Any Walks is an app for exploring a city on foot. We’d like people to find local stories in it, on the very spots they’re about.
 
-`Button` **See how a visitor finds it** `leads to 3`
+`Button` **Follow one story** `leads to 2`
 
-`Link` What makes a good story? `leads to 4`
+`Link` Have a look at the app
 
 `Status, the only place on the page` **Applications are currently closed. We’re preparing the creator programme.**
 
 `Labels on the picture, unchanged` What locals call this dome · First date, 1974 · The café from episode one
 
-### 2. Why a story matters
+### 2. The blue door
 
-`Heading` **A place looks different once you know its story**
+`Heading` **Say there’s a blue door on your street**
 
-Most people see a nice old building, take a photo and walk on. Then somebody tells them who used to live on the top floor, and they look up again.
+Every other door is black. Visitors take a photo and move on.
 
-You won’t find that in the opening times or the reviews. Somebody has to know it, and maybe that’s you.
+You know who painted it, and what the neighbours had to say the next morning.
 
-We could all scroll past a story like that at home. On the right doorstep, with the building in front of you, it stays with you.
+You’ve told that story at dinner a dozen times. It’s never been told at the door.
 
-### 3. How a visitor finds it
+### 3. The visitor
 
-`Heading` **Your story, right where it happened**
+`Heading` **Then one day, somebody stops**
 
-`Text` Picture somebody on their first day in your city.
+1. **They’re out for a walk.** It’s their first day in the city. They’ve picked a few places, and the walk is on their phone.
+2. **They reach the blue door.** There’s a story here, with your name beside it. They can read it, or put their earphones in and listen.
+3. **They look again.** They find the brush marks you told them about. That evening, it’s the first thing they talk about.
 
-1. **They’re out for a walk.** They’ve picked a few places to see, and the walk is on their phone.
-2. **They reach your place.** Your story is there, on the spot it’s about. They can read it, or put their earphones in and listen.
-3. **They see what you see.** They look for the window you told them about. They stay a bit longer than they’d planned.
+### 4. The walk
 
-`Under the steps` Your name is beside the story, so they know who’s telling it.
+`Heading` **And now they want the next one**
 
-### 4. What makes a good story
+Round the corner, the baker has a story too. So does the person who winds the church clock.
 
-`Heading` **What makes a good story?**
+One story makes somebody stop. A few of them make a walk.
 
-`Text` Some of the best local stories never make it into a guidebook. They don’t have to be long, and they don’t have to be about anything famous.
+People can add the stories they like to a walk of their own. Or they can follow one where everything belongs together: one street, one football club, every corner from a favourite TV series.
 
-- **Something people can look at.** A window, a worn step, a name above a shop. Tell them where to look.
-- **Something you only know if you live there.** The bench where the whole street ends up on a warm evening.
-- **Something from your own life.** An old photo, and what happened just after it was taken.
-- **Something you could talk about for hours.** Old doors, football, bread, one TV series. Small subjects are good ones.
+`Link to the app` See what a walk looks like
 
-`Under the list` Tell it the way you’d tell a friend who’s come to visit. If it’s a legend, say so. People like those too.
+`Card` **One street, four stories**
 
-### 5. From one story to a walk
-
-`Heading` **Put a few stories together and you’ve got a walk**
-
-`Text` Somebody might add your story to a walk of their own, between the museum and lunch. Or it might be one stop on a walk where all the stories belong together.
-
-`Text` Take a TV series. Fans want to stand where it was filmed. One person watched the filming from a window. Another knows every episode. Somebody else runs the market stall you can see in the background. They’ve each got one story, and together that’s an afternoon out.
-
-`Card` **Where the series was filmed**
-
-1. **The café from episode one.** Told by somebody who was there that day
-2. **The staircase from the chase.** Told by a fan who knows how they filmed it
-3. **The street that plays another city.** Told by a neighbour
-4. **The market in the background.** Told by the person behind the stall
+1. **The blue door.** Told by the neighbour across the road
+2. **The light at four in the morning.** Told by the baker
+3. **The clock that’s always wrong.** Told by the person who winds it
+4. **The bench by the river.** Told by somebody who proposed there
 
 `Under the card` An example of how stories from different people could come together in one walk.
 
-### 6. Who it’s for
+### 5. The reader
 
-`Heading` **You don’t have to be a tour guide**
+`Heading` **So what’s your blue door?**
 
-`Text` You need to know a place and enjoy talking about it. It doesn’t matter how many people follow you online.
+It can be small. Tell it the way you’d tell a friend, and if it’s a legend, say so.
 
-- **You live there.** Or you grew up there, or you moved there and fell for the place.
-- **You show people round.** Local tour guides know which stories make people stop and listen. Start with one of those.
-- **You write or film.** You tell stories about places already. Here, people find them at the place itself.
-- **You know one subject really well.** Music, buildings, food, local history. You don’t need a whole city walking tour. One corner will do.
+You don’t have to be a tour guide, and it doesn’t matter how many people follow you. If you do show people round for a living, start with the story that always makes them stop.
 
-### 7. You and Any Walks
+- **The place you always point out.** When friends come to stay, you end up there every time.
+- **The photo in your kitchen.** You know the street in it, and what happened just after it was taken.
+- **The building with another name.** Everybody round here calls it something else. There’s a reason.
+- **The corner they filmed.** You were there, and you know what didn’t make it onto TV.
 
-`Heading` **You tell the story. We help people find it.**
+### 6. You and Any Walks
 
-`Left` **Your part**
+`Heading` **What happens to your story**
 
-Choose a place you know well. Write your story down or record it, in your own words. Your accent is very welcome. Then show us the exact spot it belongs to.
+- **You tell it.** Write it down or record it, in your own words. Your accent is very welcome. Then show us the exact spot.
+- **We go through it.** Is it in the right place? Do the facts hold up? Is it yours to share? If something needs another look, it comes back to you.
+- **People find it.** We choose the stories that suit each place and each walk. Then they’re there when somebody comes round the corner.
 
-`Right` **Our part**
+`Below` You’ll be shown the creator terms and asked to agree before any of your content is published.
 
-We go through every story before visitors see it. Is it in the right place? Do the facts hold up? Is it yours to share? If something needs another look, it comes back to you. Then we choose the stories that suit each place and each walk.
+### 7. The invitation
 
-`Below both` You’ll be shown the creator terms and asked to agree before any of your content is published.
+`Heading` **You’ll know it when you say it**
 
-### 8. The invitation
+You’ll be out with a friend. You’ll point at something and say, “Do you know what happened here?”
 
-`Heading` **Which place came to mind?**
+That’s the one.
 
-`Text` There’s probably somewhere you always point out when friends come to stay. Next time you walk past, listen to what you tell them. That’s your story.
-
-`Button` **Have a look at the app** `on the hidden site: Have a look at the test app`
+`Button to the app` **Find your town in the app** `on the hidden site: Find your town in the test app`
 
 ### Foot
 
@@ -153,16 +139,17 @@ Unchanged: Privacy Notice for creators, Open the app. On the hidden site the foo
 
 | Change | Why it helps |
 |---|---|
-| The visitor is at the centre of section 3 | A creator sees what the story is good for. Before, the steps were instructions: write, place, wait |
-| A section on why stories matter | The page went straight to "how" and never said why anybody would stop. This is also where the difference to a social feed is shown, by the doorstep |
+| The page tells one story from beginning to end | Somebody who wants to know who painted the door reads the next line. A list of reasons does not do that |
+| No orders at the top: "Put", "Share", "Become" are gone | They ask for work before the reader knows what it is for. The page now begins with something the reader already has |
+| The visitor is shown, not described | A creator sees the moment their story is good for. The difference to a social feed is in the scene: told at dinner, told at the door |
+| The app is offered three times, each time where one would want it | After the first screen, after the walk, and at the end |
 | Money is gone, with its heading, its conditions and its menu label | The model is not settled. Even careful words made earning look like the point of the page |
 | The status is said once, on the first screen | It was said four times in different words. Near the top nobody reads the whole page before finding out |
-| Nothing says "not yet", "still building" or "does not exist" | The example is called an example, which is enough |
-| "You don’t have to be a tour guide" replaces "Who can be a local travel guide creator?" | The old heading sounded like a job title. The new one answers a doubt, and says that followers don’t matter |
+| Nothing says "not yet", "still building" or "does not exist" | The card is called an example, which is enough |
+| One street instead of the TV series in the card | The blue door goes on in it. The TV series is still named in the text and in two other places |
 | The editorial process has its own place | It shows care for the story. Before, it was one sentence that began with turning stories down |
-| It ends with a place, not with a form | The reader can do that today. It needs no address, no list and no promise to write |
 
-**Search words.** "Become a Local Travel Guide Creator" leaves the title, because nobody can become one now. "Local stories", "local tour guides" and "city walking tour" are still in the text. "Local travel guide creator" and "travel content creators" are not. The page is hidden from search, so nothing is lost today; the title can be looked at again before indexing.
+**Search words.** "Become a Local Travel Guide Creator" leaves the title, because nobody can become one now. "Local stories" stays. "Local travel guide creator", "travel content creators" and "city walking tour" are no longer on the page. The page is hidden from search, so nothing is lost today; to be looked at again before indexing.
 
 ## 4. Claims and decisions to confirm
 
@@ -182,17 +169,18 @@ Unchanged: Privacy Notice for creators, Open the app. On the hidden site the foo
 | 5 | Visitors read or listen to a story at its place | Built and tested, switched on for testers only. Reading works without an account, listening needs one. No story of a real creator is published |
 | 6 | Somebody adds a single story to a walk of their own | Plans can take in stories of their places, and recommended places can be added. Adding one story by hand has to be tried on a phone before this is promised |
 | 7 | Stories of several people in one walk | The data allows it. There is no such walk |
-| 8 | "Your name is beside the story" | The author is shown in the test app. Not decided: full name, first name or a name of their own choice |
-| 9 | "We go through every story before visitors see it", with place, facts and rights | Decided in Q6 C for one to three invited guides. Who does it when there are more is open |
+| 8 | "There’s a story here, with your name beside it" | The author is shown in the test app. Not decided: full name, first name or a name of their own choice |
+| 9 | "We go through it", with place, facts and rights | Decided in Q6 C for one to three invited guides. Who does it when there are more is open |
 | 10 | "If something needs another look, it comes back to you" | The state "needs revision" is decided. There is no screen for it, so it would be done by e-mail |
 | 11 | "Write it down or record it" | Planned: the creator sends it, Any Walks enters it. How a recording is sent, its length and its format are open |
 | 12 | "Your accent is very welcome" | Goes with the question about language or dialect. Which languages are published first is open. The app itself is in English |
 | 13 | "If it’s a legend, say so" | Suggested here, not decided. It needs a rule for how a legend is marked |
-| 14 | "Then we choose the stories that suit each place and each walk" | Decided in Q2 A. It means that not every story is used, and the terms should say so plainly |
+| 14 | "We choose the stories that suit each place and each walk" | Decided in Q2 A. It means that not every story is used, and the terms should say so plainly |
+| 15 | The blue door, the baker, the clock and the bench | Made up to show the idea. The text says "Say there’s" and the card is called an example. They must never be shown in the app as real stories |
 
 ### Other places that would have to follow
 
-- The picture for shared links, `creators/share.jpg`, still says "Become a local travel guide creator" and "Put your stories where they happened."
+- The picture for shared links, `creators/share.jpg`, still says "Become a local travel guide creator" and "Put your stories where they happened." A new one with the words above is drawn and waits for the same yes.
 - "Guides and stories" says "We’ll let people know when we’re ready to hear from creators." The owner chose that line today. The new direction does not want such a promise on the creator page, so the two pages would differ. One of them may have to change.
 - The checks in `tests/t86.js` ask for the earnings section, the old status and the four questions. They change together with the page.
 
