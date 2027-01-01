@@ -7,8 +7,8 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 | | |
 |---|---|
 | **Now** | The owner |
-| **To do** | Try version 131 in the test app. Then, each with an own yes: version 131 and the age rule on the live project; the Privacy Notice after the legal review. |
-| **Then** | The owner looks at the hidden site until 7 January 2027. Version 130 is live: [RELEASE_130.md](RELEASE_130.md) |
+| **To do** | Try a link of a child on a real phone. The Privacy Notice, with an own yes, after the legal review; its [draft](https://yuraka1.github.io/any-walks/privacy-notice/) is open on the hidden site, marked as not official and not final. |
+| **Then** | The owner looks at the hidden site until 7 January 2027. Version 131 is live: [RELEASE_131.md](RELEASE_131.md) |
 
 How it works:
 

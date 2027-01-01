@@ -40,7 +40,7 @@ Not kept: a date of birth, an email address, where the phone is, or a history of
 
 ## Stories by age
 
-**Decided by the owner (1 January 2027), in `20270117100000_story_ages.sql`, test project only:** the author proposes an age (`age_proposed`), a reviewer of Any Walks confirms it (`from_age`, with `age_by` and `age_at`), and a link of a child shows nothing that is not confirmed. The ages are 0, 8, 13, 16 and 18.
+**Decided by the owner (1 January 2027), in `20270117100000_story_ages.sql`:** the author proposes an age (`age_proposed`), a reviewer of Any Walks confirms it (`from_age`, with `age_by` and `age_at`), and a link of a child shows nothing that is not confirmed. The ages are 0, 8, 13, 16 and 18.
 
 | | made for children or for everybody | made for adults |
 |---|---|---|
@@ -49,10 +49,10 @@ Not kept: a date of birth, an email address, where the phone is, or a history of
 | 13 to 17 | confirmed 0, 8 or 13 | never |
 | any | not confirmed: never | never |
 
-- Only somebody in the closed list `age_reviewers` can confirm; the database refuses everybody else. The owner is the reviewer, named by themself on 1 January 2027, and in the list of the test project. There is no screen for it yet: the owner reads the story and says the age in the chat, Claude writes it down with `guide_as`. A screen comes with the first real authors.
+- Only somebody in the closed list `age_reviewers` can confirm; the database refuses everybody else. The owner is the reviewer, named by themself on 1 January 2027, and in the list of both projects. There is no screen for it yet: the owner reads the story and says the age in the chat, Claude writes it down with `guide_as`. A screen comes with the first real authors.
 - An age is confirmed for exactly these words and this recording. When the title, the text, the audience or the sound changes, it has to be confirmed again.
 - 16 and 18 are never shown by a link, because the oldest group begins at 13. Stories also need `guide_discovery`, and sound needs `audio`, for the grown-up who made the link.
-- **The live database still has the older rule**, in which an unrated story for children is shown to every child, and an unrated one for everybody from 13. There are no stories in it, so nobody sees a difference. The new rule needs an own yes of the owner, and has to be there before the first story is.
+- The live database has the same rule since 1 January 2027 ([RELEASE_131.md](RELEASE_131.md)). There are no stories in it yet.
 
 ## On the server
 
