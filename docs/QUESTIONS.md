@@ -7,7 +7,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 | | |
 |---|---|
 | **Now** | The owner |
-| **To do** | The owner: read the proposed words for the creator page, [CREATOR_PAGE_COPY_REWRITE.md](CREATOR_PAGE_COPY_REWRITE.md), and say yes or what to change. Then the remarks of ChatGPT on the other pages (end of Q12). |
+| **To do** | The owner: look at the new creator page on the hidden site, then the remarks of ChatGPT on the other pages (end of Q12): which of them to take. |
 | **Then** | The owner: review the hidden site until 7 January 2027 and decide what to change. Version 128 is live since 1 January 2027: [RELEASE_128.md](RELEASE_128.md) |
 
 How it works:
@@ -1510,4 +1510,4 @@ All five points are right and are in [the proposal](CREATOR_PAGE_COPY_REWRITE.md
 | The own walk | "Yours could be a stop on somebody's own walk." | The owner wants to say that stories become part of a visitor's own walk. This says so without promising a button |
 | The recording | "Tell us what happened, in your own words, and show us the exact spot." | Shorter |
 
-Still waiting for the owner's yes. The page itself has not changed.
+**The owner said yes on 1 January 2027.** The page and the picture for shared links are on the hidden site.

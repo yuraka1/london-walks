@@ -15,6 +15,8 @@
 
 ## Words changed on 30 December
 
+**Replaced on 1 January 2027.** The page has new words without anything about earnings: [CREATOR_PAGE_COPY_REWRITE.md](CREATOR_PAGE_COPY_REWRITE.md). What follows is how it was.
+
 From paid tours to paid listening to single pieces, by [answer I](QUESTIONS.md#answers-q3) and the owner's order. Nothing else on the page changed.
 
 | Where | Now |

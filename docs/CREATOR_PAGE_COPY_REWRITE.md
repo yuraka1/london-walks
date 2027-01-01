@@ -1,6 +1,6 @@
-# Creator page: proposed structure and copy
+# Creator page: structure and copy
 
-1 January 2027, by Claude, from the product direction of the owner of the same day. **A proposal. Nothing on the page has changed.** `creators/index.html` stays as it is until the owner has approved these words. Applications stay closed and the page stays `noindex`.
+1 January 2027, by Claude, from the product direction of the owner of the same day. **Approved by the owner on 1 January 2027 for the hidden site, and built there** (`creators/index.html`, `creators/share.jpg`). Applications stay closed and the page stays `noindex`. The claims in [section 4](#4-claims-and-decisions-to-confirm) still have to be confirmed before the page is published.
 
 **Second version.** The owner about the first one and about the line "Put your stories where they happened": the style has to be simple and native, the story should flow, make people read on and lead them to the app or the creator page. "Put: why should that interest me?" So the page no longer explains a programme. It follows one story, a blue door, from the person who knows it to the person who stops in front of it. Five lines were changed after the review of this version by ChatGPT, at the end of [Q12](QUESTIONS.md).
 
@@ -87,7 +87,7 @@ One story makes somebody stop. A few of them make a walk.
 
 Yours could be a stop on somebody’s own walk. Or it could be part of one where everything belongs together: one street, one football club, every corner from a favourite TV series.
 
-`Link to the app` See what a walk looks like
+`Link to the app, to the walk Along the Thames` See what a walk looks like
 
 `Card` **One street, four stories**
 
@@ -180,10 +180,10 @@ Unchanged: Privacy Notice for creators, Open the app. On the hidden site the foo
 
 ### Other places that would have to follow
 
-- The picture for shared links, `creators/share.jpg`, still says "Become a local travel guide creator" and "Put your stories where they happened." A new one with the words above is drawn and waits for the same yes.
+- The picture for shared links, `creators/share.jpg`, said "Become a local travel guide creator" and "Put your stories where they happened." **Done:** it has the words above.
 - "Guides and stories" says "We’ll let people know when we’re ready to hear from creators." The owner chose that line today. The new direction does not want such a promise on the creator page, so the two pages would differ. One of them may have to change.
-- The checks in `tests/t86.js` ask for the earnings section, the old status and the four questions. They change together with the page.
+- **Done:** the checks in `tests/t86.js`. They now refuse any word about money on the page, and a second sentence about closed applications.
 
-## 5. After approval
+## 5. When applications open
 
-Claude puts the words into `creators/index.html` in `develop`, with the checks, and shows them on the hidden site. Not part of it: `main`, the live site, indexing, the form, the Privacy Notice.
+The approved words for that day are still in the page, in a box that nobody sees: the four questions, "For people aged 18 and over.", the note about the answers with the Privacy Notice, and the button. The box appears only with `data-applications="open"`, the form and the notice together. Then the first screen says "We’re looking for our first creators."
