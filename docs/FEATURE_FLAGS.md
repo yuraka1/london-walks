@@ -1,6 +1,6 @@
 # Switches for functions
 
-One product, one code, one repository. The live app, the test app and the website are built from `develop` here; `any-walks` and `any-walks-trial` only receive what was built. The only thing that may differ is the database. What is not for everybody yet stands behind a switch, not in another version of the app: no part of the app asks which copy it is (`tests/one-code.mjs`). [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) is the decision, this page says how it is built. In the test project; nothing of it is live.
+One product, one code, one repository. The live app, the test app and the website are built from `develop` here; `any-walks` and `any-walks-trial` only receive what was built. The only thing that may differ is the database. What is not for everybody yet stands behind a switch, not in another version of the app: no part of the app asks which copy it is (`tests/one-code.mjs`). [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) is the decision, this page says how it is built. In both projects since 1 January 2027.
 
 ## Where they are
 
@@ -52,16 +52,17 @@ A phone learns a change within an hour ([the card](#the-card-on-the-phone)); a b
 
 ## Values
 
-| Key | Test project | Live project after the migration, until the owner decides |
+| Key | Test project | Live project, since 1 January 2027 |
 |---|---|---|
-| `ai_planner` | `testers` | off |
-| `legacy_manual_ai` | `admins` | off (decided for the release: `admins`, [Q9](QUESTIONS.md)) |
-| `guide_discovery`, `audio`, `creator_earnings` | `testers` | off |
+| `ai_planner` | `testers` | `testers` |
+| `legacy_manual_ai` | `admins` | `admins`, and on from the start for them, because the planner there is in practice mode |
+| `guide_discovery` | `testers` | `testers` |
+| `audio`, `creator_earnings` | `testers` | off |
 | `counting` | `everyone` | off |
 | `places_search`, `together` | off | `everyone`, as people have it now |
 | `name_sign_in`, `example_days` | `everyone` | off, and can do nothing |
 
-**With all of these as they are after the migration nobody in the live app could make a plan.** Who gets `ai_planner` has to be set before the page of version 128 goes out.
+**Who is neither tester nor admin makes no plan by AI in the live app** and reads the sentence of Q8 D. Walks by hand work for everybody.
 
 ## How it is built
 

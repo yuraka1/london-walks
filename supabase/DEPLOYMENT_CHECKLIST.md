@@ -31,6 +31,21 @@ Compared on 30 December 2026, reading only: a database built from the files (wit
 | `20261231100000_links_expire.sql` | 20270101034242 |
 | `20261231110000_least_access.sql` | 20270101034257 |
 | `20261231120000_search_limit_per_person.sql` | 20270101034316 |
+| `20261231130000_ai_runs.sql` | 20270101040628 |
+| `20270102100000_audio_fragments.sql` | 20270101040632 |
+| `20270103100000_guest_planner.sql` | 20270101040636 |
+| `20270104100000_ai_tasks.sql` | 20270101040640 |
+| `20270105100000_guide_content.sql` | 20270101040644 |
+| `20270106100000_guide_profiles.sql` | 20270101040648 |
+| `20270107100000_feature_flags.sql` | 20270101040652 |
+| `20270108100000_admin_switch.sql` | 20270101040655 |
+| `20270109100000_counting.sql` | 20270101040659 |
+| `20270110100000_experiments.sql` | 20270101040702 |
+| `20270111100000_settings.sql` | 20270101040705 |
+| `20270112100000_place_ticket.sql` | 20270101040708 |
+| `20270113100000_switch_card.sql` | 20270101040711 |
+| `20270114100000_closed_places.sql` | 20270101040714 |
+| `20270115100000_audio_download.sql` | 20270101040718 |
 | no file | 20261226003048 `multi_day_trip_and_gps_tracking`, applied by hand before the migrations were kept here |
 
 Not applied: `trip_place_and_captain`, `trip_invites`.

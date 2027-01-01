@@ -68,7 +68,7 @@ Decided in [Q10](QUESTIONS.md#q10-the-public-website-what-to-say-and-where-to-pu
 | 1 | The owner makes the public repository `yuraka1/any-walks` and switches on Pages (`main`, root) | done on 31 December 2026 |
 | 2 | Review build, one week: hidden from search engines, its buttons lead to the **test page** of the app, the address goes to a few people | yes of the owner on 31 December 2026, with the page for creators and a page about the app itself. Open since 31 December 2026, the week ends on 7 January 2027. Remarks: [Q11](QUESTIONS.md#q11-remarks-on-the-hidden-site) |
 | 3 | What the week shows is corrected | |
-| 4 | Version 128 goes live and is checked: a walk without an account, and the way from a page of a city into the app | waits for a yes |
+| 4 | Version 128 goes live and is checked: a walk without an account, and the way from a page of a city into the app | live since 1 January 2027: [RELEASE_128.md](RELEASE_128.md). An iPhone has not been tried yet |
 | 5 | The same pages built with the address of the live app, still hidden. `LW_CONFIG.site` is set in the app | waits for a yes |
 | 6 | Search engines: `--search=shown`, then Google Search Console and the sitemap by hand | waits for a yes of its own |
 

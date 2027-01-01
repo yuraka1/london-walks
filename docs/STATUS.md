@@ -39,13 +39,13 @@ The one place that says what is done, what is live and what is only planned. The
 
 | Part | Live | In this branch |
 |---|---|---|
-| Page | version 127, from `main`, since 30 December | version 128: the same and the player for free audio |
+| Page | version 128, from `main`, since 1 January 2027: [what was decided](RELEASE_128.md) | the same |
 | Sound test `audio-test/` | not there | here, for one test on an iPhone |
-| Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). **Merging this branch would put it, the sound test and version 128 on the site**: [RELEASE_READINESS.md](RELEASE_READINESS.md) |
+| Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). `_config.yml` keeps it, the sound test and the drafts out of the live site |
 | `meet-push` | version 4, with the secret of the clock | the same |
-| `nearby-places` | version 5, the old one without `guard.ts` | hardened, waiting |
-| `ai-task` and `plan-trip`, planning without an account, tours | not there | work in the test project, in practice mode: [TRIAL.md](TRIAL.md) |
-| Migrations | up to `push_scheduler_secret` | twelve more: `guest_planner`, `ai_tasks`, `guide_content`, `guide_profiles` and `feature_flags` (approved for nothing but the trial), `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments` |
+| `nearby-places` | hardened, with the switch `places_search` | the same |
+| `ai-task` | there, in practice mode: no key of an AI service. Only testers reach it | the same. `plan-trip` is only in the test project |
+| Migrations | all but the two of the invitations | `trip_place_and_captain` and `trip_invites` wait for their review: [REVIEW_STEP2.md](REVIEW_STEP2.md) |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
 

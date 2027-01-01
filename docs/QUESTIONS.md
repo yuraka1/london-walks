@@ -8,7 +8,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 |---|---|
 | **Now** | The owner |
 | **To do** | Nothing is asked of ChatGPT. The owner: see below |
-| **Then** | The owner: look at the hidden site until 7 January 2027 and say what to change; later the yes for version 128 ([order of release](WEBSITE.md#order-of-release)) |
+| **Then** | The owner: look at the hidden site until 7 January 2027 and say what to change. Version 128 is live since 1 January 2027: [RELEASE_128.md](RELEASE_128.md) |
 
 How it works:
 
@@ -1189,6 +1189,8 @@ May we count which pages and buttons people use, and where they stop? If you say
 You can say No, and you can change your choice later in ‘What we count’.”
 
 Buttons: **“Yes, count my visit”** and **“No, thanks”**.
+
+**The owner, 1 January 2027: shorter.** The box now says only: “Can we count visits and clicks, to see what works? No names, no exact location, no ads.” Everything else of the text above stands behind “What exactly?”, and the two buttons stay as they are. The legal review before counting is switched on for the public looks at this text.
 
 Keep both choices equally visible and equally easy to select. Do not preselect Yes. Do not describe the data as fully anonymous: the random ID makes the records linkable for the stated period. The wording must accurately distinguish the daily totals collected before a choice from the linked journey data collected after Yes.
 

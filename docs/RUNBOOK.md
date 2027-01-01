@@ -44,7 +44,7 @@ Not approved yet: [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md). First on a test proj
 
 ### Main app with AI on the server
 
-Not approved. Everything here was done in the test project only. After R1 (the order at the top) and audio step 1.
+**Steps 1, 2, 4 and 7 were done on 1 January 2027** with the yes of the owner: [RELEASE_128.md](RELEASE_128.md). Steps 3, 5 and 6, a real AI service, wait for a key and a limit. The functions were deployed as one line that takes in the file of this repository at a fixed commit.
 
 **Forth,** each step with a yes:
 
