@@ -32,6 +32,8 @@ begin;
 insert into public.creators(id, name) values ('${id(900)}', 'Demo voice') on conflict (id) do nothing;
 insert into public.creator_terms(id, creator_id, terms, terms_sha256, licence, accepted_at) values ('${id(901)}', '${id(900)}', 'Demo terms', '${createHash('sha256').update('Demo terms').digest('hex')}', 'Computer voice made for the trial. Free. Deleted after the trial.', now()) on conflict (id) do nothing;
 ${rows.join('\n')}
+-- It belongs to no story of a guide, so it is said here that it is free for everybody with an account. Without this it stays closed.
+update public.audio_fragments set free = true where id in (${list.map(x => `'${id(x.n)}'`).join(', ')}) and not free;
 commit;
 `);
 writeFileSync(at('functions/trial-audio/files.ts'), `// Made by make_audio.mjs.\nexport const FILES = ${JSON.stringify(list, null, 2)};\n`);

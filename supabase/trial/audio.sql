@@ -24,4 +24,6 @@ insert into public.audio_versions(id, fragment_id, number, terms_id, seconds, fi
 insert into public.places(osm, name, lat, lon, type) values ('N90000000000007', 'Sagrada Família', 41.4036, 2.1744, 'tourism=attraction') on conflict (osm) do nothing;
 insert into public.audio_fragments(id, osm, lang, audience, topic, title) values ('d0000000-0000-4000-8000-000000000007', 'N90000000000007', 'en', 'general', 'Architecture', 'Demo: A church like a forest') on conflict (id) do nothing;
 insert into public.audio_versions(id, fragment_id, number, terms_id, seconds, file, sha256, published_at) values ('d0000000-0000-4000-8000-000000000107', 'd0000000-0000-4000-8000-000000000007', 1, 'd0000000-0000-4000-8000-000000000901', 26, 'd0000000-0000-4000-8000-000000000007/1.mp3', 'b5d6cccfe94e6c6a27e5440c241363067f86c5803298d8471f867aeeb81d440e', now()) on conflict do nothing;
+-- It belongs to no story of a guide, so it is said here that it is free for everybody with an account. Without this it stays closed.
+update public.audio_fragments set free = true where id in ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000003', 'd0000000-0000-4000-8000-000000000004', 'd0000000-0000-4000-8000-000000000005', 'd0000000-0000-4000-8000-000000000006', 'd0000000-0000-4000-8000-000000000007') and not free;
 commit;

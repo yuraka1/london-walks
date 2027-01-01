@@ -58,9 +58,9 @@ for (const [what, sql] of [['empty', 'delete from app_admins; delete from app_te
 }
 
 // ---- 3. guides with sound switched off: only what is to read, and the time is counted so ----
-await root(`with c as (insert into guide_content(place_id,terms_id,kind,lang,topic,title,audio_id,seconds,published_at)
-  select p.place_id,c.terms_id,'audio','en','History','Demo: a sound at a place',(select fragment_id from audio_versions where file='${FILE}'),60,now() from guide_tour_parts p join guide_content c on c.id=p.content_id where p.tour_id='${TOUR}' order by p.n limit 1 returning id,place_id)
-  insert into guide_tour_parts(tour_id,n,place_id,content_id,needed) select '${TOUR}',(select max(n)+1 from guide_tour_parts where tour_id='${TOUR}'),place_id,id,false from c`);
+await root(`begin;insert into app_admins(user_id) values('${OTHER}');select guide_as('${OTHER}','Test');delete from app_admins where user_id='${OTHER}';with c as (insert into guide_content(place_id,terms_id,kind,lang,topic,title,audio_id,seconds,visibility,published_at)
+  select p.place_id,c.terms_id,'audio','en','History','Demo: a sound at a place',(select fragment_id from audio_versions where file='${FILE}'),60,'public',now() from guide_tour_parts p join guide_content c on c.id=p.content_id where p.tour_id='${TOUR}' order by p.n limit 1 returning id,place_id)
+  insert into guide_tour_parts(tour_id,n,place_id,content_id,needed) select '${TOUR}',(select max(n)+1 from guide_tour_parts where tour_id='${TOUR}'),place_id,id,false from c;commit`);
 const kinds = x => JSON.stringify(x).match(/"kind":\s*"audio"|\.mp3/g)?.length || 0, all = async who => [await one(who, "guide_area('Prague')"), await one(who, 'guide_profile($1)', GUIDE), await one(who, 'guide_tour($1)', TOUR), await one(who, 'guide_here($1)', HERE)], seconds = async () => (await one(OTHER, "guide_tours_near('Prague')")).find(t => t.id === TOUR).contentSeconds;
 await set({ guide_discovery: { who: 'everyone' }, audio: { who: 'everyone' } }); const loud = kinds(await all(OTHER)), long = await seconds(); await set({ guide_discovery: { who: 'everyone' } }); const quiet = kinds(await all(OTHER)), short = await seconds();
 ok('no sound is named anywhere when sound is off', loud > 0 && quiet === 0, [loud, quiet]); ok('and the time of a tour is without it', long > short && short >= 0, [long, short]); ok('a file of it cannot be had by its name', await one(OTHER, 'audio_may_hear($1)', FILE) === false);
@@ -102,7 +102,7 @@ ok('nobody was asked outside', !outside.length, outside);
 
 // ---- 6. back and forth ----
 // First the newest part goes, the table of settings (settings.mjs): below it the switches stand in planner_settings.
-await root(file('rollback/20270112_place_ticket.sql')); await root(file('rollback/20270111_settings.sql')); for (const f of ['07100000_feature_flags', '08100000_admin_switch', '09100000_counting', '10100000_experiments']) await root(file(`migrations/202701${f}.sql`));
+await root(file('rollback/20270114_closed_places.sql')); await root(file('rollback/20270112_place_ticket.sql')); await root(file('rollback/20270111_settings.sql')); for (const f of ['07100000_feature_flags', '08100000_admin_switch', '09100000_counting', '10100000_experiments']) await root(file(`migrations/202701${f}.sql`));
 const before = o => root('update planner_settings set data=$1', [JSON.stringify(o)]);
 const say = s => root(s).then(() => '', e => { D.db.exec('rollback'); return e.message }), SAME = "select md5(string_agg(prosrc,'' order by proname)) v from pg_proc where pronamespace='public'::regnamespace and proname in ('feature_on','app_flags')", has = async () => (await root("select to_regclass('public.app_admins') is not null v"))[0].v;
 const now = (await root(SAME))[0].v; ok('the switches go only after the list of admins', /First run/.test(await say(file('rollback/20270107_feature_flags.sql')))); await before({ legacy_manual_ai: { who: 'admins', on: true } }); await root(file('rollback/20270108_admin_switch.sql')); await root(file('rollback/20270108_admin_switch.sql')); ok('the way back of the list, twice: “admins” is a word nobody knows, so the old way is closed for all', !await has() && await old(ADMIN) === NO && await old(TESTER) === NO);

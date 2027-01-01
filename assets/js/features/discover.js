@@ -18,18 +18,20 @@ const redrawPage=()=>{if(openedDrop()?.id==='tourSheet'&&sheetPages.length){shee
 function sheetRow(title,about,click,sign='›'){const b=planParts('button','tour-row'),words=planParts('span');words.append(planParts('strong','',title),planParts('small','',about));b.append(words,planParts('i','',sign));b.onclick=()=>void click();return b}
 // Whose work it is. The name leads to the profile when there is one.
 function byLine(x,rest=''){
- const p=planParts('div','note by-line');if(x.byId){const b=planParts('button','link',x.by);b.onclick=()=>void openPage({what:'guide',id:x.byId,title:x.by});p.append('By ',b)}else p.append('By '+x.by);
+ const p=planParts('div','note by-line');if(!x.by){p.append(rest);return p}if(x.byId){const b=planParts('button','link',x.by);b.onclick=()=>void openPage({what:'guide',id:x.byId,title:x.by});p.append('By ',b)}else p.append('By '+x.by);
  const more=[...(x.with?.length?['with '+names2(x.with)]:[]),...(rest?[rest]:[])];if(more.length)p.append(planParts('span','',more.join(' · ')));return p;
 }
 const partOf=(title,...rows)=>{if(!rows.length)return null;const s=planParts('section','sheet-part');s.append(planParts('h3','',title),...rows);return s};
 const CARD_WORDS={tour:'Tour',route:'Suggested route',series:'Series',list:'List'};
-const cardRow=t=>sheetRow(t.title,[CARD_WORDS[t.kind]||'Tour','by '+t.by+(t.with?.length?' with '+names2(t.with):''),t.locked?PREMIUM:tourWords(t)].join(' · '),()=>openPage({what:'tour',id:t.id,title:t.title,card:t}),t.locked?'':'›');
+// Of a premium tour or story only the title and the time are known here. Of an exclusive one nothing is, not even that it is there.
+const aboutTime=t=>'about '+stayText(Math.max(5,Math.round((t.visitMinutes+t.contentSeconds/60)/5)*5));
+const cardRow=t=>sheetRow(t.title,(t.locked?[CARD_WORDS[t.kind]||'Tour',aboutTime(t),PREMIUM]:[CARD_WORDS[t.kind]||'Tour','by '+t.by+(t.with?.length?' with '+names2(t.with):''),tourWords(t)]).join(' · '),()=>openPage({what:'tour',id:t.id,title:t.title,card:t}),t.locked?'':'›');
 const recRow=(r,where='')=>sheetRow(r.place.name,['“'+r.title+'”',r.by,where].filter(Boolean).join(' · '),()=>openPage({what:'place',place:{...r.place,visit:r.visit,city:r.city},rec:r,title:r.place.name}));
 const audienceWords=c=>AUDIENCES[c.audience]||'';
 const storyFacts=c=>[c.kind==='audio'?'To hear':'To read',minutesOf60(c.seconds)+' min',audienceWords(c),...(c.lang===guideLang()?[]:[langName(c.lang)])].filter(Boolean).join(' · ');
 function storyRow(c,{sign='›',more='',page={}}={}){
  const text=[storyFacts(c),more].filter(Boolean).join(' · ');
- return c.locked?sheetRow(c.title||'A story that is not open for you',c.visibility==='premium'?PREMIUM:'Not open for you',()=>openPage({what:'closed',title:c.title||'Not open for you',story:c}),''):sheetRow(c.title,text,()=>openPage({what:'story',id:c.id,title:c.title,...page}),sign);
+ return c.locked?sheetRow(c.title,minutesOf60(c.seconds)+' min · '+PREMIUM,()=>openPage({what:'closed',title:c.title,story:c}),''):sheetRow(c.title,text,()=>openPage({what:'story',id:c.id,title:c.title,...page}),sign);
 }
 // ---- 1. A guide ----
 const guideFace=name=>{const e=planParts('span','guide-face',name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0].toUpperCase()).join(''));e.setAttribute('aria-hidden','true');return e};
@@ -61,8 +63,9 @@ const markDone=(id,n)=>{if(!doneIn(id).includes(n))keepIn('lw-series',id,[...don
 function collectionParts(tour){
  const done=doneIn(tour.id),series=tour.kind==='series',list=planParts('ol','sheet-list'+(series?' numbered':'')),steps=tour.parts.filter(p=>p.content&&!p.content.locked),next=series&&steps.find(p=>!done.includes(p.n));
  for(const p of tour.parts){
+  if(!p.recommendation&&!p.tour&&!p.content&&!p.place)continue;
   const li=planParts('li'),mine=x=>x.by===tour.by?'':'by '+x.by,c=p.content;
-  li.append(p.recommendation?recRow(p.recommendation):p.tour?cardRow(p.tour):c?storyRow(c,{sign:done.includes(p.n)?'✓':'›',more:[p.place&&'at '+p.place.name,mine(c)].filter(Boolean).join(' · '),page:{series:series?tour:null,n:p.n}}):p.place?sheetRow(p.place.name,'visit '+stayText(p.visit),()=>openPage({what:'place',place:{...p.place,visit:p.visit,city:tour.city},title:p.place.name})):planParts('p','note','Something here is not open for you.'));
+  li.append(p.recommendation?recRow(p.recommendation):p.tour?cardRow(p.tour):c?storyRow(c,{sign:done.includes(p.n)?'✓':'›',more:[p.place&&'at '+p.place.name,mine(c)].filter(Boolean).join(' · '),page:{series:series?tour:null,n:p.n}}):sheetRow(p.place.name,'visit '+stayText(p.visit),()=>openPage({what:'place',place:{...p.place,visit:p.visit,city:tour.city},title:p.place.name})));
   list.append(li);
  }
  if(!series)return [list];const go=next&&planParts('button','',done.length?'Go on with part '+(tour.parts.indexOf(next)+1):'Start with part 1');if(go){go.id='seriesGo';go.onclick=()=>void openPage({what:'story',id:next.content.id,title:next.content.title,series:tour,n:next.n})}
@@ -74,12 +77,19 @@ async function storyPage(page){
  if(page.series)parts.unshift(planParts('p','note','Part '+(at+1)+' of '+steps.length+' of “'+page.series.title+'”'));
  if(c.kind==='story')parts.push(...String(c.body||'').split(/\n{2,}/).map(t=>planParts('p','story-text',t)));
  else if(!window.lwSignedIn?.()){const b=planParts('button','','Sign in to listen');b.onclick=async()=>{if(await askSignIn('Sign in to listen','Stories to hear need an account.'))void redrawPage()};parts.push(b)}
- else{const file=(await window.lwAudioFiles?.([c.file]))?.[0]?.signedUrl,player=planParts('audio');if(file){player.controls=true;player.preload='none';player.src=file;player.setAttribute('aria-label',c.title);player.onplay=()=>{if(audioRuns())audioPlayer.pause()};parts.push(player)}else parts.push(planParts('p','note','It cannot be played now. Try again later.'))}
+ else{
+  const go=planParts('button','','Play'),player=planParts('audio'),said=planParts('p','note');go.id='storyPlay';said.setAttribute('role','status');player.setAttribute('aria-label',c.title);
+  go.onclick=async()=>{
+   audioStop();audioMini();go.disabled=true;said.textContent='Loading…';const url=await audioFetch(player,c.file);go.disabled=false;player.pause();if(!go.isConnected){if(url)URL.revokeObjectURL(url);return}
+   if(!url){said.textContent=navigator.onLine===false?'You need a connection to listen.':'It cannot be played now. Try again later.';return}
+   said.textContent='';player.controls=true;go.replaceWith(player);audioSource(player,url);player.onplay=()=>{if(audioRuns())audioPlayer.pause()};player.play().catch(()=>{});
+  };parts.push(go,said);
+ }
  if(c.place)parts.push(partOf('The place',sheetRow(c.place.name,c.place.about||c.place.address,()=>openPage({what:'place',place:c.place,title:c.place.name}))));
  if(next){const go=planParts('button','','Next: '+next.content.title);go.id='seriesNext';go.onclick=()=>{sheetPages.pop();void openPage({what:'story',id:next.content.id,title:next.content.title,series:page.series,n:next.n})};parts.push(go)}
  return {title:c.title,parts};
 }
-const closedPage=async page=>({title:page.title,parts:[byLine(page.story),planParts('p','note',page.story.visibility==='premium'?PREMIUM:'This is not open for you.')]});
+const closedPage=async page=>({title:page.title,parts:[planParts('p','note',minutesOf60(page.story.seconds)+' min'),planParts('p','note',PREMIUM)]});
 // ---- 5. A place: who recommends it, and what it does to the walk that is open ----
 const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function hoursOfPlace(h){if(!h)return '';const text=n=>h[n]===null?'closed':h[n]?h[n].join('–'):'',days=[1,2,3,4,5,6,0].map(n=>[DAY_NAMES[n],text(n)]).filter(([,t])=>t);return days.length===7&&new Set(days.map(d=>d[1])).size===1?'Daily '+days[0][1]:days.map(d=>d.join(' ')).join('; ')}

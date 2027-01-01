@@ -13,11 +13,11 @@ function toursSoon(){
  },500);
 }
 const countText=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
-const tourWords=t=>[...['series','list'].includes(t.kind)?[countText(t.items,'part')]:[countText(t.places,'place'),'about '+stayText(Math.max(5,Math.round((t.visitMinutes+t.contentSeconds/60)/5)*5))+', plus walking'],...(t.lang===guideLang()?[]:[langName(t.lang)])].join(' · ');
+const tourWords=t=>[...['series','list'].includes(t.kind)?[countText(t.items,'part')]:[countText(t.places,'place'),aboutTime(t)+', plus walking'],...(t.lang===guideLang()?[]:[langName(t.lang)])].join(' · ');
 function showTours(){
  const box=document.getElementById('planTours');if(!box)return;box.hidden=manualAI()||!!ideaPick().length||!toursList.length&&!toursArea;if(box.hidden){box.replaceChildren();return}
  const on=tourPick()?.id,typing=box.contains(document.activeElement)?document.activeElement.id:'',a=toursArea,town=a?.where?cityOf(a.where)?.name||a.where.split(',')[0].slice(0,40):'';
- box.replaceChildren(...toursList.length?[planParts('b','','Tours by guides')]:[],...toursList.slice(0,8).map(t=>{const b=sheetRow(t.title,t.locked?PREMIUM:'By '+t.by+' · '+tourWords(t),()=>openTour(t),t.id===on?'✓':t.locked?'':'›');b.id='tour-'+t.id;b.setAttribute('aria-pressed',String(t.id===on));return b}),
+ box.replaceChildren(...toursList.length?[planParts('b','','Tours by guides')]:[],...toursList.slice(0,8).map(t=>{const b=sheetRow(t.title,t.locked?aboutTime(t)+' · '+PREMIUM:'By '+t.by+' · '+tourWords(t),()=>openTour(t),t.id===on?'✓':t.locked?'':'›');b.id='tour-'+t.id;b.setAttribute('aria-pressed',String(t.id===on));return b}),
   ...a?[(b=>{b.id='guidesHere';return b})(sheetRow(town?'Guides in '+town:'Guides near you',[a.guides.length&&countText(a.guides.length,'guide'),a.works.length&&countText(a.works.length,'collection'),a.recommendations.length&&countText(a.recommendations.length,'place')+' they recommend'].filter(Boolean).join(' · '),()=>openPage({what:'area',area:a,title:town?'Guides in '+town:'Guides near you'},true)))]:[]);
  if(typing)document.getElementById(typing)?.focus({preventScroll:true});
 }
@@ -25,15 +25,15 @@ function showTours(){
 const PATH_WORDS={route:'A suggested route: the places in a good order.',series:'A series: made to be read or heard in this order.',list:'A list: take what you like, in any order.'};
 const openTour=t=>openPage({what:'tour',id:t.id,title:t.title,card:t},true);
 async function tourPage(page){
- const t=page.card||{};if(t.locked)return {title:t.title,parts:[planParts('p','',t.about),byLine(t),planParts('p','note',PREMIUM)]};
+ const t=page.card||{};if(t.locked)return {title:t.title,parts:[planParts('p','note',aboutTime(t)),planParts('p','note',PREMIUM)]};
  const tour=await window.lwTour?.(page.id);if(!tour)return null;const free=['series','list'].includes(tour.kind),card={...t,...tour,places:t.places??new Set(tour.parts.map(p=>p.place?.id).filter(Boolean)).size,items:tour.parts.length,visitMinutes:t.visitMinutes??0,contentSeconds:t.contentSeconds??0};
  const intro=[...(tour.about?[planParts('p','',tour.about)]:[]),...(PATH_WORDS[tour.kind]?[planParts('p','note',PATH_WORDS[tour.kind])]:[]),byLine({...tour,with:t.with||[...new Set(tour.parts.flatMap(p=>[p.content,p.tour,p.recommendation]).map(x=>x?.by).filter(n=>n&&n!==tour.by))].sort()},t.id?tourWords(card):'')];
  if(free)return {title:tour.title,parts:[...intro,...collectionParts(tour)]};
  const list=planParts('ol','tour-stops');let last=null,li=null;
  for(const p of tour.parts){
-  if(!p.place){list.append(planParts('li','note','A place that is not open for you'));last=null;continue}
+  if(!p.place)continue;
   if(p.place.id!==last){last=p.place.id;li=planParts('li');const need=tour.parts.some(x=>x.place?.id===last&&x.needed);li.append(planParts('strong','',p.place.name),planParts('small','',(need?'':'If there is time · ')+'visit '+stayText(p.visit)));list.append(li)}
-  if(p.content){const c=p.content;li.append(planParts('small','tour-told',c.locked?'A story that is not open for you':(c.kind==='audio'?'Listen: ':'Read: ')+c.title+(c.by===tour.by?'':' by '+c.by)+', '+minutesOf60(c.seconds)+' min'+({way:' on the way there',apart:' on top of the visit'}[c.heard]||'')+(p.needed?'':' · if there is time')))}
+  if(p.content){const c=p.content;li.append(planParts('small','tour-told',c.locked?c.title+', '+minutesOf60(c.seconds)+' min · '+PREMIUM:(c.kind==='audio'?'Listen: ':'Read: ')+c.title+(c.by===tour.by?'':' by '+c.by)+', '+minutesOf60(c.seconds)+' min'+({way:' on the way there',apart:' on top of the visit'}[c.heard]||'')+(p.needed?'':' · if there is time')))}
  }
  const on=tourPick()?.id===tour.id,go=planParts('button',on?'secondary':'',on?'Plan without this tour':'Use this tour'),may=featureOn('ai_planner')&&!manualAI()&&canPlan()&&!document.body.classList.contains('simple');go.id='tourUse';
  go.onclick=()=>{if(on)localStorage.removeItem('lw-tour-pick');else{localStorage.setItem('lw-tour-pick',JSON.stringify({id:tour.id,title:tour.title}));if(!cityOf(walkAsk().where)&&!walkAsk().where.trim())setAsk({where:tour.city,near:null})}closeDrop();if(screenNow()!=='create')window.lwShowScreen('create');showPlanForm()};
@@ -85,12 +85,12 @@ function putStories(found){
 // A box of the open place is drawn anew, or the list with its buttons. What somebody types is not touched.
 function boxShown(id,make){if(guideStop){const old=document.getElementById(id),now=make(guideStop);if(old)now?old.replaceWith(now):old.remove();else if(now){const root=document.getElementById('guideBody'),after=[...root.querySelectorAll('.audio-box')].at(-1);after?after.after(now):root.prepend(now)}}else if(!document.body.classList.contains('simple'))render()}
 function storyBox(s){
- const told=(toldAt(s)?.pieces||[]).map(p=>p.id),all=storiesAt(s).filter(r=>r.lang===guideLang()||told.includes(r.id)||r.lang==='en');if(!all.length)return null;
+ const told=(toldAt(s)?.pieces||[]).map(p=>p.id),all=storiesAt(s).filter(r=>r.locked||r.lang===guideLang()||told.includes(r.id)||r.lang==='en');if(!all.length)return null;
  const box=planParts('section','audio-box story-box');box.id='storyBox';box.append(planParts('h3','','Stories'));
  // What the plan has time for comes first.
  [...all].sort((a,b)=>Number(told.includes(b.id))-Number(told.includes(a.id))).forEach(r=>{
   const note=[r.by,...(AUDIENCES[r.audience]&&r.audience!=='general'?[AUDIENCES[r.audience]]:[]),minutesOf60(r.seconds)+' min',...(r.lang===guideLang()?[]:[langName(r.lang)])].join(' · ');
-  if(r.locked){const row=planParts('div','story-item');row.append(planParts('strong','',r.title),planParts('div','note',note+' · '+PREMIUM));box.append(row);return}
+  if(r.locked){const row=planParts('div','story-item');row.append(planParts('strong','',r.title),planParts('div','note',minutesOf60(r.seconds)+' min · '+PREMIUM));box.append(row);return}
   const item=planParts('details','story-item'),head=planParts('summary'),words=planParts('span');words.append(planParts('strong','',r.title),planParts('small','note',note));head.append(words);item.append(head,...String(r.body||'').split(/\n{2,}/).map(t=>planParts('p','',t)));if(all.length===1)item.open=true;box.append(item);
  });
  return box;

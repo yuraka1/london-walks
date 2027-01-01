@@ -20,7 +20,7 @@ module.exports=async({before='~'}={})=>{const back=process.env.LW_DB==='back';if
  const rep=(r,s)=>q('select replace_family_route_stops($1,$2::jsonb) n',[r,JSON.stringify(s)]);
  await db.exec('set role authenticated');
  return {db,q,mk,rep,fam}};
-module.exports.BACK=BACK;
+module.exports.BACK=BACK;module.exports.file=n=>fs.readFileSync(S+n,'utf8');
 // The switches of docs/FEATURE_FLAGS.md. Everything new is off until somebody turns it on, so a test of a feature says so first. The switches themselves: flags.mjs, settings.mjs.
 const NAMES=['ai_planner','legacy_manual_ai','guide_discovery','audio','creator_earnings','counting','places_search','together','name_sign_in','example_days'];
 module.exports.ON={ai_planner:'everyone',guide_discovery:'everyone',audio:'everyone',creator_earnings:'everyone'};

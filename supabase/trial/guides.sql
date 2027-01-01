@@ -33,9 +33,9 @@ insert into public.guide_recommendations(id, creator_id, terms_id, osm, place_id
   ('e0000000-0000-4000-8000-000000000046', 'e0000000-0000-4000-8000-000000000930', 'e0000000-0000-4000-8000-000000000931', null, 'e0000000-0000-4000-8000-000000000003', 'Prague', 'en', 'Of a profile that is not published', 'Nobody should see this.', null, null, '{}', 1, now())
 on conflict (id) do nothing;
 
-insert into public.guide_tours(id, terms_id, kind, title, about, city, lang, visibility, published_at) values
-  ('e0000000-0000-4000-8000-000000000034', 'e0000000-0000-4000-8000-000000000911', 'series', 'Demo: The bridge in three stories', 'Three short stories to read one after the other on the bridge.', 'Prague', 'en', 'public', now()),
-  ('e0000000-0000-4000-8000-000000000035', 'e0000000-0000-4000-8000-000000000921', 'list', 'Demo: Quiet Prague', 'Places to rest from the crowd, chosen by several guides.', 'Prague', 'en', 'public', now())
+insert into public.guide_tours(id, terms_id, kind, title, about, city, lang, visibility) values
+  ('e0000000-0000-4000-8000-000000000034', 'e0000000-0000-4000-8000-000000000911', 'series', 'Demo: The bridge in three stories', 'Three short stories to read one after the other on the bridge.', 'Prague', 'en', 'public'),
+  ('e0000000-0000-4000-8000-000000000035', 'e0000000-0000-4000-8000-000000000921', 'list', 'Demo: Quiet Prague', 'Places to rest from the crowd, chosen by several guides.', 'Prague', 'en', 'public')
 on conflict (id) do nothing;
 insert into public.guide_tour_parts(tour_id, n, place_id, content_id, inner_tour, rec_id) values
   ('e0000000-0000-4000-8000-000000000034', 1, 'e0000000-0000-4000-8000-000000000004', 'e0000000-0000-4000-8000-000000000014', null, null),
@@ -47,4 +47,5 @@ insert into public.guide_tour_parts(tour_id, n, place_id, content_id, inner_tour
   ('e0000000-0000-4000-8000-000000000035', 4, 'e0000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000016', null, null),
   ('e0000000-0000-4000-8000-000000000035', 5, null, null, 'e0000000-0000-4000-8000-000000000031', null)
 on conflict do nothing;
+update public.guide_tours set published_at = now() where id in ('e0000000-0000-4000-8000-000000000034', 'e0000000-0000-4000-8000-000000000035') and published_at is null;
 commit;

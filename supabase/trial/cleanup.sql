@@ -13,8 +13,18 @@ drop function if exists public.demo_stays();
 
 -- 2a. The demo tours and stories: only what belongs to the demo guides. Before the sound, because they stand at the same places.
 create temporary table demo_terms as select id from public.creator_terms where terms = 'Demo guide terms';
+-- What is published is not deleted, and access is not either. Only the demonstration is, here, with the guards off for a moment. The lines of guide_history stay.
+alter table public.guide_access disable trigger user;
+delete from public.guide_access a where a.tour_id in (select t.id from public.guide_tours t join demo_terms d on d.id = t.terms_id) or a.content_id in (select c.id from public.guide_content c join demo_terms d on d.id = c.terms_id)
+  or a.place_id in (select p.id from public.guide_places p join public.creators c on c.id = p.creator_id where c.name in ('Demo guide', 'Demo storyteller', 'Demo local', 'Demo draft'));
+alter table public.guide_access enable trigger user;
+alter table public.guide_tour_parts disable trigger user;
+alter table public.guide_tours disable trigger user;
+alter table public.guide_places disable trigger user;
 delete from public.guide_tour_parts p using public.guide_tours t, demo_terms d where p.tour_id = t.id and t.terms_id = d.id;
 delete from public.guide_tours t using demo_terms d where t.terms_id = d.id;
+alter table public.guide_tour_parts enable trigger user;
+alter table public.guide_tours enable trigger user;
 alter table public.guide_recommendations disable trigger guide_recommendation_stays;
 delete from public.guide_recommendations r using demo_terms d where r.terms_id = d.id;
 alter table public.guide_recommendations enable trigger guide_recommendation_stays;
@@ -22,6 +32,7 @@ alter table public.guide_content disable trigger guide_content_stays; -- publish
 delete from public.guide_content c using demo_terms d where c.terms_id = d.id;
 alter table public.guide_content enable trigger guide_content_stays;
 delete from public.guide_places p using public.creators c where c.id = p.creator_id and c.name in ('Demo guide', 'Demo storyteller', 'Demo local', 'Demo draft');
+alter table public.guide_places enable trigger user;
 delete from public.creator_terms t using demo_terms d where t.id = d.id;
 delete from public.creators c where c.name in ('Demo guide', 'Demo storyteller', 'Demo local', 'Demo draft') and not exists (select 1 from public.creator_terms t where t.creator_id = c.id);
 drop table demo_terms;

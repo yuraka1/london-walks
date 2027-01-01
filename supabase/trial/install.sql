@@ -62,6 +62,7 @@ begin
     'migrations/20270111100000_settings.sql',
     'migrations/20270112100000_place_ticket.sql',
     'migrations/20270113100000_switch_card.sql',
+    'migrations/20270114100000_closed_places.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',

@@ -35,10 +35,11 @@ Walk into the third yard. The big church, St Vitus, was begun in 1344 and finish
   ('e0000000-0000-4000-8000-000000000018', 'e0000000-0000-4000-8000-000000000007', 'e0000000-0000-4000-8000-000000000901', 'story', 'en', 'general', 'Look around', 'The door that is not on the map', 'This is an example of a story that only people with the tour can read. The place is made up.', 180, 'here', 'exclusive', now()),
   ('e0000000-0000-4000-8000-000000000019', 'e0000000-0000-4000-8000-000000000004', 'e0000000-0000-4000-8000-000000000901', 'story', 'en', 'general', 'Look around', 'Lights on the river', 'This is an example of a premium story. Nobody can open it in the trial.', 240, 'here', 'premium', now())
 on conflict (id) do nothing;
-insert into public.guide_tours(id, terms_id, title, about, city, lang, visibility, published_at) values
-  ('e0000000-0000-4000-8000-000000000031', 'e0000000-0000-4000-8000-000000000901', 'Demo: The way of the kings', 'From the old square over the bridge up to the castle. Made for the trial.', 'Prague', 'en', 'public', now()),
-  ('e0000000-0000-4000-8000-000000000032', 'e0000000-0000-4000-8000-000000000901', 'Demo: Behind the walls', 'A short tour for people who were given it.', 'Prague', 'en', 'exclusive', now()),
-  ('e0000000-0000-4000-8000-000000000033', 'e0000000-0000-4000-8000-000000000901', 'Demo: The river in the evening', 'A premium tour. It cannot be opened yet.', 'Prague', 'en', 'premium', now())
+-- Published at the end, when its parts are there: a published tour is changed only with a word (guide_as).
+insert into public.guide_tours(id, terms_id, title, about, city, lang, visibility) values
+  ('e0000000-0000-4000-8000-000000000031', 'e0000000-0000-4000-8000-000000000901', 'Demo: The way of the kings', 'From the old square over the bridge up to the castle. Made for the trial.', 'Prague', 'en', 'public'),
+  ('e0000000-0000-4000-8000-000000000032', 'e0000000-0000-4000-8000-000000000901', 'Demo: Behind the walls', 'A short tour for people who were given it.', 'Prague', 'en', 'exclusive'),
+  ('e0000000-0000-4000-8000-000000000033', 'e0000000-0000-4000-8000-000000000901', 'Demo: The river in the evening', 'A premium tour. It cannot be opened yet.', 'Prague', 'en', 'premium')
 on conflict (id) do nothing;
 insert into public.guide_tour_parts(tour_id, n, place_id, content_id, needed) values
   ('e0000000-0000-4000-8000-000000000031', 1, 'e0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000011', true),
@@ -55,4 +56,5 @@ insert into public.guide_tour_parts(tour_id, n, place_id, content_id, needed) va
   ('e0000000-0000-4000-8000-000000000033', 1, 'e0000000-0000-4000-8000-000000000004', 'e0000000-0000-4000-8000-000000000019', true),
   ('e0000000-0000-4000-8000-000000000033', 2, 'e0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000011', true)
 on conflict do nothing;
+update public.guide_tours set published_at = now() where id in ('e0000000-0000-4000-8000-000000000031', 'e0000000-0000-4000-8000-000000000032', 'e0000000-0000-4000-8000-000000000033') and published_at is null;
 commit;

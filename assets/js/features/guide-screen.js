@@ -44,7 +44,7 @@ async function checkGuide(s,force=false){
 const roomNumber=v=>(String(v||'').match(/\brooms? (\d+[a-z]?)\b/i)||[])[1]?.toLowerCase()||'';
 const otherRoom=(room,look)=>!!look?.on&&!!roomNumber(room)&&!!roomNumber(look.where)&&roomNumber(room)!==roomNumber(look.where);
 // ---- The guide on the screen ----
-function openGuide(s){guideStop=s;audioMini();guideSaid='';guideAgain=guideBase=false;document.body.classList.add('guiding');showGuide();window.scrollTo(0,0);void audioReady(audioAt(s));void checkGuide(s);if(!document.body.classList.contains('simple'))void window.lwSyncGuides?.()}
+function openGuide(s){guideStop=s;audioMini();guideSaid='';guideAgain=guideBase=false;document.body.classList.add('guiding');showGuide();window.scrollTo(0,0);void checkGuide(s);if(!document.body.classList.contains('simple'))void window.lwSyncGuides?.()}
 function closeGuide(){
  const s=guideStop;guideStop=null;audioLeave(s);guideAgain=guideBase=false;localStorage.removeItem('lw-guide-ask');document.body.classList.remove('guiding');if(document.body.classList.contains('simple')){window.scrollTo(0,0);return}
  render();setTimeout(()=>{map.invalidateSize();if(onWalkScreen()){window.scrollTo(0,0);return}const row=[...document.querySelectorAll('.stop .name')].find(x=>x.textContent===s?.name);row?.scrollIntoView({block:'center'})},60);

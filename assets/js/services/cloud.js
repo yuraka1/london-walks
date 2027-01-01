@@ -584,6 +584,7 @@ function showSharePanel(title,places,said=''){
  panel.append(make('strong','','Share “'+title+'”'),label,note,make('div','','People with the link see these places. Untick your home or hotel.'));
  const list=make('div','share-places');places.forEach(s=>{const row=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.value=s.id;tick.checked=shared?was(s):!HOME_PLACE.test(s.name)&&s.skip_status!=='skipped';row.append(tick,make('span','',s.name));list.append(row)});panel.append(list);
  panel.append(make('div','note','They never see dates, times, your notes, names or GPS.'+(hasUnsaved()?' Your latest changes are not saved yet, so they are not in the link.':'')));
+ if(shareLink?.left_out)panel.append(make('div','note share-left','One or more places are only for people who have access to them. They are not in the link.'));
  const until=new Date(shareLink?.expires_at||NaN);if(!isNaN(until))panel.append(make('div','note',until>new Date()?'The link works until '+until.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'. Updating it adds a year.':'The link has ended. Update it to get a new one.'));
  const status=make('div','note',said);status.setAttribute('role','status');
  const publish=async()=>{
@@ -591,7 +592,7 @@ function showSharePanel(title,places,said=''){
   const {data,error}=await db.rpc('share_route',{p_route_id:id,p_stop_ids:chosen,p_note:note.value.trim()});
   if(error){status.textContent='Could not make the link: '+error.message;return false}
   const {data:row}=await db.from('route_shares').select('*').eq('route_id',id);
-  shareLink={token:data,expires_at:row?.[0]?.expires_at,content:{note:note.value.trim(),stops:places.filter(s=>chosen.includes(s.id)).map(s=>({name:s.name,address:s.address}))}};return true;
+  shareLink={content:{note:note.value.trim(),stops:places.filter(s=>chosen.includes(s.id)).map(s=>({name:s.name,address:s.address}))},...row?.[0],token:data};return true;
  };
  const press=(b,run)=>async()=>{if(shareBusy)return;shareBusy=true;b.disabled=true;try{await run()}finally{shareBusy=false;b.disabled=false}};
  const main=make('button','',shareLink?'Update the link':'Make the link');main.type='button';main.onclick=press(main,async()=>{const fresh=!shareLink;if(await publish()){showSharePanel(title,places,fresh?'The link is ready.':'The link shows the new version.');}});
@@ -603,8 +604,8 @@ function showSharePanel(title,places,said=''){
  panel.append(status);
 }
 async function sendShareLink(title,status){
- const url=shareUrl(shareLink.token),text=[title,shareLink.content.note].filter(Boolean).join(': ');
- if(navigator.share){try{await navigator.share({title,text,url})}catch(e){if(e?.name!=='AbortError')status.textContent=url}return}
+ const url=shareUrl(shareLink.token),name=shareLink.content.title||title,text=[name,shareLink.content.note].filter(Boolean).join(': ');
+ if(navigator.share){try{await navigator.share({title:name,text,url})}catch(e){if(e?.name!=='AbortError')status.textContent=url}return}
  if(copyNow(url)){status.textContent='Link copied.';return}
  try{await navigator.clipboard.writeText(url);status.textContent='Link copied.'}catch(e){status.textContent=url}
 }
@@ -987,6 +988,7 @@ function planRow(t,s,isNew=false,onOpen=null){
 }
 function planBox(t){
  const box=tripMake('div','trip-plan'),common=commonStops(t),all=t.plan.stops,days=tripDays(t),wanted=wantedWishes(t),ask=readTripAsk(),mine=ask&&ask.trip===t.id&&t.run?ask:null,said=tripMake('div','note',planSaid);said.setAttribute('role','status');
+ if(t.plan.left_out)box.append(tripMake('div','note plan-left','One or more places are only for people who have access to them, so not every crew sees them.'));
  if(mine){box.append(askBox(t,mine));return box}
  if(all.length){
   const today=dayKey(),now=Array.from({length:days},(_,i)=>i+1).find(n=>tripDayDate(t,n)===today);if(!planDay||planDay>days)planDay=now||1;
@@ -1732,7 +1734,8 @@ window.lwKeepIdea=async title=>{
  const {error}=await db.from('family_ideas').insert({family_id:familyId,proposed_by:user.id,title:title.slice(0,120)});if(error)return 'It could not be saved. Try again.';void window.lwLoadSuggestions?.();return '';
 };
 window.lwStories=async places=>{const list=await askTours('guide_here',{p_places:places});return Array.isArray(list)?list:null};
-window.lwAudioFiles=async files=>{if(!user||offline||!featureOn('audio'))return [];try{const {data,error}=await db.storage.from('audio').createSignedUrls(files,3600);return error?[]:data||[]}catch(e){return []}};
+// The sound itself, for this page only. The storage asks the rule of the database each time.
+window.lwAudioFile=async file=>{if(!user||offline||!featureOn('audio'))return '';try{const {data,error}=await db.storage.from('audio').download(file,{},{cache:'no-store'});return error||!data?'':URL.createObjectURL(data)}catch(e){return ''}};
 window.lwShowKid=()=>showKid();
 window.lwSyncGuides=async()=>{void window.lwSyncTickets();await syncTripGuides();await syncGuides();await window.lwSharedGuides()};
 // ---- Guides of everybody: one for a place in each language. The first who needs it makes it, the others just read ----
