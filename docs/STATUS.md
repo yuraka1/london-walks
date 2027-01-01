@@ -27,7 +27,7 @@ The one place that says what is done, what is live and what is only planned. The
 | Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Where an older document differs about audio, credits or royalties, its section 1 counts |
 | Built, for review | [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md) | Free audio: the sound test for an iPhone, the schema, the list and the player |
 | Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md), [INVITE_SCREENS.md](INVITE_SCREENS.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks; step 3: the screens |
-| The whole way | [JOURNEYS.md](JOURNEYS.md) | The twelve journeys through the app, what shows each, what stands in for the services, what is open |
+| The whole way | [JOURNEYS.md](JOURNEYS.md), [brief](CLAUDE_END_TO_END_COMPLETION.md) | The twelve journeys through the app, what shows each, what stands in for the services, what is open |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
 | Security, results | [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) | What became of each finding, who may do what, what is left open |
