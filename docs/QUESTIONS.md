@@ -1545,3 +1545,16 @@ Read the page as a visitor, from the first screen through the final invitation. 
   **Why:** “You’ll be shown” and “asked to agree” sound like administrative instructions. The replacement is shorter, active and easier to understand without changing the meaning.
 
 **Overall:** keep the blue-door story, the visitor’s discovery and the invitation at the end. They give the page its human thread. The changes above are limited to phrases that interrupt that flow or make the future experience less clear. No website files changed.
+
+
+### ChatGPT: blockers before opening the website to search, 1 January 2027
+
+Reviewed the visitor-facing pages on the hidden site, from the homepage through the creator page, against the current build and release rules. These are the only items that currently block making the public site discoverable. This is a review note only: do not change website files or publish anything as part of this answer.
+
+| Current wording or state | Proposed wording or change | Why it blocks search launch |
+|---|---|---|
+| `<meta name="robots" content="noindex">` on the homepage and all checked public content pages | Remove the `noindex` directive from pages intended for public search, using the public build mode (`--search=shown`). Keep the creator page excluded while applications remain closed, as its own release rule requires. | Search engines are explicitly told not to include the site's pages in search results. This is the direct technical blocker. The public build also creates the sitemap. |
+| “Open the test app” / “Find your town in the test app” | “Open Any Walks” / “Find your town in Any Walks”, with links pointing to the live app rather than the trial app. | The currently published pages send visitors to the test app. The agreed release sequence requires rebuilding the site with the live app address before the search-indexing step. |
+| “This page says what happens today. It isn’t our full privacy notice, which we’ll publish before we open to everybody.” | Publish and link the approved full Any Walks Privacy Notice; label the link “Read our Privacy Notice”. Do not replace this with a wording-only promise before the notice exists. | The page itself says the full notice is missing. The site currently loads the visit-counting script, while the counting document says legal review is still required and the notice must describe the counting. Release 128 also says the full app Privacy Notice must exist before anything is announced. |
+
+No other wording issue found in this visitor review is a blocker to search discoverability. The creator page remains deliberately noindex while applications are closed. No website files were changed.
