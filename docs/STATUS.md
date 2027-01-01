@@ -39,7 +39,7 @@ The one place that says what is done, what is live and what is only planned. The
 
 | Part | Live | In this branch |
 |---|---|---|
-| Page | version 128, from `main`, since 1 January 2027: [what was decided](RELEASE_128.md) | the same |
+| Page | version 129, from `main`, since 1 January 2027: [what was done](RELEASE_129.md), [128 before it](RELEASE_128.md) | version 130: also the look for a phone set to dark, made by `scripts/build_dark.mjs`. Not on `main` before the owner says so |
 | Sound test `audio-test/` | not there | here, for one test on an iPhone |
 | Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). `_config.yml` keeps it, the sound test and the drafts out of the live site |
 | `meet-push` | version 4, with the secret of the clock | the same |

@@ -78,7 +78,7 @@ async function answer(q) {
 const B = site.base, type = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json', json: 'application/json' }, errs = [];
 const br = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }, flags = null, at = null, before = null } = {}) => { // flags: what is answered instead of the real switches; at: where the phone is, when it may tell; before: runs in the page first
-  const cx = await br.newContext({ viewport: size, serviceWorkers: 'block', ...(at ? { geolocation: { latitude: at[0], longitude: at[1], accuracy: 30 }, permissions: ['geolocation'] } : {}) }); if (before) await cx.addInitScript(before);
+  const cx = await br.newContext({ viewport: size, colorScheme: process.env.LW_DARK ? 'dark' : 'light', serviceWorkers: 'block', ...(at ? { geolocation: { latitude: at[0], longitude: at[1], accuracy: 30 }, permissions: ['geolocation'] } : {}) }); if (before) await cx.addInitScript(before);
   if (S.form) await cx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const home = document.getElementById('screen-home'); if (!home) return; const look = new MutationObserver(() => go()), go = () => { if (home.classList.contains('active')) { look.disconnect(); lwShowScreen('route') } }; look.observe(home, { attributes: true, attributeFilter: ['class'] }); go() }));
   await cx.route('**/*', async r => {
     const q = r.request(), u = q.url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -104,7 +104,10 @@ const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }
     if (u.startsWith('https://api.frankfurter.dev/')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ base: 'EUR', date: '2027-01-04', rates: { USD: 1.1, GBP: .85, CZK: 25 } }) });
     if (/^(data|blob):/.test(u)) return r.continue(); outside.push(u); return r.abort();
   });
-  const pg = await cx.newPage(); pg.setDefaultTimeout(15000); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept()); await cx.addInitScript(o => { if (!sessionStorage.begun) { sessionStorage.begun = 1; for (const k in o) localStorage.setItem(k, o[k]) } }, kept); await pg.goto(B + query); return pg;
+  const pg = await cx.newPage();
+  // LW_DARK=1: the phone is set to dark. With LW_AXE every picture is also read for words that are hard to see.
+  if (process.env.LW_DARK && process.env.LW_AXE) { const take = pg.screenshot.bind(pg); pg.screenshot = async o => { const pic = await take(o); await pg.addScriptTag({ path: process.env.LW_AXE }); const bad = await pg.evaluate(() => axe.run(document, { runOnly: ['color-contrast'] }).then(r => r.violations.flatMap(v => v.nodes.map(n => n.target.join(' ') + ' ' + (n.any[0]?.data?.fgColor || '') + ' on ' + (n.any[0]?.data?.bgColor || '') + ' ' + (n.any[0]?.data?.contrastRatio || ''))))); ok('easy to read in the dark: ' + String(o?.path || '').split('/').pop(), !bad.length, bad.slice(0, 12)); return pic } }
+  pg.setDefaultTimeout(15000); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept()); await cx.addInitScript(o => { if (!sessionStorage.begun) { sessionStorage.begun = 1; for (const k in o) localStorage.setItem(k, o[k]) } }, kept); await pg.goto(B + query); return pg;
 };
 return { D, S, say, asked, outside, bodies, errs, people, as, service, session, phone, close: () => br.close() };
 }

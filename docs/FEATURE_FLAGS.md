@@ -61,7 +61,7 @@ A phone learns a change within an hour ([the card](#the-card-on-the-phone)); a b
 | `audio`, `creator_earnings` | `testers` | off |
 | `counting` | `everyone` | off |
 | `places_search`, `together` | off | `everyone`, as people have it now |
-| `child_links` | `everyone` | not there yet |
+| `child_links` | `everyone` | `everyone`, since 1 January 2027: the owner, “for everybody” |
 | `name_sign_in`, `example_days` | `everyone` | off, and can do nothing |
 
 **Who is neither tester nor admin makes no plan by AI in the live app** and reads the sentence of Q8 D. Walks by hand work for everybody.

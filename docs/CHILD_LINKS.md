@@ -4,7 +4,7 @@ A grown-up of the family makes a link. The child scans it and sees the walk. The
 
 **Decided by the owner (1 January 2027):** under 18 a child may use a link from a parent. An account of their own is possible from 13, and not needed. Content follows the age the parent gives. Only grown-ups change a walk.
 
-**State:** built and tested, behind the switch `child_links`, which is off. On the live project it needs a separate yes: the migration, the page and the switch.
+**State:** live since 1 January 2027 with version 129, for everybody ([RELEASE_129.md](RELEASE_129.md)). The switch `child_links` turns it off.
 
 ## How it goes
 

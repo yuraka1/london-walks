@@ -1,0 +1,556 @@
+/* Made by scripts/build_dark.mjs from the styles of the day. Do not write here: the next run takes it away. */
+:root{color-scheme:dark;--bg:#1c2840;--ink:#edf1f7;--muted:#b9c4d6;--line:#42516e;--accent:#93dcba;--ask:#2e3e5e;--ask-ink:#edf1f7;--ask-go:#93dcba}
+html{background:linear-gradient(var(--bg),var(--bg)) #1d2c47}
+body{color:var(--ink)}
+header{background:#111827;color:white}
+@media(min-width:760px){
+header{background:linear-gradient(#1c3047,#1c3047) bottom/100% 24px no-repeat,linear-gradient(#111827,#23344f 42%,#7b6b83 72%,#e7a978 90%)}
+.walking header{background:#111827}
+}
+.logo em{color:#ff8a1f}
+body:not(.simple) #appShell>header{background:none}
+body:not(.simple) #appShell>header::before{background:linear-gradient(#1d2c47a0,#1d2c4700)}
+#headTitle{color:#edf1f7}
+#headTitle small{color:#b9c4d6}
+.glass{background:#25334fc4;border:1px solid #ffffff2e;box-shadow:0 5px 20px #0006}
+body:not(.simple) #menuToggle{color:#b9c4d6!important}
+#walkMore,body:not(.simple) #menuToggle{background:#25334fc4!important;border:1px solid #ffffff2e!important;box-shadow:0 5px 20px #0006!important}
+#menuToggle:focus-visible{outline:3px solid #2f66a8}
+.menu-dot{background:#b3442f;border:2px solid #fff}
+.head-named.menu-new:not(.simple):not(.head-small) #menuHint{border:0;background:#0f1829;color:#fff;box-shadow:0 5px 20px #0006}
+body:not(.simple) #accountMenu{border:1px solid #ffffff2e!important;background:#25334ff0!important;box-shadow:0 14px 44px #0006!important}
+body.menu-open:not(.simple) #menuBack{background:#2e3e5e66}
+body:not(.simple) #accountMenu>button{border:0;border-top:1px solid #edf1f71a;background:none;color:var(--ink)}
+body:not(.simple) #accountMenu>.note{border-top:1px solid #edf1f71a}
+body:not(.simple) #mapsAppChoice{border-top:1px solid #edf1f71a}
+body:not(.simple) #mapsAppChoice .note{color:var(--ink)}
+#moneyChoice select{border:1px solid var(--line);background:#25334f;color:inherit}
+body:not(.simple) #moneyChoice{border-top:1px solid #edf1f71a}
+#map{box-shadow:0 5px 20px #0006}
+.pill{background:#25334f;border:1px solid var(--line);color:#b9c4d6}
+button{border:0;background:#24705b;color:white}
+button.secondary{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:#4b4247;color:#ffb3a6}
+.stop{background:#25334f;border:1px solid var(--line)}
+.num{background:#2e3e5e;color:#93dcba}
+.addr{color:var(--muted)}
+#addPanel{background:#25334f;border:1px solid var(--line)}
+textarea{border:1px solid var(--line)}
+.planner{background:#25334f;border:1px solid var(--line)}
+input{border:1px solid var(--line)}
+.note{color:var(--muted)}
+a{color:#93dcba}
+#loginScreen{background:#111827;color:#fff}
+#loginAgain{background:#25334f;color:#edf1f7}
+.login-card{background:#1f2937;border:1px solid #b9c4d6;box-shadow:0 18px 60px #0006}
+.login-card p{color:#cbd5e1}
+#loginStatus{color:#cbd5e1}
+#loginGoogle{background:#25334f;color:#edf1f7}
+.login-card small{color:#9ca3af}
+.lw-tab{background:#2e3e5e;color:var(--ink)}
+.lw-tab small{color:#b9c4d6}
+.lw-tab{background:#25334f;border:2px solid #93dcba}
+.lw-tab.active{background:#24705b;color:#fff}
+.lw-tab.active small{color:#dcebe5}
+.head-map #screen-route #map{box-shadow:none}
+.finish-mode button{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.finish-mode button[aria-pressed=true]{background:#24705b;color:white;border-color:#93dcba}
+.stop.off .name,.stop.off .addr{color:var(--muted)}
+.stop-state{color:var(--muted)}
+#routeFacts{color:#b9c4d6}
+.now-count{color:var(--muted)}
+.order-card{border:1px solid var(--line)}
+#startPick{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.kid-next{background:#24705b;color:#fff}
+.kid-next .button{background:#25334f;color:#93dcba}
+.kid-stops li{border-bottom:1px solid var(--line)}
+.kid-stops .done{color:var(--muted)}
+#sharedScreen{background:var(--bg,#1c2840)}
+#sharedName{color:#edf1f7}
+#sharedName small{color:#b9c4d6}
+#sharedApp{color:#edf1f7}
+.shared-pin{background:#24705b;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px #0006}
+.share-places .idea-tick{border-bottom:1px solid var(--line)}
+.menu-walk button{border:0;background:#24705b;color:#fff}
+#walkSave.unsaved::after{background:#ff8a1f;border:2px solid #fff}
+#askSave{border:0;color:var(--ink);box-shadow:0 20px 60px #0006}
+#askSave::backdrop{background:#0f18298c}
+#askSaveSaid{color:#ffb3a6}
+.menu-walk small{color:#dcebe5}
+.tab-badge{background:#b3442f;color:#fff}
+.idea-new{color:#ffb3a6}
+#guideClose{background:#263244;color:#fff;border:1px solid #b9c4d6}
+.guide-warn{background:#4b4247;color:#ffcf9c}
+.guide-block{background:#25334f;border:1px solid var(--line)}
+.guide-block.today{background:#2e3e5e;border-color:#42516e}
+.audio-item{background:#25334f;border:1px solid var(--line)}
+.audio-item.on{border-color:#93dcba}
+.audio-pick select{border:1px solid var(--line);background:#25334f}
+.audio-play{border:0;background:#24705b}
+.audio-play i{border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.audio-play i.pause{border:0;background:linear-gradient(90deg,#25334f 5px,transparent 5px 9px,#25334f 9px)}
+#walkHear{border:2px solid #fff}
+#walkHear i.pause{background:linear-gradient(90deg,#25334f 3px,transparent 3px 6px,#25334f 6px)}
+.menu-pin.playing~#walkHear{border:0;background:none}
+.menu-pin.playing~#walkHear i.pause{background:linear-gradient(90deg,#24705b 5px,transparent 5px 8px,#24705b 8px)}
+.guide-item{background:#25334f;border:1px solid var(--line)}
+.guide-item.away strong{color:var(--muted);text-decoration:line-through}
+.guide-look.on{color:#93dcba}
+.guide-look.off{color:#ffb3a6}
+.guide-kids{background:#2e3e5e}
+.guide-source{color:var(--muted)}
+a.guide-source{color:#93dcba}
+.trip-card{background:#25334f;border:1px solid var(--line)}
+.trip-head{background:none;color:var(--ink);border:0}
+.trip-head small,.trip-crew small{color:var(--muted)}
+.trip-arrow{color:var(--muted)}
+#tripList>.trip-form{background:#25334f;border:1px solid var(--line)}
+.trip-form select{border:1px solid var(--line);background:#25334f}
+.trip-form .row label{color:var(--muted)}
+#meetBar{background:#24705b;color:#fff}
+#meetBar .note{color:#d3e4dc}
+#meetBar button:not(.link){background:#25334f;color:#93dcba;border:0}
+#meetBar button.secondary{background:none;color:#fff;border:1px solid rgba(255,255,255,.65)}
+#meetBar .away-who button[aria-pressed=true]{background:#25334f;color:#93dcba}
+#meetBar .link{color:#fff;text-decoration:underline}
+#meetBar input{border:0;color:var(--ink);background:#25334f}
+.meet-people .num{background:#25334f;color:#93dcba}
+.away-who button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+.plan-row.away{color:#b9c4d6}
+.plan-row.away .late{color:#ffb3a6}
+.plan-row.away .leave{color:#93dcba}
+.plan-split{color:#ffcf9c}
+.plan-split.meet{color:#93dcba}
+.split .how-option[aria-pressed=true]{border:2px solid #93dcba;background:#2e3e5e}
+#pushCard{background:#25334f;border:1px solid var(--line)}
+.plan-days button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+.plan-row{background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
+.plan-row time{color:#b9c4d6}
+.plan-row small{color:#b9c4d6}
+.plan-row.skip strong,.plan-row.skip time{color:#b9c4d6}
+.plan-row.own{box-shadow:inset 4px 0 0 #c77f1c}
+.plan-row.new{background:#2c4c52;border-bottom:0}
+.plan-more{border-bottom:1px solid var(--line)}
+.wish-in{color:#93dcba}
+.own-time input{border:1px solid var(--line);background:#25334f}
+.chat-help{border-top:1px solid var(--line)}
+.when-weather-row a.note{color:var(--muted)}
+.when-warn{color:#ffb3a6}
+.when-days button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+.when-form>input{border:1px solid var(--line);background:#25334f}
+.when-notes{color:#ffb3a6}
+.stop-closed{color:#ffb3a6}
+#tripBar{background:#25334f;border:1px solid var(--line)}
+.wish{border:1px solid var(--line);background:#25334f}
+.wish small{color:#b9c4d6}
+.wish-answers button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+.wish-votes{color:#b9c4d6}
+.trip-crews{border-top:1px solid var(--line)}
+.trip-crews>summary{color:#93dcba}
+.trip-crews>summary:after{color:var(--muted)}
+.trip-crew{border-bottom:1px solid var(--line)}
+button.link.quiet{color:var(--muted)}
+.ask-chips button{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.ask-chips button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+#startOther button,#createOther button{background:#25334f;border:1px solid var(--line);color:var(--ink)}
+#tripDays{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.extra-place{border-bottom:1px solid var(--line)}
+.extra-place small{color:var(--muted)}
+.known .extra-place{border:0;border-top:1px solid var(--line)}
+#morePlacesCount,#guidePicksCount{color:var(--muted)}
+.stop-about{color:var(--muted)}
+.stop-best{color:#ffcf9c}
+.person-line{border-bottom:1px solid var(--line);color:var(--ink)}
+button.link,a.link{background:none;border:0;color:#93dcba}
+a.link{text-decoration:none}
+a.button{background:#24705b;color:#fff;text-decoration:none}
+a.button.secondary{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+#passedCard .planner{border-color:#93dcba}
+.passed-row{border-top:1px solid var(--line)}
+#routeActionStatus{background:#0f1829;color:#fff;box-shadow:0 8px 30px #0006}
+details.more{background:#25334f;border:1px solid var(--line)}
+details.more>summary::after{color:var(--muted)}
+.more-body>.planner{border:0}
+.stop .actions button[aria-expanded]{background:none;border-color:transparent;color:var(--muted)}
+.stop-menu{border-top:1px solid var(--line)}
+.stop-time{color:#93dcba}
+.stop-edit .set-time{color:var(--ink)}
+.form-error{color:#ffb3a6}
+#lateCard .planner{background:#4b4247;border-color:#42516e}
+#lateCard .note{color:#ffcf9c}
+#lateCard .late-done{background:#2e3e5e;border-color:#42516e}
+#lateCard .late-done .note{color:#b9c4d6}
+button.late-option{background:#25334f;color:var(--ink);border:2px solid var(--line)}
+button.late-option[aria-pressed=true]{border-color:#93dcba;background:#2e3e5e}
+.late-option small{color:#b9c4d6}
+.late-option .late-time small{color:#93dcba}
+.late-option .late-time small.bad{color:#ffb3a6}
+.late-route{color:#b9c4d6}
+.transport{border-top:1px solid var(--line)}
+a.button.plain{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.plan-row{border-top:1px solid #42516e}
+#mealCard .planner,#planCard.food .planner,.day-meal .planner{background:#2e3e5e;border-color:#42516e}
+#rainCard .planner,#planCard .planner{background:#2c4c52;border-color:#42516e}
+#rainCard .note,#planCard .note{color:#b9c4d6}
+.rain-facts{color:#b9c4d6}
+.day-bar button{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.day-bar button small{color:#b9c4d6}
+.day-bar button[aria-pressed=true]{background:#24705b;color:#fff;border-color:#93dcba}
+.day-bar button[aria-pressed=true] small{color:#d3e4dc}
+.stop-edit select{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+#notice{background:#4b4247;border:1px solid #42516e;box-shadow:0 8px 28px #0006}
+#notice[data-kind=rain]{background:#2c4c52;border-color:#42516e}
+#notice[data-kind=meal]{background:#2e3e5e;border-color:#42516e}
+#notice[data-kind=done]{background:#2e3e5e;border-color:#42516e}
+#notice button{background:none;color:var(--ink)}
+#noticeAction{color:#93dcba}
+#noticeClose{color:#b9c4d6}
+.sheet-back{background:#0f182973}
+#sheetBox{background:#25334f;box-shadow:0 -10px 40px #0006;outline:none}
+#sheetBox .planner{background:none!important;border:0!important}
+.sheet-x{background:none;color:#b9c4d6}
+#sheetBox>.sheet-x,.drop-box>.sheet-x,.back-icon{border:1px solid #ffffff2e;background:#25334fc4;box-shadow:0 3px 14px #0006;color:#b9c4d6}
+.back-icon svg{fill:none;stroke:currentColor}
+@media(max-width:700px){
+.sheet-grab{border:0;background:none}
+.sheet-grab:before{background:#42516e}
+#sheetBox.is-half:after,.drop-box.is-half:after{background:linear-gradient(#25334f00,#25334f)}
+}
+.drop{border:0;background:none;color:inherit}
+.drop-back{background:#0f182973}
+.drop-box{background:#25334f;box-shadow:0 -10px 40px #0006;outline:none}
+.tool{background:none;color:var(--ink);border:0;border-top:1px solid var(--line)}
+.tool small{color:#b9c4d6}
+.drop #lwTripPlanner{border:0;border-top:1px solid var(--line);box-shadow:none;background:none}
+.day-line{color:#b9c4d6}
+.day-line small{color:#ffcf9c}
+.list-hint{border:1.5px dashed #ff8a1f;background:#4b4247}
+.list-hint small{color:#b9c4d6}
+.list-hint button{background:#ff8a1f;color:#12262b}
+.list-hint .hint-no{background:none;color:#b9c4d6}
+.list-hint.quiet{border:1px dashed #42516e;background:none}
+.list-hint.quiet button{background:none;color:#93dcba}
+.sky-pill{border:0;background:#25334ff2;color:#edf1f7;box-shadow:0 3px 14px #0006}
+.sky-pill.bad{background:#4b4247}
+.stop-closed.soft{color:#ffcf9c}
+.try-out{border:1.5px dashed #ff8a1f;background:#4b4247}
+.try-head{outline:none}
+.try-head small{color:#b9c4d6}
+.try-start label{color:#b9c4d6}
+.try-start #startPick{border:0;background:none;color:#93dcba}
+.try-row{background:#25334f;border:1px solid var(--line)}
+.try-row.moved{border-color:#ff8a1f}
+.try-row.moved .num{background:#ff8a1f;color:#12262b}
+.try-moved{color:#ffcf9c}
+.try-foot{background:#4b4247}
+.sheet-back+#sheetBox #orderCard .order-card{border:0}
+.stop-best.no-sun{color:var(--muted)}
+.stop-view{color:#a5c9f3}
+.on-walk .walk-view{color:#a9d0ff}
+.on-walk .peek .walk-view{color:#a5c9f3}
+.on-walk .sign-best{color:#ffc72e}
+#planHintWords{color:#b9c4d6}
+.walking #visitProgress{background:none;border:0}
+html:has(:is(.on-walk,.getting-ready):not(.simple) #screen-route.active){background:linear-gradient(#2e3e5e,#2e3e5e) #0f1829}
+.on-walk #screen-route #map{box-shadow:none}
+#map .leaflet-control-attribution{background:#25334fb8;color:#b9c4d6}
+#map .leaflet-control-attribution a{color:inherit}
+.on-walk #visitProgress{background:none;border:0;color:var(--sign,#edf1f7)}
+.on-walk .kid-next{background:#0f1829;color:#fff;box-shadow:0 6px 22px #0006}
+.on-walk .kid-next .card-note{color:#dce6e3}
+.on-walk .kid-next.peek{background:#25334f;color:#edf1f7}
+.on-walk .kid-next.peek .card-note{color:#b9c4d6}
+.on-walk #visitProgress .walk-two .button,.on-walk #visitProgress .walk-two button{background:#2c4c52;color:#edf1f7;border:0;text-decoration:none}
+.on-walk #visitProgress .walk-two .main{background:#24705b;color:#fff}
+.on-walk #visitProgress .walk-guide{border:2px solid #ff8a1f;background:#ff8a1f;color:#12262b}
+.on-walk #visitProgress .walk-guide.to-make{background:#25334f}
+.on-walk .walk-links .link{color:#93dcba}
+.on-walk .flip-bar button{color:#edf1f7}
+.on-walk .flip-dots i{background:#a9b7b4}
+.on-walk .flip-dots i.on{background:#0f1829}
+.walk-then{border-top:1px solid #42516e}
+.on-walk #visitProgress .walk-then button{background:none;border:0;color:#edf1f7}
+.on-walk #visitProgress .walk-shut{color:#ffb3a6}
+.on-walk #visitProgress .kid-next .walk-shut{color:#ffc72e}
+.on-walk .walk-head{color:#b9c4d6}
+.ready-foot{background:#25334f;border-top:1px solid #42516e}
+.walk-grab{background:none!important;border:0}
+.walk-grab::before{background:currentColor}
+.on-walk.map-drag #visitProgress{background:linear-gradient(transparent 58px,var(--ground) 58px);box-shadow:0 400px 0 0 var(--ground)}
+.on-walk #visitProgress .map-panel{border:0;background:#0f1829;color:#fff;box-shadow:0 -4px 22px #0006}
+.map-panel::before{background:#25334f}
+.on-walk #visitProgress .map-panel button{background:none;border:0;color:inherit}
+.on-walk #visitProgress .map-panel .map-guide{color:#ffc72e}
+#readyCard{color:#edf1f7}
+.ready-head{background:#ffc72e}
+.ready-list li{border-bottom:1px solid #42516e}
+.ready-list li:last-child{border-bottom:0}
+.ready-mark{background:#24705b;color:#fff}
+.ready-mark.look{background:#a93a24}
+.ready-mark.wait{background:#2c4c52;color:#edf1f7}
+#readyCard .ready-act{background:none;border:0;color:#93dcba}
+.ready-take label{border-bottom:1px solid #42516e}
+.ready-take label:last-child{border-bottom:0}
+.ready-take input{border:2px solid #b9c4d6;background:#25334f}
+.ready-take input:checked{border-color:#93dcba;background:#24705b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L20 7'/%3E%3C/svg%3E") center/17px no-repeat}
+#readyCard .ready-remind button{background:#2c4c52;color:#edf1f7}
+#readyCard .ready-remind button[aria-pressed=true]{background:#24705b;color:#fff}
+.ready-remind p{color:#b9c4d6}
+#readyCard .ready-foot button{background:#2e3e5e;color:#edf1f7}
+#readyCard .ready-foot .main{background:#24705b;color:#fff}
+#readyCard :focus-visible{outline:3px solid #2f66a8}
+.here-head{background:#ffc72e;color:#12262b}
+.here-bar{background:#25334f}
+.here-bar i{background:#0f1829}
+.here-text .link{color:#93dcba;text-decoration:underline}
+.here-see li{border-bottom:1px solid #42516e}
+.here-see input{border:2px solid #b9c4d6;background:#25334f}
+.here-see input:checked{border-color:#93dcba;background:#24705b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L20 7'/%3E%3C/svg%3E") center/17px no-repeat}
+.here-see small{color:#b9c4d6}
+.here-see small.kids{color:#93dcba}
+.on-walk #visitProgress :focus-visible,.menu-walk button:focus-visible{outline:3px solid #2f66a8}
+.walk-pin{background:#0f1829;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.walk-pin.now{background:#ffc72e;color:#12262b;box-shadow:0 2px 10px #0006}
+.day-row{border:0;background:none;color:#edf1f7}
+.day-row.now{background:#ffc72e59}
+.day-row.off{color:#b9c4d6}
+.day-dot{background:#0f1829;color:#fff}
+.now .day-dot{background:#ffc72e;color:#12262b}
+.off .day-dot{background:#2c4c52;color:#edf1f7}
+.day-name small{color:#b9c4d6}
+.day-name small.bad{color:#ffb3a6}
+.day-foot{background:#25334f;border-top:1px solid #42516e}
+.day-foot button{background:#2c4c52;color:#edf1f7}
+.on-walk #sheetBox .changed-why button{border:0;background:#2e3e5e}
+#walkBar{background:#0f1829;color:#fff;box-shadow:0 6px 22px #0006}
+#walkBar i{background:#ffc72e;color:#12262b}
+.changed-why button{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.changed-why small{color:#b9c4d6}
+#howCard{background:#25334f;border:1px solid var(--line)}
+.how-three button{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.how-three button[aria-pressed=true]{background:#24705b;color:#fff;border-color:#93dcba}
+.go-back{border-top:1px solid var(--line)}
+.how-edge{border-top:1px solid var(--line)}
+.how-edge>span{color:#b9c4d6}
+.how-option{background:#25334f;color:var(--ink);border:1px solid var(--line)}
+.how-option small{color:var(--muted)}
+.how-option[aria-pressed=true]{border:2px solid #93dcba;background:#2e3e5e}
+.how-option[aria-pressed=true]::after{color:#93dcba}
+.how-grid span{color:var(--muted)}
+.edge,.stop.edge-stop{background:#2e3e5e;border:1px solid #42516e}
+.edge .num,.edge-stop .num{background:#24705b;color:#fff}
+.edge.none{background:none}
+.edge.none .num{background:none;color:#93dcba}
+.card-note .link{color:inherit;text-decoration:underline}
+.flip-bar button{background:none;border:0;color:#93dcba}
+.flip-dots{color:var(--muted)}
+.flip-dots i{background:#42516e}
+.flip-dots i.on{background:#24705b}
+.kid-next .stop-time{color:inherit}
+.walk-done{background:none;border:1px solid #ffffff2e}
+.walk-done.main{background:#25334f;color:#93dcba}
+.open-label{background:#2c4c52;color:#93dcba}
+#cloudEditMode{color:#b9c4d6}
+#cloudActionFeedback{color:#b9c4d6}
+.idea-walk{background:#25334f;color:var(--ink);border:2px solid var(--line)}
+.idea-walk[aria-pressed=true]{border-color:#93dcba;background:#2e3e5e}
+.idea-walk small{color:#b9c4d6}
+.idea{border:1px solid var(--line);background:#25334f}
+.fit{border:1px solid #93dcba;background:#25334f}
+.fit li time{color:var(--muted)}
+.fit li.new{background:#2c4c52}
+.fit li small{color:#b9c4d6}
+.idea-badge{background:#4b4247;color:#ffcf9c}
+.idea-badge.accepted{background:#2c4c52;color:#93dcba}
+.idea-badge.rejected{background:#2e3e5e;color:#b9c4d6}
+.leg{border-left:2px dashed #42516e;color:#b9c4d6}
+.leg.gap{border:1px dashed #42516e;background:#4b4247}
+.leg-answer{color:var(--ink)}
+.stop-hours{color:var(--muted)}
+.route-card{background:#25334f;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px #0006}
+.route-card-wrap{background:#25334f;border:1px solid var(--line);box-shadow:0 2px 8px #0006}
+.route-card-wrap.now{border:2px solid #ff8a1f}
+.route-card-wrap .route-card{border:0;background:none;box-shadow:none}
+.route-card-go{background:#2c4c52;color:#93dcba}
+.route-card-meta{color:#b9c4d6}
+.route-cards h3{color:#b9c4d6}
+.route-cards details>summary{color:#b9c4d6}
+#cloudPanel{background:none;border:0;box-shadow:none}
+.tool.danger{background:none}
+.tool.danger,.link.danger{color:#ffb3a6}
+#saveNote{border:1px dashed #42516e;color:var(--ink)}
+:is(#ticketsTile,#openPlan,#plansChanged,#addPlace,#addIdea,.lw-tab[data-screen=ideas],#meetHere,#walkSave,#saveCloudButton,#askSaveYes,.walk-done,#pauseWalk,#planTools,#changePlan,#navigateNext,#weAreHere,.walk-guide,.map-guide,#makeGuides,#startWalk,#weLeave,#openReady,#shareButton,#shareEnd,#copyRouteButton,#deleteOpenButton,.lw-tab[data-screen=library],.lw-tab[data-screen=route],[data-i=car],[data-i=train],[data-i=here])::before{background:currentColor}
+.lw-tab::before{color:#93dcba}
+.lw-tab.active::before{color:#fff}
+#walkMore:focus-visible{outline:3px solid #2f66a8}
+#walkCount{border:2px solid #fff;background:#b3261e;color:#fff}
+#walkNews{border:1px solid #42516e;background:#4b4247;color:var(--ink)}
+#walkNews b{color:#ffcf9c}
+.ticket-group{color:var(--muted)}
+.ticket-sum{background:#24705b;color:#fff}
+.ticket-buy{border:2px solid #93dcba;background:#25334f}
+.ticket-row{border-top:1px solid var(--line)}
+.ticket-row small{color:var(--muted)}
+.ticket-row .in-pass{color:#93dcba}
+.ticket-day{color:var(--muted)}
+.ticket-day+.ticket-row{border-top:0}
+.buy-card{border-top:1px solid var(--line)}
+.buy-title+.buy-card{border-top:0}
+.buy-card .buy-pin{border:0;background:#ff8a1f;color:#14262c}
+.buy-card .buy-pin.pass{background:#24705b}
+.buy-pin.pass:before{border:2px solid #fff}
+.buy-card .buy-words{border:0;background:none;color:inherit}
+.buy-words b:after{color:var(--muted)}
+.buy-words span{color:var(--muted)}
+.stop.found{outline:3px solid #ff8a1f}
+.buy-lines{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.buy-lines li>:last-child{color:var(--muted)}
+.trip-people{border:1px solid var(--line)}
+.buy-offers button{border:0;background:#2e3e5e;color:var(--ink)}
+.buy-offers button[aria-pressed=true]{background:#2c4c52;box-shadow:inset 0 0 0 2px #93dcba}
+.buy-offers small{color:#93dcba}
+.buy-check{background:#4b4247;color:#ffcf9c}
+.ticket-old{background:#4b4247;color:#ffcf9c}
+.ticket-old button{color:inherit}
+.crew-ways button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+.walk-buy{border:1px solid #93dcba;color:#93dcba;background:#25334f;text-decoration:none}
+.walk-buy small{color:var(--muted)}
+.train-card{border:1px solid var(--line)}
+.from-part .how-edge>span:only-child{color:inherit}
+.from-part .how-edge small{color:#b9c4d6}
+.way-access{background:#2e3e5e}
+.way-access.warn{background:#4b4247}
+.way-part>.buy-card{border-top:0}
+.way-options{border:1px solid var(--line)}
+.way-option{background:#25334f;color:var(--ink);border:0}
+.way-option+.way-option{border-top:1px solid var(--line)}
+.way-option:before{border:2px solid #b9c4d6}
+.way-option[aria-pressed=true]{background:#2e3e5e}
+.way-option[aria-pressed=true]:before{border:6px solid #93dcba}
+.way-option small{color:#b9c4d6}
+.way-foot{color:#b9c4d6}
+.buy-pin.rail{background:#24705b!important}
+.buy-pin.rail:before{background:#25334f}
+.train-card .buy-words .guide-warn{color:#ffb3a6}
+.train-have{color:#93dcba}
+.trip-ends li{border-bottom:1px solid var(--line)}
+.part-ways{background:#2c4c52;color:#edf1f7}
+.own-money{color:var(--muted)}
+.ticket-money{border-top:1px solid var(--line)}
+.ticket-money select{border:1px solid var(--line);background:#25334f;color:inherit}
+.ticket-money small{color:var(--muted)}
+.ticket-got small{color:var(--muted)}
+.ticket-tick{border-top:1px solid var(--line)}
+.ticket-mine input[type=datetime-local]{border:1px solid var(--line);background:#25334f;color:inherit}
+.ticket-tips{background:#4b4247}
+.ticket-tips .ticket-row{border-color:#42516e}
+.ticket-tips strong{color:#ffcf9c}
+.ticket-text{border-top:1px solid var(--line)}
+.ticket-ages select{border:1px solid var(--line);background:#25334f;color:inherit}
+.on-walk #visitProgress .walk-codes{border:2px solid #93dcba;background:#25334f;color:#93dcba}
+.on-walk.at-place #visitProgress .walk-codes{background:#24705b;color:#fff}
+.walk-codes:before{background:currentColor}
+.ticket-open{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.ticket-open small{color:var(--muted)}
+.ticket-open b{color:#93dcba}
+.ticket-add{border:1px solid #93dcba;background:#25334f;color:#93dcba}
+.ticket-add:focus-within{outline:3px solid #ff9f2f}
+#ticketsCard .ticket-part{border-top:1px solid var(--line)}
+#codeSheet{border:0;background:#25334f;color:var(--ink)}
+.code-head span{color:var(--muted)}
+.code-of{color:var(--muted)}
+.code-used{background:#4b4247;color:#ffcf9c}
+.code-tools input{border:1px solid var(--line);background:#25334f;color:inherit}
+.code-own #codeSeen:disabled{color:var(--muted)}
+.ticket-who button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+#codeSheet p{color:var(--muted)}
+#codeDelete{color:#ffb3a6}
+#walkSheet .drop-back{background:#2e3e5e66}
+#walkSheet .drop-box{border:1px solid #ffffff2e;background:#25334ff0;box-shadow:0 14px 44px #0006}
+#walkMore.unsaved:after{background:#ff8a1f;border:2px solid #fff}
+#makeWalks:disabled{background:none;color:#b9c4d6}
+#visitProgress #startWalk,.route-card-wrap.now .route-card-go{background:#ff8a1f;color:#12262b}
+.head-named:not(.simple):not(.menu-open) #toWalks,body:not(.simple):not(.menu-open):has(:is(#screen-create,#screen-ideas,#screen-family).active) #toWalks{color:#edf1f7}
+.stop-edit{background:#1c2840;border:1px solid var(--line)}
+.stop-edit label{color:var(--muted)}
+.stop-edit input,.stop-edit textarea{background:#25334f}
+.child-line select{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.child-form fieldset{border:0}
+.child-age span{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.child-age input:checked+span{border-color:#93dcba;background:#24705b;color:#fff}
+.child-age input:focus-visible+span{outline:3px solid #93dcba}
+.child-code .note{color:#b9c4d6}
+.child-code{border:1px solid var(--line);background:#25334f}
+body:not(.simple) #accountMenu>#copyMark{border-top:0}
+.form-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.form-more summary::after{color:var(--muted)}
+.in-app-ai #plannerStatus{color:var(--ink)}
+.plan-sum{background:none;color:var(--ink)}
+.plan-sum small{color:#b9c4d6}
+.plan-sum .plan-over{color:#ffb3a6}
+.plan-sum i{color:var(--muted)}
+#signInBox{border:0;color:var(--ink)}
+#signInBox::backdrop{background:#0f172a80}
+#signInBox .sign-said{color:#ffb3a6}
+#signInBox .sign-about{color:#b9c4d6}
+#signInBox .sign-or{border-top:1px solid var(--line)}
+.manual-ai small{color:var(--muted)}
+#newWalk .tour-row{border:1px solid var(--line);background:none;color:var(--ink)}
+.tour-row small{color:#b9c4d6}
+.tour-row i{color:#93dcba}
+#newWalk .tour-row[aria-pressed=true]{border-color:#93dcba;box-shadow:inset 0 0 0 1px #93dcba}
+.tour-stops small{color:#b9c4d6}
+.tour-stops .tour-told{color:var(--ink)}
+.tour-warn{color:#ffb3a6}
+.story-item{border-top:1px solid var(--line)}
+.story-item:first-of-type{border-top:0}
+.story-item summary::after{color:var(--muted)}
+#planBox .note,#newWalk .note,#tourCard .note,.story-box .note,.in-app-ai #askSum{color:#b9c4d6}
+#guidePicksList .tour-row,#tourCard .tour-row,.plan-tours .tour-row{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.sheet-list.numbered li::before{color:#93dcba}
+.guide-head small{color:#b9c4d6}
+.guide-face{background:#2c4c52;color:#93dcba}
+.guide-facts dt{color:#b9c4d6}
+.guide-says{border-left:3px solid #42516e}
+.place-change{background:#2e3e5e}
+.place-change .plan-over{color:#ffb3a6}
+#guidePicksCount,#morePlacesCount{color:#b9c4d6!important}
+body:not(.simple):not(.menu-open):has(#screen-town.active) #toWalks,body:not(.simple):not(.menu-open).no-walk:not(.member):has(#screen-route.active) #toWalks{color:#edf1f7}
+.home-top{background:linear-gradient(#111827,#23344f 46%,#4d4e6c 70%,#a77f80 90%,#e7a978);color:#fff}
+.home-top p{color:#e8edf4}
+body.on-sky:not(.simple):not(.menu-open) :is(#walkMore,#menuToggle){background:none!important;border-color:transparent!important;box-shadow:none!important}
+body.on-sky:not(.simple):not(.menu-open) #menuToggle{color:#fff!important}
+#screen-home .tour-row,#townBody .tour-row{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+#homeWalks .tour-row:first-of-type{border-color:#ff8a1f;box-shadow:inset 0 0 0 1px #ff8a1f}
+.home-ways{border:1px solid var(--line);background:#25334f}
+.home-way{background:none;color:var(--ink)}
+.home-way+.home-way{border-top:1px solid var(--line)}
+.home-way svg{background:#2e3e5e;fill:none;stroke:#93dcba}
+.home-way small{color:#b9c4d6}
+.home-way i{color:#93dcba}
+.home-arrived{background:#4b4247;border:1px solid #42516e}
+.home-arrived p{color:#b9c4d6}
+:is(#screen-home,#townBody) :is(button,input):focus-visible{outline:3px solid #ff8a1f}
+#townBody .note{color:#b9c4d6}
+.town-head small{color:#b9c4d6}
+.town-field input{background:#25334f}
+.me-pin{background:#2477c9;border:4px solid #fff;box-shadow:0 0 0 6px #2477c940,0 2px 8px #0006}
+.place-n{background:#2e3e5e;color:#93dcba}
+#townGuides:disabled{color:#b9c4d6}
+#addPanel #addSaid{color:var(--ink)}
+.place-choice{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.place-choice small{color:#b9c4d6}
+#addLandBox select{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.town-site{color:#93dcba}
+.ready-stops li::before{background:#0f1829;color:#fff}
+.ready-stops li:not(:last-child)::after{border-left:3px dashed #ff8a1f}
+.ready-stops small{color:#b9c4d6}
+.on-walk .flip-dots i.on{background:#ffc72e}
+dialog{background:#25334f;color:#edf1f7}
+.on-walk #visitProgress .walk-guide.to-make{color:#edf1f7}
+#accountMenu{background:#25334f!important}
+input,select,textarea{background-color:#1c2840!important;color:#edf1f7}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a{background:#25334f;color:#edf1f7}.leaflet-bar a{border-color:#42516e}.leaflet-container .leaflet-control-attribution{background:#1c2840cc;color:#b9c4d6}.leaflet-container .leaflet-control-attribution a{color:#edf1f7}
+/* The same map with every name, turned to night: light and dark change places, the colours stay, and the night blue shines through. */
+.leaflet-gl-layer,.leaflet-tile{filter:invert(.92) hue-rotate(180deg);opacity:.72}.leaflet-container{background:#25334f!important}.leaflet-container:has(.leaflet-gl-layer,.leaflet-tile-loaded){background:#3d548a!important}
+.leaflet-overlay-pane path[stroke="#14684E"]{stroke:#93dcba}.leaflet-overlay-pane path[stroke="#8a6d3b"]{stroke:#ffcf9c}
