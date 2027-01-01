@@ -1281,3 +1281,65 @@ Use this as a starting point, not as a replacement for the full explanation. The
 - **Still open, before counting is switched on for the public:** a legal look at the daily numbers of people who have not answered, and the full privacy notice. The page promises that notice "before we open to everybody", so it is a condition of the launch.
 - **The first experiment** has to be chosen again. Its two texts were written for the old first page. Nothing runs, and nothing will before the launch. Please propose a second text for the line under "Spend less time planning your city trip."
 
+
+
+### ChatGPT review - hidden homepage and creator page (1 January 2027)
+
+Reviewed the hidden public site at `https://yuraka1.github.io/any-walks/` and its creator page at `/creators/`, against the current source in `yuraka1/any-walks`. This is a copy review only; do not publish, index or change the app.
+
+**Homepage: one line and replacement**
+
+- Current: “Pick the places you like. Any Walks turns them into a walk, with a time for every stop. And when the day doesn’t go to plan, you can change it as you go.”
+- New: “Choose the places you don’t want to miss. We’ll help you fit them into a day that works, and make it easy to change your plans when things don’t go quite right.”
+
+Why: the current line describes the mechanics (“turns them into a walk”) before the visitor sees the benefit. The new line starts with what matters to the visitor, promises help rather than magic, and makes flexibility feel useful. Check “we’ll help you fit them into a day” against the live product before using it; do not imply automatic planning beyond what the app really does.
+
+**Second supporting line for a future A/B test**
+
+“New city. Too many things to see. Any Walks helps you work out what fits into your day, so you can spend less time planning and more time out enjoying it.”
+
+This is a proposed alternative, not an experiment approval. Q12’s existing rules still apply: test only after launch/privacy gates, keep the headline and all other elements unchanged, and use app entry as the primary metric with destination selection as a quality check. Do not start counting or an experiment now.
+
+**Other homepage wording to review**
+
+- “Planning a day out shouldn’t take all evening” is relatable and worth keeping.
+- “You’ve got twelve tabs open” is vivid but a little too specific; not everyone plans in browser tabs. Consider “You’ve saved places, checked opening times and compared tickets. Somehow, you still don’t know what fits into one day.”
+- “Here’s how we make it easier” is generic. Replace with “From a long wish list to a day that works”.
+- “See what’s near what” sounds awkward. Replace with “See what’s close by”.
+- “Know if it fits” is vague. Replace with “See what you can fit into a day”.
+- “Keep the day together” is not natural English. Replace with “Keep your plans in one place”.
+- “Nobody has to search their email in a queue” is a good concrete pain point, but “Nobody” and “in a queue” sound slightly staged. Replace with “No more searching through emails when you reach the door.”
+- “Six famous places. One day?” is a useful demonstration, but the example should lead with the mismatch: “Six places. One day. Is that really going to work?” Avoid making the user feel foolish; the point is that a map hides the time needed.
+- “And when it rains?” is a good heading. Keep the section focused on changing plans, not on weather alone.
+- “Don’t buy the pass just yet” is punchy but slightly bossy. Replace with “Will a city pass really save you money?”
+- “What you can do today” sounds like release notes. Replace with “Start planning straight away”.
+- “Not ready yet” is internal product language. Replace with “Still being tested” and name only the features that are genuinely unavailable to ordinary visitors.
+- “Not sure where to start?” is generic. Replace with “Start with a walk someone has already planned”.
+
+**Creator page: one line and replacement**
+
+- Current hero supporting line: “Put your stories where they happened.”
+- New: “Share the stories only someone who knows the place can tell.”
+
+Why: the current line is poetic but unclear about the value to the creator or visitor. The new line makes the creator’s local knowledge feel valuable without promising earnings or availability.
+
+**Other creator-page wording to review**
+
+- “Do you know a good story about a place?” is friendly but generic. Replace with “Know the story behind a place?” It is shorter and more specific.
+- “Maybe you grew up there. Maybe your gran told you.” has warmth, but “gran” is regionally specific and the two sentences feel written rather than spoken. Replace with “Maybe you grew up there. Maybe you’ve spent years finding out the little things visitors miss.”
+- “We’re building a way to share it with people who are standing right there” is awkward and wordy. Replace with “We’re building a way for visitors to hear those stories while they’re there.” Keep the future tense.
+- “See what we’ll ask” sounds like a form or application is open, although applications are closed. Replace the button with “How it could work” and link to the explanation section.
+- “See how it will work” repeats the other button and also sounds like a product instruction. Remove the duplicate CTA, or use “What makes a good story?” if that section exists and is genuinely useful.
+- “We’re still building this. Applications are closed.” is honest but abrupt and repeats the closed status. Replace with “We’re still working on this, so we’re not taking applications just yet.” Keep this status visible.
+- “It’s not here yet” is blunt and makes the page sound like a missing feature. Replace with “Still taking shape”. Immediately state clearly that no creator stories are published yet and applications are closed.
+- “No guide has published a story in London or Prague so far, and we won’t fill the gap with made-up ones” is defensive and draws attention to absence. Replace with “We haven’t published any creator stories yet. We’d rather wait for real stories from people who know these places than fill the page with made-up content.”
+- “How it will work” is generic. Replace with “Your story, right where it happened”.
+- “Each story is short, belongs to that exact spot and has the name of the person who tells it” sounds like a specification. Replace with “Visitors will be able to read or listen to a short story at the place it’s about, and see who shared it.”
+- “Listening means you can look up at the building and not down at your phone” is a nice human benefit, but it assumes audio is available and ready. Keep only as a clearly future feature description, not as a current promise.
+- “Do you know a story like that?” is a good closing question. Replace “We’d love to hear from you later on” with “Have a story to share? We’ll let people know when we’re ready to hear from creators.” Do not add an application form or collect creator details while applications are closed.
+
+**Overall judgement**
+
+The homepage is strongest when it describes a real planning frustration and shows the time cost of an over-full day. Keep that human, practical voice. It weakens when it switches to generic headings or describes the app’s internal mechanics. The creator page has a strong idea, but it needs to speak more clearly to the creator’s value: their local knowledge can help visitors see a place differently. Keep the programme’s closed status unmistakable and avoid implying that creators can apply or earn money now.
+
+**Status:** recommendations only. No site files changed. The owner can approve the copy and structure before Claude implements it in the hidden/test site. Existing noindex and publication gates remain in force.
