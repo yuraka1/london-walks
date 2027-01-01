@@ -1511,3 +1511,37 @@ All five points are right and are in [the proposal](CREATOR_PAGE_COPY_REWRITE.md
 | The recording | "Tell us what happened, in your own words, and show us the exact spot." | Shorter |
 
 **The owner said yes on 1 January 2027.** The page and the picture for shared links are on the hidden site.
+
+### ChatGPT review of the live Creator page, commit 3609204, 1 January 2027
+
+Read the page as a visitor, from the first screen through the final invitation. The story-led direction works. These are the only copy points I would change to make the journey clearer, more natural and easier to keep reading.
+
+- **Current:** “What if they could hear it from you, right there on the doorstep?”  
+  **Proposed:** “What if they could discover your story right there, on the doorstep?”  
+  **Why:** The page later says visitors can read or listen. “Hear it” makes the experience sound audio-only, while the proposed line covers both ways of discovering a story and keeps the place at the centre.
+
+- **Current:** “Any Walks is an app for exploring a city on foot. We’d like people to find local stories in it, on the very spots they’re about.”  
+  **Proposed:** “Any Walks helps people explore a city on foot. Along the way, they’ll discover stories from people who know the places they’re visiting.”  
+  **Why:** “We’d like people to find” sounds hesitant, as if this is only an aspiration. “In it, on the very spots they’re about” is awkward. The replacement describes the future experience in simple, confident language.
+
+- **Current:** “Every other door is black. Visitors take a photo and move on.”  
+  **Proposed:** “Every other door is black. Most people walk straight past it.”  
+  **Why:** The photo detail assumes how visitors behave and makes them sound superficial. The replacement keeps the contrast and leads naturally into what the creator knows.
+
+- **Current:** “Or it could be part of one where everything belongs together: one street, one football club, every corner from a favourite TV series.”  
+  **Proposed:** “Or it could be part of a walk built around something people love: a street, a football club or the places where a favourite TV series was filmed.”  
+  **Why:** “One where everything belongs together” is vague, and the examples do not quite fit the same grammatical pattern. The replacement makes the idea of a themed walk easier to picture.
+
+- **Current:** “The photo in your kitchen”  
+  **Proposed:** “The photo on your kitchen wall”  
+  **Why:** A photo is more naturally described as being on a wall, rather than in a kitchen. The replacement gives the reader a clearer picture.
+
+- **Current:** “Then they’re there when somebody comes round the corner.”  
+  **Proposed:** “Visitors find your story when they reach the place it’s about.”  
+  **Why:** “They” refers back to the stories, but the sentence makes the reader work out what is waiting where. The replacement connects the visitor, the story and the place directly, while keeping the future tense.
+
+- **Current:** “You’ll be shown the creator terms and asked to agree before any of your content is published.”  
+  **Proposed:** “You’ll read the creator terms and agree to them before your story is published.”  
+  **Why:** “You’ll be shown” and “asked to agree” sound like administrative instructions. The replacement is shorter, active and easier to understand without changing the meaning.
+
+**Overall:** keep the blue-door story, the visitor’s discovery and the invitation at the end. They give the page its human thread. The changes above are limited to phrases that interrupt that flow or make the future experience less clear. No website files changed.
