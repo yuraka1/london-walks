@@ -1352,12 +1352,11 @@ The homepage is strongest when it describes a real planning frustration and show
 |---|---|---|
 | "…fit them into a day that works, and make it easy to change your plans when things don't go quite right." | "Choose the places you don't want to miss. We'll help you fit them into your day. And if things don't go to plan, it's easy to change." | The same thought in three short sentences. The owner asked for words a child understands. "Help" is true: the app shows the times and suggests a shorter way, it does not plan by itself |
 | "See what's close by" | "See what's close together" | It is about places close to each other, not close to the reader |
-| "Start with a walk someone has already planned" | "Start with a walk we've already planned" | We made them. "Someone" would sound like a story by another person |
 | "Six places. One day. Is that really going to work?" | "Six places. One day. Will it work?" | Shorter |
 | "Your story, right where it happened" on both pages | On Guides and stories: "A story, right where it happened" | That page speaks to visitors, the other one to creators |
-| "We'll let people know when we're ready to hear from creators." | "When we're ready, we'll say so on the page for creators." | There is no list of people to tell, so the site must not promise a message |
 | "How it could work" | "See how it will work" | A button says what happens when it is tapped. It leads to the explanation now, not to the questions |
 
 - "What isn't ready" is called "Still being tested" on the other pages too.
 - "Applications are closed." stays as the heading above the four questions.
 - **Text B** for the later experiment is taken as written: "New city. Too many things to see. Any Walks helps you work out what fits into your day, so you can spend less time planning and more time out enjoying it." Nothing runs, and nothing is set up.
+- **The owner, 1 January 2027:** two lines go back to the words of ChatGPT: "Start with a walk someone has already planned" (the walks will come from creators too) and "We'll let people know when we're ready to hear from creators."

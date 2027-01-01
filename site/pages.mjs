@@ -27,7 +27,7 @@ const home = {
 <div><h2>Going with children?</h2><p>Short legs, long queues, and somebody is hungry long before lunch. Plan fewer stops, check how far it is between them, and keep something fun for the end.</p>${sight(t, 'Plan a day with children', 'family-city-trips/')}</div>
 <div><h2>Will a city pass really save you money?</h2><p>Sometimes it does. Sometimes it just sends you running round town to get your money’s worth. Plan the day first and count the places you’d pay for. Then you’ll know.</p>${sight(t, 'How to work it out', 'save-money/')}</div>
 <div><h2>Start planning straight away</h2><p><b>Without an account:</b> find places in any town on the map, make a walk, change it, and keep it on your phone.</p><p><b>With an account:</b> save your walks online, open them on another phone, and share them.</p><p><b>Still being tested:</b> comparing ticket prices, and stories from local people. Only a small group can see them for now.</p></div></section>
-${next('Start with a walk we’ve already planned', 'There are two in London and two in Prague. Change whatever you like.', t.a('destinations/', 'See London and Prague').replace('<a ', '<a class="button" '))}`,
+${next('Start with a walk someone has already planned', 'There are two in London and two in Prague. Change whatever you like.', t.a('destinations/', 'See London and Prague').replace('<a ', '<a class="button" '))}`,
 };
 
 const how = {
@@ -127,7 +127,7 @@ const guides = {
     part('Still taking shape', ps('We’re building this, and it’s being tested by a small group. We haven’t published any stories yet. We’d rather wait for real ones, from people who know these places, than make some up.')),
     part('A story, right where it happened', ps('You’re on your walk, and you reach a place with a story. You’ll be able to read it or listen to it right there, and see who shared it.', 'It might come from a tour guide, a historian, or somebody who has lived on that corner for forty years. You’ll be able to pick the ones you like and add them to your own walk, or follow a whole walk that one person has put together.', 'If you listen, you’ll be able to look up at the building, not down at your phone.')),
     part('Until then', ps('You can still find a story or two on your own.') + list(['Look for what the sign doesn’t say. A date, an odd brick, a strange street name.', 'In a small museum, talk to the person at the desk. They often know the best bits.', 'Take a tour with a local guide on your first morning. Make your own walk the next day.', 'Write down what you find. Every stop in the app has room for your notes.'])),
-    part('Have a story to share?', ps(`We’re not taking applications yet. When we’re ready, we’ll say so on the page for creators, and you can already read what we’re planning. ${t.creators ? `<a href="${esc(t.creators)}">For creators</a>` : ''}`))) + next('In the meantime', 'There’s plenty to see.', t.a('destinations/', 'See London and Prague').replace('<a ', '<a class="button" ') + t.go(t.open, {}, '')),
+    part('Have a story to share?', ps(`We’ll let people know when we’re ready to hear from creators. We’re not taking applications yet, but you can read what we’re planning. ${t.creators ? `<a href="${esc(t.creators)}">For creators</a>` : ''}`))) + next('In the meantime', 'There’s plenty to see.', t.a('destinations/', 'See London and Prague').replace('<a ', '<a class="button" ') + t.go(t.open, {}, '')),
 };
 
 const plan = {
