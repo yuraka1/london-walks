@@ -3,7 +3,7 @@
 -- So first take back (revoked_at) or withdraw what is not for everybody, or turn guide_discovery off in app_settings.
 -- What stays on purpose: the history, who gave access and who took it back, the rule that published work is changed only with a word, "unset" as the
 -- default, guide_may and audio_open (without them access that was taken back would work again), the rule of the sound files, and the links that lost their closed stops.
--- To go forth again: migrations/20270114100000_closed_places.sql once more.
+-- To go forth again: migrations/20270114100000_closed_places.sql and 20270115100000_audio_download.sql once more.
 begin;
 do $$
 begin

@@ -5,7 +5,7 @@
 import './no-live-ai.cjs';
 import { createRequire } from 'node:module';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1500))); if (!c) process.exitCode = 1 };
-const connect = createRequire(import.meta.url)('./db.js'), REPAIR = '20270114100000_closed_places.sql';
+const connect = createRequire(import.meta.url)('./db.js'), REPAIR = '20270114100000_closed_places.sql', LATER = ['20270115100000_audio_download.sql'];
 const ME = '11111111-1111-4111-8111-111111111111', KID = '33333333-3333-4333-8333-333333333333', FRIEND = '55555555-5555-4555-8555-555555555555', OTHER = '66666666-6666-4666-8666-666666666666', GIVEN = '77777777-7777-4777-8777-777777777777', CHIEF = '99999999-9999-4999-8999-999999999999';
 const id = n => `a0000000-0000-4000-8000-${String(n).padStart(12, '0')}`, SECRET = /Hidden Yard|Secret Lane|50\.0870123|14\.4120456|Ring twice/;
 
@@ -103,10 +103,13 @@ async function ask(before) {
   t('S3', 'and the storage does not hand out the file, whatever the phone asks with', await file(OTHER, 21) === false && await file(ME, 21) === false);
   t('S3', 'a premium sound stays closed', await file(OTHER, 23) === false && !/Premium song/.test(await heard(OTHER)));
   await D.db.exec(`reset role; do $$ begin create schema storage; create table storage.objects(bucket_id text,name text); create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); alter table storage.objects enable row level security; grant usage on schema storage to authenticated; grant select on storage.objects to authenticated; insert into storage.objects values('audio','${id(22)}/1.mp3'),('audio','${id(21)}/1.mp3'); end $$`);
-  const policies = connect.file(before ? 'migrations/20270102100000_audio_fragments.sql' : 'migrations/' + REPAIR); await root(before ? policies.slice(policies.indexOf('-- The files:')) : policies);
+  const policies = connect.file(before ? 'migrations/20270102100000_audio_fragments.sql' : 'migrations/' + REPAIR); await root(before ? policies.slice(policies.indexOf('-- The files:')) : policies); if (!before) for (const f of LATER) await root(connect.file('migrations/' + f));
   const files = async what => { await root(`select set_config('storage.operation','${what}',false)`); const r = await as(OTHER, 'select name from storage.objects'); return Array.isArray(r) ? r.length : r };
   t('S3', 'an address that works for a long time without asking again cannot be made', await files('storage.object.sign') === 0 && await files('storage.object.sign_many') === 0 && await files('storage.object.list') === 0, [await files('storage.object.sign')]);
   t('S3', 'a download asks every time, and gives what is open and nothing else', await files('storage.object.get_authenticated') === 1, await files('storage.object.get_authenticated'));
+  // Seen on the real storage on 1 January 2027: a download first asks for the facts about the file, under this name.
+  t('S3', 'the question that comes before every download is answered for the same file', await files('object.get_authenticated_info') === 1 && await files('storage.object.get_authenticated_info') === 1, await files('object.get_authenticated_info'));
+  t('S3', 'copying, moving and what has no name are not answered', await files('storage.object.copy') === 0 && await files('storage.object.move') === 0 && await files('') === 0, await files('storage.object.copy'));
 
   // ---- S4: what is published is not changed behind the back of people ----
   const quiet = async s => { const was = J(await root('select to_jsonb(p) v from guide_places p order by id')) + J(await root('select to_jsonb(p) v from guide_tours p order by id')) + J(await root('select to_jsonb(p) v from guide_tour_parts p order by tour_id,n')), e = await wrong(s); return e && was === J(await root('select to_jsonb(p) v from guide_places p order by id')) + J(await root('select to_jsonb(p) v from guide_tours p order by id')) + J(await root('select to_jsonb(p) v from guide_tour_parts p order by tour_id,n')) ? '' : s };

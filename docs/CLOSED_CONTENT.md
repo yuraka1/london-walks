@@ -4,7 +4,7 @@ How the findings S1 to S7 of the audit of 31 December 2026 were closed (stage 2 
 
 In `develop` only. The live database has none of it: it has no content of guides yet.
 
-Migration: [`20270114100000_closed_places.sql`](../supabase/migrations/20270114100000_closed_places.sql). Way back: [`rollback/20270114_closed_places.sql`](../supabase/rollback/20270114_closed_places.sql). Test: `tests/closed.mjs`, which asks the same questions of the database before the migration and after it. `node --experimental-strip-types tests/closed.mjs --before` prints the old answers.
+Migrations: [`20270114100000_closed_places.sql`](../supabase/migrations/20270114100000_closed_places.sql) and, for the download of sound, [`20270115100000_audio_download.sql`](../supabase/migrations/20270115100000_audio_download.sql). Way back: [`rollback/20270114_closed_places.sql`](../supabase/rollback/20270114_closed_places.sql). Test: `tests/closed.mjs`, which asks the same questions of the database before the migration and after it. `node --experimental-strip-types tests/closed.mjs --before` prints the old answers.
 
 ## Before and after
 
@@ -42,6 +42,14 @@ commit;
 Withdrawing needs no word: `update guide_tours set withdrawn_at = now() where id = '…';`. What is withdrawn stays withdrawn.
 
 Insert a tour unpublished, then its parts, then set `published_at`.
+
+## Tried on the test project, 1 January 2027
+
+With an account made for it, straight against the storage, without the app:
+
+- Sound that is open is fetched. No address can be made for it, no list, no copy. Without an account nothing is given.
+- The first try failed: the storage asks for the facts about a file before it hands it out, and the rule refused that question, so nobody heard anything. `20270115100000_audio_download.sql` answers it. Every project needs both files.
+- The same file was fetched twice, the second time from the cache of the provider, and then taken back: refused at once, also from the cache.
 
 ## What it does not do
 
