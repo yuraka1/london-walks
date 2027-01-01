@@ -104,6 +104,24 @@ export const mock: Provider = {
           if (first) Object.assign(first, { arrivalTime: begin[2], fixedTime: true });
           return { reply: first ? `Day ${begin[1]} begins later.` : "There is no such day.", removed: [], stops: all };
         }
+        // "replace Museum with a cafe": the new place takes the turn and the time of the old one.
+        const swap = /(?:replace|swap) (.{3,}?) (?:with|for) /.exec(line)?.[1], old = swap && listed.find((s: { name: string }) => s.name.toLowerCase().includes(swap));
+        if (old) return { reply: `I replaced ${old.name}.`, removed: [old.number], stops: all.map((s: { keep: number; day: number; arrivalTime: string; visitMinutes: number }) => s.keep === old.number ? stop(9, { keep: 0, day: s.day, name: "Test new place", arrivalTime: s.arrivalTime, visitMinutes: s.visitMinutes }) : s) };
+        // "a slower pace": longer at every place, and the times follow. "faster": shorter.
+        const pace = /slower|more time|relaxed/.test(line) ? 1.5 : /faster|quicker|less time/.test(line) ? 0.5 : 0;
+        if (pace) {
+          const late = new Map<number, number>();
+          for (const s of all) {
+            const was = s.visitMinutes, more = Math.round(was * pace / 5) * 5, by = late.get(s.day) ?? 0, at = /^(\d\d):(\d\d)$/.exec(s.arrivalTime);
+            s.visitMinutes = more;
+            if (at) {
+              const m = Math.min(1435, Number(at[1]) * 60 + Number(at[2]) + by);
+              s.arrivalTime = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+            }
+            late.set(s.day, by + more - was);
+          }
+          return { reply: pace > 1 ? "There is more time at every place." : "There is less time at every place.", removed: [], stops: all };
+        }
         if (/forget/.test(q.request)) return { reply: "Day 2 begins later.", removed: [], stops: all.filter((s: { day: number }) => s.day !== 1).concat(all.filter((s: { day: number }) => s.day === 1).slice(0, 1)) };
         return /take out/.test(q.request) ? { reply: "I took out the last stop.", removed: all.slice(-1).map((s: { keep: number }) => s.keep), stops: all.slice(0, -1) } : { reply: "I added a place.", removed: [], stops: [...all, stop(9, { keep: 0, day: q.plan[0].day, name: "Test new place", meal: /lunch/.test(q.request) })] };
       },

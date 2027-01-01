@@ -177,7 +177,7 @@ window.lwSignOut=async()=>{
  if(LW_CONFIG.guests&&!await window.lwMayReplace())return;
  await dropDevice();
  const {error}=await db.auth.signOut();
- if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at','lw-stories','lw-tour-pick'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
+ if(!error){['lw-role','lw-kid','lw-simple-view','lw-marks','lw-idea-pick','lw-fit','lw-idea-place','lw-trip-ask','lw-walk-options','lw-ideas-seen','lw-shared-copy','lw-trip-invite','lw-trip-own','lw-from','lw-audio-at','lw-stories','lw-tour-pick'].forEach(k=>localStorage.removeItem(k));kidPlan=null;familyIdeas=null;ideaBox='';pickedIdeas.clear();trips=[];openTrip='';tripForm=false;invites.forget();meets=null;meetForm=null;pushKey=null;pushSaid='';stopMeetWatch();showMeet();el('tripSection').hidden=true;el('tripsBadge').hidden=true;}
  if(error)status('Sign-out error: '+error.message);
  // The next person on this phone is a guest and finds nothing of this account.
  else if(LW_CONFIG.guests){const keep=/^lw-(currency|language|maps-app|menu-seen|guest-pass|flags|legacy-ai)$/;Object.keys(localStorage).map(k=>k.slice(k.startsWith(LW_CONFIG.store)?LW_CONFIG.store.length:0)).filter(k=>k.startsWith('lw-')&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}
@@ -210,9 +210,9 @@ function walkPlace(r){
  const today=dayKey(),open=(r.id||null)===(cloudRouteId||null),meta=open?savedMeta():{},days=(open?hasDays()?dayPlan.map(d=>({date:d.date||'',startTime:clock(d.startTime)})):[]:walkDays[r.id]||[]),many=days.length>1;
  const list=many?days:[{date:String((open?meta.date:r.travel_date)||'').slice(0,10),startTime:clock(open?meta.startTime:String(r.start_time||'').slice(0,5))}];
  let at=list.findIndex(d=>d.date===today);if(at<0)at=list.findIndex(d=>d.date>today);const dated=list.some(d=>d.date),past=dated&&at<0;if(at<0)at=past?list.length-1:0;
- const day=list[at],on=open&&walkOn(),count=open?{done:dayStops().filter(s=>s.visited&&!baseKind(s)).length,all:dayStops().filter(s=>!baseKind(s)&&s.skip!=='skipped').length}:walkDone[r.id],half=on||day.date===today&&count?.done>0&&count.done<count.all;
+ const day=list[at],on=open&&walkOn(),count=open?{done:dayStops().filter(s=>s.visited&&!baseKind(s)).length,all:dayStops().filter(s=>!baseKind(s)&&s.skip!=='skipped').length}:walkDone[r.id],half=on||day.date===today&&count?.done>0&&count.done<count.all,over=past||!on&&day.date===today&&at===list.length-1&&count?.all>0&&count.done>=count.all;
  const when=day.date?(many?dayWords(day.date).replace(/^(Today|Tomorrow|Yesterday)$/,x=>x.toLowerCase()):dayWords(day.date))+(day.startTime&&!past?', from '+day.startTime:''):'No date yet',words=[many&&dated&&!past?at>0||day.date===today?'Day '+(at+1)+' of '+list.length:list.length+' days':'',when].filter(Boolean);
- return {rank:on?0:past?4:!dated?3:day.date===today?1:2,key:day.date+' '+(day.startTime||'99'),n:many?at+1:0,again:half||many&&at>0&&!past,text:(on?'The walk is on. ':'')+words.join(', ')+(half&&count?'. '+count.done+' of '+count.all+' stops done':'')};
+ return {rank:on?0:past?4:!dated?3:day.date===today?1:2,key:day.date+' '+(day.startTime||'99'),n:many?at+1:0,again:half||many&&at>0&&!past,over,text:(on?'The walk is on. ':'')+words.join(', ')+(over&&!past?'. Done':half&&count?'. '+count.done+' of '+count.all+' stops done':'')};
 }
 const walkRows=()=>{const all=(familyId?familyRoutes:[]).map(r=>({r,p:walkPlace(r)}));if(!cloudRouteId&&stops.length)all.push({r:{id:'',title:openName()==='This route'?walkName2():openName()},p:walkPlace({id:''}),fresh:true});
  all.sort((a,b)=>a.p.rank-b.p.rank||(a.p.rank===4?b.p.key.localeCompare(a.p.key):a.p.rank===3?+!!b.fresh-+!!a.fresh:a.p.key.localeCompare(b.p.key)));return all};
@@ -225,21 +225,25 @@ function drawWalks(){
  all.forEach(({r,p,fresh})=>{
   const wrap=document.createElement('div'),card=document.createElement('button'),put=(cls,text)=>{const e=document.createElement('div');e.className=cls;e.textContent=text;card.append(e)};wrap.className='route-card-wrap'+(p.rank<2?' now':'');card.type='button';card.className='route-card'+(fresh||r.id&&r.id===cloudRouteId?' open':'');
   put('route-card-title',r.title||'Untitled');put('route-card-meta',p.text+(fresh?'. Only on this phone':''));card.onclick=()=>openWalk(r);wrap.append(card);
-  if(p.rank<4){const go=document.createElement('button');go.type='button';go.className='route-card-go';go.textContent=p.again?'Continue':'Go';go.setAttribute('aria-label',go.textContent+': '+(r.title||'Untitled'));go.onclick=()=>openWalk(r,{n:p.n});wrap.append(go);cards.append(wrap)}
+  const may=canPlan()&&!document.body.classList.contains('simple')&&(!familyId||mayEdit());
+  if(p.over&&may){const again=document.createElement('button');again.type='button';again.className='route-card-go again';again.textContent='Again';again.setAttribute('aria-label','Walk again: '+(r.title||'Untitled'));again.onclick=()=>openWalk(r,{again:true});wrap.append(again)}
+  if(p.rank<4&&p.over&&may)cards.append(wrap);
+  else if(p.rank<4){const go=document.createElement('button');go.type='button';go.className='route-card-go';go.textContent=p.again?'Continue':'Go';go.setAttribute('aria-label',go.textContent+': '+(r.title||'Untitled'));go.onclick=()=>openWalk(r,{n:p.n});wrap.append(go);cards.append(wrap)}
   else{if(!past){past=document.createElement('details');const s=document.createElement('summary');past.append(s);cards.append(past)}past.append(wrap);past.firstChild.textContent='Past walks ('+(past.children.length-1)+')'}
  });
 }
 const walkName2=()=>String(savedMeta().title||'').trim()||'New walk';
 // Opens a walk; with go it is started at once, a walk of several days on its day.
 async function openWalk(r,go){
- if((r.id||null)===(cloudRouteId||null)){window.lwShowScreen('route');if(go){if(walkOn()){showPlan(false);return}if(go.n)showDay(go.n);startWalk()}return}
+ if((r.id||null)===(cloudRouteId||null)){window.lwShowScreen('route');if(go?.again){void walkAgain();return}if(go){if(walkOn()){showPlan(false);return}if(go.n)showDay(go.n);startWalk()}return}
  if(!await window.lwMayReplace())return;
- if(go)localStorage.setItem('lw-go',JSON.stringify({id:r.id,n:go.n,at:Date.now()}));else localStorage.removeItem('lw-go');
+ if(go)localStorage.setItem('lw-go',JSON.stringify({id:r.id,n:go.n,again:go.again,at:Date.now()}));else localStorage.removeItem('lw-go');
  el('cloudRouteSelect').value=r.id;void window.lwLoadCloud();
 }
 // After the page opened with the walk: Go was pressed, so the walk starts. Otherwise the screen we left.
 function comeBack(){
  let go=null;try{go=JSON.parse(localStorage.getItem('lw-go')||'null')}catch(e){}localStorage.removeItem('lw-go');
+ if(go?.again&&go.id===cloudRouteId&&Date.now()-go.at<MIN&&stops.length){void walkAgain();return}
  if(go&&go.id===cloudRouteId&&Date.now()-go.at<MIN&&stops.length){if(go.n&&hasDays())showDay(go.n);startWalk();return}
  if(localStorage.getItem('lw-screen')==='library'&&!startsHome()&&familyId&&!onWalkScreen()&&!document.body.classList.contains('simple')&&!document.body.classList.contains('shared'))window.lwShowScreen('library');
 }
@@ -561,7 +565,7 @@ async function sendMarks(){
  }catch(e){if(cloudRouteId===id){marksFailed=true;showSaveState();}}
  finally{marksBusy=false;if(!marksFailed&&newMarks().length)sendMarksSoon();}
 }
-window.lwSendMarksSoon=sendMarksSoon;window.lwLoadKid=loadKid;
+window.lwSendMarksSoon=sendMarksSoon;window.lwMarksLeft=async()=>{if(!cloudRouteId||!familyId||!mayEdit())return 0;if(newMarks().length)await sendMarks();return newMarks().length};window.lwLoadKid=loadKid;
 window.addEventListener('online',sendMarksSoon);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sendMarksSoon()});
 // ---- Share a walk with people outside the family ----
@@ -585,15 +589,17 @@ function showSharePanel(title,places,said=''){
  const panel=el('sharePanel'),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e},id=cloudRouteId;panel.innerHTML='';
  const shared=shareLink?.content?.stops||null,was=s=>shared.some(x=>x.name===s.name&&x.address===s.address);
  const label=make('label'),bold=make('b','','Say a few words'),note=make('input');label.htmlFor=note.id='shareNote';label.append(bold);note.maxLength=200;note.placeholder='e.g. We loved this one';note.value=shareLink?.content?.note||'';
+ // Who it is from is said only when somebody wants it. An older database does not know the name, and then it is not offered.
+ const named=make('label','idea-tick'),tick=make('input'),whoBox=make('div'),whoLabel=make('label','','Name to show'),who=make('input');tick.type='checkbox';tick.id='shareNamed';tick.checked=!!shareLink?.shown_name;who.id='shareName';whoLabel.htmlFor=who.id;who.maxLength=60;who.value=shareLink?.shown_name||crewName(false);whoBox.hidden=!tick.checked;tick.onchange=()=>{whoBox.hidden=!tick.checked};named.append(tick,make('span','','Say who it is from'));whoBox.append(whoLabel,who);
  panel.append(make('strong','','Share “'+title+'”'),label,note,make('div','','People with the link see these places. Untick your home or hotel.'));
- const list=make('div','share-places');places.forEach(s=>{const row=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.value=s.id;tick.checked=shared?was(s):!HOME_PLACE.test(s.name)&&s.skip_status!=='skipped';row.append(tick,make('span','',s.name));list.append(row)});panel.append(list);
- panel.append(make('div','note','They never see dates, times, your notes, names or GPS.'+(hasUnsaved()?' Your latest changes are not saved yet, so they are not in the link.':'')));
+ const list=make('div','share-places');places.forEach(s=>{const row=make('label','idea-tick'),tick=make('input');tick.type='checkbox';tick.value=s.id;tick.checked=shared?was(s):!HOME_PLACE.test(s.name)&&s.skip_status!=='skipped';row.append(tick,make('span','',s.name));list.append(row)});panel.append(list);if(invites.ready())panel.append(named,whoBox);
+ panel.append(make('div','note',(invites.ready()?'They never see dates, times, your notes or GPS, and no name unless you tick it.':'They never see dates, times, your notes, names or GPS.')+(hasUnsaved()?' Your latest changes are not saved yet, so they are not in the link.':'')));
  if(shareLink?.left_out)panel.append(make('div','note share-left','One or more places are only for people who have access to them. They are not in the link.'));
- const until=new Date(shareLink?.expires_at||NaN);if(!isNaN(until))panel.append(make('div','note',until>new Date()?'The link works until '+until.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'. Updating it adds a year.':'The link has ended. Update it to get a new one.'));
+ const until=new Date(shareLink?.expires_at||NaN);if(!isNaN(until))panel.append(make('div','note',until>new Date()?'The link works until '+until.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.'+(invites.ready()?'':' Updating it adds a year.'):'The link has ended. Update it to get a new one.'));
  const status=make('div','note',said);status.setAttribute('role','status');
  const publish=async()=>{
   const chosen=[...list.querySelectorAll('input:checked')].map(x=>x.value);if(!chosen.length){status.textContent='Tick at least one place.';return false}
-  const {data,error}=await db.rpc('share_route',{p_route_id:id,p_stop_ids:chosen,p_note:note.value.trim()});
+  const {data,error}=await db.rpc('share_route',{p_route_id:id,p_stop_ids:chosen,p_note:note.value.trim(),...(invites.ready()?{p_name:tick.checked&&who.value.trim()||null}:{})});
   if(error){status.textContent='Could not make the link: '+error.message;return false}
   const {data:row}=await db.from('route_shares').select('*').eq('route_id',id);
   shareLink={content:{note:note.value.trim(),stops:places.filter(s=>chosen.includes(s.id)).map(s=>({name:s.name,address:s.address}))},...row?.[0],token:data};return true;
@@ -603,7 +609,8 @@ function showSharePanel(title,places,said=''){
  if(shareLink){
   const send=make('button','',navigator.share?'Send the link':'Copy the link');send.type='button';send.onclick=()=>void sendShareLink(title,status);
   const off=make('button','link','Turn off the link');off.type='button';off.onclick=press(off,async()=>{if(!confirm('Turn off the link? Nobody will be able to open it, and a new link will be different.'))return;const {error}=await db.from('route_shares').delete().eq('route_id',id);if(error){status.textContent='Could not turn it off: '+error.message;return}shareLink=null;showSharePanel(title,places,'The link is off.');});
-  main.className='secondary';panel.append(send,main,off);
+  const fresh=make('button','link','Make a new link');fresh.type='button';fresh.onclick=press(fresh,async()=>{if(!confirm('Make a new link? The one you sent before stops working.'))return;const {data,error}=await db.rpc('new_share_link',{p_route:id});if(error||!data){status.textContent='Could not make a new link: '+(error?.message||'the link is gone')+'.';return}const {data:row}=await db.from('route_shares').select('*').eq('route_id',id);shareLink={...shareLink,...row?.[0],token:data};showSharePanel(title,places,'The old link is off. Send the new one.')});
+  main.className='secondary';panel.append(send,main,...(invites.ready()?[fresh]:[]),off);
  }else panel.append(main);
  panel.append(status);
 }
@@ -628,10 +635,10 @@ async function openShared(){
  const leave=()=>{const b=make('button','link','Open Any Walks');b.type='button';b.onclick=closeShared;return b};
  let data=null,error=null;try{({data,error}=await db.rpc('open_shared_walk',{p_token:token}))}catch(e){error=e}
  if(sharedToken()!==token)return;root.innerHTML='';
- if(error||!data){root.append(make('h2','kid-title',error?'The walk did not open':'This link is turned off'),make('div','note',error?'Check the connection and open the link again.':'Ask the person who sent it for a new one.'),leave());return}
+ if(error||!data){root.append(make('h2','kid-title',error?'The walk did not open':'This link does not work any more'),make('div','note',error?'Check the connection and open the link again.':'It was turned off or has ended. Ask the person who sent it for a new one.'),leave());return}
  sharedWalk=data;const places=(data.stops||[]).filter(s=>s?.name);
  sharedHead(data.title,[data.city,places.length+(places.length===1?' place':' places')].filter(Boolean).join(' · '));
- if(data.note)root.append(make('p','shared-note','“'+data.note+'”'));
+ if(data.by)root.append(make('p','shared-by','From '+data.by));if(data.note)root.append(make('p','shared-note','“'+data.note+'”'));
  const box=el('sharedPlaces'),list=make('ol','kid-stops');
  places.forEach((s,i)=>{const row=make('li'),mark=make('span','num',String(i+1)),text=make('span');mark.setAttribute('aria-hidden','true');text.append(make('span','',s.name));if(s.address&&s.address!==s.name)text.append(make('span','addr',s.address));row.append(mark,text);list.append(row)});
  const keep=make('button','','Save a copy'),said=make('div','note');keep.type='button';said.setAttribute('role','status');keep.onclick=()=>void keepShared(keep,said);
@@ -692,6 +699,8 @@ function tripDates(from,to){
 }
 function crewName(family){const mine=ideaPeople[user?.id]||user?.user_metadata?.full_name||user?.user_metadata?.name||(user?.email||'').split('@')[0]||'';const first=mine.split(/[\s@]/)[0];return first?first+(family?'’s family':''):''}
 async function callTrip(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+// Invitations live in a file of their own, and borrow from here what every part of a trip uses.
+const invites=tripInvites({db,call:callTrip,make:tripMake,button:tripButton,dates:tripDates,who:role=>whoComes(role,null,role===null),user:()=>user,role:()=>familyRole,name:()=>crewName(!!familyId),reload:()=>loadTrips(),redraw:()=>showTrips()});
 // A switch was turned while the app is open: what belongs to it comes or goes without a new start.
 window.lwSwitched=()=>{if(user&&!familyChecked)return;authUI();void loadTrips()};
 async function loadTrips(){
@@ -701,7 +710,7 @@ async function loadTrips(){
  if(error){if(error.code)el('tripSection').hidden=true;return} // the functions may not be there yet; without a connection the trips stay as last seen
  el('tripSection').hidden=false;
  const wishes=await db.rpc('my_trip_wishes');if(wishBusy)return; // an answer is on its way, the next reading brings it
- const groups=await db.rpc('my_crew_people'),plans=await db.rpc('my_trip_plans'),gone=await db.rpc('my_trip_away'),ends=await db.rpc('my_trip_ends'),old=trips;if(wishBusy)return;
+ await invites.load(Array.isArray(data)?data:[]);const groups=await db.rpc('my_crew_people'),plans=await db.rpc('my_trip_plans'),gone=await db.rpc('my_trip_away'),ends=await db.rpc('my_trip_ends'),old=trips;if(wishBusy)return;
  trips=(data||[]).map(t=>t.mine!=='in'||wishes.error?.code?t:{...t,wishes:wishes.error?old.find(x=>x.id===t.id)?.wishes:(wishes.data||[]).filter(w=>w.trip===t.id)}).map(t=>t.mine!=='in'||plans.error?.code?t:{...t,plan:plans.error?old.find(x=>x.id===t.id)?.plan:(plans.data||[]).find(p=>p.trip===t.id),...(gone.error?.code?{}:{away:gone.error?old.find(x=>x.id===t.id)?.away:(gone.data||[]).filter(a=>a.trip===t.id)})});if(!trips.some(t=>t.id===openTrip))openTrip='';
  if(!groups.error&&Array.isArray(groups.data))trips.forEach(t=>(t.crews||[]).forEach(c=>{const g=groups.data.find(g=>g.crew===c.id);c.people=g?.people||null;c.known=Number(g?.known)||0}));else trips.forEach(t=>(t.crews||[]).forEach(c=>{const o=old.find(o=>o.id===t.id)?.crews?.find(o=>o.id===c.id);c.people=o?.people||null;c.known=o?.known||0}));
  trips.forEach(t=>{const list=Array.isArray(ends.data)&&!ends.error?ends.data.filter(e=>e.trip===t.id):ends.error&&!ends.error.code?old.find(x=>x.id===t.id)?.ends:null;if(list)t.ends=list}); // without the function nothing is offered
@@ -747,7 +756,7 @@ function showTrips(){
  badge.hidden=!count;badge.textContent=count>9?'9+':String(count);badge.setAttribute('aria-label',count+(count===1?' answer needed':' answers needed'));
  el('newTripButton').hidden=tripForm;if(tripForm)root.append(newTripForm());
  if(!trips.length&&!tripForm)root.append(tripMake('div','note','Plan together with friends: every family or person comes as a crew.'));
- trips.forEach(t=>{
+ root.append(...invites.requests());trips.forEach(t=>{
   const open=t.id===openTrip,card=tripMake('div','trip-card'+(open?' open':'')),head=tripMake('button','trip-head'),words=tripMake('span'),asks=tripAsks(t);head.type='button';head.setAttribute('aria-expanded',String(open));
   const here=(t.crews||[]).filter(c=>c.status==='in').length;
   words.append(tripMake('strong','',t.title),tripMake('small','',[tripDates(t.from,t.to),t.mine==='asking'?'You asked to join':here+(here===1?' crew':' crews')].filter(Boolean).join(' · ')));
@@ -790,7 +799,9 @@ function tripBody(t){
   (c.asking||[]).forEach(p=>{const ask=tripMake('div','trip-crew'),name=tripMake('div');name.append(tripMake('span','trip-name',p.name),tripMake('small','','Wants to be in '+(c.mine?'your crew':'“'+c.name+'”')));const row=tripMake('div','row');row.append(tripButton('Yes','',run('answer_trip_person',{p_crew:c.id,p_user:p.user_id,p_yes:true},p.name+' is in.')),tripButton('No','secondary',run('answer_trip_person',{p_crew:c.id,p_user:p.user_id,p_yes:false})));ask.append(name,row);list.append(ask)});
  });
  const inside=tripMake('div','trip-body');inside.style.padding='0';inside.append(list);crews.append(inside);box.append(crews);
- const own=(t.crews||[]).find(c=>c.token);
+ inside.append(...invites.box(t));
+ // A database that does not know private invitations yet still has the one link of a crew for everybody.
+ const own=!invites.ready()&&(t.crews||[]).find(c=>c.token);
  if(own){
   inside.append(tripButton('Invite a crew','',async()=>{await sendTripLink(t,own,said)}),tripMake('div','note',t.needs_ok?t.run?'Nobody joins until you say yes.':'The organiser says yes to every new crew.':'Anyone with the link joins at once.'));
   if(t.run){const label=tripMake('label','idea-tick'),tick=tripMake('input');tick.type='checkbox';tick.checked=t.needs_ok;tick.onchange=()=>void run('update_trip',{p_trip:t.id,p_title:t.title,p_from:t.from,p_to:t.to,p_needs_ok:tick.checked})();label.append(tick,tripMake('span','','Ask me before a crew joins'));inside.append(label);}
@@ -1245,8 +1256,8 @@ async function sendTripLink(t,crew,said){
  try{await navigator.clipboard.writeText(url);said.textContent='Link copied. Send it to one crew or to all of them.'}catch(e){said.textContent=url}
 }
 // "Just me" or "My family", with a name the others will see.
-function whoComes(role,change){
- const box=tripMake('div','who-comes'),family=!!familyId,member=role==='member',label=tripMake('label','','The others will see'),name=tripMake('input');let kind=family?'family':'me';
+function whoComes(role,change,alone=false){
+ const box=tripMake('div','who-comes'),family=!!familyId&&!alone,member=role==='member',label=tripMake('label','','The others will see'),name=tripMake('input');let kind=family?'family':'me';
  name.id='crewName';name.maxLength=60;name.value=crewName(family);label.htmlFor='crewName';label.innerHTML='<b>The others will see</b>';
  if(family&&!member){const row=tripMake('div','row finish-mode'),mine=tripMake('button','','My family'),me=tripMake('button','','Just me');row.setAttribute('role','group');row.setAttribute('aria-label','Who comes with you?');[mine,me].forEach(b=>b.type='button');
   const paint=()=>{mine.setAttribute('aria-pressed',String(kind==='family'));me.setAttribute('aria-pressed',String(kind==='me'))},pick=k=>()=>{const own=name.value.trim()!==crewName(kind==='family');kind=k;if(!own)name.value=crewName(k==='family');paint();change?.(k)};mine.onclick=pick('family');me.onclick=pick('me');paint();row.append(mine,me);box.append(tripMake('b','','Who comes with you?'),row);}
@@ -1270,6 +1281,8 @@ async function openTripInvite(){
  sharedHead();el('sharedMap').hidden=true;el('sharedPlaces').innerHTML='';root.textContent='Opening the invitation…';
  // Somebody who is signed in is recognised first; applySession calls this again.
  if(!user){let known=null;try{known=(await db.auth.getSession()).data.session}catch(e){}if(known&&!user)return;}
+ const signInFor=async title=>{localStorage.setItem('lw-trip-invite',token);closeShared();loginStatus('Sign in to join '+title+'.');if(LW_CONFIG.guests)void askSignIn('Sign in to answer','Sign in to join '+title+'. The invitation waits for you.')};
+ if(await invites.open(token,root,()=>tripToken()===token,{later:()=>tripButton(user?'Not now':'Open Any Walks','link quiet',async()=>{localStorage.removeItem('lw-trip-invite');closeShared()}),toTrips:()=>{localStorage.removeItem('lw-trip-invite');closeShared();window.lwShowScreen('library');void loadTrips()},signIn:signInFor}))return;
  let data=null,error=null;try{({data,error}=await db.rpc('open_trip_invite',{p_token:token}))}catch(e){error=e}
  if(tripToken()!==token)return;root.innerHTML='';
  const later=()=>tripButton(user?'Not now':'Open Any Walks','link quiet',async()=>{localStorage.removeItem('lw-trip-invite');closeShared()});
@@ -1293,8 +1306,8 @@ async function pickUpTrip(){
  if(/^[0-9a-f]{32}$/.test(token)){history.replaceState({},'',location.origin+location.pathname+'#trip='+token);await openTripInvite();}else localStorage.removeItem('lw-trip-invite');
 }
 window.addEventListener('hashchange',()=>{if(tripToken())void openTripInvite()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!tripForm&&!tripBusy)void loadTrips()});
-setInterval(()=>{if(document.visibilityState==='visible'&&!tripForm&&!ownForm&&!awayForm&&!tripBusy&&!document.body.classList.contains('shared'))void loadTrips()},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!tripForm&&!tripBusy&&!invites.typing())void loadTrips()});
+setInterval(()=>{if(document.visibilityState==='visible'&&!tripForm&&!ownForm&&!awayForm&&!tripBusy&&!invites.typing()&&!document.body.classList.contains('shared'))void loadTrips()},120000);
 window.lwLoadTrips=loadTrips;window.closeShared=closeShared;
 if(tripToken())void openTripInvite();
 // An idea always belongs to one walk, and the walk is named before and after sending.

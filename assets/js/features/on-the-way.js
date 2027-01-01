@@ -337,6 +337,7 @@ function showProgress(){
    // The walk ended elsewhere: the car or the hotel may still be at the start.
    const start=ends.length?null:pointOf('startAt')||walkStart(),home=start&&shown.length>1&&lastMark()?.stop!==start&&!isHere(start);
    sign('',over,home?make('div','','We started at '+start.name+'.'):null);progress.append(card);if(home)progress.append(make('div','flip-bar'),two(main(way('Back to the start',start))));progress.append(goBackCard(null,home?'Or somewhere else?':'Where do you go now?'));
+   const end=make('button','secondary','End the walk');end.id='endHere';end.onclick=endWalk;progress.append(two(end));
   }
   if(!peek&&ahead.filter(s=>!baseKind(s)).length<=(here?1:0))partWays(progress);
   if(!atPlace&&(next||back))card.append(grabHandle());
@@ -353,10 +354,11 @@ function showProgress(){
    if(walkPaused()&&Date.now()-savedMeta().ended.at<3*3600000){const end=dayEnds()[0],start=pointOf('startAt')||walkStart(),home=start&&lastMark()?.stop!==start?start:null;if(end&&!goAsk){const to=way('Show the way to '+end.name,end);to.className='button secondary';to.style.cssText='width:100%;margin-top:8px';const other=make('button','link','Somewhere else');other.style.width='100%';other.onclick=()=>{goAsk={step:'choose'};showProgress()};progress.append(to,other)}else progress.append(goBackCard(home,'Where do you go now?'))}
    if(halfWalked()&&canPlan()){const again=make('button','secondary','Start over');again.id='startOver';again.style.cssText='width:100%;margin-top:8px';again.onclick=startOver;progress.append(again)}if(readyPlan()){const look=make('button','secondary','Before you go');look.id='openReady';look.style.cssText='width:100%;margin-top:8px';look.onclick=()=>openReady(true);progress.append(look)}}
   else if(back)progress.append(way('Navigate back to start',back));
+  if(!next&&done&&!manyDays()&&!stops.some(isAhead)&&canPlan()){const again=make('button','','Walk it again');again.id='walkAgain';again.style.cssText='width:100%;margin-top:8px';again.onclick=()=>void walkAgain();const sum=make('div','',walkSummary());sum.id='walkSummary';progress.append(sum,again,make('div','note','A new walk with the same places, for another day. This one stays as it is.'))}
  }
  if(transport)progress.append(transport.node);
  const following=dayInfo()&&!remaining&&!back?dayPlan.find(d=>d.n>dayView&&stops.some(s=>s.day===d.n&&!s.visited&&!s.skip)):null;
- if(!remaining&&!following&&!unsure&&done&&window.lwCanShare?.()){const tell=make('button','secondary','Share this walk');tell.id='shareEnd';tell.style.cssText='width:100%;margin-top:8px';tell.onclick=()=>{window.lwShowScreen('route');if(onWalkScreen())showPlan(true);openWalkSheet();if(document.getElementById('sharePanel').hidden)void window.lwShareWalk();document.getElementById('sharePanel').scrollIntoView({block:'center'})};progress.append(tell)}
+ if(!remaining&&!following&&!unsure&&done&&window.lwCanShare?.()){const tell=make('button','secondary','Share this walk');tell.id='shareEnd';tell.style.cssText='width:100%;margin-top:8px';tell.onclick=()=>{window.lwShowScreen('route');if(onWalkScreen())showPlan(true);openWalkSheet();if(document.getElementById('sharePanel').hidden)void window.lwShareWalk();document.getElementById('sharePanel').scrollIntoView({block:'center'})};if(onWalkScreen()){const box=make('div','walk-two');box.append(tell);progress.append(box)}else progress.append(tell)}
  if(following){const go=make('button','','Go to '+dayName(following));go.style.cssText=plain?'width:calc(100% - 40px);min-height:50px;margin:10px 20px 0':'width:100%;margin-top:8px';go.onclick=()=>showDay(following.n);progress.append(go)}
  if(unsure){const ask=make('button','link',unsure===1?'1 stop to confirm':unsure+' stops to confirm');ask.style.width='100%';ask.onclick=()=>showPassed({scroll:true});progress.append(ask)}
 }
@@ -420,7 +422,7 @@ function toggleVisited(i){
 }
 function move(i,d){const j=stops[i]?neighbour(i,d):-1;if(j<0)return;[stops[i],stops[j]]=[stops[j],stops[i]];const timed=tidyTimes([stops[i].day]);save();routeActionMessage('Stop order changed. '+(timed?'Planned times are worked out again. ':'')+finishText())}
 function removeStop(i){const s=stops[i];if(!s)return;changeWithUndo(()=>{stops.splice(i,1);retimeDay(s.day||0)},s.name+' is out of the route',finishText())}
-function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(opening){showLand();document.getElementById('addSaid').textContent='';document.getElementById('addFound').replaceChildren();const known=document.getElementById('addKnown');known.added=()=>{if(p.style.display==='block')toggleAdd()};void showKnown(known,'Or a known place nearby',1500);p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
+function toggleAdd(){const p=document.getElementById('addPanel');const list=document.getElementById('stops');if(p.nextElementSibling!==list)list.parentNode.insertBefore(p,list);const opening=p.style.display!=='block';p.style.display=opening?'block':'none';if(!opening)insteadOf=null;const old=replacing();p.querySelector('b').textContent=old?'Instead of “'+old.name+'”':'New stop';if(opening){showLand();document.getElementById('addSaid').textContent='';document.getElementById('addFound').replaceChildren();const known=document.getElementById('addKnown');known.added=()=>{if(p.style.display==='block')toggleAdd()};void showKnown(known,'Or a known place nearby',1500);p.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>document.getElementById('placeName').focus({preventScroll:true}),250)}}
 async function addStop(picked=null){
  const field=document.getElementById('placeName'),name=field.value.trim(),address=document.getElementById('placeAddress').value.trim(),panel=document.getElementById('addPanel'),said=document.getElementById('addSaid'),found=document.getElementById('addFound');
  said.textContent='';found.replaceChildren();if(!name&&!address){said.textContent='Write the name of the place.';field.focus();return}
@@ -439,6 +441,7 @@ async function addStop(picked=null){
   }
   if(picked.feature)shareAsked(address||name,picked.feature);
   const newStop={name:name||picked.name,address:address||[picked.name,picked.about].filter(Boolean).join(', '),lat:picked.lat,lon:picked.lon};rememberExact(newStop);
+  const old=replacing();if(old){toggleAdd();field.value='';document.getElementById('placeAddress').value='';putInstead(old,newStop);return}
   if(!stops.length&&picked.town&&!savedMeta().city)localStorage.setItem('lw-route-meta',JSON.stringify({...savedMeta(),city:picked.town}));
   // Insert the new stop where it adds the least extra walking distance,
   // preserving the relative order of all existing unvisited stops.

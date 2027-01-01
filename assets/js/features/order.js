@@ -245,6 +245,7 @@ function stopMenu(s,i){
  if(stops.find(isAhead)===s)add('By transport?',()=>{openStop=null;planOpen=false;render();checkTransport();document.getElementById('visitProgress').scrollIntoView({behavior:'smooth',block:'center'})});
  add('↑ Up',()=>move(i,-1),{disabled:neighbour(i,-1)<0});add('↓ Down',()=>move(i,1),{disabled:neighbour(i,1)<0});add('Time & details',()=>editStop(i));
  if(hasDays()&&!s.visited)dayPlan.filter(d=>d.n!==s.day).forEach(d=>add('To Day '+d.n,()=>moveToDay([s],d.n)));
+ if(isAhead(s)&&!baseKind(s))add('Replace',()=>replaceStop(s));
  if(isAhead(s))add('Skip',()=>skipStop(i));
  add('Delete',()=>{if(confirm('Remove “'+s.name+'” from the route?'+(toldNeeded(s)?' It is a main stop of the tour.':'')))removeStop(i)},{cls:'danger'});
  parts.push(menu);return parts;

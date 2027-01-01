@@ -18,7 +18,7 @@ They are ordinary scripts that share one set of names, so their order in `index.
 | `app/start.js` | The data of the walk, read first |
 | `app/run.js` | Everything that starts by itself: listeners, observers, timers. It comes last of the features, because between two files the page may already react to a finger |
 
-`services/supabase.js` holds the address, the public key and the connection. `services/cloud.js` holds signing in, the family, saved walks, shared trips and the reminders (`askPush`). It is still one large piece whose parts share private names. It can be split further, one job at a time, and only together with the tests of that job.
+`services/supabase.js` holds the address, the public key and the connection. `services/cloud.js` holds signing in, the family, saved walks, shared trips and the reminders (`askPush`). It is still one large piece whose parts share private names. Private invitations stand in `features/invites.js` and borrow from it what they need. It can be split further, one job at a time, and only together with the tests of that job.
 
 ## The number of the version
 

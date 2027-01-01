@@ -152,6 +152,13 @@ a.guide-source{color:#93dcba}
 button.link.quiet{color:var(--muted)}
 .ask-chips button{background:#25334f;color:var(--ink);border:1px solid var(--line)}
 .ask-chips button[aria-pressed=true]{background:#24705b;border-color:#93dcba;color:#fff}
+.invite-list,.invite-members{border-top:1px solid var(--line)}
+.invite-made{border:1px solid var(--line);background:#25334f}
+.invite-seen{border:1px solid var(--line)}
+#inviteZone{border:1px solid var(--line);background:#25334f;color:var(--ink)}
+.invite-list>.trip-crews:first-child{border-top:0}
+.invite-ended{border-bottom:0}
+.trip-head small,.trip-crew small,#tripList .note,#tripList .link.quiet,#sharedWalk .note,#sharedWalk .link.quiet{color:#b9c4d6}
 #startOther button,#createOther button{background:#25334f;border:1px solid var(--line);color:var(--ink)}
 #tripDays{border:1px solid var(--line);background:#25334f;color:var(--ink)}
 .extra-place{border-bottom:1px solid var(--line)}
@@ -482,6 +489,7 @@ html:has(:is(.on-walk,.getting-ready):not(.simple) #screen-route.active){backgro
 .child-code .note{color:#b9c4d6}
 .child-code{border:1px solid var(--line);background:#25334f}
 body:not(.simple) #accountMenu>#copyMark{border-top:0}
+.route-card-go.again,.route-card-wrap.now .route-card-go.again{background:#25334f;color:#93dcba;border:1px solid var(--line)}
 .form-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .form-more summary::after{color:var(--muted)}
 .in-app-ai #plannerStatus{color:var(--ink)}

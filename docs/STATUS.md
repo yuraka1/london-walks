@@ -26,7 +26,8 @@ The one place that says what is done, what is live and what is only planned. The
 | Drafts, not approved | [CREATOR_LIA_DRAFT.md](CREATOR_LIA_DRAFT.md), [CREATOR_DELETION_DRAFT.md](CREATOR_DELETION_DRAFT.md) | Enquiries of creators: legitimate interests, and how they are deleted. Nothing of it runs |
 | Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Where an older document differs about audio, credits or royalties, its section 1 counts |
 | Built, for review | [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md) | Free audio: the sound test for an iPhone, the schema, the list and the player |
-| Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks |
+| Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md), [INVITE_SCREENS.md](INVITE_SCREENS.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks; step 3: the screens |
+| The whole way | [JOURNEYS.md](JOURNEYS.md) | The twelve journeys through the app, what shows each, what stands in for the services, what is open |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
 | Security, results | [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) | What became of each finding, who may do what, what is left open |
@@ -45,6 +46,7 @@ The one place that says what is done, what is live and what is only planned. The
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | hardened, with the switch `places_search` | the same |
 | `ai-task` | there, in practice mode: no key of an AI service. Only testers reach it | the same. `plan-trip` is only in the test project |
+| "Walk it again", "Replace" at a stop, "End the walk" at the last stop, screens of private invitations | not there | built on 1 January 2027, [not released](JOURNEYS.md#what-was-missing-and-was-built). The number of the version is still 131: it has to go up before a release |
 | Migrations | all but the two of the invitations | `trip_place_and_captain` and `trip_invites` wait for their review: [REVIEW_STEP2.md](REVIEW_STEP2.md) |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
@@ -135,7 +137,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for the design of handing over a family and a fresh review](REVIEW_STEP2.md#after-this-review). The screens (step 3) are not started. Nothing may be applied.
+1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for the design of handing over a family and a fresh review](REVIEW_STEP2.md#after-this-review). The screens (step 3) are [built and tested](INVITE_SCREENS.md) against it and work with the older database too. Nothing may be applied.
 2. **How much guests may ask for free:** now 8 questions, 3 of them on the web, in [AI_TASKS.md](AI_TASKS.md#limits).
 3. ~~An account without a family~~: built as suggested, the first save makes a family of one.
 4. **Budget of the AI, and a yes to one live run** in the test project: [AI_TESTING.md](AI_TESTING.md#a-live-test-after-a-yes).

@@ -18,6 +18,7 @@ Updated 31 December 2026 for guide discovery and the demo of earnings, after pla
 | 6 | Save, open, edit | There, only signed in | Done, keeps form, group, budget and tour | – |
 | 7 | Guests and accounts | Sign-in first | Done | How much is free for a guest: product decision |
 | 8 | Phones | Chrome sizes | Done for 320 to 430 wide | **Not tried on a real iPhone** |
+| 9 | The end, and once more | The list offered "Go" for a walk that was done | Done: an end, a line on the day, "Walk it again" as a walk of its own | – |
 
 ### New requirements of 31 December
 
@@ -63,7 +64,7 @@ Updated 31 December 2026 for guide discovery and the demo of earnings, after pla
 | No check of the published text and sound of guides | Wrong or copied content | Before the first real guide |
 | Real iPhone: sound with a locked screen, install, offline | Unknown | High |
 | `cloud.js` is one large piece | Slower changes | Low |
-| Invitations, steps 2 and 3 | Waits for a review | Medium |
+| Invitations | Step 2 waits for a review. The [screens](INVITE_SCREENS.md) of step 3 are built | Medium |
 
 ## 2. Architecture assessment
 
