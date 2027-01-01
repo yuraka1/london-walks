@@ -29,7 +29,7 @@ ok('no prices and no opening hours: they go out of date and are looked up at the
 ok('nothing invented: no ratings, praise of users, numbers of users', !/testimonial|\bstars?\b|\brated|reviews? from|trusted by|\d+ ?(users|travellers|downloads)|award|best app|guaranteed/i.test(all), all.match(/.{30}(testimonial|\bstars?\b|\brated|reviews? from|trusted by|award|best app|guaranteed).{20}/i)?.[0]);
 ok('planning by AI is neither praised nor said to be off', !/switched off|artificial intelligence|\bAI\b/.test(all));
 ok('no private address and no key', !/@gmail|supabase|sb_publishable|eyJ/.test(files.filter(f => /\.(html|xml|css)$/.test(f)).map(read).join()));
-ok('what is still being tested is called so', ['tickets-and-attractions/', 'save-money/', 'guides-and-stories/'].every(a => /being (tested|prepared)|not ready|not open/i.test(bare(main(pages.find(p => p.at === a))))));
+ok('what is still being tested is called so', ['tickets-and-attractions/', 'save-money/', 'guides-and-stories/'].every(a => /being (tested|prepared)|group is testing it|not ready|not open/i.test(bare(main(pages.find(p => p.at === a))))));
 
 // ---- links ----
 const links = pages.flatMap(p => [...p.html.matchAll(/<a\b[^>]*?href="([^"]*)"/g)].map(m => ({ from: p.at, to: m[1].replace(/&amp;/g, '&') }))), broken = links.filter(({ from, to }) => {
