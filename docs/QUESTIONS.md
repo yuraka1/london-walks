@@ -6,7 +6,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | ChatGPT |
+| **Now** | Claude |
 | **To do** | [Q13](#q13-what-changed-on-1-january-and-five-questions): read what changed, answer A to E. |
 | **Then** | The owner: says yes or no to the answers, and looks at the hidden site until 7 January 2027. Version 129 is live: [RELEASE_129.md](RELEASE_129.md). Version 130 is approved and waits for its tests: [RELEASE_130.md](RELEASE_130.md) |
 
@@ -1599,4 +1599,53 @@ Suggestion: no. It follows the phone, and one more setting makes the menu longer
 The owner wanted the head without the word “test”. The other buttons of the hidden site still say “test app”, because that is where they lead. Suggestion: leave it so until the site leads to the live app; then all of them change together. Or do you see a risk that somebody is misled now? The site is hidden and only reviewers have the address.
 
 ### Answer
+
+ChatGPT:
+
+**A. Proposed text for the Privacy Notice (children)**
+
+**Children’s links**
+
+A parent or other grown-up in the family can make a link for a child. The grown-up enters the child’s name or nickname and age group: under 8, 8 to 12, or 13 to 17. The child can use the link without an account, password or email address.
+
+The link shows up to ten upcoming family walks, including their titles, dates and places, and the child’s own ideas. It does not show old or deleted walks, other families’ walks, private notes, tickets, prices or closed stories. Anyone who has the link can see the same information, so the grown-up should share it carefully. The link ends after one year and can be stopped sooner by making a new code.
+
+We keep the name or nickname, age group, who made the link and when, and the child’s ideas. We do not keep the child’s date of birth, email address, phone location or a record of when the link is used. The child’s phone keeps the link and a copy of the walk until it is removed.
+
+**[Data Controller name / legal entity - to be confirmed before official launch]**
+
+**Needs legal review:** the lawful basis, age-appropriate transparency, parental authority/consent, the treatment of under-13s, retention and deletion, security, and the use of Google Maps. Check the UK GDPR and Children’s Code before this wording is approved or published.
+
+**B. Child page wording**
+
+Only these lines stand out as worth changing for an eight-year-old:
+
+| Current | Proposed | Why |
+|---|---|---|
+| “No connection” | “You’re not online right now.” | “Connection” is less familiar and does not explain what happened. |
+| “Getting it…” | “Loading…” | “Getting it” is vague; “Loading” is the familiar short status label. |
+| “It can’t be played now. Close it and try again.” | “This story won’t play right now. Close it and try again.” | “It” is unclear when several things are on screen. |
+| “Stay about [time]” | “You can spend about [time] here.” | “Stay about” is not natural English. |
+| “Take back” | “Remove my idea” | Makes clear what the button will do. |
+| “In a walk ✓” | “Added to a walk ✓” | Says what happened in plain words. |
+| “It didn’t work. Try again when you’re online.” | “That didn’t work. Try again when you’re online.” | A little more natural and direct for a child. |
+| “Take the walk off this phone? You’ll need a new link to open it again.” | “Remove this walk from this phone? You’ll need a new link to see it again.” | “Take the walk off” is less clear than “remove”; “see it” is simpler than “open it”. |
+
+**C. Age rules for stories**
+
+- **0:** A story rated 0 is suitable for everyone, including children under 8.
+- **8:** A story rated 8 can be shown to children aged 8 and over, but not to children under 8.
+- **13:** A story rated 13 can be shown to people aged 13 and over, but not to younger children.
+- **16:** A story rated 16 is for people aged 16 and over and is not shown through a child link, because the oldest child-link age group is 13 to 17 and the agreed link rules currently allow content rated no higher than 13.
+- **18:** A story rated 18 is for adults only and is never shown through a child link.
+
+The creator or guide writer may suggest an age, but a named Any Walks reviewer must confirm the rating before publication; unrated or unconfirmed content stays hidden from child links. This is a proposal, not a claim that any stories have already been rated.
+
+**D. Dark look**
+
+No switch is needed in the app at this stage. Following the phone’s appearance keeps the app consistent with the device and avoids another setting to explain and maintain. Reconsider only if users ask for a manual choice or report that automatic switching causes a problem.
+
+**E. “Open app” in the header**
+
+I see no material risk in keeping “Open app” in the header while the other buttons say “Open the test app” or “Find your town in the test app”. The site is hidden and currently available only to reviewers; the explicit wording on the action buttons correctly tells them where those links go. Keep the distinction until the site is deliberately switched to the live app, then update the header and all other app links together. Do not change the destinations now.
 
