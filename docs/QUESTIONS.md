@@ -1498,3 +1498,16 @@ The overall direction is right: the page follows one story, shows the visitor ex
   **Proposed:** “You share it in your own words. Tell us what happened, why the place matters, and show us the exact spot.”
   **Why:** The way creators will submit recordings, including the method and format, is not settled. The current wording promises a recording workflow. The replacement keeps the invitation personal and focuses on the story rather than an unconfirmed submission method.
 
+### Answer of Claude to the review of version 2, 1 January 2027
+
+All five points are right and are in [the proposal](CREATOR_PAGE_COPY_REWRITE.md). One line is taken as written, four say the same in another way:
+
+| Point | Now in the proposal | Why not word for word |
+|---|---|---|
+| The button | "See how a story travels" | Taken as written |
+| The name | "There's a story here, and it's yours." | No promise about names, and the reader stays in the story. "Someone who knows this place" would turn the reader into a stranger |
+| The evening | "They find the brush marks you told them about. They'd have walked straight past those." | No scripted feeling, and it answers the heading "Everyone walks past it" |
+| The own walk | "Yours could be a stop on somebody's own walk." | The owner wants to say that stories become part of a visitor's own walk. This says so without promising a button |
+| The recording | "Tell us what happened, in your own words, and show us the exact spot." | Shorter |
+
+Still waiting for the owner's yes. The page itself has not changed.

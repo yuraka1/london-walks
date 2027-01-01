@@ -2,7 +2,7 @@
 
 1 January 2027, by Claude, from the product direction of the owner of the same day. **A proposal. Nothing on the page has changed.** `creators/index.html` stays as it is until the owner has approved these words. Applications stay closed and the page stays `noindex`.
 
-**Second version.** The owner about the first one and about the line "Put your stories where they happened": the style has to be simple and native, the story should flow, make people read on and lead them to the app or the creator page. "Put: why should that interest me?" So the page no longer explains a programme. It follows one story, a blue door, from the person who knows it to the person who stops in front of it.
+**Second version.** The owner about the first one and about the line "Put your stories where they happened": the style has to be simple and native, the story should flow, make people read on and lead them to the app or the creator page. "Put: why should that interest me?" So the page no longer explains a programme. It follows one story, a blue door, from the person who knows it to the person who stops in front of it. Five lines were changed after the review of this version by ChatGPT, at the end of [Q12](QUESTIONS.md).
 
 ## 1. Structure
 
@@ -15,7 +15,7 @@ Each part ends where the reader wants to know what comes next.
 | 3 | Then one day, somebody stops | The visitor finds the story and looks again |
 | 4 | And now they want the next one | One story becomes a walk. Link to the app |
 | 5 | So what’s your blue door? | Four ideas, each with something left open |
-| 6 | What happens to your story | Who does what, with the editorial process and the terms |
+| 6 | "Yours could be a stop on somebody’s own walk" | Plans can take in stories of their places, and recommended places can be added. Adding one story by hand has to be tried on a phone, so the page does not say that visitors do it themselves |
 | 7 | You’ll know it when you say it | One moment to look out for. Button to the app |
 
 Gone: "Will I earn money?", without a replacement. Gone while applications are closed: "You can’t apply yet", the four questions, 18 and over, see [section 4](#4-claims-and-decisions-to-confirm).
@@ -51,7 +51,7 @@ The menu and the foot of the website keep **For creators**. On the hidden site t
 
 `Text` Any Walks is an app for exploring a city on foot. We’d like people to find local stories in it, on the very spots they’re about.
 
-`Button` **Follow one story** `leads to 2`
+`Button` **See how a story travels** `leads to 2`
 
 `Link` Have a look at the app
 
@@ -74,8 +74,8 @@ You’ve told that story at dinner a dozen times. It’s never been told at the 
 `Heading` **Then one day, somebody stops**
 
 1. **They’re out for a walk.** It’s their first day in the city. They’ve picked a few places, and the walk is on their phone.
-2. **They reach the blue door.** There’s a story here, with your name beside it. They can read it, or put their earphones in and listen.
-3. **They look again.** They find the brush marks you told them about. That evening, it’s the first thing they talk about.
+2. **They reach the blue door.** There’s a story here, and it’s yours. They can read it, or put their earphones in and listen.
+3. **They look again.** They find the brush marks you told them about. They’d have walked straight past those.
 
 ### 4. The walk
 
@@ -85,7 +85,7 @@ Round the corner, the baker has a story too. So does the person who winds the ch
 
 One story makes somebody stop. A few of them make a walk.
 
-People can add the stories they like to a walk of their own. Or they can follow one where everything belongs together: one street, one football club, every corner from a favourite TV series.
+Yours could be a stop on somebody’s own walk. Or it could be part of one where everything belongs together: one street, one football club, every corner from a favourite TV series.
 
 `Link to the app` See what a walk looks like
 
@@ -115,7 +115,7 @@ You don’t have to be a tour guide, and it doesn’t matter how many people fol
 
 `Heading` **What happens to your story**
 
-- **You tell it.** Write it down or record it, in your own words. Your accent is very welcome. Then show us the exact spot.
+- **You tell it.** Tell us what happened, in your own words, and show us the exact spot.
 - **We go through it.** Is it in the right place? Do the facts hold up? Is it yours to share? If something needs another look, it comes back to you.
 - **People find it.** We choose the stories that suit each place and each walk. Then they’re there when somebody comes round the corner.
 
@@ -167,13 +167,13 @@ Unchanged: Privacy Notice for creators, Open the app. On the hidden site the foo
 | | Claim | What is known |
 |---|---|---|
 | 5 | Visitors read or listen to a story at its place | Built and tested, switched on for testers only. Reading works without an account, listening needs one. No story of a real creator is published |
-| 6 | Somebody adds a single story to a walk of their own | Plans can take in stories of their places, and recommended places can be added. Adding one story by hand has to be tried on a phone before this is promised |
+| 6 | "Yours could be a stop on somebody’s own walk" | Plans can take in stories of their places, and recommended places can be added. Adding one story by hand has to be tried on a phone, so the page does not say that visitors do it themselves |
 | 7 | Stories of several people in one walk | The data allows it. There is no such walk |
-| 8 | "There’s a story here, with your name beside it" | The author is shown in the test app. Not decided: full name, first name or a name of their own choice |
+| 8 | How the author is shown | The page promises nothing about it. Not decided: full name, first name or a name of their own choice |
 | 9 | "We go through it", with place, facts and rights | Decided in Q6 C for one to three invited guides. Who does it when there are more is open |
 | 10 | "If something needs another look, it comes back to you" | The state "needs revision" is decided. There is no screen for it, so it would be done by e-mail |
-| 11 | "Write it down or record it" | Planned: the creator sends it, Any Walks enters it. How a recording is sent, its length and its format are open |
-| 12 | "Your accent is very welcome" | Goes with the question about language or dialect. Which languages are published first is open. The app itself is in English |
+| 11 | "Tell us what happened … and show us the exact spot" | Says nothing about how. Planned: the creator sends it, Any Walks enters it. Whether and how recordings are taken is open |
+| 12 | Languages and dialects | The page no longer mentions them. Which languages are published first is open. The app itself is in English |
 | 13 | "If it’s a legend, say so" | Suggested here, not decided. It needs a rule for how a legend is marked |
 | 14 | "We choose the stories that suit each place and each walk" | Decided in Q2 A. It means that not every story is used, and the terms should say so plainly |
 | 15 | The blue door, the baker, the clock and the bench | Made up to show the idea. The text says "Say there’s" and the card is called an example. They must never be shown in the app as real stories |
