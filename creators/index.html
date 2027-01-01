@@ -24,9 +24,9 @@
 <style>
 /* Colours, type and buttons are those of the app: assets/css/base.css and walk.css. */
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../lib/fonts/overpass-latin.woff2) format('woff2')}
-:root{--paper:#f5f5f2;--ink:#12262b;--quiet:#4f6165;--line:#cbd5d3;--go:#14684e;--soft:#e4f0ea;--orange:#ff8a1f;--here:#ffc72e;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{--paper:#f5f5f2;--ink:#12262b;--quiet:#4f6165;--line:#cbd5d3;--go:#14684e;--soft:#e4f0ea;--orange:#ff8a1f;--here:#ffc72e;--card:#fff;--deep:#12262b;--spot:#12262b;--on-spot:#fff;--tint:#0d4f3b;--foot:#12262b;--strip:#ffc72e;--strip-ink:#12262b;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--ink)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--foot)}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 Overpass,var(--sans)}
 h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
 h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
@@ -37,13 +37,13 @@ h3{font-size:22px;line-height:1.2;font-weight:800}
 .lead{max-width:60ch;margin-top:14px;color:var(--quiet)}
 a{color:var(--go)}
 :focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
-.button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 26px 2px;border-radius:14px;background:var(--orange);color:var(--ink);font-size:19px;font-weight:800;text-decoration:none}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 26px 2px;border-radius:14px;background:var(--orange);color:var(--deep);font-size:19px;font-weight:800;text-decoration:none}
 .logo{font-family:var(--sans);font-weight:800;letter-spacing:-.5px}.logo em{font-style:normal;color:var(--orange)}
 .name{font-weight:800;white-space:nowrap;word-spacing:-.25em}.name i{font-style:normal}.name i:before,.name i:after{color:var(--orange);content:"<";content:"<"/""}.name i:after{content:">";content:">"/""}
 /* The pin with headphones of the application form, with the man and the colours of the app. */
 .logo{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.mark{display:block;flex:none}
 
-.skip{position:absolute;z-index:2;left:12px;top:-80px;padding:12px 18px;border-radius:12px;background:#fff;font-weight:700}.skip:focus{top:12px}
+.skip{position:absolute;z-index:2;left:12px;top:-80px;padding:12px 18px;border-radius:12px;background:#fff;color:#14684e;font-weight:700}.skip:focus{top:12px}
 
 .top{position:relative;overflow:hidden;color:#fff;background:linear-gradient(#111827,#23344f 48%,#7b6b83 74%,#e7a978 92%)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(16px + env(safe-area-inset-top))}
@@ -70,8 +70,8 @@ section{padding:clamp(62px,8vw,104px) 0}
 /* The dashed way of the icon joins the steps. */
 .steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:44px}
 .steps li{position:relative}.steps li:not(:last-child)::before{content:"";position:absolute;left:58px;right:-28px;top:21px;border-top:4px dashed var(--orange)}
-.dot{display:grid;place-items:center;width:46px;height:46px;padding-top:4px;border-radius:50%;background:var(--ink);color:#fff;font-size:21px;font-weight:800;line-height:1}
-.steps li:last-child .dot{background:var(--here);color:var(--ink)}
+.dot{display:grid;place-items:center;width:46px;height:46px;padding-top:4px;border-radius:50%;background:var(--spot);color:var(--on-spot);font-size:21px;font-weight:800;line-height:1}
+.steps li:last-child .dot{background:var(--here);color:var(--deep)}
 .steps h3{margin:20px 0 8px}.steps p{color:var(--quiet)}
 
 .great .lead+.lead{margin-top:12px}
@@ -83,15 +83,15 @@ section{padding:clamp(62px,8vw,104px) 0}
 .door p{font-size:clamp(21px,2.6vw,27px);line-height:1.38;font-weight:600}.door p+p{margin-top:16px}
 .visit{padding-top:0}
 
-.part{background:var(--here)}
+.part{background:var(--strip);color:var(--strip-ink)}
 .part ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:40px}
-.part li{border-top:3px solid var(--ink);padding-top:14px}.part li p{margin-top:6px}
+.part li{border-top:3px solid currentColor;padding-top:14px}.part li p{margin-top:6px}
 .terms{max-width:60ch;margin-top:32px}
 
-.example{background:#fff}.example .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:center}
+.example{background:var(--card)}.example .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:center}
 .example .lead+.lead{margin-top:12px}
-.walk{overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 6px 22px #12262b24}
-.walk h3{padding:20px 22px 15px;background:var(--ink);color:#fff;font-size:24px}
+.walk{overflow:hidden;border-radius:18px;background:var(--sheet,#fff);box-shadow:0 6px 22px #12262b24}
+.walk h3{padding:20px 22px 15px;background:var(--foot);color:#fff;font-size:24px}
 .walk ol{padding:8px 22px}
 .walk li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 14px;padding:13px 0 11px}
 .walk li:not(:last-child)::before{content:"";position:absolute;left:12px;top:44px;bottom:-10px;border-left:3px dashed var(--orange)}
@@ -99,17 +99,17 @@ section{padding:clamp(62px,8vw,104px) 0}
 .walk b{display:block;font-weight:800;line-height:1.3}.walk li span:last-child{color:var(--quiet);font-size:17px;line-height:1.4}
 .walk .foot{padding:14px 22px 12px;background:var(--soft);font-size:16px;line-height:1.4}
 
-.join{color:#fff;background:var(--ink)}
+.join{color:#fff;background:var(--foot)}
 .join .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 72px;align-items:start}
 .join .lead{color:#dce6e3}.join .lead+.button{margin-top:28px}
-.apply{padding:26px 26px 24px;border-radius:18px;background:#fff;color:var(--ink)}
+.apply{padding:26px 26px 24px;border-radius:18px;background:var(--card);color:var(--ink)}
 .apply p{margin-top:8px}.apply ul{margin-top:16px}
 .apply li{padding:11px 0 8px;border-top:1px solid var(--line);font-weight:600}
 .apply .privacy{margin-top:14px;color:var(--quiet);font-size:16px;line-height:1.45}
 .apply .adults{margin-top:14px}
 .apply .button{width:100%;margin-top:16px}.look{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700;text-underline-offset:4px}
 
-footer{color:#dce6e3;background:var(--ink)}
+footer{color:#dce6e3;background:var(--foot)}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:20px 0 calc(22px + env(safe-area-inset-bottom));border-top:1px solid #ffffff2e;font-size:16px}
 footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}footer .logo{font-size:20px;color:#fff}
 

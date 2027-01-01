@@ -65,6 +65,7 @@ ok('not one word of the page itself was changed', bare(makers.match(/<main[\s\S]
 ok('its links lead to the app and to the site', [...makers.matchAll(/<a\b[^>]*href="([^"#][^"]*)"/g)].map(m => m[1]).every(h => h === APP || h.startsWith(APP + '?town=') || h === '../' || files.includes(new URL(h, SITE + 'creators/').pathname.slice(1) + 'index.html')) && makers.includes(`href="${APP}"`) && makers.includes('href="../"') && [...makers.matchAll(/(?:src|url\()="?([^")]*)/g)].map(m => m[1]).every(f => /^data:/.test(f) || existsSync(out + 'creators/' + f)));
 ok('robots.txt names the map, a wrong address has a page', read('robots.txt').includes(SITE + 'sitemap.xml') && /<meta name="robots" content="noindex">/.test(read('404.html')) && read('404.html').includes(`href="${SITE}"`));
 ok('no script, nothing from elsewhere, no cookie', pages.every(p => !/<script(?! type="application\/ld\+json")/.test(p.html) && ![...p.html.matchAll(/(?:src|srcset)="([^"]*)"/g)].some(m => /^(https?:)?\/\//.test(m[1])) && !/<link[^>]+rel="(stylesheet|preload|icon)"[^>]+href="https?:/.test(p.html)));
+ok('© and our name stand at the foot of every page', pages.every(p => /<p>© 20\d\d <span class="name"><i>Any<\/i> Walks<\/span><\/p><\/div><\/footer>/.test(p.html)));
 ok('it is no app: it cannot be installed in place of Any Walks', pages.every(p => !/rel="manifest"|serviceWorker|apple-mobile-web-app/.test(p.html)));
 
 // ---- while the buttons lead to the test page of the app, they say so ----

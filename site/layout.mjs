@@ -33,10 +33,10 @@ export function around(at, o) {
   return { top: `<header class="bar"><div class="wrap">${logo}
  <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}</nav>
  <a class="open" href="${t.into()}"><span>Open the app</span><span>Open app</span></a>
- <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ...MORE].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
+ <details class="narrow"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="lines" d="M4 6.5h16M4 12h16M4 17.5h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg></summary><nav aria-label="Main, on a phone">${[...MENU, ...MORE].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
   foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul>${US.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}${o.count ? `<li>${t.a('privacy-and-data/', 'Privacy &amp; Data Guide')}</li>` : ''}<li><a href="${t.into()}">${t.open}</a></li></ul></div></div>
 <p class="line">Make every trip count.</p>
-<p>${o.count ? 'These pages set no cookies. If you say yes, we look at which pages and buttons people use. <button type="button" class="plain" data-count-choice>What we count</button>' : 'These pages set no cookies and count no visitors.'}</p><p>Prices and opening times change, so check with the place itself before you go.</p></div></footer>` };
+<p>${o.count ? 'These pages set no cookies. If you say yes, we look at which pages and buttons people use. <button type="button" class="plain" data-count-choice>What we count</button>' : 'These pages set no cookies and count no visitors.'}</p><p>Prices and opening times change, so check with the place itself before you go.</p><p>© ${new Date().getFullYear()} <span class="name"><i>Any</i> Walks</span></p></div></footer>` };
 }
 
 // The tag of the counter, when the site is built with one. The file is that of the app: assets/js/services/count.js. docs/COUNTING.md

@@ -1,5 +1,5 @@
 /* The bar on top and the foot: the same on every page of the site, also on the page for creators, which has its own colours and pictures. */
-:root{--night:#111827}
+:root{--night:#111827;--card:#fff;--deep:#12262b;--spot:#12262b;--on-spot:#fff;--tint:#0d4f3b;--foot:#12262b;--strip:#ffc72e;--strip-ink:#12262b;color-scheme:light}
 .bar{position:relative;z-index:3;background:var(--night);color:#fff}
 .bar .wrap{display:flex;align-items:center;gap:8px 20px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
 .bar a{color:#fff;text-decoration:none}
@@ -7,9 +7,9 @@
 .name{font-weight:800;white-space:nowrap;word-spacing:-.25em}.name i{font-style:normal}.name i:before,.name i:after{color:var(--orange);content:"<";content:"<"/""}.name i:after{content:">";content:">"/""}
 .wide{display:flex;gap:20px;white-space:nowrap}.wide a,.open{display:inline-flex;align-items:center;min-height:44px;padding-top:3px;font-size:17px;font-weight:600}.wide a:hover,.wide [aria-current]{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:9px}
 .bar .open{white-space:pre;padding:4px 16px 1px;border:1px solid #ffffff80;border-radius:12px}
-.narrow{display:none}.narrow summary{display:flex;align-items:center;min-height:44px;padding:3px 4px 0;font-weight:700;cursor:pointer;list-style:none}.narrow summary::-webkit-details-marker{display:none}
+.narrow{display:none}.narrow summary{display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;margin-right:-8px;cursor:pointer;list-style:none}.narrow .cross,.narrow[open] .lines{display:none}.narrow[open] .cross{display:inline}.narrow summary::-webkit-details-marker{display:none}
 .narrow nav{position:absolute;left:0;right:0;top:100%;padding:6px 20px 16px;background:var(--night);box-shadow:0 14px 26px #0006}.narrow nav a{display:flex;align-items:center;min-height:50px;border-top:1px solid #ffffff24;font-size:19px;font-weight:600}
-footer{color:#dce6e3;background:var(--ink)}footer .wrap{padding:44px 0 calc(28px + env(safe-area-inset-bottom))}
+footer{color:#dce6e3;background:var(--foot)}footer .wrap{padding:44px 0 calc(28px + env(safe-area-inset-bottom))}
 .foot-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}footer h2{font-size:17px;letter-spacing:0;color:#fff}footer li a{display:inline-flex;align-items:center;min-height:44px;color:#dce6e3;font-size:17px}
 footer .plain{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 footer p a{color:inherit}footer .line{color:#fff;font-weight:700}footer .line+p,footer p+p{margin-top:0;border-top:0;padding-top:8px}footer .line~p{padding-top:8px}footer p{max-width:46em;margin-top:26px;padding-top:18px;border-top:1px solid #ffffff2e;font-size:16px}
@@ -18,3 +18,5 @@ footer p a{color:inherit}footer .line{color:#fff;font-weight:700}footer .line+p,
 .open span+span{display:none}@media(max-width:520px){.open span{display:none}.open span+span{display:inline}}
 @media(max-width:359px){.bar .open{display:none}}
 @media(max-width:430px){.logo{font-size:19px}.logo img{width:28px;height:32px}.bar .open{padding:4px 11px 1px;font-size:16px}}
+/* In the dark: the night blue of the picture on top, never black. It follows the phone. The names are the same as by day, so nothing else changes. */
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#1c2840;--card:#25334f;--ink:#edf1f7;--quiet:#b9c4d6;--line:#42516e;--go:#93dcba;--soft:#2c4c52;--tint:#b9efd5;--spot:#edf1f7;--on-spot:#12262b;--foot:#111827;--map:#2b3a58;--grid:#374869;--frame:#42516e;--sheet:#2e3e5e;--strip:linear-gradient(#25334f,#4b4f70);--strip-ink:#fff;--strip-button:var(--orange);--on-strip:var(--deep);--ask:#2e3e5e;--ask-ink:#edf1f7;--ask-go:#93dcba}}
