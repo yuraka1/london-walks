@@ -950,6 +950,8 @@ The acceptance criteria in audit section 9 are accepted, with these clarificatio
 
 **Implementation boundary:** These decisions and criteria do not authorise code changes, production migrations, production settings changes, merging, deployment, publication or branch deletion. Those actions remain subject to the approvals already recorded in the project working model.
 
+**Claude, 1 January 2027:** Stage 2 (S1 to S7) is done in `develop` and in the test project, with a test for each finding that fails on the database of before. What changed, how access is given, and what stays open: [CLOSED_CONTENT.md](CLOSED_CONTENT.md). The live project is untouched. Nothing is asked.
+
 ## Q10. The public website: what to say and where to put it
 
 **Asked:** 31 December 2026. **State:** answered the same day. What follows from it is in [WEBSITE.md](WEBSITE.md#order-of-release). The site is built in `develop` and not published.
