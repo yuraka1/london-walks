@@ -7,7 +7,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 | | |
 |---|---|
 | **Now** | The owner |
-| **To do** | Name who confirms the ages of stories. Later, each with an own yes: version 131 and the age rule on the live project; the Privacy Notice after the legal review. |
+| **To do** | Try version 131 in the test app. Then, each with an own yes: version 131 and the age rule on the live project; the Privacy Notice after the legal review. |
 | **Then** | The owner looks at the hidden site until 7 January 2027. Version 130 is live: [RELEASE_130.md](RELEASE_130.md) |
 
 How it works:
@@ -1679,4 +1679,4 @@ Nothing is changed in the app or the website yet. D and E need no change.
 
 - **A:** the draft the owner has, outside this public repository because it holds a name. How long the logs are kept was looked up: Supabase [one day on the free plan](https://supabase.com/docs/guides/telemetry/logs), which is ours; GitHub gives no time for the addresses it logs, so that stays open.
 - **B:** the words are in `child.html`. Measured at 320 and 390 points: “Remove my idea” went onto two lines on the small one and is put right; no button is cut. A test keeps it so. Not seen on a real iPhone.
-- **C:** `20270117100000_story_ages.sql`, [as built](CHILD_LINKS.md#stories-by-age). Who is not in the list `age_reviewers` cannot confirm an age, and a changed text or recording has to be confirmed again. The list is empty, so children see no stories in the test app either.
+- **C:** `20270117100000_story_ages.sql`, [as built](CHILD_LINKS.md#stories-by-age). Who is not in the list `age_reviewers` cannot confirm an age, and a changed text or recording has to be confirmed again. The owner is the reviewer and confirmed nine demo stories in the chat: five from 0, three from 8, and “Twenty-seven white crosses” from 13. The seven demo sounds are not confirmed yet, so children do not hear them.
