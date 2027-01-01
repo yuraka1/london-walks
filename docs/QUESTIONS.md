@@ -1190,7 +1190,7 @@ You can say No, and you can change your choice later in ‘What we count’.”
 
 Buttons: **“Yes, count my visit”** and **“No, thanks”**.
 
-**The owner, 1 January 2027: shorter.** The box now says only: “Can we count visits and clicks, to see what works? No names, no exact location, no ads.” Everything else of the text above stands behind “What exactly?”, and the two buttons stay as they are. The legal review before counting is switched on for the public looks at this text.
+**The owner, 1 January 2027: shorter, and a page of its own.** The box says: “Can we collect information about how you use Any Walks to help us make it better? You can see exactly what in our Privacy & Data Guide, and change your choice at any time.” Buttons: “No, thanks” and “Yes, that’s OK”. The Privacy & Data Guide (`privacy-and-data/` on the site) has the full list, the reasons, the times and how to say no; `tests/site.mjs` compares it with the code and the database. No answer is not a yes: no ID, only one more in the totals of the day, and the guide says so. The legal review before counting is switched on for the public looks at both.
 
 Keep both choices equally visible and equally easy to select. Do not preselect Yes. Do not describe the data as fully anonymous: the random ID makes the records linkable for the stated period. The wording must accurately distinguish the daily totals collected before a choice from the linked journey data collected after Yes.
 

@@ -27,7 +27,7 @@ Never: names, mail, account, address on the internet, position, places of a walk
 
 A browser with Global Privacy Control is taken as a No and not asked. Yes and No look the same. The site asks on every page until there is an answer, the app only on its first screen. To change the answer: “What we count” in the foot of the site and in the menu of the app. So the owner's own phone is left out by answering No.
 
-**Open before any public launch:** nobody with legal knowledge has checked this. The new British exception for statistics was read only in second-hand sources, and visitors from the EU may need the stricter rule: nothing at all before a Yes. That is one line in `note()` of `count.js`. The privacy notice must also name the counting.
+**Open before any public launch:** nobody with legal knowledge has checked this. The new British exception for statistics was read only in second-hand sources, and visitors from the EU may need the stricter rule: nothing at all before a Yes. That is one line in `note()` of `count.js`. The privacy notice must also name the counting. Until there is one, the [Privacy & Data Guide](../site/pages.mjs) on the site says what is counted; the box links to it. **Who changes what is counted changes the guide too**: `tests/site.mjs` compares them.
 
 ## Reading it
 

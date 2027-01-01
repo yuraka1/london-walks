@@ -34,7 +34,7 @@ export function around(at, o) {
  <a class="open" href="${t.into()}"><span>${t.open}</span><span>${t.open.replace('Open the t', 'T').replace(' the', '')}</span></a>
  <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
   foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">${t.open}</a></li>${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}</ul></div></div>
-<p>${o.count ? 'These pages set no cookies. They count which pages and buttons are used: <button type="button" class="plain" data-count-choice>What we count</button>.' : 'These pages set no cookies and count no visitors.'} Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
+<p>${o.count ? 'These pages set no cookies. They count which pages and buttons are used: <button type="button" class="plain" data-count-choice>What we count</button>. ' + t.a('privacy-and-data/', 'Privacy &amp; Data Guide') + '.' : 'These pages set no cookies and count no visitors.'} Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
 }
 
 // The tag of the counter, when the site is built with one. The file is that of the app: assets/js/services/count.js. docs/COUNTING.md
