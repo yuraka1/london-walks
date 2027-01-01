@@ -7,7 +7,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 | | |
 |---|---|
 | **Now** | The owner |
-| **To do** | The owner: read the hidden site with the remarks of ChatGPT in it (end of Q12) and say what still sounds wrong. |
+| **To do** | The owner: read the proposed words for the creator page, [CREATOR_PAGE_COPY_REWRITE.md](CREATOR_PAGE_COPY_REWRITE.md), and say yes or what to change. Then the remarks of ChatGPT on the other pages (end of Q12). |
 | **Then** | The owner: review the hidden site until 7 January 2027 and decide what to change. Version 128 is live since 1 January 2027: [RELEASE_128.md](RELEASE_128.md) |
 
 How it works:
