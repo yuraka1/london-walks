@@ -16,6 +16,7 @@ Supabase → **Table Editor → `app_settings`**. Each row is a key and a value;
 | `counting` | Counting visits and experiments: [COUNTING.md](COUNTING.md) | Nobody is asked, nothing is taken |
 | `places_search` | Places on the way, from Google. It costs money | The button is gone, and `nearby-places` refuses before Google is asked |
 | `together` | Inviting into a family, trips with friends | Neither can be seen, and the database takes no new ones. What is there stays |
+| `child_links` | Links for children without an account: [CHILD_LINKS.md](CHILD_LINKS.md). Counts for the grown-up who made the link | No link opens and none can be made. Children who are there can still be removed |
 | `name_sign_in` | Signing in with a made-up name and a password | Only Google |
 | `example_days` | Example days with made-up prices | They are not offered |
 
@@ -60,6 +61,7 @@ A phone learns a change within an hour ([the card](#the-card-on-the-phone)); a b
 | `audio`, `creator_earnings` | `testers` | off |
 | `counting` | `everyone` | off |
 | `places_search`, `together` | off | `everyone`, as people have it now |
+| `child_links` | `everyone` | not there yet |
 | `name_sign_in`, `example_days` | `everyone` | off, and can do nothing |
 
 **Who is neither tester nor admin makes no plan by AI in the live app** and reads the sentence of Q8 D. Walks by hand work for everybody.

@@ -51,6 +51,7 @@ async function answer(q) {
   if (path === '/auth/v1/settings') return S.googleOn === 'lost' ? null : { body: { external: { google: !!S.googleOn, email: true } } };
   if (path === '/auth/v1/authorize') { S.google++; return S.googleOn ? { status: 200, body: { page: 'of Google' } } : { status: 204, body: null } }
   if (path.startsWith('/auth/')) return { status: 204, body: null };
+  if (path.startsWith('/storage/v1/object/authenticated/audio/') && q.headers()['x-child']) { await line.catch(() => { }); const r = await (line = line.then(async () => { await D.db.exec(`reset role; select set_config('request.headers','${JSON.stringify({ 'x-child': q.headers()['x-child'].replace(/\W/g, '') })}',false); set role anon`); try { return (await D.db.query('select child_may_fetch($1) v', [decodeURIComponent(path.split('/audio/')[1])])).rows } finally { await D.db.exec('reset role') } })); return r[0].v ? { body: { sound: true } } : { status: 400, body: { error: 'not_found' } } }
   try {
     if (path.startsWith('/rest/v1/rpc/')) {
       const name = path.split('/').pop(), [names, values] = args(body); if (name === 'save_walk_once') { S.saves++; if (S.holdSave) await new Promise(r => setTimeout(r, S.holdSave)) }
@@ -64,7 +65,7 @@ async function answer(q) {
         else if (/^eq\./.test(v)) { values.push(v.slice(3)); where.push(`${k}::text=$${values.length}`) } else if (/^in\./.test(v)) { values.push(v.slice(4, -1).split(',')); where.push(`${k}::text=any($${values.length})`) }
       }
       const cond = where.length ? ' where ' + where.join(' and ') : '', plain = v => v && typeof v === 'object' ? JSON.stringify(v) : v;
-      if (q.method() === 'GET') { const rows = await as(me, `select * from public.${table}${cond}${order}${limit}`, values); return { body: /vnd.pgrst.object/.test(q.headers().accept || '') ? rows[0] ?? null : JSON.parse(JSON.stringify(rows)) } }
+      if (q.method() === 'GET') { const plainColumns = /^[a-z_]+(,[a-z_]+)*$/.test(url.searchParams.get('select') || '') ? url.searchParams.get('select') : '*', rows = await as(me, `select ${plainColumns} from public.${table}${cond}${order}${limit}`, values); return { body: /vnd.pgrst.object/.test(q.headers().accept || '') ? rows[0] ?? null : JSON.parse(JSON.stringify(rows)) } }
       if (q.method() === 'DELETE') { await as(me, `delete from public.${table}${cond}`, values); return { status: 204, body: null } }
       const k = Object.keys(body); if (q.method() === 'PATCH') { await as(me, `update public.${table} set ${k.map((x, i) => `${x}=$${values.length + i + 1}`)}${cond}`, [...values, ...k.map(x => plain(body[x]))]); return { status: 204, body: null } }
       const key = url.searchParams.get('on_conflict') || (table === 'route_plans' ? 'route_id' : ''); await as(me, `insert into public.${table}(${k}) values(${k.map((_, i) => '$' + (i + 1))})${key ? ` on conflict(${key}) do update set ${k.map(x => `${x}=excluded.${x}`)}` : ''}`, k.map(x => plain(body[x]))); return { status: 201, body: null };

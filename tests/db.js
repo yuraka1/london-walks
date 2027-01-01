@@ -22,8 +22,8 @@ module.exports=async({before='~',skip=/^$/}={})=>{const back=process.env.LW_DB==
  return {db,q,mk,rep,fam}};
 module.exports.BACK=BACK;module.exports.file=n=>fs.readFileSync(S+n,'utf8');
 // The switches of docs/FEATURE_FLAGS.md. Everything new is off until somebody turns it on, so a test of a feature says so first. The switches themselves: flags.mjs, settings.mjs.
-const NAMES=['ai_planner','legacy_manual_ai','guide_discovery','audio','creator_earnings','counting','places_search','together','name_sign_in','example_days'];
-module.exports.ON={ai_planner:'everyone',guide_discovery:'everyone',audio:'everyone',creator_earnings:'everyone'};
+const NAMES=['ai_planner','legacy_manual_ai','guide_discovery','audio','creator_earnings','counting','places_search','together','name_sign_in','example_days','child_links'];
+module.exports.ON={ai_planner:'everyone',guide_discovery:'everyone',audio:'everyone',creator_earnings:'everyone',child_links:'everyone'};
 // {switch: value} or {switch: {who, on, countries}}. only: the others go off. What is no switch belongs to the limits of the AI and is left alone.
 module.exports.say=async(D,o,{only=false}={})=>{
  await D.db.exec('reset role');const put=(k,v)=>D.db.query('insert into public.app_settings(key,value) values($1,$2) on conflict(key) do update set value=excluded.value',[k,typeof v==='string'?v:JSON.stringify(v??'')]);

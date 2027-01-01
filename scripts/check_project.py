@@ -35,8 +35,13 @@ stored = re.search(r"const PARTS=\[(.*?)\]", sw)
 if not stored or ["assets/" + p for p in re.findall(r"'([^']+)'", stored.group(1))] != [p for p, _ in parts]:
     raise SystemExit("PARTS in sw.js and the files in index.html must be the same, in the same order.")
 on_disk = {str(p.relative_to(ROOT)) for p in (ROOT / "assets").rglob("*") if p.is_file()}
-if on_disk != {p for p, _ in parts}:
-    raise SystemExit("Files in assets that the page does not use, or the other way round: " + ", ".join(sorted(on_disk ^ {p for p, _ in parts})))
+# The page of a child with a link stands beside the app and has one part of its own; both are stored too.
+beside = set(re.findall(r'src="(assets/[^"?]+)"', (ROOT / "child.html").read_text(encoding="utf-8")))
+if not all("'./" + p + "'" in sw for p in beside | {"child.html"}):
+    raise SystemExit("sw.js has to store child.html and its parts.")
+used = {p for p, _ in parts} | beside
+if on_disk != used:
+    raise SystemExit("Files in assets that the page does not use, or the other way round: " + ", ".join(sorted(on_disk ^ used)))
 for path in sorted(on_disk):
     if path.endswith(".js"):
         subprocess.run(["node", "--check", str(ROOT / path)], check=True)

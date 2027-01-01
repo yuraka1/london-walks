@@ -36,7 +36,7 @@ async function loadFlags(force=false){
  }catch(e){if(flagsFor!==who)return;flagsAsked=0;if((force||other)&&manualSaid){manualSaid=null;flagsChanged()}if(!flagsLost&&!readStore('lw-flags')){flagsLost=true;showPlanForm()}} // no connection: what was known stays, but the old way goes where somebody else may have signed in
 }
 // Tours, stories and sound are asked for again: what is switched off comes back empty and goes from the screen.
-function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops);showSwitched()}
+function flagsChanged(){audioWalk=storiesWalk=picksWalk=toursFor='';if(!featureOn('audio')&&audioNow){audioStop();audioMini()}aiModeChanged();showPlanForm();placeAsk();audioSoon(stops);showSwitched();void window.lwShowChildren?.()}
 function showSwitched(){document.getElementById('nearbyOpen').style.display=switchedOff('places_search')?'none':'';const root=document.documentElement,alone=switchedOff('together');if(root.classList.contains('alone')===alone)return;root.classList.toggle('alone',alone);window.lwSwitched?.()}
 function setManualAI(on){localStorage.setItem('lw-legacy-ai',on?'1':'0');aiModeChanged()}
 // Every place that has two ways is drawn again. What was asked or typed stays.

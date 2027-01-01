@@ -301,6 +301,7 @@ async function askPeopleReady(){
 }
 async function loadFamilyMembers(){
  if(!familyId)return;
+ void window.lwShowChildren?.({db,familyId,may:mayEdit()});
  await askPeopleReady();
  const box=el('familyMembers');box.textContent='Loading members…';
  const {data:members,error}=await db.from('family_members').select('user_id,role,joined_at').eq('family_id',familyId).order('joined_at');
@@ -389,12 +390,14 @@ function chooseBox(){
 window.lwIdeaBox=name=>{ideaBox=name;el('ideaStatus').textContent='';answering=false;showIdeaWalks();void lwLoadSuggestions()};
 async function readFamilyIdeas(){
  if(!familyId)return;
- const list=await db.from('family_ideas').select('id,title,proposed_by,route_id,created_at').eq('family_id',familyId).order('created_at',{ascending:false});
+ const list=await db.from('family_ideas').select('*').eq('family_id',familyId).order('created_at',{ascending:false});
  if(list.error){if(list.error.code)familyIdeas=null;return} // the table may not be there yet
  const votes=list.data.length?await db.from('family_idea_votes').select('idea_id,user_id').in('idea_id',list.data.map(i=>i.id)):{data:[]};
- const ids=[...new Set([...list.data.map(i=>i.proposed_by),...(votes.data||[]).map(v=>v.user_id)])];
+ const ids=[...new Set([...list.data.map(i=>i.proposed_by),...(votes.data||[]).map(v=>v.user_id)])].filter(Boolean);
+ // An idea from a child with a link has the child instead of an account.
+ const children=list.data.some(i=>i.child_id)?(await db.from('child_links').select('id,name').eq('family_id',familyId)).data||[]:[];
  const {data:people}=ids.length?await db.from('profiles').select('user_id,email,display_name').in('user_id',ids):{data:[]};
- familyIdeas=list.data;ideaVotes=votes.data||[];ideaPeople=Object.fromEntries((people||[]).map(p=>[p.user_id,p.display_name||p.email||'Someone']));
+ familyIdeas=list.data;ideaVotes=votes.data||[];ideaPeople=Object.fromEntries([...(people||[]).map(p=>[p.user_id,p.display_name||p.email||'Someone']),...children.map(c=>[c.id,c.name])]);
  const open=new Set(familyIdeas.filter(i=>!ideaWalk(i)).map(i=>i.id));pickedIdeas.forEach(id=>{if(!open.has(id))pickedIdeas.delete(id)});
 }
 // Ideas that wait for a grown-up: unanswered ones for a walk, and common ones added since the Ideas screen was last open.
@@ -424,7 +427,7 @@ function showFamilyIdeas(){
   }else top.append(make('strong','',idea.title));
   if(walk)top.append(make('span','idea-badge accepted','In “'+walkName(walk)+'”'));
   const names=also.filter(v=>v.user_id!==user?.id).map(v=>ideaPeople[v.user_id]||'Someone'),others=names.length>2?names.length+' others':names.join(' and '),line=make('div','idea-line');
-  line.append(make('span','addr',(mine?'Your idea':'From '+(ideaPeople[idea.proposed_by]||'your family'))+(others?' · '+others+(names.length===1?' wants it too':' want it too'):'')));
+  line.append(make('span','addr',(mine?'Your idea':'From '+(ideaPeople[idea.proposed_by||idea.child_id]||'your family'))+(others?' · '+others+(names.length===1?' wants it too':' want it too'):'')));
   const link=(text,run)=>{const b=make('button','link',text);b.type='button';b.onclick=()=>{b.disabled=true;void run()};line.append(b);return b};
   if(!walk){
    if(!mine)link(me?'Me too ✓':'Me too',()=>voteIdea(idea.id,!me)).setAttribute('aria-pressed',String(me));
