@@ -5,11 +5,11 @@
 // On the site the place is marked data-try="home-lead"; in the app the text is asked for: lwCounting.words('app-lead','…').
 // Something other than a text is built in the code, if(lwCounting.way('app-order')==='b')…, and its entry says in other: what is different.
 const LW_PLACES={
- 'home-title':{what:'Site, first page: the headline',on:'site',now:'Make every trip count.'},
- 'home-lead':{what:'Site, first page: words under the headline',on:'site',now:'Find places to visit, plan a city walk and check practical information for your day out.'},
+ 'home-title':{what:'Site, first page: the headline',on:'site',now:'Spend less time planning your city trip.'},
+ 'home-lead':{what:'Site, first page: words under the headline',on:'site',now:'Pick the places you like. Any Walks turns them into a walk, with a time for every stop. And when the day doesn’t go to plan, you can change it as you go.'},
  'home-button':{what:'Site, first page: the big button',on:'site',now:'Plan your trip'},
- 'app-title':{what:'App, first screen: the headline',on:'app',now:'Your trip starts here.'},
- 'app-lead':{what:'App, first screen: words under the headline',on:'app',now:'Discover more, plan smarter and make every day count.'}
+ 'app-title':{what:'App, first screen: the headline',on:'app',now:'Let’s plan your day.'},
+ 'app-lead':{what:'App, first screen: words under the headline',on:'app',now:'Choose where you’re going, or see what’s near you.'}
 };
 const lwCounting=(()=>{
  // send: the list and the number of the phone, or null. It answers 'ok', 'lost' (no connection, try later) or 'no' (refused, let it go). tries: the experiments that run.

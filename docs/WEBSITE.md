@@ -57,6 +57,8 @@ Without `--search=shown` every page says `noindex`, and there is no sitemap and 
 2. Its walks in `routes/`, with points checked on the map.
 3. The same id in `TOWN_LINKS`. `tests/site.mjs` fails when the three do not match.
 
+How the words sound, since 1 January 2027: short sentences a child understands, one idea in each, something that really happens on a trip before what the app does. No filler to make a page longer: 240 words are enough when the question is answered (`tests/site.mjs`). “Make every trip count.” is the line in the foot, not the headline. The day in bars on the first page is counted from the ready walk, so it always shows what the app opens. Why the site says what it says: `docs/` on the branch `website-messaging` of `yuraka1/any-walks`.
+
 Rules for the words: no prices and no opening hours, no ratings or numbers of users, no guide or partner that does not exist, nothing promised that is behind a switch. A city without something of its own to say gets no page.
 
 ## Order of release

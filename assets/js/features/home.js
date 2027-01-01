@@ -42,7 +42,7 @@ function fromSite(){
 const readyWalk=async id=>{const r=await fetch('routes/'+id+'.json',{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 function readyRows(t,run){
  const link=townLink(t);if(!link)return null;const box=planParts('section','sheet-part');box.id='townReady';box.hidden=true;
- void Promise.all(link[1].walks.map(id=>readyWalk(id).then(w=>townRow(w.title,countText(w.stops.length,'place')+'. '+w.about,()=>showTownView({what:'ready',id}))).catch(()=>null))).then(l=>{l=l.filter(Boolean);if(!l.length||!nowOn(run))return;box.append(planParts('h3','','Ready walks'),...l);box.hidden=false});return box;
+ void Promise.all(link[1].walks.map(id=>readyWalk(id).then(w=>townRow(w.title,countText(w.stops.length,'place')+'. '+w.about,()=>showTownView({what:'ready',id}))).catch(()=>null))).then(l=>{l=l.filter(Boolean);if(!l.length||!nowOn(run))return;box.append(planParts('h3','','Ready-made walks'),...l);box.hidden=false});return box;
 }
 function readyPage(view,run){
  const t=destination(),box=planParts('div'),back=()=>actButton('readyBack','Everything in '+townBare(t.name),()=>showTownView({what:'town'}),'secondary');box.id='readyWalk';box.append(sayLine('readySaid','Loading the walk…'));
@@ -111,7 +111,7 @@ let arrivedHint=null,arrivedNo=false;
 const screenOn=name=>document.getElementById('screen-'+name).classList.contains('active');
 function showHome(){
  const root=document.getElementById('screen-home'),t=destination(),walks=allWalks(),next=walks.filter(w=>w.rank<4).slice(0,2),parts=[],top=planParts('div','home-top');
- top.append(planParts('h2','',lwCounting.words('app-title','Your trip starts here.')),planParts('p','',lwCounting.words('app-lead','Discover more, plan smarter and make every day count.')));parts.push(top);
+ top.append(planParts('h2','',lwCounting.words('app-title','Let’s plan your day.')),planParts('p','',lwCounting.words('app-lead','Choose where you’re going, or see what’s near you.')));parts.push(top);
  if(arrivedHint&&!arrivedNo&&!hasArrived(arrivedHint)){
   const card=planParts('div','home-arrived'),yes=planParts('button','','Yes, I’ve arrived'),no=planParts('button','link','Not yet');card.id='homeArrived';card.append(planParts('b','','Are you in '+townBare(arrivedHint.name)+'?'),planParts('p','','This phone seems to be there.'),yes,no);yes.onclick=()=>welcome(arrivedHint);no.onclick=()=>{arrivedNo=true;showHome()};parts.push(card);
  }
@@ -119,7 +119,7 @@ function showHome(){
   const box=planParts('section','home-part'),all=planParts('button','link','All my walks');box.id='homeWalks';box.append(planParts('h3','','Continue'),...next.map(w=>townRow(w.title,w.text,w.open,'home-walk')),all);all.id='homeAll';all.onclick=()=>window.lwShowScreen('library');parts.push(box);
  }
  if(t){const row=townRow(townBare(t.name),(hasArrived(t)?'You are here':'Your destination')+(t.name.includes(',')?' · '+t.name.split(',').slice(1).join(',').trim():''),()=>openTown(t));row.id='homeTown';const box=planParts('section','home-part');box.append(row);parts.push(box)}
- const ways=planParts('div','home-ways');[['goPlan','plan','I’m planning a trip','Places, guides and tickets for a city',()=>showTownView({what:'find'})],['goArrived','arrived','I’ve arrived',t&&walksIn(t).length?'Open your walk or see what is near':'Your trip, today and what is near',()=>void iArrived()],['goAround','around','Explore around me','A map of places near you',()=>void around()]].forEach(([id,sign,title,about,click])=>{
+ const ways=planParts('div','home-ways');[['goPlan','plan','I’m planning a trip','Find places in a city and make a walk',()=>showTownView({what:'find'})],['goArrived','arrived','I’ve arrived',t&&walksIn(t).length?'Open your walk or see what’s near':'See what you can do today',()=>void iArrived()],['goAround','around','Explore around me','A map of places near you',()=>void around()]].forEach(([id,sign,title,about,click])=>{
   const b=planParts('button','home-way'),words=planParts('span');b.id=id;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+WAY_SIGNS[sign]+'</svg>';words.append(planParts('strong','',title),planParts('small','',about));b.append(words,planParts('i','','›'));b.onclick=click;ways.append(b)});parts.push(ways);
  if(LW_CONFIG.guests&&!window.lwSignedIn?.()&&!next.length){const b=planParts('button','link','I have an account');b.id='homeSignIn';b.onclick=()=>void window.lwSignIn();parts.push(b)}
  top.classList.toggle('home-small',!!(next.length||t));if(siteLink('')){const a=planParts('a','town-site','What is Any Walks?');a.id='homeSite';a.href=siteLink('');parts.push(a)}root.replaceChildren(...parts);skyHead();
@@ -145,9 +145,9 @@ function townSearch(pick,label='City or town',text=''){
  const form=planParts('form','town-search'),name=planParts('label','',label),field=planParts('input'),go=planParts('button','','Search'),found=planParts('div','sheet-list'),told=sayLine('townSaid');form.id='townSearch';field.id='townQuery';name.htmlFor='townQuery';field.type='search';field.placeholder='e.g. Prague';field.autocomplete='off';field.maxLength=80;field.enterKeyHint='search';go.type='submit';found.id='townFound';
  const row=planParts('div','town-field');row.append(field,go);form.append(name,row,told,found);let turn=0;
  form.onsubmit=async e=>{
-  e.preventDefault();const text=field.value.replace(/\s+/g,' ').trim(),mine=++turn;found.replaceChildren();if(text.length<2){told.textContent='Write the name of a town.';field.focus();return}told.textContent='Looking on the map…';go.disabled=true;
+  e.preventDefault();const text=field.value.replace(/\s+/g,' ').trim(),mine=++turn;found.replaceChildren();if(text.length<2){told.textContent='Type the name of a city or town.';field.focus();return}told.textContent='Looking on the map…';go.disabled=true;
   try{const list=await findTowns(text);if(mine!==turn)return;told.textContent=list.length?'':'“'+text+'” was not found. Check the spelling, or try a bigger town nearby.';found.replaceChildren(...list.map(t=>townRow(townBare(t.name),t.about,()=>pick(t))))}
-  catch(err){if(mine===turn)told.textContent=navigator.onLine===false?'You need a connection to search.':'The map does not answer now. Try again in a minute.'}finally{if(mine===turn)go.disabled=false}
+  catch(err){if(mine===turn)told.textContent=navigator.onLine===false?'You need a connection to search.':'The map isn’t answering. Try again in a minute.'}finally{if(mine===turn)go.disabled=false}
  };if(text){field.value=text;setTimeout(()=>{if(form.isConnected)form.requestSubmit()},0)}return form;
 }
 function townsBox(title,list,click){if(!list.length)return null;const box=planParts('section','sheet-part');box.id='townMine';box.append(planParts('h3','',title),...list.map(t=>{const w=walksIn(t);return townRow(townBare(t.name),w.length?w[0].title+(w.length>1?' and '+countText(w.length-1,'more walk'):''):t.name.split(',').slice(1).join(',').trim(),()=>click(t))}));return box}
@@ -186,7 +186,7 @@ function placesPart(run,point,near,where){
   try{center=await point();if(!Number.isFinite(center?.lat))throw Error('no point');list=kind==='guides'?townPlaces.guides.map(r=>({...r.place,visit:r.visit,rec:r,away:metres(center,r.place)})).sort((a,b)=>near?a.away-b.away:0):await placesOf(center,kind,near)}catch(e){trouble=true}
   if(mine!==turn||!nowOn(run))return;list=list.slice(0,24);box.hidden=!list.length;
   if(!list.length){
-   told.textContent=trouble?navigator.onLine===false?'You need a connection for the map.':'The map does not answer now.':'Nothing found '+(near?'near you':'here')+'. Try another kind, or another town.';
+   told.textContent=trouble?navigator.onLine===false?'You need a connection for the map.':'The map isn’t answering.':'Nothing found '+(near?'near you':'here')+'. Try another kind, or another town.';
    extra.replaceChildren(...[trouble&&actButton('nearAgain','Try again',()=>void load(),'secondary'),actButton('nearSearch','Search for a town',()=>showTownView({what:'find'}),'secondary')].filter(Boolean));return;
   }
   told.textContent='Tap a place to read more and add it to a walk.';const open=p=>void openPage({what:'place',place:{...p,city:p.rec?.city||townPlaces.town||''},rec:p.rec,title:p.name},true);
@@ -206,7 +206,7 @@ async function around(){const may=await mayLocate();if(may==='granted'||phoneAt)
 async function aroundNow(){showTownView({what:'near',wait:true});const run=townRun;try{await locate();if(nowOn(run))showTownView({what:'near'})}catch(e){if(nowOn(run))showTownView({what:'near',why:true,refused:e})}}
 function nearPage(view,run){
  if(view.wait)return [planParts('h2','','Around you'),sayLine('nearSaid','Looking for you…')];
- if(view.why)return [planParts('h2','','Around you'),view.refused?sayLine('nearSaid',noPlaceWords(view.refused)):planParts('p','town-why','To show places near you, the app needs to know where the phone is. The phone will ask you. Your place is not saved, and other services get it only roughly.'),
+ if(view.why)return [planParts('h2','','Around you'),view.refused?sayLine('nearSaid',noPlaceWords(view.refused)):planParts('p','town-why','To show places near you, we need to know where you are. Your phone will ask first. We don’t save your place, and other services get it only roughly.'),
   view.refused?.code===1?null:actButton('nearAsk',view.refused?'Try again':'Use my location',()=>void aroundNow()),townSearch(openTown,view.refused?'Search for a town':'Or search for a town')];
  const at=phoneAt,head=planParts('div','town-head'),words=planParts('div'),small=planParts('small'),foot=planParts('section','sheet-part');words.append(planParts('h2','','Around you'),small);head.append(words);
  const part=placesPart(run,async()=>at,true,'');void (async()=>{
@@ -234,7 +234,7 @@ function arrivePage(view){
  if(view.guess?.fresh)parts.push(actButton('arriveGuess','I’m in '+townBare(view.guess.name),()=>welcome(view.guess),'secondary'));
  if(view.near&&!known)parts.push(actButton('arriveAround','See what is around me',()=>void aroundNow(),'secondary'));
  const others=known?towns.filter(t=>!sameTown(t.name,known.name)):one?[]:towns;parts.push(townsBox(known?'Or another place of yours':'Your places',others,t=>welcome(t)));
- const told=sayLine('arriveSaid',view.refused?noPlaceWords(view.refused):'');if(!view.near)parts.push(told,...(view.refused?.code===1?[]:[actButton('arriveHere',view.refused?'Try again':'Check with my location',()=>void arriveHere(),'secondary'),planParts('p','note','The phone will ask you first. Your place is not saved.')]));
+ const told=sayLine('arriveSaid',view.refused?noPlaceWords(view.refused):'');if(!view.near)parts.push(told,...(view.refused?.code===1?[]:[actButton('arriveHere',view.refused?'Try again':'Check with my location',()=>void arriveHere(),'secondary'),planParts('p','note','Your phone will ask first. We don’t save your place.')]));
  parts.push(townSearch(t=>welcome(t),towns.length?'Somewhere else? Search for a town':'Search for a town'));return parts;
 }
 function welcome(t){chooseTown(t,true);arrivedHint=null;showTownView({what:'welcome'})}

@@ -22,9 +22,9 @@ a{color:var(--go);text-underline-offset:4px}
 /* First page: the dusk of the app, and the way that goes through it. */
 .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(#111827,#23344f 46%,#7b6b83 74%,#e7a978)}
 .hero .wrap{position:relative;z-index:1;padding:clamp(40px,7vw,84px) 0 clamp(150px,17vw,200px)}
-.hero h1{font-size:clamp(50px,10vw,104px);line-height:.95}
+.hero h1{max-width:13ch;font-size:clamp(44px,8vw,88px);line-height:.97}
 .hero .lead{font-weight:600}
-.hero .other a{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:#fff;font-weight:700}
+.hero .hint{margin-top:12px;font-size:16px}.hero .other a{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:#fff;font-weight:700}
 .route{position:absolute;left:0;bottom:0;width:100%;height:clamp(150px,17vw,210px)}
 .route path{fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-dasharray:2 17}
 .route circle{fill:var(--night)}.route text{fill:#fff;font:800 22px Overpass,sans-serif;text-anchor:middle}.route .here circle{fill:var(--here)}.route .here text{fill:var(--ink)}
@@ -45,7 +45,7 @@ a{color:var(--go);text-underline-offset:4px}
 .paper{background:#eef1ea;background-image:linear-gradient(#dfe5dc 1px,transparent 1px),linear-gradient(90deg,#dfe5dc 1px,transparent 1px);background-size:44px 44px}
 .walk-map{display:block;width:100%;height:auto}.walk-map path{fill:none;stroke:var(--orange);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 13}
 .walk-map circle{fill:var(--ink);stroke:#eef1ea;stroke-width:4}.walk-map text{fill:#fff;font:800 19px Overpass,sans-serif;text-anchor:middle}.walk-map g:last-child circle{fill:var(--here)}.walk-map g:last-child text{fill:var(--ink)}
-.walk-words{display:flex;flex-direction:column;flex:1;padding:20px 22px 22px}.walk-words p{margin-top:8px}.walk-words ol{margin:12px 0 18px;padding-left:24px;list-style:decimal}.walk-words li{padding:2px 0 2px 4px}.walk-words li::marker{font-weight:800}
+.walk-words{display:flex;flex-direction:column;flex:1;padding:20px 22px 22px}.walk-words h4{margin:0;font-size:22px;line-height:1.2;font-weight:800}.walk-words p{margin-top:8px}.walk-words ol{margin:12px 0 18px;padding-left:24px;list-style:decimal}.walk-words li{padding:2px 0 2px 4px}.walk-words li::marker{font-weight:800}
 .walk-words .button{margin-top:auto}
 
 .head{background:#fff;border-bottom:1px solid var(--line)}
@@ -69,3 +69,11 @@ a{color:var(--go);text-underline-offset:4px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;padding-top:40px}.phones figure{margin:0}.phones img{display:block;width:100%;height:auto;border:7px solid var(--ink);border-radius:34px;background:#fff}.phones figcaption{margin-top:14px}.moments .after{margin-top:30px}
 @media(max-width:760px){.phones{display:flex;gap:18px;width:auto;margin:0;padding:28px 20px 8px;overflow-x:auto;scroll-snap-type:x mandatory}.phones figure{flex:0 0 72%;max-width:290px;scroll-snap-align:center}}
+.trouble{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 64px;align-items:start}.trouble p{font-size:clamp(19px,2.2vw,23px);line-height:1.45}.trouble p+p{margin-top:16px}.home .trouble{padding-bottom:0}
+/* The day, added up: every stop begins where the one before it ends. */
+.sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px 64px;align-items:center}.sum p{margin-top:13px;max-width:34em}.cities .try{margin-top:clamp(48px,6vw,76px);font-size:clamp(23px,2.6vw,28px);scroll-margin-top:20px}.cities .try+p{margin-top:6px}.cities .cards{margin:24px 0 0}
+.day li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:9px 0 10px}.day li+li{border-top:1px solid var(--line)}.day span:first-child{font-weight:700}.day span+span{color:var(--quiet);white-space:nowrap}.day i{display:block;grid-column:1/-1;height:14px;margin-top:5px;border-radius:7px;background:var(--go)}.day .later i{background:var(--here);box-shadow:inset 0 0 0 2px var(--ink)}
+.links.ready{max-width:44em}.ready li{flex-wrap:nowrap;padding:16px 0}.ready p{margin-top:2px}.ready b{margin-right:12px}.ready .button{flex:none;padding-left:18px;padding-right:18px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){.trouble,.sum{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ready li{flex-wrap:wrap}.ready .button{width:100%;margin-top:10px}}
+.read .plain{padding:0;border:0;background:none;color:var(--go);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}.next .find{width:100%}

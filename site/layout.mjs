@@ -1,7 +1,8 @@
 // The frame of every page of the public site: head, menu, foot, and the pieces that pages are made of. docs/WEBSITE.md
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const MENU = [['the-app/', 'The app'], ['how-it-works/', 'How it works'], ['destinations/', 'Destinations'], ['tickets-and-attractions/', 'Tickets'], ['guides-and-stories/', 'Guides and stories']];
-const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips'], ['discover-places/', 'Discover places']]], ['Go', [['destinations/', 'Destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Know', [['the-app/', 'The Any Walks app'], ['how-it-works/', 'How Any Walks works'], ['tickets-and-attractions/', 'Tickets and attractions'], ['save-money/', 'Save money on city trips'], ['guides-and-stories/', 'Local guides and stories']]]];
+export const MENU = [['how-it-works/', 'How it works'], ['destinations/', 'Destinations'], ['family-city-trips/', 'Families'], ['save-money/', 'Save money'], ['the-app/', 'The app']];
+const MORE = [['plan-a-trip/', 'Plan a trip'], ['tickets-and-attractions/', 'Tickets'], ['guides-and-stories/', 'Guides and stories']];
+const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['discover-places/', 'Discover places'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips']]], ['Cities', [['destinations/', 'All destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Money', [['save-money/', 'Save money'], ['tickets-and-attractions/', 'Tickets and attractions']]]], US = [['how-it-works/', 'How it works'], ['the-app/', 'The app'], ['guides-and-stories/', 'Guides and stories']];
 
 // What a page may use. up: the way from this page to the first one, so the site works in any folder.
 export function tools(at, { app, creators: makers = '', count = null }) {
@@ -32,9 +33,10 @@ export function around(at, o) {
   return { top: `<header class="bar"><div class="wrap">${logo}
  <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}</nav>
  <a class="open" href="${t.into()}"><span>${t.open}</span><span>${t.open.replace('Open the t', 'T').replace(' the', '')}</span></a>
- <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ['plan-a-trip/', 'Plan a trip'], ['family-city-trips/', 'Family trips']].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
-  foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul><li><a href="${t.into()}">${t.open}</a></li>${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}</ul></div></div>
-<p>${o.count ? 'These pages set no cookies. They count which pages and buttons are used: <button type="button" class="plain" data-count-choice>What we count</button>. ' + t.a('privacy-and-data/', 'Privacy &amp; Data Guide') + '.' : 'These pages set no cookies and count no visitors.'} Places, prices and opening times change: check with the place itself before you go.</p></div></footer>` };
+ <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ...MORE].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
+  foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul>${US.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}${o.count ? `<li>${t.a('privacy-and-data/', 'Privacy &amp; Data Guide')}</li>` : ''}<li><a href="${t.into()}">${t.open}</a></li></ul></div></div>
+<p class="line">Make every trip count.</p>
+<p>${o.count ? 'These pages set no cookies. If you say yes, we look at which pages and buttons people use. <button type="button" class="plain" data-count-choice>What we count</button>' : 'These pages set no cookies and count no visitors.'}</p><p>Prices and opening times change, so check with the place itself before you go.</p></div></footer>` };
 }
 
 // The tag of the counter, when the site is built with one. The file is that of the app: assets/js/services/count.js. docs/COUNTING.md
