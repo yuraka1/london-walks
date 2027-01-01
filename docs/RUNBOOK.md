@@ -4,11 +4,13 @@ Nothing in this file has been done yet, except the clock of the reminders ([MEET
 
 ## Order
 
-1. Take a backup or note the time: Supabase → Database → Backups.
+1. Copy: run [`supabase/backup/before_r1.sql`](../supabase/backup/before_r1.sql). The project is on the free plan, which keeps no backups, so this copy inside the database is the only one.
 2. Deploy the function `nearby-places` with both files, `index.ts` and `guard.ts`, `verify_jwt` off, **from commit 51d57a0**: the newer one asks for the switch `places_search` and refuses everybody until `20270112100000_place_ticket.sql` is there. **Before** the migrations: the old one does not know the answer "you" and would say "could not be checked".
 3. Apply, one by one: `20261231100000_links_expire.sql`, `20261231110000_least_access.sql`, `20261231120000_search_limit_per_person.sql`. Never with `supabase db push`: the numbers of some older files differ from those in the database, see [the checklist](../supabase/DEPLOYMENT_CHECKLIST.md#numbers-of-the-migrations). Write the new numbers there.
 4. Check: open a shared walk, open an invitation, search for a café, open a family walk, save it.
 5. The app needs nothing here: version 127 is live since 30 December and works before and after these steps. Old family invitations with `?invite=` still open.
+
+Looked at again on 1 January 2027, reading only: the 91 functions of the live database say the same as those the steps were tested on, seven of them with other ends of lines. 15 tables still have the three rights nobody needs, for guests and for people with an account. Every table has row level security. The steps change no row; links that are there get a year from that day.
 
 After a week, look at Supabase → Edge Functions → nearby-places → Logs for lines "nearby-places": the number in brackets is the one the person saw.
 
@@ -17,6 +19,7 @@ After a week, look at Supabase → Edge Functions → nearby-places → Logs for
 - **Function:** deploy the files of the commit before (`git show 99e6f30:supabase/functions/nearby-places/index.ts`). It works with the old and the new database, only "you" reads as "could not be checked".
 - **Links:** `update route_shares set expires_at = 'infinity'; update trip_links set expires_at = 'infinity';` brings ended links back at once, only trips that are over stay closed. The columns can stay.
 - **Rights:** give back only what is missing, for example `grant select, insert on public.route_track_points to authenticated;`. The policies are still there.
+- **A function as it was:** its old text is in `before_r1.old_functions`. When all is well for a week: `drop schema before_r1 cascade;`
 - **Limit per person:** run the function `reserve_places_requests` of `20261226150829_places_search_limits.sql` again.
 - **Owner stays owner:** there is no reason to go back.
 
