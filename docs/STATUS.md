@@ -60,14 +60,14 @@ A test or a migration in this branch protects nobody until it is live. The colum
 | Only the clock starts due reminders; strict requests; secrets apart from sessions | Tested: `push-auth.mjs`, `push.mjs` | Yes. Seen there: 401 without and with a wrong secret, 200 from the clock. **A reminder on a real phone has not been seen yet** |
 | `verify_jwt` off, with a check of our own in each function | Tested | Yes, on purpose: [MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md) |
 | Links: 128 random bits, unique, can be turned off | Tested: `access.mjs` | Yes |
-| Links end; less is told without an account | Tested | **No** |
+| Links end; less is told without an account | Tested | Yes, since 1 January 2027 |
 | Wrong tokens are counted and slowed down | Planned: [question 1](QUESTIONS.md) | No |
 | Family invitation does not reach the server in the address | Tested: `t3` | Yes, with version 127 |
 | A stranger, a member, a friend in the trip see and change only their own | Tested: `access.mjs`, every table and every callable function | Compared on 30 December: every policy and every function there is the same as in the files before the four new migrations. No test runs against the live project itself |
 | Functions with the rights of the owner: fixed search path, check of the caller | Tested | Yes: 82 functions, none without a path |
-| An invitation never takes a family from its owner | Tested | **No**. Only somebody who may already invite to this family can do it |
-| Unused rights and tables closed | Tested | **No**: 15 tables still have TRUNCATE, 5 unused ones can be read by the family, 18 old GPS points among them |
-| Google search: size, kinds, time limits, plain errors, list of pages, 40 a day for one person | Tested: `nearby.mjs` | **No**. Live: signed-in only, 100 a day and 950 a month for all together, errors of Google are passed on |
+| An invitation never takes a family from its owner | Tested | Yes, since 1 January 2027 |
+| Unused rights and tables closed | Tested | Yes, since 1 January 2027; the old GPS points are deleted |
+| Google search: size, kinds, time limits, plain errors, list of pages, 40 a day for one person | Tested: `nearby.mjs` | Yes, since 1 January 2027. A search from a phone has not been seen yet |
 | Type check of the functions | `nearby-places` and `plan-trip` pass `deno check`. `meet-push` has three complaints in `webpush.ts` about the kind of a byte buffer: only names of types, it runs and is tested. Nothing in GitHub checks types yet | The same code runs |
 | No keys in Git or in the page | Scan of the whole history on 30 December; not a test that runs by itself | – |
 | Leaked-password protection, redirect addresses, key of Google | – | Owner checks: [RUNBOOK.md](RUNBOOK.md). Both accounts there use Google, none a password |

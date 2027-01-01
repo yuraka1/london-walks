@@ -28,9 +28,12 @@ Compared on 30 December 2026, reading only: a database built from the files (wit
 | `20261230090000_walk_tickets.sql` | 20261230104818 |
 | `20261230120000_crew_people.sql` | 20261230104839 |
 | `20261230200000_trip_ends.sql` | 20261230114649 |
+| `20261231100000_links_expire.sql` | 20270101034242 |
+| `20261231110000_least_access.sql` | 20270101034257 |
+| `20261231120000_search_limit_per_person.sql` | 20270101034316 |
 | no file | 20261226003048 `multi_day_trip_and_gps_tracking`, applied by hand before the migrations were kept here |
 
-Not applied yet: `links_expire`, `least_access`, `search_limit_per_person`, `ai_runs`, `trip_place_and_captain`, `trip_invites`, `audio_fragments`.
+Not applied: `trip_place_and_captain`, `trip_invites`.
 
 And eight rules exist only in the live database, because the migration without a file made its tables first and `p0_p1_reliability` found them there: the lists of allowed words in `route_stops.priority`, `route_day_stops.status`, `route_track_sessions.source`, `route_visit_events.source` and `.confidence`; 30 to 1440 for `route_days.time_budget_minutes`; and in `route_day_stops` one row for a stop and one for a position in a day. A new project would run without them, and the tests do not see them. Suggested: a small migration that adds them where they are missing, and renaming the files, both with the word of the owner.
 

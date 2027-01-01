@@ -1,0 +1,3 @@
+# The live app is this repository on GitHub Pages (main). Only the app goes out. The page for creators has its own release,
+# with an approved Privacy Notice (docs/CREATOR_LAUNCH.md); the rest is for work on the project.
+exclude: [creators, audio-test, docs, out, scripts, site, supabase, tests, README.md]

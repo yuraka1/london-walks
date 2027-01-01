@@ -42,6 +42,12 @@ for path in sorted(on_disk):
         subprocess.run(["node", "--check", str(ROOT / path)], check=True)
         checked += 1
 
+# main is the live site. The page for creators with the draft of its Privacy Notice, and everything for work on the project, must not go out with it.
+kept_back = re.search(r"^exclude: \[(.*)\]$", (ROOT / "_config.yml").read_text(encoding="utf-8") if (ROOT / "_config.yml").exists() else "", flags=re.MULTILINE)
+missing = {"creators", "audio-test", "docs", "tests", "supabase"} - set(re.split(r",\s*", kept_back.group(1)) if kept_back else [])
+if missing or (ROOT / ".nojekyll").exists():
+    raise SystemExit("_config.yml has to keep these out of the live site: " + ", ".join(sorted(missing)))
+
 json_files = [ROOT / "manifest.webmanifest", *sorted((ROOT / "routes").glob("*.json"))]
 for path in json_files:
     json.loads(path.read_text(encoding="utf-8"))

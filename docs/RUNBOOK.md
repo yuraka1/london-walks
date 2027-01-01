@@ -1,6 +1,6 @@
 # Putting the security changes live
 
-Nothing in this file has been done yet, except the clock of the reminders ([MEET_PUSH_SCHEDULER.md](MEET_PUSH_SCHEDULER.md)). The planner is not part of this: [PLAN_TRIP.md](PLAN_TRIP.md). Each step needs the word of the owner. The steps work with the version of the app that is live now, in this order.
+**The first part, Order, was done on 1 January 2027** with the yes of the owner: copy, function, three migrations. Checked there: no row changed, the link that existed opens, nobody holds the spare rights, the 41st search of a person is refused (tried and taken back), the function answers 401 without an account. Still to be seen on a phone: a search for a café. The copy `before_r1` is dropped after a week, not before 8 January. The planner is not part of this: [PLAN_TRIP.md](PLAN_TRIP.md). Each step needs the word of the owner. The steps work with the version of the app that is live now, in this order.
 
 ## Order
 
