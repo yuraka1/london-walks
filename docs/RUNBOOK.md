@@ -61,7 +61,7 @@ Not approved yet: [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md). First on a test proj
 - One function makes trouble: its [switch](FEATURE_FLAGS.md#where-they-are) to empty. At once, without a new version.
 - AI makes trouble: take `AI_PROVIDER` away (practice answers, marked as such), or put the limit `all_day` to 0 (nobody can ask), or empty `ai_planner`.
 - The page: publish the version before with a **higher** version number. Walks and answers of the form stay; the old page does not read them.
-- **Any of the ways back below: first `supabase/rollback/20270116_child_links.sql` (it deletes the children and their ideas; to only stop it, empty the switch `child_links`), then `supabase/rollback/20270114_closed_places.sql` (it refuses while somebody has access to closed work), `20270112_place_ticket.sql`, `20270111_settings.sql` and `20270107_feature_flags.sql`.** They refuse without it.
+- **Any of the ways back below: first `supabase/rollback/20270117_story_ages.sql` where it is, then `supabase/rollback/20270116_child_links.sql` (it deletes the children and their ideas; to only stop it, empty the switch `child_links`), then `supabase/rollback/20270114_closed_places.sql` (it refuses while somebody has access to closed work), `20270112_place_ticket.sql`, `20270111_settings.sql` and `20270107_feature_flags.sql`.** They refuse without it.
 - Tours: `supabase/rollback/20270106_guide_profiles.sql`, `20270105_guide_content.sql`, then `20270102100000_audio_fragments.sql` again. The tables stay, closed. The planner works without them and says nothing of stories.
 - Tasks and guests: `20270104_ai_tasks.sql`, then `20270103_guest_planner.sql` in `supabase/rollback/`, as written at their top. Saved walks stay.
 

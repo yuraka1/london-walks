@@ -2,13 +2,13 @@
 
 Asked: version 130 with the dark look to the main app, once the full run of the tests is green? The owner in the chat on 1 January 2027: “Yes.”
 
-**State: approved, not on `main` yet.** The full run of the tests on `f864d06` is still going.
+**State: live since 1 January 2027.**
 
-## The steps
+## What was done
 
-1. All tests on `f864d06` green.
-2. `main` moves forward from `e5d09e0` to `f864d06`. Nothing in the database and no switch changes.
-3. The live page has to answer as version 130.
+1. All tests: 4515 checks in 127 runs, all green. The run of `f864d06` was stopped by a commit that changed only `docs/QUESTIONS.md`; the run counted here is the one of that commit, `057d51f`, whose app is the same file for file.
+2. `main` moved forward from `e5d09e0` to `f864d06`. Nothing in the database and no switch changed.
+3. The live page answers as version 130, by day and in the dark look, without errors. Documents, tests and the page for creators stay out.
 
 ## What came with it
 

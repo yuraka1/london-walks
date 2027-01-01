@@ -34,25 +34,31 @@ Whether a place is where the family stays is read from its name (`child_base`), 
 - In `family_ideas`: the ideas, with `child_id` instead of `proposed_by`.
 - On the child's phone: the link and the last copy of the walk, for when there is no connection. *Take this off my phone* deletes both.
 
-Not kept: a date of birth, an email address, where the phone is, when it was used. The page does not ask for the position, counts nothing and loads nothing of the app: no map, no sign-in. *Show the way* opens Google Maps in the phone, which then follows its own rules.
+Not kept: a date of birth, an email address, where the phone is, or a history of when it was used. The technical logs of the companies behind it do hold the time and the network address of each request: Supabase for [one day on the free plan](https://supabase.com/docs/guides/telemetry/logs) we have now (7 days on the next one), GitHub for a time it does not say. The page does not ask for the position, counts nothing and loads nothing of the app: no map, no sign-in. *Show the way* opens Google Maps in the phone, which then follows its own rules.
 
 `remove_child` works with the switch off too.
 
 ## Stories by age
 
-`from_age` on `guide_content` and `audio_fragments` is 0, 8, 13, 16, 18 or empty (not decided).
+**Decided by the owner (1 January 2027), in `20270117100000_story_ages.sql`, test project only:** the author proposes an age (`age_proposed`), a reviewer of Any Walks confirms it (`from_age`, with `age_by` and `age_at`), and a link of a child shows nothing that is not confirmed. The ages are 0, 8, 13, 16 and 18.
 
-| | made for children | made for everybody | made for adults |
-|---|---|---|---|
-| under 8 | not rated, or 0 | only if rated 0 | never |
-| 8 to 12 | not rated, 0 or 8 | only if rated 0 or 8 | never |
-| 13 to 17 | not rated, or up to 13 | not rated, or up to 13 | never |
+| | made for children or for everybody | made for adults |
+|---|---|---|
+| under 8 | confirmed 0 | never |
+| 8 to 12 | confirmed 0 or 8 | never |
+| 13 to 17 | confirmed 0, 8 or 13 | never |
+| any | not confirmed: never | never |
 
-Content rated 16 or 18 is not shown by a link at all, because the oldest group begins at 13. Stories also need `guide_discovery`, and sound needs `audio`, for the grown-up who made the link. Somebody has to rate real content before this is opened to families: **nobody has rated anything yet**.
+- Only somebody in the closed list `age_reviewers` can confirm; the database refuses everybody else. **The list is empty**, so no child sees a story until the owner names a reviewer.
+- An age is confirmed for exactly these words and this recording. When the title, the text, the audience or the sound changes, it has to be confirmed again.
+- 16 and 18 are never shown by a link, because the oldest group begins at 13. Stories also need `guide_discovery`, and sound needs `audio`, for the grown-up who made the link.
+- **The live database still has the older rule**, in which an unrated story for children is shown to every child, and an unrated one for everybody from 13. There are no stories in it, so nobody sees a difference. The new rule needs an own yes of the owner, and has to be there before the first story is.
 
 ## On the server
 
 Migration `20270116100000_child_links.sql`, way back `supabase/rollback/20270116_child_links.sql` (deletes the children and their ideas). To only stop it, empty the switch.
+
+Age rule `20270117100000_story_ages.sql`, way back `supabase/rollback/20270117_story_ages.sql`, which goes first. Whoever runs the first file again runs the second one after it.
 
 - For grown-ups who run the family: `add_child`, `new_child_link`, `set_child_age`, `remove_child`. Ten children at most.
 - For whoever has a link: `open_child_link`, `add_child_idea` (thirty waiting at most), `drop_child_idea`. A wrong link, a stopped one and an ended one all get the same answer: nothing.

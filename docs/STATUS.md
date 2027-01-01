@@ -39,7 +39,7 @@ The one place that says what is done, what is live and what is only planned. The
 
 | Part | Live | In this branch |
 |---|---|---|
-| Page | version 129, from `main`, since 1 January 2027: [129](RELEASE_129.md), [128](RELEASE_128.md) | version 130 with the dark look: [approved, waits for its tests](RELEASE_130.md) |
+| Page | version 130, from `main`, since 1 January 2027: [130](RELEASE_130.md), [129](RELEASE_129.md), [128](RELEASE_128.md) | version 131: new words on the page of a child, and stories for children only with a [confirmed age](CHILD_LINKS.md#stories-by-age). Not for the live project without an own yes |
 | Sound test `audio-test/` | not there | here, for one test on an iPhone |
 | Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). `_config.yml` keeps it, the sound test and the drafts out of the live site |
 | `meet-push` | version 4, with the secret of the clock | the same |

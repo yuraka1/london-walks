@@ -65,6 +65,7 @@ begin
     'migrations/20270114100000_closed_places.sql',
     'migrations/20270115100000_audio_download.sql',
     'migrations/20270116100000_child_links.sql',
+    'migrations/20270117100000_story_ages.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',
