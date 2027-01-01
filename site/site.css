@@ -55,6 +55,7 @@ a{color:var(--go);text-underline-offset:4px}
 .city-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding-top:26px}.city-go a:not(.button){display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .read{padding-bottom:clamp(56px,7vw,92px)}.read section{padding-top:clamp(38px,5vw,58px);scroll-margin-top:10px}
 .read section>p,.read dl,.read .ticks,.read .count{max-width:40em}.read section>p{margin-top:13px}.read section>.find,.read section>.cards{margin-top:22px}
+mark{padding:1px 4px;border-radius:4px;background:#ffc72e;color:#12262b;box-decoration-break:clone;-webkit-box-decoration-break:clone}.draft{margin-top:22px;max-width:62ch;padding:16px 20px 13px;border-radius:14px;background:#ffc72e;color:#12262b}.draft p+p{margin-top:6px}.draft mark{background:#fff}.read h3{margin:24px 0 0;font-size:20px;line-height:1.25}.rows dd p+p{margin-top:4px;color:var(--quiet)}
 .rows{margin-top:16px;border-top:1px solid var(--line)}.rows div{display:grid;grid-template-columns:minmax(130px,3fr) minmax(0,8fr);gap:4px 26px;padding:14px 0 11px;border-bottom:1px solid var(--line)}.rows dt{font-weight:800}
 .ticks{margin-top:14px}.ticks li{position:relative;padding:7px 0 7px 30px}.ticks li::before{content:"";position:absolute;left:3px;top:14px;width:11px;height:11px;border-radius:50%;background:var(--orange)}
 .count{margin-top:16px;padding-left:26px;list-style:decimal}.count li{padding:6px 0 6px 6px}.count li::marker{font-weight:800}

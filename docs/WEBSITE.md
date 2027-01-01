@@ -80,7 +80,7 @@ Decided in [Q10](QUESTIONS.md#q10-the-public-website-what-to-say-and-where-to-pu
 - **Hidden is not secret.** Pages of GitHub can be opened by everybody who knows the address. `noindex` only keeps them out of search results.
 - On `github.io` a `robots.txt` in a folder is not read; only the one at the root of a host is. So `noindex` on every page is what counts, and a hidden build has no sitemap at all.
 - Look at the facts again before step 5: `Diana Memorial Playground`, the passes of Prague, travel for children. They were checked on 31 December 2026.
-- No privacy page is linked, because none is approved yet. The site itself collects nothing.
+- **The draft of the Privacy Notice** (`privacy-notice/`, words in `site/privacy.mjs`) is open on the hidden site since 1 January 2027, on the word of the owner: “with a mark that it is not official and not final yet”. The mark stands at the top, in the title and in the description; what is not decided is marked in the text. It is linked from every foot and from the Privacy & Data Guide. It is **not an approved notice**: the legal review, the name of the person responsible (not in this public repository without a word of the owner) and the open points come first. A site built with `--search=shown` leaves it out, so the approved one has to take its place before that step. `tests/site.mjs` checks all of this.
 
 **Where the source is.** It stays in this repository; `any-walks` gets the built pages, as `any-walks-trial` does. The walks and the towns are shared with the app, and a test fails when a page and the app no longer fit. In two repositories nothing would notice that.
 
