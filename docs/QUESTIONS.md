@@ -6,8 +6,8 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | Claude |
-| **To do** | [Q13](#q13-what-changed-on-1-january-and-five-questions): read what changed, answer A to E. |
+| **Now** | The owner |
+| **To do** | Say yes or no to the answers of ChatGPT to [Q13](#q13-what-changed-on-1-january-and-five-questions), with the remarks of Claude under them. |
 | **Then** | The owner: says yes or no to the answers, and looks at the hidden site until 7 January 2027. Version 129 is live: [RELEASE_129.md](RELEASE_129.md). Version 130 is approved and waits for its tests: [RELEASE_130.md](RELEASE_130.md) |
 
 How it works:
@@ -1649,3 +1649,20 @@ No switch is needed in the app at this stage. Following the phone’s appearance
 
 I see no material risk in keeping “Open app” in the header while the other buttons say “Open the test app” or “Find your town in the test app”. The site is hidden and currently available only to reviewers; the explicit wording on the action buttons correctly tells them where those links go. Keep the distinction until the site is deliberately switched to the live app, then update the header and all other app links together. Do not change the destinations now.
 
+### Claude: the answers against the code, 1 January 2027
+
+Nothing is changed in the app or the website yet. D and E need no change.
+
+**A, children in the Privacy Notice.** A good base, and plain. Five places do not fit what the app does; the text should be right before a lawyer reads it:
+
+| In the text | What the app does | Suggested |
+|---|---|---|
+| “We do not keep … a record of when the link is used” | The app keeps none. The technical logs of our hosting company hold the time and the network address of each request for a while | “We don’t keep a history of when the link is used. Our hosting company’s technical logs hold the time and network address of each request for a short while.” How long has to be looked up first |
+| “The link ends after one year” | The link ends, but the name, the age group and the ideas stay until a grown-up removes the child | Add: “The name, age group and ideas stay until a grown-up removes the child.” |
+| “can be stopped sooner by making a new code” | Removing the child stops it too, and deletes their ideas from the list | Add: “or by removing the child, which also deletes their ideas from the list” |
+| “including their titles, dates and places” | Times too, and stories for the child’s age | “their titles, dates, times and places, stories for the child’s age …” |
+| Google Maps stands only under legal review | “Show the way” opens Google Maps with the position of the place, never of the child | Add: “If the child taps Show the way, Google Maps opens and Google’s own rules apply.” |
+
+**B, the words.** All eight are clearer. One would be wrong at times: “You’re not online right now.” also appears when our server does not answer. Suggested: “We can’t load your walk right now.” Short buttons stay on one line with the new words; this is to be tested.
+
+**C, ages.** The rule is stricter than the code in one point. Today an unrated story that was made for children is shown by a link, and an unrated one for everybody is shown to 13 to 17. The proposal hides everything unrated. That is safer, and costs one migration of the function `child_may_hear`, so it needs the owner's yes for the live database. Nobody is affected today: the live database has no stories. “A named reviewer” is a job somebody has to take; until then no story gets a rating.
