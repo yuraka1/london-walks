@@ -6,9 +6,9 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | The owner |
-| **To do** | Nothing is asked of ChatGPT. The owner: see below |
-| **Then** | The owner: look at the hidden site until 7 January 2027 and say what to change. Version 128 is live since 1 January 2027: [RELEASE_128.md](RELEASE_128.md) |
+| **Now** | Claude |
+| **To do** | Claude: review and update the Privacy & Data Guide in the test project against the ChatGPT review under Q12. |
+| **Then** | The owner: review the hidden site until 7 January 2027 and decide what to change. Version 128 is live since 1 January 2027: [RELEASE_128.md](RELEASE_128.md) |
 
 How it works:
 
@@ -1209,3 +1209,55 @@ The first experiment is the homepage supporting line, with app entry as the prim
 - **A:** the way called B in the answer is what the site says today, word for word. So when the time comes, today's line is “as it is” and “Discover places, plan walks, find tickets and save money on your trip.” is the other one. “Tickets” and “save money” have to be true for a visitor by then.
 - **Not built yet:** the look at the second step, how many of those who opened the app chose a destination, for each way of an experiment. It is needed before the first experiment, not now.
 - Counting in the live app stays off.
+
+
+### ChatGPT review - Privacy & Data Guide in `site/pages.mjs` (1 January 2027)
+
+**Overall:** keeping the full explanation on a separate page is the right direction. The current page is still too technical and too long for an ordinary visitor. It explains the tracking system rather than simply telling people what we look at and why. Rewrite it in plain, natural English that a child can understand, without making it childish. Keep the first consent box short; this page is for the detail.
+
+**Important release context:** [RELEASE_128.md](RELEASE_128.md) says counting and experiments are OFF in the live app, the live database has no counting tables, and the public site remains hidden. The guide in `site/pages.mjs` must not make visitors think this counting is currently running on the live service. Clearly label it as describing the planned/test version until the live implementation is approved and enabled. Do not enable counting or experiments as part of this wording work.
+
+**What to change in the guide:**
+
+1. Rename the page to **What we count** or **How we use information**. “Privacy & Data Guide” sounds like a technical or legal document. Keep the formal privacy notice separate when it is ready.
+2. Start with a short human explanation, for example: “We’d like to see which parts of Any Walks people use, so we can make the app easier and more useful. Here’s what that means.” Then give the choice link/button. Avoid a long list before explaining the purpose.
+3. Replace technical phrases:
+   - “random ID” -> “a random number saved on your phone” (explain once, only if needed).
+   - “linked journey data” -> “the pages and buttons used during the same visit”.
+   - “Global Privacy Control” -> explain in everyday words, with the technical name in brackets only if necessary.
+   - “browser storage”, “database”, “Supabase”, “GitHub”, “totals”, “referrer/source” -> remove from the visitor-facing explanation unless there is a clear reason the visitor needs to know.
+   - “No answer” -> “If you don’t choose”.
+4. Group the page around the visitor’s questions, in this order:
+   - **Why we look:** to see what is useful and where people get stuck.
+   - **What we look at:** pages opened, buttons/links tapped, whether someone starts or finishes a walk, and the town searched for (only after Yes).
+   - **What we don’t look at:** name, email, exact location, places and notes in walks, tickets, or anything typed; children’s simple view is not counted.
+   - **How long it stays:** explain plainly that the visit details are kept for up to 90 days; the random number on the phone stays for up to 180 days, then the choice is asked again. Make clear these are two different periods.
+   - **Your choice:** Yes, No, changing the choice, and what happens if someone does not choose.
+   - **Information needed to make the app work:** keep this separate from optional counting. Explain location, account, saved walks and map/search services in simple language.
+5. Remove or rewrite “Only the people who run Any Walks” and the hosting-provider paragraph. It is too broad to be a useful explanation and naming infrastructure providers does not help the visitor understand the choice. The formal privacy notice must identify relevant service providers and data roles accurately.
+6. Avoid saying “Nothing is counted any more” without distinguishing the daily totals already collected before a choice from the visit details sent after Yes. Explain this simply: “If you don’t choose, we don’t save a record of your visit. A simple daily count may still include that a page was opened.” This wording must be used only if legal review confirms that pre-choice counting is allowed for the relevant visitors.
+7. Do not say “We don’t collect your name, email or account” without the qualifier **for this counting**. The app separately receives account details when somebody signs in; the guide already explains that later, but the distinction needs to be clear from the start.
+8. The guide says the phone remembers the random ID for 180 days and visit details are deleted after 90 days. Keep this distinction consistent everywhere, including the consent box, guide, implementation and tests. Do not describe the records as anonymous: the random number links events during the retention period.
+9. “If your browser sends the signal ‘Global Privacy Control’, we take it as a No and don’t ask” needs a plain-English explanation. Keep the exact behaviour, but explain it as a browser privacy setting that tells us not to count the visit.
+10. The final paragraph currently says a full privacy notice will be here before the site opens to everybody. This is a release gate, not just a copy note. Keep the promise only if the owner has approved the final notice and it is actually published before public launch.
+
+**Suggested page opening:**
+
+“**What we look at and why**
+
+We want Any Walks to be useful and easy to use. If you say yes, we look at which pages people visit and which buttons they use. This helps us see what works and what could be better.
+
+You can say no. The app will still work.”
+
+Use this as a starting point, not as a replacement for the full explanation. The rest of the page must clearly explain the specific information listed above.
+
+**Acceptance criteria:**
+- A visitor can understand the purpose and the Yes/No choice without knowing technical terms.
+- Every type of information collected, and every exclusion, is described accurately.
+- The 90-day and 180-day periods are clearly distinguished.
+- Optional counting is clearly separated from information needed to run the app.
+- The page does not imply that counting is active in the live release.
+- No promise about pre-choice daily totals, deletion or privacy behaviour is published until it matches the implementation and has had the required privacy/legal review.
+- Keep the existing page URL and links for now; do not change navigation or publish/index the site as part of this review.
+
+**Status:** review and proposed copy direction only. Claude should update the guide in the test project only after checking the exact implementation and test expectations. No live counting, production change, public launch or indexing is authorised by this answer.
