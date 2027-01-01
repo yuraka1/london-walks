@@ -4,9 +4,10 @@
 .bar .wrap{display:flex;align-items:center;gap:8px 20px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
 .bar a{color:#fff;text-decoration:none}
 .logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;font:800 22px/1 var(--sans);letter-spacing:-.5px;white-space:nowrap}.logo em{font-style:normal;color:var(--orange)}
-.wide{display:flex;gap:20px;white-space:nowrap}.wide a,.open{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}.wide a:hover,.wide [aria-current]{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:9px}
+.name{font-weight:800;white-space:nowrap;word-spacing:-.25em}.name i{font-style:normal}.name i:before,.name i:after{color:var(--orange);content:"<";content:"<"/""}.name i:after{content:">";content:">"/""}
+.wide{display:flex;gap:20px;white-space:nowrap}.wide a,.open{display:inline-flex;align-items:center;min-height:44px;padding-top:3px;font-size:17px;font-weight:600}.wide a:hover,.wide [aria-current]{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:9px}
 .bar .open{white-space:pre;padding:4px 16px 1px;border:1px solid #ffffff80;border-radius:12px}
-.narrow{display:none}.narrow summary{display:flex;align-items:center;min-height:44px;padding:0 4px;font-weight:700;cursor:pointer;list-style:none}.narrow summary::-webkit-details-marker{display:none}
+.narrow{display:none}.narrow summary{display:flex;align-items:center;min-height:44px;padding:3px 4px 0;font-weight:700;cursor:pointer;list-style:none}.narrow summary::-webkit-details-marker{display:none}
 .narrow nav{position:absolute;left:0;right:0;top:100%;padding:6px 20px 16px;background:var(--night);box-shadow:0 14px 26px #0006}.narrow nav a{display:flex;align-items:center;min-height:50px;border-top:1px solid #ffffff24;font-size:19px;font-weight:600}
 footer{color:#dce6e3;background:var(--ink)}footer .wrap{padding:44px 0 calc(28px + env(safe-area-inset-bottom))}
 .foot-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}footer h2{font-size:17px;letter-spacing:0;color:#fff}footer li a{display:inline-flex;align-items:center;min-height:44px;color:#dce6e3;font-size:17px}

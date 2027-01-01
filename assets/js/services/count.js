@@ -51,11 +51,14 @@ const lwCounting=(()=>{
   if(box||!way)return;const answer=kept();box=make('section');box.id='countBox';box.setAttribute('aria-label','What we count');
   const look=make('style',`#countBox{position:fixed;z-index:1540;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;max-height:80vh;overflow:auto;margin:0 auto;padding:16px;border-radius:16px;background:#fff;color:#12262b;box-shadow:0 10px 40px #0006;font-size:16px;line-height:1.4;text-align:left}
 #countBox h2{margin:0 0 4px;font-size:18px;line-height:1.25;color:inherit}#countBox p{margin:0 0 10px;font-size:16px}#countBox a{color:#14684e;font-weight:600;text-decoration:underline}
+#countBox .name{font-weight:800;white-space:nowrap;word-spacing:-.25em}#countBox .name i{font-style:normal}#countBox .name i:before,#countBox .name i:after{color:#ff8a1f;content:"<";content:"<"/""}#countBox .name i:after{content:">";content:">"/""}
 #countBox div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#countBox button{min-height:48px;margin:0;padding:6px 12px;border:1px solid #14684e;border-radius:12px;background:#fff;color:#14684e;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;cursor:pointer}#countBox button:focus-visible,#countBox a:focus-visible{outline:3px solid #14684e;outline-offset:2px}`);
   const words=make('p','You can see exactly what in our '),guide=make('a','Privacy & Data Guide'),two=make('div'),yes=make('button','Yes, that’s OK'),no=make('button','No, thanks');yes.type=no.type='button';yes.id='countYes';no.id='countNo';yes.onclick=()=>choose(true);no.onclick=()=>choose(false);
   // The page with every detail is on the site. From the app it opens beside it, so an open walk stays where it is.
   guide.id='countGuide';guide.href=(set.site||'')+'privacy-and-data/';if(set.what==='app'){guide.target='_blank';guide.rel='noopener'}words.append(guide,', and change your choice at any time.'+(answer?' Your answer now: '+(answer.yes?'Yes.':'No.'):''));two.append(no,yes);
-  box.append(look,make('h2','Help us improve Any Walks'),make('p','Can we collect information about how you use Any Walks to help us make it better?'),words,two);
+  // The name as in the logo; the brackets are drawn, so the words stay plain for a screen reader.
+  const named=(tag,before,after)=>{const e=make(tag,before),name=make('span'),any=make('i','Any');name.className='name';name.append(any,' Walks');e.append(name,after);return e};
+  box.append(look,named('h2','Help us improve ',''),named('p','Can we collect information about how you use ',' to help us make it better?'),words,two);
   document.body.append(box);document.body.style.paddingBottom=box.offsetHeight+20+'px';
  }
  // Asked once, where it is not in the way; the page says when. Where nothing is counted (switched off, or not in this country) nobody is asked.

@@ -16,7 +16,7 @@ const signIn = async (pg, p) => { const s = session(p); await pg.evaluate(h => {
 
 try {
   // ---- a guest, the server is asked: this is the way for everybody ----
-  let pg = await phone(); await pg.waitForSelector('#planButton'); await wait(pg, 700);
+  let pg = await phone(); await pg.waitForSelector('#planButton'); await wait(pg, 700); ok('the app itself says nothing of a test', await pg.locator('#copyMark').isHidden() && await pg.innerText('#copyMark') === '');
   ok('a new visitor starts with the form, without signing in', await pg.isVisible('#planButton') && await pg.isHidden('#loginScreen'));
   ok('nothing of the old way can be seen', !(await old(pg)).length && !/ChatGPT/.test(await see(pg)), await old(pg));
   ok('and a guest has no switch for it', await pg.evaluate(() => !document.getElementById('manualAI')));

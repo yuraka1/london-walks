@@ -8,6 +8,7 @@ const LW_CONFIG={
  site:'', // the public site, once it has an address: https://…/ . Empty: the app shows no way to it. docs/WEBSITE.md
  guests:true, // the app opens without an account; signing in is asked for when something is saved
  count:null, // where visits are counted, for example {way:'supabase',site:'https://…/'}. null: nothing is counted and nobody is asked. docs/COUNTING.md
+ mark:'', // stands at the foot of the menu with the version, so that a test page is not taken for the app. Empty: nothing is said
  store:'' // stands before the names of everything the app keeps on the phone, so that two copies on one site do not mix
 };
 if(LW_CONFIG.store){

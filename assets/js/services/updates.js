@@ -15,3 +15,5 @@ async function refreshApp(button){
  catch(e){if(button){button.disabled=false;button.textContent='Refresh the app';lwToggleAccountMenu(false);routeActionMessage('No connection. Try again when you are online.');return}}
  location.reload();
 }
+// Copies of a test page are counted after the version: 12906 is the sixth of 129.
+if(LW_CONFIG.mark){const line=document.getElementById('copyMark'),n=String(APP_VERSION);line.textContent=LW_CONFIG.mark+', version '+n.slice(0,3)+(n.length>3?'.'+Number(n.slice(3)):'');line.hidden=false}

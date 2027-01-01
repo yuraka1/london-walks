@@ -39,6 +39,7 @@ a{color:var(--go)}
 :focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:6px 26px 2px;border-radius:14px;background:var(--orange);color:var(--ink);font-size:19px;font-weight:800;text-decoration:none}
 .logo{font-family:var(--sans);font-weight:800;letter-spacing:-.5px}.logo em{font-style:normal;color:var(--orange)}
+.name{font-weight:800;white-space:nowrap;word-spacing:-.25em}.name i{font-style:normal}.name i:before,.name i:after{color:var(--orange);content:"<";content:"<"/""}.name i:after{content:">";content:">"/""}
 /* The pin with headphones of the application form, with the man and the colours of the app. */
 .logo{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.mark{display:block;flex:none}
 
@@ -140,7 +141,7 @@ footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}foote
  <div class="wrap hero">
   <h1>Everyone walks past&nbsp;it. <br>You know the&nbsp;story.</h1>
   <p class="say">What if they could discover your story right there, on the doorstep?</p>
-  <p>Any Walks helps people explore a city on foot. Along the way, they’ll discover stories from people who know the places they’re visiting.</p>
+  <p><span class="name"><i>Any</i> Walks</span> helps people explore a city on foot. Along the way, they’ll discover stories from people who know the places they’re visiting.</p>
   <div class="go"><a class="button" href="#door" data-open="Become a creator">See how a story travels</a><a href="../">Have a look at the app</a></div>
   <p class="now" data-open="We’re looking for our first creators.">Applications are currently closed. We’re preparing the creator programme.</p>
  </div>

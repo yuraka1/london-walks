@@ -72,7 +72,7 @@ const buttons = h => [...h.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a
 ok('to the app itself: “Open the app”', pages.every(p => buttons(p.html).filter(l => l[0] === APP).length >= 3) && !/test app/i.test(all + makers));
 ok('one way to begin on the first page, not the same button twice', (main(pages.find(p => !p.at)).match(/Plan your trip/g) || []).length === 1);
 const TRY = 'https://walks.example/any-trial/'; rmSync(out, { recursive: true, force: true }); buildSite(out, { site: SITE, app: TRY, creators: 'here' });
-const tried = walk(out).filter(f => f.endsWith('index.html')).map(f => [f, buttons(read(f)).filter(l => l[0] === TRY)]); ok('to the test page: every such button says “test app”', tried.length === 14 && tried.every(([, l]) => l.length >= 3 && l.every(x => /test app/i.test(x[1]))), tried.map(([f, l]) => [f, l.map(x => x[1])]));
+const tried = walk(out).filter(f => f.endsWith('index.html')).map(f => [f, buttons(read(f)).filter(l => l[0] === TRY)]); ok('to the test page: every such button says “test app”, but the short one in the head', tried.length === 14 && tried.every(([, l]) => l.length >= 3 && l.filter(x => !/test app/i.test(x[1])).length === 1 && l.every(x => /test app|^\s*Open the app\s*Open app\s*$/i.test(x[1]))), tried.map(([f, l]) => [f, l.map(x => x[1])]));
 
 // ---- counting: only when the site is built with it, and only in the test project ----
 ok('as a rule nothing is counted, and the foot says so', /count no visitors/.test(all) && !files.includes('count.js') && !/What we count/.test(all + makers));

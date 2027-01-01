@@ -32,7 +32,7 @@ export function around(at, o) {
   const logo = `<a class="logo" href="${home ? './' : t.up}" aria-label="Any Walks, first page"><img src="${home ? '' : t.up}mark.svg" width="33" height="37" alt=""><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>`;
   return { top: `<header class="bar"><div class="wrap">${logo}
  <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}</nav>
- <a class="open" href="${t.into()}"><span>${t.open}</span><span>${t.open.replace('Open the t', 'T').replace(' the', '')}</span></a>
+ <a class="open" href="${t.into()}"><span>Open the app</span><span>Open app</span></a>
  <details class="narrow"><summary>Menu</summary><nav aria-label="Main, on a phone">${[...MENU, ...MORE].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
   foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul>${US.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}${o.count ? `<li>${t.a('privacy-and-data/', 'Privacy &amp; Data Guide')}</li>` : ''}<li><a href="${t.into()}">${t.open}</a></li></ul></div></div>
 <p class="line">Make every trip count.</p>
@@ -42,6 +42,9 @@ export function around(at, o) {
 // The tag of the counter, when the site is built with one. The file is that of the app: assets/js/services/count.js. docs/COUNTING.md
 export const counter = (at, o) => o.count ? `<script defer src="${tools(at, o).up}count.js?${o.stamp}" data-way="${esc(o.count.way)}" data-url="${esc(o.count.url)}" data-key="${esc(o.count.key)}" data-card="${esc(o.count.card)}" data-site="${esc(o.site)}" data-app="${esc(o.app)}" data-page="${esc(at)}"></script>\n` : '';
 
+// The name inside a text is written as in the logo: <Any>Walks with the orange brackets. Only in paragraphs, never inside a link, a button or an address.
+// The brackets are drawn by site.css, so search engines, screen readers and copied text keep the plain words.
+const inLogo = html => html.replace(/<p[ >][\s\S]*?<\/p>/g, p => p.replace(/(<(a|button)\b[\s\S]*?<\/\2>)|(<[^>]*>)|Any Walks/g, (all, whole, _, tag) => whole || tag || '<span class="name"><i>Any</i> Walks</span>'));
 export function frame(p, body, o) {
   const { at } = p, t = tools(at, o), url = o.site + at, home = !at, { top, foot } = around(at, o), crumbs = p.crumbs || [];
   const graph = [...(home ? [{ '@type': 'Organization', '@id': o.site + '#any-walks', name: 'Any Walks', url: o.site, logo: o.site + 'icon.png' }, { '@type': 'WebSite', name: 'Any Walks', url: o.site, inLanguage: 'en-GB', publisher: { '@id': o.site + '#any-walks' } }] : [{ '@type': 'BreadcrumbList', itemListElement: [['', 'Home'], ...crumbs, [at, p.name]].map(([to, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: o.site + to })) }]), ...(p.data ? [p.data(url)] : [])];
@@ -68,8 +71,8 @@ ${p.lost ? '' : `<link rel="canonical" href="${url}">
 ${top}
 <main id="main">
 ${home ? '' : `<div class="head${p.sky ? ' sky' : ''}"><div class="wrap">${p.lost ? '' : `<nav class="crumbs" aria-label="Where you are"><ol><li>${t.a('', 'Home')}</li>${crumbs.map(([to, name]) => `<li>${t.a(to, name)}</li>`).join('')}<li aria-current="page">${esc(p.name)}</li></ol></nav>`}
-<h1>${p.h1}</h1><p class="lead">${p.lead}</p>${p.top || ''}</div></div>`}
-${body}
+<h1>${p.h1}</h1>${inLogo(`<p class="lead">${p.lead}</p>`)}${p.top || ''}</div></div>`}
+${inLogo(body)}
 </main>
 ${foot}
 ${p.lost ? '' : counter(at, o)}</body>

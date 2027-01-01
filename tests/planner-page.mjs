@@ -24,6 +24,7 @@ const see = pg => pg.evaluate(() => document.body.innerText), change = async (pg
 
 try {
   let pg = await phone(); await pg.waitForSelector('#planCities button');
+  await pg.evaluate(() => lwToggleAccountMenu(true)); ok('the foot of the menu says that this is the test app, and which version', /Test app, version \d{3}(\.\d+)?\s*$/.test(await pg.innerText('#accountMenu')), await pg.innerText('#accountMenu')); await pg.evaluate(() => lwToggleAccountMenu(false));
   ok('without an account the form is open at once', await pg.isVisible('#planButton') && await pg.isHidden('#loginScreen'));
   ok('the way through ChatGPT is not offered', !/chatgpt|copy and open/i.test(await see(pg)) && await pg.isHidden('#pasteButton'));
   ok('it says that the plan is made by AI and what not to write', /made by AI/.test(await see(pg)) && /home addresses/.test(await see(pg)));
