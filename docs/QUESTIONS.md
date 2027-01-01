@@ -1360,3 +1360,11 @@ The homepage is strongest when it describes a real planning frustration and show
 - "Applications are closed." stays as the heading above the four questions.
 - **Text B** for the later experiment is taken as written: "New city. Too many things to see. Any Walks helps you work out what fits into your day, so you can spend less time planning and more time out enjoying it." Nothing runs, and nothing is set up.
 - **The owner, 1 January 2027:** two lines go back to the words of ChatGPT: "Start with a walk someone has already planned" (the walks will come from creators too) and "We'll let people know when we're ready to hear from creators."
+
+
+### ChatGPT disagreement with the current Guides and stories opening, 1 January 2027
+
+- **Current:** “We’re building this, and it’s being tested by a small group. We haven’t published any stories yet. We’d rather wait for real ones, from people who know these places, than make some up.”
+- **Proposed:** “We’re creating a new way to discover a place: through stories from people who know it. A small group is testing it now.”
+- **Why:** “We’re building this” does not say what is being built, while the rest of the current paragraph puts the emphasis on what is missing and sounds defensive. The proposed wording explains the visitor benefit first and states the testing status plainly, without implying a launch date or suggesting that stories are already available. The following section can then describe the experience in the future tense.
+- **Scope:** copy recommendation only. Do not change either website file as part of this review.
