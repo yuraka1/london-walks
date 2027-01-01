@@ -1473,3 +1473,28 @@ Reviewed the visitor-facing wording in `site/pages.mjs` and `creators/index.html
 **Overall**
 
 The main visitor pages are generally clear and practical. The strongest remaining issues are a few ambiguous product claims and repeated “not ready yet” explanations. The creator page needs more care: it should sell the value of sharing local knowledge, show a future visitor experience, and state that applications are closed once. It should not describe an unsettled royalty model as if the payment mechanism has already been designed.
+
+### ChatGPT review of Creator page copy, version 2, 1 January 2027
+
+The overall direction is right: the page follows one story, shows the visitor experience and speaks from the future. The following are the points I disagree with or would change because they imply an unconfirmed feature or identity choice, or make the story feel scripted.
+
+- **Current:** “Follow one story”
+  **Proposed:** “See how a story travels”
+  **Why:** The button scrolls to the next section; “Follow” can sound like an app action or a feature for subscribing to a story. The replacement invites the reader into the narrative without implying an interaction that happens on this page.
+
+- **Current:** “There’s a story here, with your name beside it.”
+  **Proposed:** “There’s a story here, shared by someone who knows this place.”
+  **Why:** Whether creators appear by full name, first name or a chosen display name has not been decided. The current line promises a specific attribution format. The replacement keeps the human connection without deciding how the creator is identified.
+
+- **Current:** “That evening, it’s the first thing they talk about.”
+  **Proposed:** “They carry that little detail with them as they continue their walk.”
+  **Why:** The current line scripts a guaranteed emotional reaction and sounds like advertising copy. The replacement keeps the effect of the story but leaves the visitor’s reaction believable and open.
+
+- **Current:** “People can add the stories they like to a walk of their own.”
+  **Proposed:** “They can choose a walk that brings together stories they want to explore.”
+  **Why:** Adding an individual story to a self-made walk has not yet been tested on a phone. The proposed line describes the planned experience without promising that specific interaction.
+
+- **Current:** “You tell it. Write it down or record it, in your own words. Your accent is very welcome. Then show us the exact spot.”
+  **Proposed:** “You share it in your own words. Tell us what happened, why the place matters, and show us the exact spot.”
+  **Why:** The way creators will submit recordings, including the method and format, is not settled. The current wording promises a recording workflow. The replacement keeps the invitation personal and focuses on the story rather than an unconfirmed submission method.
+
