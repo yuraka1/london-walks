@@ -177,4 +177,8 @@ const FOUND = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'], was = await ask(true);
 const is = await ask(false);
 for (const f of FOUND) { const shown = was.filter(x => x.finding === f && !x.c); ok(`${f} can be seen in the database of before (${shown.length} of ${was.filter(x => x.finding === f).length} answers are wrong there)`, shown.length) }
 for (const x of is) ok(`${x.finding}: ${x.n}`, x.c, x.x);
+// A release may leave the invitations out, and bring them later.
+{ const D = await connect({ skip: /^20270101/ }), many = s => D.db.exec('reset role;' + s), shares = async () => (await D.q("select p.oid::regprocedure::text p from pg_proc p where proname='share_route'")).map(x => x.p).join(), knows = async () => (await D.q("select prosrc ~ 'guide_stop_open' v from pg_proc where proname='share_route'"))[0].v;
+  ok('without the invitations there is one way to share, and it knows what is closed', await shares() === 'share_route(uuid,uuid[],text,text)' && await knows(), await shares()); ok('a guest cannot share', !(await D.q("select has_function_privilege('anon','share_route(uuid,uuid[],text,text)','execute') v"))[0].v);
+  for (const f of ['20270101100000_trip_place_and_captain.sql', '20270101110000_trip_invites.sql', REPAIR]) await many(connect.file('migrations/' + f)); ok('the invitations later, and then this file once more: the same', await shares() === 'share_route(uuid,uuid[],text,text)' && await knows(), await shares()) }
 process.exit();

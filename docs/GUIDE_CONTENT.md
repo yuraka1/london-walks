@@ -15,7 +15,7 @@ Profiles, recommendations, series and lists: [GUIDE_DISCOVERY.md](GUIDE_DISCOVER
 
 Why places of guides are not in `places`: that list goes to everybody who plans nearby. The place of an exclusive tour must not.
 
-What has been published is withdrawn, never rewritten or deleted (`guide_content_stays`). Each content and tour belongs to accepted creator terms.
+What has been published is withdrawn, never deleted, and corrected only with a name and a reason, kept as a version in `guide_history`. Each content and tour belongs to accepted creator terms.
 
 ## Who sees what
 
@@ -26,11 +26,11 @@ One function decides, `guide_may`. The tables are closed; the app has three func
 | Tour in the list | yes | **not shown at all** | title, "It cannot be opened yet" | yes |
 | Words of a story | yes | no, not even the title | no, only title and length | yes |
 | Sound | with an account | no | no | with an account |
-| Place that is not public | – | not given | not given | yes |
+| Place that is not public | – | not given, and not said that it is there | not given | yes |
 
 "Not found" is the answer for a tour that is not there and for one that is closed. Premium has no price and no button to buy. A person gets access only by a line in `guide_access`, written by the owner of the project in SQL.
 
-**Known limit.** Somebody who has an exclusive walk and shares it by link shows the names and positions of its stops to those with the link. The words of the stories stay closed. Whether that is wanted is [a product question](QUESTIONS.md#q6-places-stories-and-tours-of-guides).
+Shared walks, copies and trips follow the same rule since [CLOSED_CONTENT.md](CLOSED_CONTENT.md), which also says how access is given and taken back and how published work is corrected.
 
 ## Time
 
@@ -54,7 +54,7 @@ The same content in two parts of a tour counts once. Example of the demo tour: t
 
 1. Needed parts first, in their order. They are not moved, not cut and not left out. In a trip of several days the tour goes on the next day when a day is full.
 2. Parts that can be left out come back one by one, the one that costs least first, while everything still ends in time and no door closes.
-3. The rest is listed under **Left out**, each with its reason: "it needs 25 min more than you have", "Prague Castle closes at 17:00", "sign in to hear it", "not open for you".
+3. The rest is listed under **Left out**, each with its reason: "it needs 25 min more than you have", "Prague Castle closes at 17:00", "sign in to hear it". A closed part is not named, and it is not said that there is one.
 4. When even the needed parts do not fit, or a needed place is closed, they stay and the plan warns. The app does not decide for people what of a tour to give up.
 5. The model gets only the free time around the tour, for lunch and other stops, and the names of the tour's places so that it does not name them again. When it fails, the tour alone is still a plan.
 6. A plan without a tour takes in open stories of its places, when there is time.

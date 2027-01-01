@@ -57,7 +57,7 @@ Results, to be filled in: iPhone and iOS: … · 1: … · 2: … · 3: … · 4
 
 No Edge Function. The bucket and its rule are made by the migration where Supabase Storage exists.
 
-**A signed-in person can list the published files.** That is no more than `audio_here` tells, and harmless while everything is free. For paid files it is not: a point for step 2.
+**Changed on 1 January 2027** ([CLOSED_CONTENT.md](CLOSED_CONTENT.md), S3): files cannot be listed, and no address is made any more. The app fetches the file with the account at each start. Sound of no open story is closed unless `audio_fragments.free` is set.
 
 **Way back:** `supabase/rollback/20270102_audio.sql` closes both functions and the rule for files. Tables and content stay. The page then shows no audio.
 

@@ -555,6 +555,10 @@ drop policy if exists route_guides_select on public.route_guides;
 create policy route_guides_select on public.route_guides for select to authenticated using (public.can_view_route(route_id) and (guide_place is null or public.stop_open(guide_place)));
 
 -- The link. It is for people without an account, so nothing that is not for everybody goes into it, whoever makes it.
+-- The invitations (20270101110000) may come after this or not at all: then this brings the column and the fourth value, and no older share_route stays beside it.
+-- When they come later, run this file once more: theirs does not know what is closed.
+alter table public.route_shares add column if not exists shown_name text check (char_length(shown_name) between 1 and 60);
+drop function if exists public.share_route(uuid, uuid[], text);
 create or replace function public.share_route(p_route_id uuid, p_stop_ids uuid[], p_note text default '', p_name text default null)
 returns text language plpgsql security definer set search_path = 'public' as $$
 declare v_stops jsonb; v_out boolean; v_token text; v_name text := nullif(regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g'), '');
@@ -819,3 +823,5 @@ revoke execute on function public.guide_kept(), public.guide_as(uuid, text), pub
 -- The rules of the tables ask it, for guests too.
 revoke execute on function public.stop_open(uuid) from public;
 grant execute on function public.stop_open(uuid) to anon, authenticated;
+revoke execute on function public.share_route(uuid, uuid[], text, text) from public, anon;
+grant execute on function public.share_route(uuid, uuid[], text, text) to authenticated;
