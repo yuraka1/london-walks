@@ -1,6 +1,6 @@
 # Creator page: structure and copy
 
-1 January 2027, by Claude, from the product direction of the owner of the same day. **Approved by the owner on 1 January 2027 for the hidden site, and built there** (`creators/index.html`, `creators/share.jpg`). Applications stay closed and the page stays `noindex`. The claims in [section 4](#4-claims-and-decisions-to-confirm) still have to be confirmed before the page is published.
+1 January 2027, by Claude, from the product direction of the owner of the same day. **Approved by the owner on 1 January 2027 for the hidden site, and built there** (`creators/index.html`, `creators/share.jpg`). The seven changes from ChatGPT's review of commit 3609204 ([QUESTIONS.md](QUESTIONS.md), end of Q12), the description for search engines and the second line of the shared picture were approved the same day and are in the words below. Applications stay closed and the page stays `noindex`. The claims in [section 4](#4-claims-and-decisions-to-confirm) still have to be confirmed before the page is published.
 
 **Second version.** The owner about the first one and about the line "Put your stories where they happened": the style has to be simple and native, the story should flow, make people read on and lead them to the app or the creator page. "Put: why should that interest me?" So the page no longer explains a programme. It follows one story, a blue door, from the person who knows it to the person who stops in front of it. Five lines were changed after the review of this version by ChatGPT, at the end of [Q12](QUESTIONS.md).
 
@@ -10,7 +10,7 @@ Each part ends where the reader wants to know what comes next.
 
 | | Section | What makes one read on |
 |---|---|---|
-| 1 | Everyone walks past it. You know the story. | What if they could hear it from you? |
+| 1 | Everyone walks past it. You know the story. | What if they could discover your story? |
 | 2 | Say there’s a blue door on your street | Somebody painted it, and the neighbours had something to say. It’s never been told at the door |
 | 3 | Then one day, somebody stops | The visitor finds the story and looks again |
 | 4 | And now they want the next one | One story becomes a walk. Link to the app |
@@ -29,9 +29,9 @@ Words in `code` are labels for us and do not appear on the page.
 | | Text |
 |---|---|
 | `Title` | Local Stories, Told Where They Happened \| Any Walks |
-| `Description` | Everyone walks past it, and you know the story. See how visitors could hear it from you on the very spot, and how a few local stories make a walk. |
+| `Description` | Everyone walks past it, and you know the story. See how visitors could discover it on the very spot, and how a few local stories make a walk. |
 | `Title for shared links` | Everyone walks past it. You know the story. |
-| `Words on the shared picture` | Everyone walks past it. You know the story. / What if they could hear it from you? |
+| `Words on the shared picture` | Everyone walks past it. You know the story. / What if they could discover your story? |
 
 ### Navigation on the page
 
@@ -47,9 +47,9 @@ The menu and the foot of the website keep **For creators**. On the hidden site t
 
 `Heading` **Everyone walks past it. You know the story.**
 
-`Line` **What if they could hear it from you, right there on the doorstep?**
+`Line` **What if they could discover your story right there, on the doorstep?**
 
-`Text` Any Walks is an app for exploring a city on foot. We’d like people to find local stories in it, on the very spots they’re about.
+`Text` Any Walks helps people explore a city on foot. Along the way, they’ll discover stories from people who know the places they’re visiting.
 
 `Button` **See how a story travels** `leads to 2`
 
@@ -63,7 +63,7 @@ The menu and the foot of the website keep **For creators**. On the hidden site t
 
 `Heading` **Say there’s a blue door on your street**
 
-Every other door is black. Visitors take a photo and move on.
+Every other door is black. Most people walk straight past it.
 
 You know who painted it, and what the neighbours had to say the next morning.
 
@@ -85,7 +85,7 @@ Round the corner, the baker has a story too. So does the person who winds the ch
 
 One story makes somebody stop. A few of them make a walk.
 
-Yours could be a stop on somebody’s own walk. Or it could be part of one where everything belongs together: one street, one football club, every corner from a favourite TV series.
+Yours could be a stop on somebody’s own walk. Or it could be part of a walk built around something people love: a street, a football club or the places where a favourite TV series was filmed.
 
 `Link to the app, to the walk Along the Thames` See what a walk looks like
 
@@ -107,7 +107,7 @@ It can be small. Tell it the way you’d tell a friend, and if it’s a legend, 
 You don’t have to be a tour guide, and it doesn’t matter how many people follow you. If you do show people round for a living, start with the story that always makes them stop.
 
 - **The place you always point out.** When friends come to stay, you end up there every time.
-- **The photo in your kitchen.** You know the street in it, and what happened just after it was taken.
+- **The photo on your kitchen wall.** You know the street in it, and what happened just after it was taken.
 - **The building with another name.** Everybody round here calls it something else. There’s a reason.
 - **The corner they filmed.** You were there, and you know what didn’t make it onto TV.
 
@@ -117,9 +117,9 @@ You don’t have to be a tour guide, and it doesn’t matter how many people fol
 
 - **You tell it.** Tell us what happened, in your own words, and show us the exact spot.
 - **We go through it.** Is it in the right place? Do the facts hold up? Is it yours to share? If something needs another look, it comes back to you.
-- **People find it.** We choose the stories that suit each place and each walk. Then they’re there when somebody comes round the corner.
+- **People find it.** We choose the stories that suit each place and each walk. Visitors find your story when they reach the place it’s about.
 
-`Below` You’ll be shown the creator terms and asked to agree before any of your content is published.
+`Below` You’ll read the creator terms and agree to them before your story is published.
 
 ### 7. The invitation
 
@@ -159,7 +159,7 @@ Unchanged: Privacy Notice for creators, Open the app. On the hidden site the foo
 |---|---|---|---|
 | 1 | "Applications are currently closed. We’re preparing the creator programme." | The words of the owner. They replace "Applications are closed. We are still preparing the creator programme." | Use as written |
 | 2 | The four questions and "For people aged 18 and over" leave the page while it is closed | Both were approved for the application | Keep them word for word in the version with open applications, which already exists in the page and shows the Privacy Notice too |
-| 3 | "You’ll be shown the creator terms and asked to agree before any of your content is published." | The approved sentence ended with "or used in a paid experience" | Shortened, because the page no longer speaks of paid listening. The full sentence belongs in the terms |
+| 3 | "You’ll read the creator terms and agree to them before your story is published." | The approved sentence ended with "or used in a paid experience" | Shortened, because the page no longer speaks of paid listening. The full sentence belongs in the terms |
 | 4 | "You might. We can’t promise it." and the approved royalties sentence are removed | Approved on 31 December. The direction of today replaces that | Decide before applications open where people read about money. Somebody who applies should not have to ask |
 
 ### Before the page is published
