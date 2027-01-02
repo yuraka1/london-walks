@@ -15,8 +15,8 @@ footer .plain{min-height:44px;padding:0;border:0;background:none;color:inherit;f
 footer p a{color:inherit}footer .line{color:#fff;font-weight:700}footer .line+p,footer p+p{margin-top:0;border-top:0;padding-top:8px}footer .line~p{padding-top:8px}footer p{max-width:46em;margin-top:26px;padding-top:18px;border-top:1px solid #ffffff2e;font-size:16px}
 @media(max-width:760px){.foot-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1120px){.wide{display:none}.narrow{display:block}.bar .wrap{gap:8px 14px}}
-.open span+span{display:none}@media(max-width:520px){.open span{display:none}.open span+span{display:inline}}
 @media(max-width:359px){.bar .open{display:none}}
 @media(max-width:430px){.logo{font-size:19px}.logo img{width:28px;height:32px}.bar .open{padding:4px 11px 1px;font-size:16px}}
+@media(max-width:400px){.bar .wrap{gap:8px}.bar .open{padding-left:9px;padding-right:9px}}
 /* In the dark: the night blue of the picture on top, never black. It follows the phone. The names are the same as by day, so nothing else changes. */
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#1c2840;--card:#25334f;--ink:#edf1f7;--quiet:#b9c4d6;--line:#42516e;--go:#93dcba;--soft:#2c4c52;--tint:#b9efd5;--spot:#edf1f7;--on-spot:#12262b;--foot:#111827;--map:#2b3a58;--grid:#374869;--frame:#42516e;--sheet:#2e3e5e;--strip:linear-gradient(#25334f,#4b4f70);--strip-ink:#fff;--strip-button:var(--orange);--on-strip:var(--deep);--ask:#2e3e5e;--ask-ink:#edf1f7;--ask-go:#93dcba}}

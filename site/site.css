@@ -36,7 +36,7 @@ a{color:var(--go);text-underline-offset:4px}
 .home section{padding:clamp(52px,7vw,92px) 0}
 .moments ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:34px}
 .moments li{position:relative;padding-top:22px}.moments li::before{content:"";position:absolute;left:0;right:-40px;top:0;border-top:5px dotted var(--orange)}.moments li:last-child::before{right:0}
-.moments p{margin-top:8px;color:var(--quiet)}.moments a,.split a,.read p a,.small a{display:inline-block;padding:3px 0}
+.moments p{margin-top:8px;color:var(--quiet)}.moments a,.split a:not(.button),.read p a,.small a{display:inline-block;padding:3px 0}
 .home .cities{background:var(--card)}.cities .cards{margin:32px 0 22px}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 64px}.split p{margin-top:12px;max-width:34em}
 
@@ -62,7 +62,7 @@ mark{padding:1px 4px;border-radius:4px;background:#ffc72e;color:#12262b;box-deco
 .links{max-width:40em;margin-top:14px;border-top:1px solid var(--line)}.links li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px;border-bottom:1px solid var(--line)}.links a{padding:13px 0 10px;font-weight:700}.links span{color:var(--quiet);font-size:16px}
 .places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin-top:20px}.places li{padding:18px 0 14px;border-top:1px solid var(--line)}.places p{margin-top:5px}.places .small{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center}.places .small a{padding:9px 0}.free{color:var(--tint);font-weight:700}
 .city-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center}.city-row .paper{overflow:hidden;border-radius:18px}.city-row p{margin-top:10px}.city-row .go{margin-top:18px}.city-row h2 a{color:inherit}
-.next{padding:clamp(46px,6vw,76px) 0;background:var(--strip);color:var(--strip-ink)}.home .next{padding:clamp(46px,6vw,76px) 0}.next p{max-width:34em;margin-top:10px;font-size:20px}.next a:not(.button){color:inherit}.next .button{background:var(--strip-button,var(--deep));color:var(--on-strip,#fff)}.next :focus-visible{outline-color:currentColor}
+.next{padding:clamp(46px,6vw,76px) 0;background:var(--strip);color:var(--strip-ink)}.home .next{padding:clamp(46px,6vw,76px) 0}.next p{max-width:34em;margin-top:10px;font-size:20px}.next a:not(.button),.next .small{color:inherit}.next .small{font-size:16px}.next .button{background:var(--strip-button,var(--deep));color:var(--on-strip,#fff)}.next :focus-visible{outline-color:currentColor}
 
 @media(max-width:760px){.moments ol{grid-template-columns:minmax(0,1fr);gap:0}.moments li{padding:0 0 26px 28px}.moments li::before{left:4px;right:auto;top:6px;bottom:-6px;border-top:0;border-left:5px dotted var(--orange)}.moments li:last-child{padding-bottom:0}.moments li:last-child::before{right:auto;bottom:4px}
  .split,.places,.city-row{grid-template-columns:minmax(0,1fr)}.rows div{grid-template-columns:minmax(0,1fr)}}
@@ -78,3 +78,16 @@ mark{padding:1px 4px;border-radius:4px;background:#ffc72e;color:#12262b;box-deco
 @media(max-width:760px){.trouble,.sum{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.ready li{flex-wrap:wrap}.ready .button{width:100%;margin-top:10px}}
 .read .plain{padding:0;border:0;background:none;color:var(--go);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}.next .find{width:100%}
+/* The blue door: the one in the row that somebody has a story about, and the rest of its street. */
+.door{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 64px;align-items:center}.door p{max-width:34em;margin-top:13px}
+.doors{display:block;width:100%;height:auto;border-radius:18px}.doors .wall{fill:var(--map)}.doors .frame,.doors .step{fill:var(--card);stroke:var(--line);stroke-width:1.5}.doors .glass{fill:var(--grid)}.doors .leaf{fill:#161c22}.doors .panel{fill:none;stroke:#ffffff26;stroke-width:2}.doors .knob{fill:#d9b45b}
+.doors .blue .leaf{fill:#2a72c8}.doors .blue .panel{stroke:#12427f8c}.doors .brush{fill:none;stroke:#8fc0f5;stroke-opacity:.6;stroke-width:1.6;stroke-linecap:round}.doors .way{fill:none;stroke:var(--orange);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 14}.doors .here{fill:var(--here);stroke:var(--deep);stroke-width:3}
+.doors .dark{fill:#111827}.doors .stars{stroke:#fff;stroke-width:3;stroke-linecap:round}.doors .lit{fill:#ffd978}.doors .awning{fill:#fff}.doors .stripe{fill:var(--orange)}.doors .bread{fill:#b06a2c}.doors .sill{fill:#5a3a22}
+.doors .stone{fill:var(--card);stroke:var(--line);stroke-width:2}.doors .face{fill:#fff;stroke:#12262b;stroke-width:5}.doors .marks{stroke:#12262b;stroke-width:3}.doors .hands{fill:none;stroke:#12262b;stroke-width:5;stroke-linecap:round}
+.doors .sun{fill:var(--here)}.doors .river{fill:#5b9bd0}.doors .wave{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:3;stroke-linecap:round}.doors .ground{fill:#7f9f77}.doors .bench{fill:none;stroke:#5a3a22;stroke-width:6;stroke-linecap:round}
+.street{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:24px}.street li{position:relative}.street .doors{border-radius:14px}.street li>div{position:relative;margin-top:16px;padding-top:24px}.street li>div::before{content:"";position:absolute;left:0;right:-26px;top:0;border-top:5px dotted var(--orange)}.street li:last-child>div::before{right:0}.read .street h3{margin:0}.street p{margin-top:6px;color:var(--quiet)}.read .street+p{margin-top:26px}
+.more{margin-top:22px}.cities#ready{scroll-margin-top:0}#ready h2+p{margin-top:14px;max-width:38em}#ready p+p{margin-top:8px}
+.cities .sum{align-items:start}.both h3{font-size:19px}.both .paper{margin:10px 0 28px;overflow:hidden;border-radius:16px}.both .walk-map{max-height:210px}.both .day{margin-top:4px}
+.read .moments h3{margin-top:0}
+@media(max-width:900px){.street{grid-template-columns:minmax(0,1fr);gap:20px}.street li{display:grid;grid-template-columns:clamp(104px,30vw,190px) minmax(0,1fr);gap:0 18px;align-items:center}.street li>div{margin:0;padding:0}.street li>div::before{display:none}}
+@media(max-width:760px){.door{grid-template-columns:minmax(0,1fr)}}

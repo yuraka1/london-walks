@@ -39,7 +39,7 @@ const PARTS = {
   },
   async find() {
     let pg = await phone(); await pg.goto(SITE); await pg.fill('#homeFind', 'Rome'); await pg.click('.hero .button'); await until(pg, () => document.querySelectorAll?.('#townFound .town-row').length > 0); ok('a town written on the site is looked for in the app', await pg.inputValue('#townQuery') === 'Rome' && /Rome/.test(await pg.innerText('#townFound')) && await town(pg) === ''); await pg.click('#townFound .town-row'); await until(pg, () => destination()?.name === 'Rome, Italy'); ok('and is in the town', await here(pg) === 'town' && await pg.evaluate(() => location.search) === '');
-    pg = await phone('?find='); await until(pg, () => !!document.getElementById('townQuery')); ok('“Plan your trip” without a town: the search, empty', await pg.inputValue('#townQuery') === '');
+    pg = await phone('?find='); await until(pg, () => !!document.getElementById('townQuery')); ok('“Plan your day” without a town: the search, empty', await pg.inputValue('#townQuery') === '');
     pg = await phone('?find=' + encodeURIComponent('<b>x</b>' + 'y'.repeat(400))); await until(pg, () => !!document.getElementById('townQuery')); ok('something long and odd is only text, and cut', (await pg.inputValue('#townQuery')).length <= 80 && await pg.locator('#townBody b').count() === 0);
   },
   // The way through Google leaves the page and comes back; so does a new page of the app.

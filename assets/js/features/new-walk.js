@@ -70,7 +70,7 @@ function showHead(){
  // The walk has its name on its own screens; everywhere else it is the name of the page, and in the open menu of who is signed in.
  const here=screenNow();
  head.children[0].textContent=open&&here==='route'&&!document.body.classList.contains('no-walk')?walkName()||String(routeMeta().title||'').trim()||'My walk':document.body.classList.contains('menu-open')&&window.lwMyName||SCREEN_NAMES[here]||'Menu';
- const back=document.getElementById('toWalks');back.classList.toggle('to-home',here==='family');back.textContent=here==='family'?'Home':{home:'‹ Home',town:'‹ '+(townBare(destination()?.name)||'Back')}[wayBack()]||(wayBack()==='route'?walkOn()?'‹ The walk':'‹ This walk':'‹ My walks');
+ const back=document.getElementById('toWalks');back.classList.toggle('to-home',here==='family');back.textContent=here==='family'?'Home':{home:'‹ Back',town:'‹ '+(townBare(destination()?.name)||'Back')}[wayBack()]||(wayBack()==='route'?walkOn()?'‹ The walk':'‹ This walk':'‹ My walks');
  head.children[1].textContent=[day?'Day '+day.n:'',when?day?dayWords(when).replace(/^(Today|Tomorrow|Yesterday)$/,x=>x.toLowerCase()):dayWords(when):'',at?(when||day?'from ':'From ')+at:''].filter(Boolean).join(', ');
  document.getElementById('menuStops').textContent=open?stops.length+(stops.length===1?' stop':' stops'):'Not planned yet';
  placeHead();queueMicrotask(dressMan);

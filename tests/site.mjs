@@ -23,13 +23,13 @@ ok('language, width of a phone, a way past the menu', pages.every(p => /<html la
 // ---- words ----
 // Short on purpose (docs/WEBSITE.md): enough to answer the question of the page, and not a word more.
 const words = pages.map(p => bare(main(p)).split(' ').length); ok('no thin page', words.every(n => n >= 240), pages.map((p, i) => [p.at, words[i]]));
-const lines = pages.flatMap(p => [...main(p).replace(/<article class="walk-card">[\s\S]*?<\/article>/g, '').matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g)].map(m => bare(m[1])).filter(t => t.length > 90)); ok('no paragraph stands on two pages', uniq(lines), lines.filter((t, i) => lines.indexOf(t) !== i));
+const lines = pages.flatMap(p => [...main(p).replace(/<article class="walk-card">[\s\S]*?<\/article>|<p class="small">This is an example\.[\s\S]*?<\/p>/g, '').matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g)].map(m => bare(m[1])).filter(t => t.length > 90)); ok('no paragraph stands on two pages', uniq(lines), lines.filter((t, i) => lines.indexOf(t) !== i));
 const all = pages.map(p => bare(p.html)).join('\n');
 ok('no prices and no opening hours: they go out of date and are looked up at the place itself', !/[£€$]\s?\d|\d\s?(Kč|CZK|EUR|GBP)|\b\d{1,2}[:.]\d\d\b|\b\d{1,2}\s?(am|pm)\b/i.test(all), all.match(/.{30}([£€$]\s?\d|\d\s?(Kč|CZK|EUR|GBP)|\b\d{1,2}[:.]\d\d\b).{20}/)?.[0]);
 ok('nothing invented: no ratings, praise of users, numbers of users', !/testimonial|\bstars?\b|\brated|reviews? from|trusted by|\d+ ?(users|travellers|downloads)|award|best app|guaranteed/i.test(all), all.match(/.{30}(testimonial|\bstars?\b|\brated|reviews? from|trusted by|award|best app|guaranteed).{20}/i)?.[0]);
 ok('planning by AI is neither praised nor said to be off', !/switched off|artificial intelligence|\bAI\b/.test(all));
 ok('no private address and no key', !/@gmail|supabase|sb_publishable|eyJ/.test(files.filter(f => /\.(html|xml|css)$/.test(f)).map(read).join()));
-ok('what is still being tested is called so', ['tickets-and-attractions/', 'save-money/', 'guides-and-stories/'].every(a => /being (tested|prepared)|group is testing it|not ready|not open/i.test(bare(main(pages.find(p => p.at === a))))));
+ok('what is still being tested is called so', ['tickets-and-attractions/', 'save-money/', 'guides-and-stories/'].every(a => /being (tested|prepared)|group is (testing|trying)|not ready|not open/i.test(bare(main(pages.find(p => p.at === a))))));
 
 // ---- links ----
 const links = pages.flatMap(p => [...p.html.matchAll(/<a\b[^>]*?href="([^"]*)"/g)].map(m => ({ from: p.at, to: m[1].replace(/&amp;/g, '&') }))), broken = links.filter(({ from, to }) => {
@@ -71,10 +71,10 @@ ok('it is no app: it cannot be installed in place of Any Walks', pages.every(p =
 
 // ---- while the buttons lead to the test page of the app, they say so ----
 const buttons = h => [...h.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(m => [m[1], bare(m[2])]).filter(l => /\bapp\b/i.test(l[1]) && /open|look|find your/i.test(l[1]));
-ok('to the app itself: “Open the app”', pages.every(p => buttons(p.html).filter(l => l[0] === APP).length >= 3) && !/test app/i.test(all + makers));
-ok('one way to begin on the first page, not the same button twice', (main(pages.find(p => !p.at)).match(/Plan your trip/g) || []).length === 1);
+const headButton = h => h.match(/<a class="open" href="([^"]*)">Plan your day<\/a>/)?.[1]; ok('to the app itself: “Open the app”', pages.every(p => buttons(p.html).filter(l => l[0] === APP).length >= 2 && headButton(p.html) === APP) && !/test app/i.test(all + makers));
+ok('one way to begin on the first page, at the top and at the end, and nothing else is called so', (main(pages.find(p => !p.at)).match(/>Plan your (day|trip)</g) || []).join() === '>Plan your day<,>Plan your day<');
 const TRY = 'https://walks.example/any-trial/'; rmSync(out, { recursive: true, force: true }); buildSite(out, { site: SITE, app: TRY, creators: 'here' });
-const tried = walk(out).filter(f => f.endsWith('index.html')).map(f => [f, buttons(read(f)).filter(l => l[0] === TRY)]); ok('to the test page: every such button says “test app”, but the short one in the head', tried.length === 15 && tried.every(([f, l]) => l.length >= (/^privacy-notice/.test(f) ? 2 : 3) && l.filter(x => !/test app/i.test(x[1])).length === 1 && l.every(x => /test app|^\s*Open the app\s*Open app\s*$/i.test(x[1]))), tried.map(([f, l]) => [f, l.map(x => x[1])]));
+const tried = walk(out).filter(f => f.endsWith('index.html')).map(f => [f, buttons(read(f)).filter(l => l[0] === TRY)]); ok('to the test page: every such button says “test app”, or has it written beside it; only the one in the head does not', tried.length === 15 && tried.every(([f, l]) => l.length >= 2 && l.every(x => /test app/i.test(x[1])) && headButton(read(f)) === TRY) && (main({ html: read('index.html') }).match(/This opens our test app\./g) || []).length === 2, tried.map(([f, l]) => [f, l.map(x => x[1])]));
 
 // ---- counting: only when the site is built with it, and only in the test project ----
 ok('as a rule nothing is counted, and the foot says so', /count no visitors/.test(all) && !files.includes('count.js') && !/What we count/.test(all + makers));

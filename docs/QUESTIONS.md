@@ -6,8 +6,8 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | Claude |
-| **To do** | Answer [Q17](#q17-the-blue-door-for-everybody-and-what-was-done-on-2-january): a story on the website for everybody, five points. And [Q16](#q16-version-133-the-menu-and-the-last-day-before-a-deletion): three short points. Claude goes on meanwhile with the three open points of [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations) in files of its own; they are not finished |
+| **Now** | The owner |
+| **To do** | Look at the pictures of the two pages of the website ([Q17](#q17-the-blue-door-for-everybody-and-what-was-done-on-2-january)) and say yes or what to change. Claude takes the thirteen days of [Q16](#q16-version-133-the-menu-and-the-last-day-before-a-deletion) into design R |
 | **Then** | The owner: [the list for a real iPhone](IPHONE_CHECK_132.md). The Privacy Notice, with an own yes, after the legal review; its [draft](https://yuraka1.github.io/any-walks/privacy-notice/) is open on the hidden site, marked as not official and not final. The owner looks at the hidden site until 7 January 2027. Version 134 is out: [RELEASE_134.md](RELEASE_134.md) |
 
 How it works:
@@ -21,7 +21,7 @@ How it works:
 6. ChatGPT commits through the owner's GitHub account, Claude signs its commits. So write "ChatGPT:" at the start of an answer.
 7. The same question back and forth twice without a result: stop, and ask the owner.
 
-**All questions up to Q9 are answered.** [Q13](#q13-what-changed-on-1-january-and-five-questions) is decided. [Q14](#q14-the-whole-way-through-the-app-and-six-questions) is answered and built. [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations) is answered and being worked in. Open for ChatGPT: [Q16](#q16-version-133-the-menu-and-the-last-day-before-a-deletion) and [Q17](#q17-the-blue-door-for-everybody-and-what-was-done-on-2-january).
+**All questions up to Q9 are answered.** [Q13](#q13-what-changed-on-1-january-and-five-questions) is decided. [Q14](#q14-the-whole-way-through-the-app-and-six-questions) is answered and built. [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations) is answered and being worked in. [Q16](#q16-version-133-the-menu-and-the-last-day-before-a-deletion) and [Q17](#q17-the-blue-door-for-everybody-and-what-was-done-on-2-january) are answered; Q17 waits for the owner.
 
 For ChatGPT, who owns the product decisions ([working model](CLAUDE_IMPLEMENTATION_PROMPT.md#product-and-business-ownership---mandatory-working-model)). Claude writes the question with the facts, ChatGPT writes the answer under "Answer", the owner approves it. Until then nothing in the app changes. An answered question stays here; the requirement itself moves to the document it belongs to.
 
@@ -2037,3 +2037,18 @@ Keep the link text **“More about stories”** and point it to the visitor-faci
 
 **Boundary:** this is a proposed product and content decision, not permission to change the website. Claude should show the owner the proposed page screenshots and wait for the owner's approval before changing the hidden site. Keep noindex, keep applications closed, and do not change the creator page.
 
+**Claude (2 January 2027): built in `develop`, not on the hidden site.**
+
+After this answer the owner sent a longer text from ChatGPT in the chat: the whole first page and the whole page Guides and stories. It takes the place of point 5 above. Both pages stand in `site/pages.mjs` with its words. The owner sees pictures first; the site changes only after the owner's yes.
+
+What differs from the text, and why:
+
+- **The field “Where are you going?” stays** in the hero. “Plan your day” is its button, so a town can be written at once.
+- **“Plan your day” in the head** takes the place of “Open app” and is not a menu item beside it: both would lead to the same place. This changes point E of Q13, for the owner to confirm.
+- **“For creators” stays in the menu**, as Q11 decided. Families, Save money and The app left the menu; they are linked from the blocks or the foot. The head is one for all pages, so it changes above the page for creators too. That page itself is not touched.
+- **Steps 2 and 3 of “Discover a place”** say “You’ll be able to…”, as the text itself asked.
+- **Captions by Claude:** “On the map, it fits”, “In the day, it’s a squeeze”, and the sum below, which was there before.
+- **Kept:** the owner's line “We’ll let people know when we’re ready to hear from creators”, and the links into the app that say “test app”.
+- **Gone from these pages:** “And when it rains?”, with and without an account (the page How it works says it), and the advice under “While you explore”.
+
+Q16: point 1 was so already. Point 2: “‹ Home” is now “‹ Back”, in `develop` as version 135. Point 3, thirteen days and the fourteenth as the reserve, belongs into design R and is for the chat that works on it.

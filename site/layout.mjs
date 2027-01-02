@@ -1,7 +1,6 @@
 // The frame of every page of the public site: head, menu, foot, and the pieces that pages are made of. docs/WEBSITE.md
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const MENU = [['how-it-works/', 'How it works'], ['destinations/', 'Destinations'], ['family-city-trips/', 'Families'], ['save-money/', 'Save money'], ['the-app/', 'The app']];
-const MORE = [['plan-a-trip/', 'Plan a trip'], ['tickets-and-attractions/', 'Tickets'], ['guides-and-stories/', 'Guides and stories']];
+export const MENU = [['how-it-works/', 'How it works'], ['city-walks/', 'City walks'], ['destinations/', 'Destinations'], ['guides-and-stories/', 'Guides and stories']];
 const FOOT = [['Plan', [['plan-a-trip/', 'Plan a trip itinerary'], ['discover-places/', 'Discover places'], ['city-walks/', 'City walks'], ['family-city-trips/', 'Family city trips']]], ['Cities', [['destinations/', 'All destinations'], ['destinations/london/', 'London'], ['destinations/prague/', 'Prague']]], ['Money', [['save-money/', 'Save money'], ['tickets-and-attractions/', 'Tickets and attractions']]]], US = [['how-it-works/', 'How it works'], ['the-app/', 'The app'], ['guides-and-stories/', 'Guides and stories']];
 
 // What a page may use. up: the way from this page to the first one, so the site works in any folder.
@@ -11,7 +10,7 @@ export function tools(at, { app, creators: makers = '', count = null, hidden = f
   const into = (q = {}) => esc(app + (Object.keys(q).length ? '?' + new URLSearchParams(q) : ''));
   const open = /trial/.test(app) ? 'Open the test app' : 'Open the app'; // while the buttons lead to the test page, they say so
   return { up, a, into, creators, open, count, draft: hidden, go: (text, q, cls = 'button') => `<a class="${cls}" href="${into(q)}">${text}</a>`, out: (href, text) => `<a href="${href}" rel="noopener">${text}</a>`,
-    find: (id, label = 'Where are you going?') => `<form class="find" action="${esc(app)}" method="get"><label for="${id}">${label}</label><div><input id="${id}" name="find" type="search" placeholder="City or town" maxlength="80" required autocomplete="off" enterkeyhint="search"><button class="button"${id === 'homeFind' ? ' data-try="home-button"' : ''}>Plan your trip</button></div></form>` };
+    find: (id, label = 'Where are you going?') => `<form class="find" action="${esc(app)}" method="get"><label for="${id}">${label}</label><div><input id="${id}" name="find" type="search" placeholder="City or town" maxlength="80" required autocomplete="off" enterkeyhint="search"><button class="button"${id === 'homeFind' ? ' data-try="home-button"' : ''}>${id === 'homeFind' ? 'Plan your day' : 'Plan your trip'}</button></div></form>` };
 }
 
 // A walk drawn from where its stops really are; north is up. The list beside it says the same in words.
@@ -32,8 +31,8 @@ export function around(at, o) {
   const logo = `<a class="logo" href="${home ? './' : t.up}" aria-label="Any Walks, first page"><img src="${home ? '' : t.up}mark.svg" width="33" height="37" alt=""><span><em>&lt;</em>Any<em>&gt;</em>Walks</span></a>`;
   return { top: `<header class="bar"><div class="wrap">${logo}
  <nav class="wide" aria-label="Main">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}</nav>
- <a class="open" href="${t.into()}"><span>Open the app</span><span>Open app</span></a>
- <details class="narrow"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="lines" d="M4 6.5h16M4 12h16M4 17.5h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg></summary><nav aria-label="Main, on a phone">${[...MENU, ...MORE].map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
+ <a class="open" href="${t.into()}">Plan your day</a>
+ <details class="narrow"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="lines" d="M4 6.5h16M4 12h16M4 17.5h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg></summary><nav aria-label="Main, on a phone">${MENU.map(([to, text]) => link(to, text)).join('')}${makers}<a href="${t.into()}">${t.open}</a></nav></details></div></header>`,
   foot: `<footer><div class="wrap"><div class="foot-list">${FOOT.map(([title, list]) => `<div><h2>${title}</h2><ul>${list.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}</ul></div>`).join('')}<div><h2>Any Walks</h2><ul>${US.map(([to, text]) => `<li>${t.a(to, text)}</li>`).join('')}${t.creators ? `<li><a href="${esc(t.creators)}">For creators</a></li>` : ''}${o.count ? `<li>${t.a('privacy-and-data/', 'Privacy &amp; Data Guide')}</li>` : ''}${o.hidden ? `<li>${t.a('privacy-notice/', 'Privacy Notice (draft)')}</li>` : ''}<li><a href="${t.into()}">${t.open}</a></li></ul></div></div>
 <p class="line">Make every trip count.</p>
 <p>${o.count ? 'These pages set no cookies. If you say yes, we look at which pages and buttons people use. <button type="button" class="plain" data-count-choice>What we count</button>' : 'These pages set no cookies and count no visitors.'}</p><p>Prices and opening times change, so check with the place itself before you go.</p><p>© ${new Date().getFullYear()} <span class="name"><i>Any</i> Walks</span></p></div></footer>` };
