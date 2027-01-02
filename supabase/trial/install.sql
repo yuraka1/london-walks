@@ -66,6 +66,7 @@ begin
     'migrations/20270115100000_audio_download.sql',
     'migrations/20270116100000_child_links.sql',
     'migrations/20270117100000_story_ages.sql',
+    'migrations/20270118100000_admin_page.sql',
     'trial/schema.sql',
     'trial/seed.sql',
     'trial/audio.sql',

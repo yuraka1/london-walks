@@ -6,7 +6,7 @@ import { buildTrial, TRIAL } from '../scripts/build_trial.mjs';
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)?.slice(0, 1200))); if (!c) process.exitCode = 1 };
 const app = fileURLToPath(new URL('../', import.meta.url)), out = fileURLToPath(new URL('out/one-code/', import.meta.url)); rmSync(out, { recursive: true, force: true }); buildTrial(out);
 const walk = (d, at = '') => readdirSync(d + at).flatMap(f => statSync(d + at + f).isDirectory() ? walk(d, at + f + '/') : [at + f]), made = walk(out), bytes = (d, f) => readFileSync(d + f), text = (d, f) => bytes(d, f).toString('utf8');
-const page = ['index.html', 'numbers.html', 'earnings.html', 'child.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...walk(app, 'lib/'), ...walk(app, 'assets/'), ...walk(app, 'routes/')];
+const page = ['index.html', 'admin.html', 'numbers.html', 'earnings.html', 'child.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...walk(app, 'lib/'), ...walk(app, 'assets/'), ...walk(app, 'routes/')];
 
 ok('every file of the app is in the test page', page.every(f => made.includes(f)), page.filter(f => !made.includes(f)));
 ok('and only a mark for the host comes on top', made.filter(f => !page.includes(f)).sort().join() === '.nojekyll', made.filter(f => !page.includes(f)));
