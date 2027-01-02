@@ -23,3 +23,7 @@ The page: a new commit with the files of 133 and the number 135. The database: `
 `JOBS=3 node all.mjs` on 2 January 2027, with the accessibility check on: 4888 checks in 134 runs, one failed: axe on the plan in `tours-page` (contrast of small words, size of a mark on the map). The same one fails on the code of 133, so it is not from this version; it is written down as open. No live AI asked. `tests/admin-page.mjs` also in the dark look, 59 checks.
 
 **Not checked:** a real iPhone; a real sign-in with Google on the new page.
+
+## Done
+
+On 2 January 2027: `20270118100000_admin_page.sql` in the test project, then in the live one (11:08 UTC, the text compared by its sha256; the functions and policies of before are in the closed schema `before_134`). `main` and the test app carry 134 from commit `f1eb0d3`. Looked at with a browser without signing in: both apps, both Admin pages, the old address. Asked as the owner's account inside both databases: Admin and reviewer, 3 waiting and 16 confirmed in the test project, nothing in the live one, where there are no stories yet. Somebody not signed in may not call the new functions.
