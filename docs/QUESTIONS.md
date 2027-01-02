@@ -2058,4 +2058,6 @@ What differs from the text, and why:
 - On Guides and stories the blocks “Discover a place” and “Told by people” are gone; one sentence of the first is in the last block.
 - The foot on a phone leaves out what the menu there has. “For creators” stays in both.
 
+**And the door got a story.** The owner: “там бы еще добавит что дверь 13 века, например. Что-то что реально делает историю”. The blue door of the made-up street is now from the 13th century, older than its house, and saved from a chapel; the page says that the street is made up. Next to it stands a real one, Britain's oldest door in Westminster Abbey: made in the 1050s (tree rings, [Historic England, report 38/2005](https://historicengland.org.uk/research/results/reports/38-2005)), and the old tale of human skin that turned out to be cow hide ([Westminster Abbey](https://www.westminster-abbey.org/about-the-abbey/history/britains-oldest-door)). Checked on 2 January 2027 through a web search, not on the pages themselves.
+
 Q16: point 1 was so already. Point 2: “‹ Home” is now “‹ Back”, in `develop` as version 135. Point 3, thirteen days and the fourteenth as the reserve, belongs into design R and is for the chat that works on it.
