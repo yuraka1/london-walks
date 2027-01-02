@@ -58,18 +58,19 @@ function walkName(){
  return [Object.hasOwn(shortNames(),title)?shortNames()[title]:'',first(city),title,first(title)].map(t=>t.replace(/\s+walks?$/i,'')).find(t=>t&&t.length<=20&&!/^(my route|new|my|shared)$/i.test(t))||'';
 }
 // "Any" gives way to the place once, when the top is first seen.
-const SCREEN_NAMES={home:'Home',town:'Explore',route:'New walk',library:'My walks',create:'New walk',ideas:'My ideas',family:'My family'};
+const SCREEN_NAMES={home:'Plan your day',town:'Explore',route:'New walk',library:'My walks',create:'New walk',ideas:'My ideas',family:'My family'};
 const screenNow=()=>document.querySelector('.lw-screen.active')?.id.slice(7)||'route';
 // Every page has a way back: from the plan and a new walk to the list, from the others to where they were opened.
 const formOnRoute=()=>screenNow()==='route'&&document.body.classList.contains('no-walk');
-const wayBack=()=>screenNow()==='town'?'home':formOnRoute()||screenNow()==='create'&&askFrom?askFrom||'home':['ideas','family'].includes(screenNow())&&localStorage.getItem('lw-screen')!=='library'&&stops.length?'route':'library';
-function goBack(){if(screenOn('town')&&townView?.what==='ready')return showTownView({what:'town'});window.lwShowScreen(wayBack())}
+// My family is opened from the menu, so the way out of it is the menu, with the first screen behind it, whether a walk is on or not.
+const wayBack=()=>['town','family'].includes(screenNow())?'home':formOnRoute()||screenNow()==='create'&&askFrom?askFrom||'home':screenNow()==='ideas'&&localStorage.getItem('lw-screen')!=='library'&&stops.length?'route':'library';
+function goBack(){if(screenOn('town')&&townView?.what==='ready')return showTownView({what:'town'});const menu=screenNow()==='family';window.lwShowScreen(wayBack());if(menu)window.lwToggleAccountMenu?.(true)}
 function showHead(){
  const head=document.getElementById('headTitle'),date=routeMeta().date,open=stops.length>0,day=dayInfo(),at=clock(day?.startTime||routeMeta().startTime),when=day?.date||date;
  // The walk has its name on its own screens; everywhere else it is the name of the page, and in the open menu of who is signed in.
  const here=screenNow();
  head.children[0].textContent=open&&here==='route'&&!document.body.classList.contains('no-walk')?walkName()||String(routeMeta().title||'').trim()||'My walk':document.body.classList.contains('menu-open')&&window.lwMyName||SCREEN_NAMES[here]||'Menu';
- document.getElementById('toWalks').textContent={home:'‹ Home',town:'‹ '+(townBare(destination()?.name)||'Back')}[wayBack()]||(wayBack()==='route'?walkOn()?'‹ The walk':'‹ This walk':'‹ My walks');
+ const back=document.getElementById('toWalks');back.classList.toggle('to-home',here==='family');back.textContent=here==='family'?'Home':{home:'‹ Home',town:'‹ '+(townBare(destination()?.name)||'Back')}[wayBack()]||(wayBack()==='route'?walkOn()?'‹ The walk':'‹ This walk':'‹ My walks');
  head.children[1].textContent=[day?'Day '+day.n:'',when?day?dayWords(when).replace(/^(Today|Tomorrow|Yesterday)$/,x=>x.toLowerCase()):dayWords(when):'',at?(when||day?'from ':'From ')+at:''].filter(Boolean).join(', ');
  document.getElementById('menuStops').textContent=open?stops.length+(stops.length===1?' stop':' stops'):'Not planned yet';
  placeHead();queueMicrotask(dressMan);

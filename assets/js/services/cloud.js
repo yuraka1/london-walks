@@ -52,7 +52,7 @@ window.lwToggleAccountMenu=(force)=>{
  toggle.setAttribute('aria-expanded',String(open));
 };
 document.addEventListener('click',event=>{
- if(!event.target.closest('#accountMenu')&&!event.target.closest('#menuToggle,#headTitle,#walkMore'))window.lwToggleAccountMenu(false);
+ if(!event.target.closest('#accountMenu')&&!event.target.closest('#menuToggle,#headTitle,#walkMore,#toWalks'))window.lwToggleAccountMenu(false);
 });
 // What the family sees is compared with what is on this device, so the screen can say it plainly.
 function routeSign(){

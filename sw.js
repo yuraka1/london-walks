@@ -1,4 +1,4 @@
-const CACHE='london-walks-v132',OURS=CACHE.replace(/\d+$/,''),V='?v='+CACHE.split('-v')[1];
+const CACHE='london-walks-v133',OURS=CACHE.replace(/\d+$/,''),V='?v='+CACHE.split('-v')[1];
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   './child.html','./assets/js/features/child.js','./assets/js/app/config.js', // the page of a child with a link, for when there is no connection on the way
   // The libraries live with the app. The part that draws the map is large, so it is stored when it is first used. The map itself is not stored.

@@ -486,6 +486,9 @@ body:not(.simple) #accountMenu>#copyMark{border-top:0}
 .route-card-go.again,.route-card-wrap.now .route-card-go.again{background:#25334f;color:#93dcba;border:1px solid var(--line)}
 .old-notes{border:1px solid var(--line);background:#25334f}
 .old-note{border-top:1px solid var(--line)}
+:is(#familyButton,.lw-tab[data-screen=home],body:not(.simple) #pushButton,#toWalks.to-home)::before{background:currentColor}
+body:not(.simple) #accountMenu>#pushButton{border:2px solid #93dcba;background:#25334f}
+body:not(.simple) #accountMenu>#pushButton::before{color:#93dcba}
 .form-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .form-more summary::after{color:var(--muted)}
 .in-app-ai #plannerStatus{color:var(--ink)}
