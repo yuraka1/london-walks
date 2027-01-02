@@ -213,7 +213,7 @@ function showSky(){
 }
 function drawWhen(){
  const root=document.getElementById('whenCard'),list=activeStopsNow().filter(s=>!baseKind(s)),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';return e},focused=document.activeElement?.id;
- root.innerHTML='';showDayLine();showHoursHint();showSky();root.hidden=!dayOpen()||!list.length;if(root.hidden){whenForm=null;if(openedDrop()?.id==='whenSheet')closeDrop();return}
+ root.innerHTML='';showDayLine();showOldNotes();showHoursHint();showSky();root.hidden=!dayOpen()||!list.length;if(root.hidden){whenForm=null;if(openedDrop()?.id==='whenSheet')closeDrop();return}
  const date=routeMeta().date||'',start=startOfDay(),past=!!date&&date<dayKey();
  if(!whenForm){
   if(whenPart==='day'||!date||past||!list.length){root.hidden=true;return}

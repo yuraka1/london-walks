@@ -6,15 +6,15 @@
 <title>Any Walks</title><meta name="apple-mobile-web-app-title" content="Any Walks"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="assets/css/base.css?v=131">
-<link rel="stylesheet" href="assets/css/screens.css?v=131">
-<link rel="stylesheet" href="assets/css/trips.css?v=131">
-<link rel="stylesheet" href="assets/css/plan.css?v=131">
-<link rel="stylesheet" href="assets/css/walk.css?v=131">
-<link rel="stylesheet" href="assets/css/walks.css?v=131">
-<link rel="stylesheet" href="assets/css/planner.css?v=131">
-<link rel="stylesheet" href="assets/css/home.css?v=131">
-<link rel="stylesheet" href="assets/css/dark.css?v=131" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="assets/css/base.css?v=132">
+<link rel="stylesheet" href="assets/css/screens.css?v=132">
+<link rel="stylesheet" href="assets/css/trips.css?v=132">
+<link rel="stylesheet" href="assets/css/plan.css?v=132">
+<link rel="stylesheet" href="assets/css/walk.css?v=132">
+<link rel="stylesheet" href="assets/css/walks.css?v=132">
+<link rel="stylesheet" href="assets/css/planner.css?v=132">
+<link rel="stylesheet" href="assets/css/home.css?v=132">
+<link rel="stylesheet" href="assets/css/dark.css?v=132" media="(prefers-color-scheme:dark)">
 </head>
 <body>
 <div id="appShell">
@@ -175,7 +175,7 @@
 <div id="tripBar" hidden aria-live="polite"></div><div id="howCard" hidden aria-live="polite"></div>
 <div class="section"><h2>Stops</h2><span class="stops-do"><button type="button" class="secondary" id="changePlan" aria-label="Change the plan" onclick="openTools()">Change</button><button class="secondary" onclick="toggleAdd()">＋ Add</button></span></div>
 <div id="addPanel"><b>New stop</b><input id="placeName" aria-label="Name of the place" placeholder="Place name"><input id="placeAddress" aria-label="Address, if you know it" placeholder="Address, if you know it"><div id="addLandBox" hidden><label for="addLand">Country you are going to</label><select id="addLand" onchange="setAsk({land:this.value});addSaid.textContent='';addFound.replaceChildren()"></select><button type="button" id="addLandHere" class="secondary" onclick="landHere(true)">Use my location</button></div><p id="addSaid" class="note" role="status"></p><div id="addFound" class="known"></div><div class="row"><button onclick="addStop()">Add</button><button class="secondary" onclick="toggleAdd()">Cancel</button></div><div id="addKnown" class="known"></div></div>
-<div id="hoursHint"></div><div id="orderHint" aria-live="polite"></div>
+<div id="oldNotes"></div><div id="hoursHint"></div><div id="orderHint" aria-live="polite"></div>
 <div id="stops"></div>
 <div id="guidesCard" aria-live="polite" hidden></div>
 <details class="more" id="morePlaces" hidden><summary><span>More places<span id="morePlacesCount"></span></span></summary><div class="more-body" id="morePlacesList"></div></details>
@@ -221,52 +221,51 @@ window.lwSignIn=async function(){
 <script src="lib/leaflet.js" onerror="lwPartMissing()"></script>
 <script>
 // Raise this number together with CACHE in sw.js and the ?v= of the files; scripts/check_project.py compares them.
-const APP_VERSION=131;
+const APP_VERSION=132;
 </script>
-<script src="assets/js/app/config.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/services/count.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/core/time.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/core/places.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/core/tickets.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/core/answers.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/services/ask-ai.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/app/start.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/days.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/getting-there.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/new-walk.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/guides.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/doors.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/tickets.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/guide-screen.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/audio.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/tours.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/discover.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/home.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/planner.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/services/walk-server.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/order.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/on-the-way.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/services/updates.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/walk-day.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/again.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/ready.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/legs.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/kinds.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/weather.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/food.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/panels.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/sheets.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/steps.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/core/qr.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/children.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/invites.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/app/run.js?v=131" onerror="lwPartMissing()"></script>
+<script src="assets/js/app/config.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/services/count.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/core/time.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/core/places.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/core/tickets.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/core/answers.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/services/ask-ai.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/app/start.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/days.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/getting-there.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/new-walk.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/guides.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/doors.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/tickets.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/guide-screen.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/audio.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/tours.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/discover.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/home.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/planner.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/services/walk-server.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/order.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/on-the-way.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/services/updates.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/walk-day.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/again.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/ready.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/legs.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/kinds.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/weather.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/food.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/panels.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/sheets.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/steps.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/core/qr.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/children.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/app/run.js?v=132" onerror="lwPartMissing()"></script>
 <script>
 window.lwAuthBootstrapStarted=false;
 </script>
 <script src="lib/supabase.js" onerror="document.getElementById('loginStatus').textContent='Could not load the sign-in part of the app. Check your connection and open the app again.';document.getElementById('loginGoogle').disabled=false"></script>
-<script src="assets/js/services/supabase.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/services/cloud.js?v=131" onerror="lwPartMissing()"></script>
+<script src="assets/js/services/supabase.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/services/cloud.js?v=132" onerror="lwPartMissing()"></script>
 <script>
 setTimeout(()=>{
  const status=document.getElementById('loginStatus');
@@ -279,5 +278,5 @@ setTimeout(()=>{
  }
 },15000);
 </script>
-<script src="assets/js/features/screens.js?v=131" onerror="lwPartMissing()"></script>
-<script src="assets/js/features/day-planner.js?v=131" onerror="lwPartMissing()"></script></body></html>
+<script src="assets/js/features/screens.js?v=132" onerror="lwPartMissing()"></script>
+<script src="assets/js/features/day-planner.js?v=132" onerror="lwPartMissing()"></script></body></html>

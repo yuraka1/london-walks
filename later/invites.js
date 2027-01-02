@@ -100,10 +100,10 @@ function tripInvites(kit){
   if(parts.length)parts.push(make('div','note','Nobody joins until '+(t.run?'you say':'the organiser says')+' yes.'));return parts;
  }
  // My own requests that came to nothing. Those that wait are cards of their own.
- const ENDED={declined:'The organiser said no',closed:'You are not in this trip any more',expired:'Nobody answered in time'};
+ const ENDED={declined:'Your request wasn’t accepted',closed:'You are not in this trip any more',expired:'Nobody answered in time'};
  const requests=()=>ready?asked.filter(r=>ENDED[r.state]).map(r=>{const line=make('div','trip-crew invite-ended'),name=make('div');name.append(make('span','trip-name',r.title),make('small','',ENDED[r.state]));line.append(name,button('Hide','link quiet',async()=>{try{await call('hide_request',{p_request:r.id})}catch(e){}await kit.reload()}));return line}):[];
  // ---- opening a link ----
- const ANSWER={pending:['You asked to join','The organiser has to say yes. You will see the trip in My walks then.'],approved:['You are in this trip',''],declined:['The organiser said no','Ask them if you think it is a mistake. They can send you a new invitation.'],withdrawn:['You took your request back','To come after all, ask for a new invitation.'],closed:['You are not in this trip any more','To come again, ask for a new invitation.'],expired:['Nobody answered in time','Ask the person who sent it for a new invitation.']};
+ const ANSWER={pending:['You asked to join','The organiser has to say yes. You will see the trip in My walks then.'],approved:['You are in this trip',''],declined:['Your request wasn’t accepted','Ask them if you think it is a mistake. They can send you a new invitation.'],withdrawn:['You took your request back','To come after all, ask for a new invitation.'],closed:['You are not in this trip any more','To come again, ask for a new invitation.'],expired:['Nobody answered in time','Ask the person who sent it for a new invitation.']};
  const REFUSED={gone:'This invitation can’t be used any more. Ask the person who sent it for a new one.',child:'Ask a grown-up in your family to open this link.',family:'Your family cannot come with this invitation. Ask for one for a new crew.',already_in_trip:'You are in this trip already.',name:'Write the name the others will see.',full:'This trip has no room for another crew.'};
  // False: the database knows only the old links, and the page of before takes over.
  async function open(token,root,still,{later,toTrips,signIn}){
@@ -113,12 +113,12 @@ function tripInvites(kit){
   if(error){show('The invitation did not open','Check the connection and open the link again.',later());return true}
   if(!data){localStorage.removeItem('lw-trip-invite');show('This invitation can’t be used','Ask the person who sent it for a new one.'+(kit.user()?'':' If you have used it already, sign in and look in My walks.'),later());return true}
   const user=kit.user();
-  if(!user){const where=[data.title&&'“'+data.title+'”',data.city].filter(Boolean).join(', ');show(data.by?data.by+' invites you to join a trip':'You’ve been invited to join a trip',where,make('div','note','Sign in to see who invites you and when it is. Your own walks stay private.'),button('Sign in to answer','',async()=>signIn(data.title?'“'+data.title+'”':'the trip')),later());return true}
+  if(!user){const where=[data.title&&'“'+data.title+'”',data.city].filter(Boolean).join(', ');show(data.by?data.by+' invites you to join a trip':'You’ve been invited to join a trip',where,make('div','note','Sign in to see the trip details and decide whether to join. Your own walks stay private.'),button('Sign in to answer','',async()=>signIn(data.title?'“'+data.title+'”':'the trip')),later());return true}
   localStorage.removeItem('lw-trip-invite');
   const state=s=>{const [title,text]=ANSWER[s]||ANSWER.closed;show(title,text,...(data.title?[make('div','note','“'+data.title+'”')]:[]),s==='approved'||s==='pending'?trip(s==='approved'?'Open the trip':'Open My walks'):later())};
   if(data.state){state(data.state);return true}
   if(data.already_in_trip){show('You are in this trip already','“'+data.title+'”. The invitation was not used, so somebody else can still take it.',trip('Open the trip'));return true}
-  const facts=make('div','note',[data.city,kit.dates(data.from,data.to)].filter(Boolean).join(' · ')),from=make('p','',data.kind==='crew'?'“'+data.crew+'” wants you in their crew.':'“'+data.crew+'” invites you to come as a crew of your own.');
+  const facts=make('div','note',[data.city,kit.dates(data.from,data.to)].filter(Boolean).join(' · ')),from=make('p','',data.kind==='crew'?'“'+data.crew+'” wants you in their crew.':'“'+data.crew+'” invites you to join the trip with your own crew.');
   if(!data.grown_up){show(data.title,'',facts,make('p','','Ask a grown-up in your family to open this link. When they join, you will see the trip too.'),later());return true}
   const box=make('div','trip-form'),note=make('div','note');note.setAttribute('role','status');const who=kit.who(data.kind==='crew'?null:kit.role());
   box.append(who.box,button('Ask to join','',async b=>{

@@ -10,7 +10,7 @@ const need = createRequire(import.meta.url), { chromium } = need('playwright-cor
 export async function appServer(site) {
 const TRIAL = site, out = site.dir;
 // What a test turns: form - the app opens with the form of a new walk instead of the first screen, for the tests of what is behind it (home-page.mjs has the way there); trouble '503' or 'lost' for a plan or a change, the save, places the map does not know.
-const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0, googleOn: false, form: false, world: null, mapDown: false, mapAsked: [], country: '', sent: null };
+const S = { trouble: '', saves: 0, loseAnswer: false, holdSave: 0, lostNames: [], google: 0, googleOn: false, form: false, world: null, mapDown: false, mapAsked: [], country: '', sent: null, invites: false };
 // The towns and the places the stand-in for the open map knows. Real names, a few of them; the numbers are how well known the map says a place is.
 const TOWNS = [['Prague', 'Czechia', 'CZ', 50.0875, 14.4213], ['Rome', 'Italy', 'IT', 41.8933, 12.4829], ['York', 'United Kingdom', 'GB', 53.9591, -1.0815], ['York', 'United States', 'US', 39.9626, -76.7277]];
 const PLACES = [['Prague Castle', 'historic=castle', .57, 50.0909, 14.4005], ['Old Town City Hall', 'tourism=attraction', .41, 50.087, 14.4207], ['flamingos', 'tourism=attraction', 0, 50.1165, 14.411], ['', 'tourism=attraction', 0, 50.0871, 14.4209], ['National Technical Museum', 'tourism=museum', .39, 50.0973, 14.425], ['Letná Park', 'leisure=park', .2, 50.096, 14.42], ['Café Golem', 'amenity=cafe', 0, 50.0886, 14.4176], ['Colosseum', 'tourism=attraction', .6, 41.8902, 12.4922]];
@@ -83,6 +83,8 @@ const phone = async (query = '', { kept = {}, size = { width: 390, height: 844 }
   await cx.route('**/*', async r => {
     const q = r.request(), u = q.url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (S.site && u.startsWith(S.site.base)) { const p = u.split(/[?#]/)[0].slice(S.site.base.length).replace(/(^|\/)$/, '$1index.html'), f = S.site.dir + p; return existsSync(f) ? r.fulfill({ contentType: { svg: 'image/svg+xml', woff2: 'font/woff2', jpg: 'image/jpeg' }[p.split('.').pop()] || type[p.split('.').pop()], body: readFileSync(f) }) : r.fulfill({ status: 404, body: '' }) }
+    // The private invitations are no part of the page yet. S.invites: a page that has them, as it will be.
+    if (S.invites && u.startsWith(B) && !u.split(/[?#]/)[0].slice(B.length)) return r.fulfill({ contentType: 'text/html', body: readFileSync(out + 'index.html', 'utf8').replace('</head>', '<link rel="stylesheet" href="later/invites.css"></head>').replace(/(?=<script src="assets\/js\/app\/run\.js)/, '<script src="later/invites.js"></script>\n') });
     if (u.startsWith(B)) { const p = u.split(/[?#]/)[0].slice(B.length) || 'index.html'; return existsSync(out + p) ? r.fulfill({ contentType: type[p.split('.').pop()] || 'application/octet-stream', body: readFileSync(out + p) }) : r.fulfill({ status: 404, body: '' }) }
     if (flags && u.endsWith('/rpc/app_flags')) return r.fulfill({ ...flags, headers: h });
     if (u.startsWith(TRIAL.url)) { if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h }); const a = await answer(q); return a ? r.fulfill({ status: a.status || 200, headers: h, contentType: 'application/json', body: a.body === null && a.status === 204 ? '' : JSON.stringify(a.body) }) : r.abort() }

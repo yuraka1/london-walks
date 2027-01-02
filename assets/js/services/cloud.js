@@ -699,8 +699,8 @@ function tripDates(from,to){
 }
 function crewName(family){const mine=ideaPeople[user?.id]||user?.user_metadata?.full_name||user?.user_metadata?.name||(user?.email||'').split('@')[0]||'';const first=mine.split(/[\s@]/)[0];return first?first+(family?'’s family':''):''}
 async function callTrip(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
-// Invitations live in a file of their own, and borrow from here what every part of a trip uses.
-const invites=tripInvites({db,call:callTrip,make:tripMake,button:tripButton,dates:tripDates,who:role=>whoComes(role,null,role===null),user:()=>user,role:()=>familyRole,name:()=>crewName(!!familyId),reload:()=>loadTrips(),redraw:()=>showTrips()});
+// Private invitations wait in later/invites.js for the review of their database. Without that file nothing of them is offered and nothing is asked.
+const invites=typeof tripInvites!=='function'?{load:async()=>{},box:()=>[],requests:()=>[],open:async()=>false,ready:()=>false,typing:()=>false,forget:()=>{}}:tripInvites({db,call:callTrip,make:tripMake,button:tripButton,dates:tripDates,who:role=>whoComes(role,null,role===null),user:()=>user,role:()=>familyRole,name:()=>crewName(!!familyId),reload:()=>loadTrips(),redraw:()=>showTrips()});
 // A switch was turned while the app is open: what belongs to it comes or goes without a new start.
 window.lwSwitched=()=>{if(user&&!familyChecked)return;authUI();void loadTrips()};
 async function loadTrips(){
@@ -1861,7 +1861,7 @@ window.lwMayReplace=async()=>{
  if(!hasUnsaved())return true;const box=el('askSave');if(box.open)return false;
  const able=!!user&&!!familyId&&mayEdit()||LW_CONFIG.guests&&maySaveHere(),yes=el('askSaveYes'),no=el('askSaveNo'),cancel=el('askSaveCancel'),said=el('askSaveSaid');
  el('askSaveTitle').textContent=able?'Save “'+openName()+'” first?':'Leave “'+openName()+'”?';
- el('askSaveText').textContent=able?cloudRouteId?'It has changes that are not saved.':'It is only on this phone so far.':'It has changes that cannot be saved'+(user&&familyId?': only the family owner and admins save.':' until you sign in.');
+ el('askSaveText').textContent=able?cloudRouteId?'It has changes that are not saved.':user?'It is only on this phone so far.':'It is only on this phone, and a phone keeps one walk. To keep it, sign in and save it. Otherwise the new one takes its place.':'It has changes that cannot be saved'+(user&&familyId?': only the family owner and admins save.':' until you sign in.');
  yes.hidden=!able;no.textContent=able?'Don’t save':'Leave without saving';said.textContent='';yes.textContent='Save';[yes,no,cancel].forEach(b=>b.disabled=false);
  return new Promise(done=>{
   const end=answer=>{box.onclose=null;if(box.open)box.close();done(answer)};/* the browser tells of the last closing a little later, when this question may already be open */box.onclose=()=>{if(!box.open)end(false)};box.oncancel=e=>{if(yes.disabled)e.preventDefault()};

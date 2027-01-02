@@ -1,0 +1,5 @@
+/* private invitations */
+.invite-place,.invite-made,.invite-list,.invite-members{display:grid;gap:9px}.invite-list,.invite-members{border-top:1px solid var(--line);padding-top:12px}.invite-made{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.invite-made>.note:empty,.invite-place>.note:empty,.trip-form>.note:empty{display:none}
+.invite-seen{display:grid;gap:4px;margin:4px 0 0;padding:10px 14px 12px;border:1px solid var(--line);border-radius:14px;min-width:0}.invite-seen legend{padding:0 6px;font-weight:650;font-size:15px}.invite-seen input[type=text],.invite-seen input:not([type]){width:100%}
+#inviteZone{width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+.invite-list>.trip-crews:first-child{border-top:0;margin-top:-10px}.invite-ended{border-bottom:0;padding:4px 2px}

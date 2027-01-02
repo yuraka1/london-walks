@@ -47,13 +47,20 @@ for path in sorted(on_disk):
         subprocess.run(["node", "--check", str(ROOT / path)], check=True)
         checked += 1
 
+# What waits for a decision lies in later/ and is no part of the page. The tests put it in themselves.
+if "later/" in html or "later/" in sw:
+    raise SystemExit("Nothing of later/ may be in index.html or sw.js.")
+for path in sorted((ROOT / "later").glob("*.js")):
+    subprocess.run(["node", "--check", str(path)], check=True)
+    checked += 1
+
 # The look for a dark phone is made from the styles of the day, never by hand.
 if subprocess.run(["node", str(ROOT / "scripts/build_dark.mjs"), "--check"]).returncode:
     raise SystemExit(1)
 
 # main is the live site. The page for creators with the draft of its Privacy Notice, and everything for work on the project, must not go out with it.
 kept_back = re.search(r"^exclude: \[(.*)\]$", (ROOT / "_config.yml").read_text(encoding="utf-8") if (ROOT / "_config.yml").exists() else "", flags=re.MULTILINE)
-missing = {"creators", "audio-test", "docs", "tests", "supabase"} - set(re.split(r",\s*", kept_back.group(1)) if kept_back else [])
+missing = {"creators", "audio-test", "docs", "later", "tests", "supabase"} - set(re.split(r",\s*", kept_back.group(1)) if kept_back else [])
 if missing or (ROOT / ".nojekyll").exists():
     raise SystemExit("_config.yml has to keep these out of the live site: " + ", ".join(sorted(missing)))
 
