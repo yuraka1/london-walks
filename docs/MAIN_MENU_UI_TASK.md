@@ -14,13 +14,17 @@ Redesign **My family** and **Turn off messages about meeting** as attractive, cl
 
 ## 2. AnyWalks icon at the top of the menu
 
-While the user is on the main menu, the AnyWalks icon/mascot at the top must be static and calm.
+**Inspect the existing project assets and animation implementation first. There is already an animation/pose in which the AnyWalks character looks down. Reuse that existing downward-looking animation or its final downward-looking frame/state; do not create a new character pose or a replacement animation.**
 
+While the user is on the main menu, the AnyWalks icon/mascot at the top must be static and calm:
+
+- Use the existing downward-looking animation/pose, then hold its downward-looking state while the main menu is displayed.
 - It must **not jump, bounce, bob, wobble, pulse or otherwise animate** while the main menu is displayed.
-- Its visual orientation/gaze should be **downward** (looking down), not upward or straight ahead.
-- Do not add an attention-seeking animation or motion to this icon.
-- Keep its existing visual identity and styling; change only the orientation/pose needed to make it look downward and remove menu-state motion.
+- Do not run the existing animation as a repeating loop on the main menu.
+- Keep the existing visual identity and styling. Do not redraw or replace the character.
 - Check that it remains visually stable on iPhone-sized screens.
+
+If the existing asset/animation cannot be identified, report the relevant asset or code locations and ask before inventing a replacement.
 
 ## 3. My family navigation
 
@@ -33,7 +37,7 @@ The current top-left control says **‹ This walk**, which is misleading when th
 ## 4. Acceptance criteria
 
 - My family and Turn off messages about meeting are clearly interactive and retain their existing functionality.
-- The AnyWalks icon at the top of the main menu is motionless and looks downward for the entire time the menu is displayed.
+- The AnyWalks icon at the top of the main menu uses the existing downward-looking animation/pose and remains motionless in that downward-looking state for the entire time the menu is displayed.
 - No jump, bounce, wobble, pulse or other animation occurs on that icon in the main-menu state.
 - My family has a clear Home control that always returns to the main menu.
 - The layout has no clipping or horizontal overflow on iPhone-sized screens.
