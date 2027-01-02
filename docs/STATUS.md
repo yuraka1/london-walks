@@ -42,13 +42,13 @@ The one place that says what is done, what is live and what is only planned. The
 
 | Part | Live | In this branch |
 |---|---|---|
-| Page | version 131, from `main`, since 1 January 2027: [131](RELEASE_131.md), [130](RELEASE_130.md), [129](RELEASE_129.md), [128](RELEASE_128.md) | version 131, the same |
+| Page | version 132, from `main`, since 2 January 2027, and the same in the test app: [132](RELEASE_132.md), [131](RELEASE_131.md), [130](RELEASE_130.md), [129](RELEASE_129.md), [128](RELEASE_128.md) | version 132, the same |
 | Sound test `audio-test/` | not there | here, for one test on an iPhone |
 | Page for creators | not there, `/creators/` gives 404 | here, hidden from search engines; waits for the form, the Privacy Notice and the [final address](QUESTIONS.md#questions-d-to-f). `_config.yml` keeps it, the sound test and the drafts out of the live site |
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | hardened, with the switch `places_search` | the same |
 | `ai-task` | there, in practice mode: no key of an AI service. Only testers reach it | the same. `plan-trip` is only in the test project |
-| "Walk it again", "Replace" at a stop, "End the walk" | not there | [candidate for release 132](RELEASE_132.md), to be tried on [an iPhone](IPHONE_CHECK_132.md) |
+| "Walk it again", "Replace" at a stop, "End the walk" | there since [version 132](RELEASE_132.md); not yet tried on [an iPhone](IPHONE_CHECK_132.md) | the same |
 | Screens of the private invitations | not there | in `later/`, not in the page |
 | Migrations | all but the two of the invitations | `trip_place_and_captain` and `trip_invites` wait for their review: [REVIEW_STEP2.md](REVIEW_STEP2.md) |
 

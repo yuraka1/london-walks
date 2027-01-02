@@ -1,4 +1,4 @@
-# On a real iPhone: before release 132
+# On a real iPhone: version 132
 
 By the owner, about 25 minutes. **Nobody has done this yet.** Everything here passes in Chrome on a computer in the size of a phone; that says nothing about sound with a locked screen, the home screen or the camera.
 
@@ -8,7 +8,7 @@ iPhone: … · iOS: … · Date: … · Version at the foot of the menu: …
 
 Use an invented name for the child and no real address. Leave your own walks alone: everything is done with new ones.
 
-## Part 1. Can be done today, in the test app
+## Part 1. What was there before, in the test app
 
 `https://yuraka1.github.io/any-walks-trial/` in Safari. At the foot of the menu it says "Test app, version …". It has stories and sounds; the main app has none yet. For sounds: sign in there with a made-up name.
 
@@ -55,9 +55,9 @@ Needs a second phone. Without one: open the link in a private tab and write that
 | 20 | There: aeroplane mode, close, open | The last walk is still there | |
 | 21 | On your phone: remove the child. On the other one: open the page | It does not work any more, and the walk is gone | |
 
-## Part 2. Needs version 132 in the test app
+## Part 2. What is new in version 132
 
-At the foot of the menu it has to say a number that begins with **132**. To put it there needs the owner's word.
+At the foot of the menu of the test app it has to say a number that begins with **132**. If not: menu, "Refresh the app".
 
 ### E. Another place instead
 
@@ -86,6 +86,6 @@ At the foot of the menu it has to say a number that begins with **132**. To put 
 
 ## What the result means
 
-- **1, 3, 4, 6, 11, 12, 16, 18, 21, 22, 23, 26, 28 and 30 must be yes** before 132 goes to the main app.
+- **1, 3, 4, 6, 11, 12, 16, 18, 21, 22, 23, 26, 28 and 30 must be yes**. Version 132 is out already, because nobody but the owner uses the app; a no here is repaired first, or 131 comes back.
 - 5 is a question, not a fault: an iPhone may keep a page silent.
-- Everything else that is wrong is written down and repaired afterwards, or before, if you say so.
+- Everything else that is wrong is written down and repaired afterwards.

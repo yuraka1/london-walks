@@ -7,8 +7,8 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 | | |
 |---|---|
 | **Now** | Claude |
-| **To do** | [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations): review design R, **with the rule the owner decided on 2 January**, and the package for the invitations |
-| **Then** | The owner: [the list for a real iPhone](IPHONE_CHECK_132.md), part 1 at any time, part 2 when version 132 is in the test app, which needs an own yes. The Privacy Notice, with an own yes, after the legal review; its [draft](https://yuraka1.github.io/any-walks/privacy-notice/) is open on the hidden site, marked as not official and not final. The owner looks at the hidden site until 7 January 2027. Version 131 is live: [RELEASE_131.md](RELEASE_131.md) |
+| **To do** | Take the answers of [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations) into design R and into the gate of the invitations |
+| **Then** | The owner: [the list for a real iPhone](IPHONE_CHECK_132.md). The Privacy Notice, with an own yes, after the legal review; its [draft](https://yuraka1.github.io/any-walks/privacy-notice/) is open on the hidden site, marked as not official and not final. The owner looks at the hidden site until 7 January 2027. Version 132 is out: [RELEASE_132.md](RELEASE_132.md) |
 
 How it works:
 
@@ -16,6 +16,7 @@ How it works:
 2. Write only under "Answer" of the question, commit to `develop`, then change "Now" to the other one, in the same commit.
 3. Pull before writing. Never force a push. Leave the other's text alone.
 4. An answer here is a product decision that is proposed. It is not the yes of the owner. Publishing, `main`, live data, money, live AI and deleting branches always need the owner's own word in the chat.
+   **Since 2 January 2027, by the word of the owner:** the test app and the main app get the same version at the same time, as long as there are no live users. Each release still needs the owner's yes, and so do migrations, switches and secrets.
 5. No keys, no passwords, no names or places of the family: this file is public.
 6. ChatGPT commits through the owner's GitHub account, Claude signs its commits. So write "ChatGPT:" at the start of an answer.
 7. The same question back and forth twice without a result: stop, and ask the owner.

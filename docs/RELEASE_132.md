@@ -1,6 +1,8 @@
-# Release 132, a candidate
+# Release 132, 2 January 2027
 
-2 January 2027. **State: not released.** It is on `develop` only. Merging, publishing and the test app each need the owner's own word.
+Asked: put version 132 into the test app? The owner in the chat on 2 January 2027: “We publish all versions at once, they are the same. For now there is no point in keeping them apart, because there are no live users.”
+
+**State: published on 2 January 2027, in the test app and in the main app.** The check on a real iPhone comes after it and not before, as the owner decided.
 
 ## What is in it
 
@@ -29,9 +31,12 @@ Not needed for 132: a change of the database, a new function of the server, a sw
 
 **Not checked:** a real iPhone. The list: [IPHONE_CHECK_132.md](IPHONE_CHECK_132.md). The live project was only read.
 
-## Before it goes out, each with a yes
+## What was done
 
-1. The test app gets this version. 2. Both parts of the list on an iPhone. 3. All tests on GitHub green on the very commit. 4. `main` forward to it. 5. The live page opened by day and by night.
+1. All tests green on `43bfa2f`, here and on GitHub. After it only documents changed.
+2. `main` forward from `190e004` to the commit of this page. The screens of the invitations, documents and tests stay out of the site.
+3. The test app built from the same commit with `scripts/build_trial.mjs`: version 13201.
+4. No migration, no function of the server, no switch, no secret was touched.
 
 ## Way back
 
