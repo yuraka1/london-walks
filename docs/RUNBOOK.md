@@ -25,16 +25,19 @@ After a week, look at Supabase → Edge Functions → nearby-places → Logs for
 
 ### Invitations, steps 2 and 3
 
-Not approved yet: [REVIEW_STEP2.md](REVIEW_STEP2.md). Only after the steps above, and only together with the page of step 3.
+Not approved yet: [INVITES_EVIDENCE.md](INVITES_EVIDENCE.md). Only after the steps above, and only together with the page that has their screens ([how](INVITE_SCREENS.md#where-it-is-now)).
 
-**Forth:** look at the number of trips, crews and links, reading only. Backup. Apply `20270101100000_trip_place_and_captain.sql`, then `20270101110000_trip_invites.sql`. Look at Database → Advisors. Publish the page. Then with two accounts: invite, open signed out, ask, say yes; invite again, say no.
+**The live database already has everything up to `20270117`, so the two come last there although their numbers are older. Then `supabase/live/after_invites.sql` belongs to them, forth and back. Without it, closed places would stand in public links.** Shown by `tests/live-order.mjs`.
 
-**Back.** Only all four steps together are the way back; the first file alone leaves an app that can neither invite nor join. In the SQL editor, each file as a whole, one directly after the other:
+**Forth:** look at the number of trips, crews and links, reading only. Backup. Apply `20270101100000_trip_place_and_captain.sql`, then `20270101110000_trip_invites.sql`, then `supabase/live/after_invites.sql`, all in one transaction. Look at Database → Advisors. Publish the page. Then with two accounts: invite, open signed out, ask, say yes; invite again, say no.
 
-1. If `20270114100000_closed_places.sql` is there: `supabase/rollback/20270114_closed_places.sql` first, because the next file brings back a `share_route` that does not know what is closed. Then `supabase/rollback/20270101_invites.sql`: closes everything new; invitations that were sent open nothing.
+**Back.** Only all steps together are the way back; the first file alone leaves an app that can neither invite nor join. In the SQL editor, each file as a whole, one directly after the other:
+
+1. `supabase/rollback/20270101_invites.sql`: closes everything new; invitations that were sent open nothing.
 2. `supabase/migrations/20261227003900_trips_and_crews.sql`: the functions of before.
 3. `supabase/migrations/20261231100000_links_expire.sql`: their newest text, and sharing a walk.
-4. The page of before, with a new version number.
+4. `supabase/live/after_invites.sql`, if `20270114100000_closed_places.sql` is there, as on the live database: sharing a walk knows again what is closed. **Do not** take `20270114` or anything newer back for this: that would delete the children and their ideas.
+5. The page of before, with a new version number.
 
 Afterwards every function, right, policy, index and trigger of before is as it was (`tests/rollback.mjs`), and the page of before works. What stays: three closed tables, new columns, closed functions, and the triggers for captains and deleted accounts, one of them on `auth.users`. They do no harm. `trip_crews.created_by` may be empty. Requests that wait are still there: the organiser answers them as before. Going forth again: the two migrations once more, and invitations that were sent work again.
 

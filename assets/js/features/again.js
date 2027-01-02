@@ -18,6 +18,8 @@ function showOldNotes(){
   out.onclick=()=>changeWithUndo(()=>{const {from}=noteParts(s.notes);s.notes=from?from+'.':''},'The note of '+s.name+' is out','');line.append(text,out);box.append(line)});
  root.append(box);
 }
+// How they come and where the day ends belong to the plan. The place the phone was at, and the train of that day, do not.
+function keptWays(was){const from=was.startAt||{},kept={};['endAt','finish','noBase','noWay','sleep'].forEach(k=>{if(was[k]!==undefined)kept[k]=was[k]});const how=Object.fromEntries(Object.entries(was.how||{}).filter(([n])=>!from[n]));return Object.keys(how).length?{...kept,how}:kept}
 let againBusy=false;
 async function walkAgain(){
  if(againBusy||!stops.length||!canPlan())return false;againBusy=true;
@@ -27,7 +29,7 @@ async function walkAgain(){
   if(window.lwMayReplace&&!await window.lwMayReplace())return false;
   const was=savedMeta(),ask=readStore('lw-plan')?.ask||{},field=document.getElementById('cloudRouteTitle'),title=againName(field?.value||was.title||was.city),list=stops.map(freshStop),days=hasDays()?dayPlan.map(d=>({...d,date:'',startTime:clock(d.startTime)||'10:00'})):[],start=days[0]?.startTime||clock(ask.start)||clock(was.startTime)||'10:00';
   localStorage.removeItem('lw-extras');localStorage.setItem('lw-previous-stops',JSON.stringify(stops));window.lwDetachCloudRoute?.(true);
-  late=null;lateDone=null;goAsk=null;planOpen=false;peek=null;openStop=null;stops=list;localStorage.setItem('lw-route-meta',JSON.stringify({title,city:was.city||'',date:'',startTime:start,...(was.travelMode?{travelMode:was.travelMode}:{}),...(list.some(ownNote)?{oldNotes:true}:{})}));setDays(days);
+  late=null;lateDone=null;goAsk=null;planOpen=false;peek=null;openStop=null;stops=list;localStorage.setItem('lw-route-meta',JSON.stringify({title,city:was.city||'',date:'',startTime:start,...(was.travelMode?{travelMode:was.travelMode}:{}),...keptWays(was),...(list.some(ownNote)?{oldNotes:true}:{})}));setDays(days);
   if(field)field.value=title;
   // The times of that day may have run late. They are counted from the start again.
   if(!hasDays()&&stops.some(s=>clock(s.arrivalTime))){const plan=planTimes(start);if(!plan.over)useTimes(plan)}

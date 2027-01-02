@@ -2,7 +2,7 @@
 
 The one place that says what is done, what is live and what is only planned. The other documents say *what we want* and *how to do it*; when one of them says something else about the state of things, this page is right.
 
-**Updated on 1 January 2027** for `develop`; the live side was checked on 30 December against the code of this branch and, reading only, against the live Supabase project and the live page.
+**Updated on 2 January 2027** for `develop`; the live side was checked on 30 December against the code of this branch and, reading only, against the live Supabase project and the live page.
 
 ## Which document is for what
 
@@ -27,6 +27,8 @@ The one place that says what is done, what is live and what is only planned. The
 | Requirements and proposal | [AUDIO_AND_CREDITS.md](AUDIO_AND_CREDITS.md) | Audio for each person of a family, credits, creators: what is confirmed, what is proposed. Where an older document differs about audio, credits or royalties, its section 1 counts |
 | Built, for review | [AUDIO_STEPS_0_1.md](AUDIO_STEPS_0_1.md) | Free audio: the sound test for an iPhone, the schema, the list and the player |
 | Built, for review | [REVIEW_STEP2.md](REVIEW_STEP2.md), [INVITE_SCREENS.md](INVITE_SCREENS.md) | Invitations, step 2: SQL, functions, rights, tests, way back, risks; step 3: the screens |
+| Design, for review | [DESIGN_ACCOUNT_HANDOVER.md](DESIGN_ACCOUNT_HANDOVER.md) | R: a family is handed over before an account goes. Nothing of it is built |
+| For the fresh review | [INVITES_EVIDENCE.md](INVITES_EVIDENCE.md) | Invitations: hashes, rights, tokens, races, zones, accounts, the order of the live database, way back, the gate |
 | The whole way | [JOURNEYS.md](JOURNEYS.md), [brief](CLAUDE_END_TO_END_COMPLETION.md) | The twelve journeys through the app, what shows each, what stands in for the services, what is open |
 | Technical design, as built | [PLAN_TRIP.md](PLAN_TRIP.md), [FRONTEND.md](FRONTEND.md) | The planner; the files of the page |
 | Security, history | [SECURITY_REVIEW_2026-12-30.md](SECURITY_REVIEW_2026-12-30.md) | The first look, kept as it was |
@@ -46,7 +48,8 @@ The one place that says what is done, what is live and what is only planned. The
 | `meet-push` | version 4, with the secret of the clock | the same |
 | `nearby-places` | hardened, with the switch `places_search` | the same |
 | `ai-task` | there, in practice mode: no key of an AI service. Only testers reach it | the same. `plan-trip` is only in the test project |
-| "Walk it again", "Replace" at a stop, "End the walk" at the last stop, screens of private invitations | not there | built on 1 January 2027, [not released](JOURNEYS.md#what-was-missing-and-was-built). The number of the version is still 131: it has to go up before a release |
+| "Walk it again", "Replace" at a stop, "End the walk" | not there | [candidate for release 132](RELEASE_132.md), to be tried on [an iPhone](IPHONE_CHECK_132.md) |
+| Screens of the private invitations | not there | in `later/`, not in the page |
 | Migrations | all but the two of the invitations | `trip_place_and_captain` and `trip_invites` wait for their review: [REVIEW_STEP2.md](REVIEW_STEP2.md) |
 
 A test or a migration in this branch protects nobody until it is live. The column "Live" below says so for each line.
@@ -137,7 +140,7 @@ A test or a migration in this branch protects nobody until it is live. The colum
 
 ## Decisions the owner has to make
 
-1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and [waits for the design of handing over a family and a fresh review](REVIEW_STEP2.md#after-this-review). The screens (step 3) are [built and tested](INVITE_SCREENS.md) against it and work with the older database too. Nothing may be applied.
+1. **Sharing a walk and inviting to a trip:** the database part (step 2) is built in this branch, corrected after the first review and waits for a [fresh review](INVITES_EVIDENCE.md); the design of handing over a family is [written](DESIGN_ACCOUNT_HANDOVER.md). The screens (step 3) are [built and tested](INVITE_SCREENS.md) against it and work with the older database too. Nothing may be applied.
 2. **How much guests may ask for free:** now 8 questions, 3 of them on the web, in [AI_TASKS.md](AI_TASKS.md#limits).
 3. ~~An account without a family~~: built as suggested, the first save makes a family of one.
 4. **Budget of the AI, and a yes to one live run** in the test project: [AI_TESTING.md](AI_TESTING.md#a-live-test-after-a-yes).

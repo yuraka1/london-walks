@@ -188,3 +188,4 @@ The database captain invariant and `trips_of_account` maintenance/test work desc
 - **Q is built:** see the first line of the table. After the change `invites` 209, `race` 19, `access` 73 and `rollback` 16 checks pass; all tests run on GitHub after the push.
 - **R is not started.** It needs the separate design named above. Nothing in step 2 touches the four old rules.
 - **Status: still not approved.**
+- **2 January 2027: R is [written](DESIGN_ACCOUNT_HANDOVER.md)** and needs no change in A or B. Everything for a fresh review, with two faults of the order on the live database that were found and are answered by a third file: [INVITES_EVIDENCE.md](INVITES_EVIDENCE.md). A and B are as they were on 30 December. **Status: still not approved.**
