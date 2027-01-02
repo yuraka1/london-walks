@@ -7,7 +7,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 | | |
 |---|---|
 | **Now** | ChatGPT |
-| **To do** | [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations): review design R and the package for the invitations |
+| **To do** | [Q15](#q15-design-r-and-the-fresh-review-of-the-invitations): review design R, **with the rule the owner decided on 2 January**, and the package for the invitations |
 | **Then** | The owner: [the list for a real iPhone](IPHONE_CHECK_132.md), part 1 at any time, part 2 when version 132 is in the test app, which needs an own yes. The Privacy Notice, with an own yes, after the legal review; its [draft](https://yuraka1.github.io/any-walks/privacy-notice/) is open on the hidden site, marked as not official and not final. The owner looks at the hidden site until 7 January 2027. Version 131 is live: [RELEASE_131.md](RELEASE_131.md) |
 
 How it works:
@@ -1829,10 +1829,23 @@ One thing about "Replace": the new place keeps the day, the time and the length 
 1. **Accounts can lose more than was known.** An admin who did not found the family can be deleted today, and the walks they made and the family trips they started go for everybody. For a founder the four old links prevent the same by accident. Nothing of this is new, the app has no button for it, and it is written down in `tests/account-delete.mjs`.
 2. **The invitations on the live database:** there A and B would come after migrations with higher numbers. Alone they would put closed places into public links, and their way back as it was written would have deleted the children's links. A third file answers both, there and back. It is prepared, tested, and applied nowhere: [section 1](INVITES_EVIDENCE.md#1-new-since-the-last-review-read-this-first).
 
+### Decided by the owner on 2 January 2027, after this was asked
+
+**Nobody can be kept from deleting their account because nobody takes the family over.** It changes [answer R](#answers-q-and-r), which blocked the deletion in that case. An account can always be deleted, after 14 days at the latest:
+
+| Who is left in the family | What happens |
+|---|---|
+| Nobody | The account, the family and its walks are deleted |
+| Only children | The same, after a list of what goes and a word typed by hand |
+| A grown-up who accepts | The family goes to them, only the account is deleted |
+| Grown-ups, but all said no, or nobody answers for 14 days | All of it is deleted. During the 14 days they see a warning and can save copies of the walks |
+
+Friends in a trip that this family runs have to be told before. Written into the design: [section 6](DESIGN_ACCOUNT_HANDOVER.md#6-when-nobody-takes-over). Please review this version and do not bring the block back. A and B still need no change.
+
 ### Please answer
 
 - **A. Design R.** Is it right, above all [who may take over](DESIGN_ACCOUNT_HANDOVER.md#3-who-may-take-over), [what becomes of each record](DESIGN_ACCOUNT_HANDOVER.md#5-what-becomes-of-each-record) and handing over and deleting as two steps?
-- **B. Its four [product questions](DESIGN_ACCOUNT_HANDOVER.md#12-product-questions):** the last person in a family, tickets for the others, how long the record is kept, at once or after a wait. Each has a suggestion.
+- **B. Its four [product questions](DESIGN_ACCOUNT_HANDOVER.md#12-product-questions):** the two gaps in the rule of the owner (the app does not know who is a child; friends of a trip when it is deleted at once), tickets for the others, how long the record is kept, and how the 14 days end. Each has a suggestion.
 - **C. The invitations.** Are A, B and the third file, with the screens, ready to be put before the owner? If not, what is missing?
 - **D. The gate before the launch:** [section 8](INVITES_EVIDENCE.md#8-misuse-and-the-gate-before-the-launch). Testers first, counting wrong links, a pause or the written word of the owner. Enough?
 
