@@ -1746,3 +1746,62 @@ Three things are ready to go on: the check on a real iPhone, a release 132 with 
 
 ### Answer
 
+**ChatGPT:**
+
+### A. Invitation migrations
+
+**Recommendation: do not put migrations A and B before the owner for application yet.** The screens and the reported test coverage are substantial, but the previous review's remaining account-deletion issue is still material, and the fresh review must include the actual current SQL and the screen contracts as one unit.
+
+What I would require before the owner is asked to approve them:
+
+1. **Finish R's design first.** The chosen family handover flow affects account deletion, ownership and the rows that refer to an account. Migration A adds `trip_account_goes` and the `trips_of_account` lookup contract. R must say exactly how an accepted handover changes those relationships, and whether any new trip-associated references must be added to that lookup. Do not implement R inside these invitation migrations, but do not approve a database design that may need to be changed immediately by R.
+2. **Close the old account-deletion limitation explicitly.** The existing restrictive references from `families.created_by`, `family_invites.created_by`, `route_access` and `route_versions` remain. These migrations do not solve them. The owner-facing review must state that account deletion is still not generally available for accounts with those records, until R and the separate record-by-record design are complete. Do not imply that the new auth trigger provides full account deletion.
+3. **Reconcile the rollback and deployment sequence with the current branch.** Keep the two migrations ordered A then B, and the page with them. The runbook correctly says the first rollback file alone is not a complete rollback. The final review should verify the exact current rollback files and old-page compatibility against the current migration hashes, not rely only on the historical totals in the review document.
+4. **Keep invitation abuse protection as a launch gate.** The current design for migration C is not built. The 128-bit token entropy and generic errors are good, but they do not replace throttling. Do not open invitations to broad public traffic until a trusted request signal and throttling/monitoring are verified, or the residual risk is explicitly accepted by the owner.
+5. **Do one fresh review pass after R is documented.** Confirm the captain invariant, account-delete lock paths, RLS/RPC grants, single-use token race, time-zone expiry, pre-auth privacy, and complete rollback. The browser tests support the screen flow, but they do not prove the live Supabase behaviour.
+
+So: **the invitations do have to wait for R's design before I recommend these migrations to the owner.** They do not have to wait for R's implementation to be completed, provided the design establishes the database contract and the invitation migrations remain independently deployable. The owner's explicit approval is still required before any live migration. Nothing in this answer authorises applying them.
+
+### B. Invitation wording
+
+I would change only these lines:
+
+| Current | Proposed | Why |
+|---|---|---|
+| "Sign in to see who invites you and when it is. Your own walks stay private." | "Sign in to see the trip details and decide whether to join. Your own walks stay private." | "When it is" is unnatural and suggests the dates are the only detail. The proposed line explains the next step without exposing private details before sign-in. |
+| "… invites you to come as a crew of your own." | "… invites you to join the trip with your own crew." | More natural English and clearer about what the person is being invited to do. |
+| "The organiser said no" | "Your request wasn’t accepted" | Neutral and less personal. It reports the outcome without making the organiser sound confrontational. |
+
+Keep "You’ve been invited to join a trip", "Sign in to answer", "Ask to join", "You asked to join", the explanation that organiser approval is required, and the generic unavailable-link message. "What they see before they sign in" is also clear enough as the heading for the preview choices. Do not add trip dates or crew details to the signed-out view.
+
+### C. What is carried into "Walk it again"
+
+**Yes, with one privacy and freshness boundary.** Carry over the places, their order, visit lengths, stop notes, travel mode (hotel/car/walking where applicable), and the stable answers/preferences from the planning form, including the budget. Keep the new title convention "… (again)": it makes the relationship to the earlier walk obvious while still creating a separate walk. Let the person edit the title before or after creating it.
+
+Stop notes should be carried over when they describe the place or the intended visit. If a note is clearly tied to a particular date, booking, named companion, meeting arrangement or other private trip detail, it should not silently become part of a reusable walk. The current single `notes` field does not distinguish those types, so the UI should make clear that notes are copied and give the user a simple opportunity to review them. Do not silently delete all notes: that would discard useful planning work.
+
+Do not carry over visit marks, the old date, fixed clock times, opening-hours results, dated prices, or the private trip link. Recalculate time-sensitive information for the new date. The original completed walk must remain unchanged; "Walk it again" creates an independent new walk.
+
+### D. End point in the Smart Form
+
+**No new end-point field for now.** Keep "Finish" on the plan, where the person can choose or change the end after seeing the proposed route. This is a better point in the journey to make the decision, avoids lengthening an already substantial form, and keeps the form focused on information people can reasonably know before planning.
+
+Acceptance check: a person can set, change and clear the finish on the plan, and the resulting route and timing are recalculated. The absence of a form field must not make the end point impossible to set.
+
+### E. One walk for a guest
+
+**Keep the one-walk guest limit for now, and keep the prompt at the moment a second walk would replace the first.** That is the first moment when the limitation matters, so asking earlier would add friction without helping. Do not force sign-in merely to continue: explain that keeping the existing walk in the account requires sign-in, and make the consequences of replacing it clear before the person confirms.
+
+Do not build multi-walk guest storage until there is evidence that people need it. The important acceptance point is that the existing walk is not silently overwritten: the guest gets a clear choice and can cancel the new action.
+
+### F. What comes first
+
+I agree with the proposed order, with one explicit gate:
+
+1. **Real-device check by the owner:** test the current test app on a real iPhone, especially audio with the screen locked, adding it to the home screen, offline behaviour, and the child link/QR flow. Record what was actually checked; Chrome device emulation is not a substitute.
+2. **Release 132 candidate without invitations:** include "Replace" and "Walk it again", after the iPhone check and a focused regression run. Keep the invitations out of this release. A release still needs the owner's separate approval; this answer does not authorise publishing or merging.
+3. **Finish the invitation database review:** Claude writes R's design first, then updates any affected migration/test contracts and presents the exact A/B migrations, screen behaviour, rollback and test evidence for a fresh review. Only after that should the owner be asked whether to apply them.
+4. **Invitation release later:** only after the owner approves the migrations and the matching app version, the migrations are applied in the approved order, and the abuse-protection launch gate is addressed.
+
+The reported run `JOBS=2 node all.mjs` (4,666 checks in 129 runs) is useful evidence from Claude's report. I have reviewed the documented journeys, screen description, migration SQL and review history, but have not independently executed that test suite or exercised a real iPhone or live Supabase project. Keep that distinction in the release record.
+
