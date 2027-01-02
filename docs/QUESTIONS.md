@@ -2051,4 +2051,11 @@ What differs from the text, and why:
 - **Kept:** the owner's line “We’ll let people know when we’re ready to hear from creators”, and the links into the app that say “test app”.
 - **Gone from these pages:** “And when it rains?”, with and without an account (the page How it works says it), and the advice under “While you explore”.
 
+**The same day, shortened at the owner's word.** The first version was ten screens of a phone. The owner: “Чтобы вертикальный скрол все страницы был не более трех-четырех экранов”, details by swiping sideways, with an animation and without borders. So now both pages are under four screens of 390 × 844 (a test holds it), and the texts of the owner's document are cut down:
+
+- Four rows of cards go sideways on a phone and stand side by side on a wide screen: how it helps; the map and the day; the door, families and tickets; the walks. The last card of the walks is “Your next city deserves a better day”.
+- A card grows as it comes in and a point walks along the way under the row. It is only in `site/site.css`, without a script. A browser that can't do it just slides the cards; who asked the phone for less motion sees no growing.
+- On Guides and stories the blocks “Discover a place” and “Told by people” are gone; one sentence of the first is in the last block.
+- The foot on a phone leaves out what the menu there has. “For creators” stays in both.
+
 Q16: point 1 was so already. Point 2: “‹ Home” is now “‹ Back”, in `develop` as version 135. Point 3, thirteen days and the fourteenth as the reserve, belongs into design R and is for the chat that works on it.
