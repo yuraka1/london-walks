@@ -1,7 +1,7 @@
 // ---- Counting visits: how many come, how far they get, where they leave. The same file for the app and for the public site. docs/COUNTING.md ----
 // Everybody says only what happened: step, page, click, town. Where it goes is one entry of WAYS, so another service is another entry and nothing else changes.
 // Before an answer to the question one is added to a total, and nothing is kept on the phone. After Yes the phone has a random number. After No nothing is sent.
-// Where the owner can try another text on numbers.html. Way a is always what stands in the page. docs/COUNTING.md#experiments-ab
+// Where the owner can try another text on admin.html. Way a is always what stands in the page. docs/COUNTING.md#experiments-ab
 // On the site the place is marked data-try="home-lead"; in the app the text is asked for: lwCounting.words('app-lead','…').
 // Something other than a text is built in the code, if(lwCounting.way('app-order')==='b')…, and its entry says in other: what is different.
 const LW_PLACES={

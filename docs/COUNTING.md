@@ -31,7 +31,7 @@ A browser with Global Privacy Control is taken as a No and not asked. Yes and No
 
 ## Reading it
 
-`numbers.html` beside the app, in the menu under “Numbers and experiments” for accounts in `app_admins`. Anybody else gets no numbers: `count_report` on the server checks it.
+The part “Numbers” of [`admin.html`](ADMIN_PAGE.md) beside the app, in the menu under “Admin” for accounts in `app_admins`. The old address `numbers.html` leads there. Anybody else gets no numbers: `count_report` on the server checks it.
 
 The bars are people with a Yes, because only their steps can be put together. “All visits” has the others too. So the two do not match, and should not. The same person on a second phone, or in the browser and from the home screen of an iPhone, is two.
 
@@ -58,7 +58,7 @@ One thing in two ways, half of the people see each, and the numbers say which br
 - The other text is seen from the next page on, so nothing changes before one's eyes.
 - Only what happens after they saw it counts. Who has seen both ways is left out.
 
-**The owner runs them** on the second part of `numbers.html`: choose the place, write the other text, choose what it should bring people to do and how big a difference should be noticed, Start. One at a time at each place. “Look at the other one” shows it without counting. “End it” gives everybody the text of the page again and keeps the result. After eight weeks the page says to end it. One that is forgotten ends after 80 days, because single visits are deleted after 90. A text that won is then written into the pages by hand; the page does not change the site for good.
+**The owner runs them** on the part “Experiments” of `admin.html`: choose the place, write the other text, choose what it should bring people to do and how big a difference should be noticed, Start. One at a time at each place. “Look at the other one” shows it without counting. “End it” gives everybody the text of the page again and keeps the result. After eight weeks the page says to end it. One that is forgotten ends after 80 days, because single visits are deleted after 90. A text that won is then written into the pages by hand; the page does not change the site for good.
 
 **The places** are in `LW_PLACES` at the top of `count.js`: headline, words and button of the first page of the site, headline and words of the first screen of the app. Another place for a text: an entry there, and on the site `data-try="…"` or in the app `lwCounting.words('…','the text')`. Something other than a text: build it in the code behind `if(lwCounting.way('…')==='b')`, with `other:'what is different'` in its entry; it is started and ended on the same page.
 

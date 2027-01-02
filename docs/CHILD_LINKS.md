@@ -49,7 +49,7 @@ Not kept: a date of birth, an email address, where the phone is, or a history of
 | 13 to 17 | confirmed 0, 8 or 13 | never |
 | any | not confirmed: never | never |
 
-- Only somebody in the closed list `age_reviewers` can confirm; the database refuses everybody else. The owner is the reviewer, named by themself on 1 January 2027, and in the list of both projects. There is no screen for it yet: the owner reads the story and says the age in the chat, Claude writes it down with `guide_as`. A screen comes with the first real authors.
+- Only somebody in the closed list `age_reviewers` can confirm; the database refuses everybody else. The owner is the reviewer, named by themself on 1 January 2027, and in the list of both projects. The screen for it: [`admin.html`](ADMIN_PAGE.md), part “Stories”, for reviewers only.
 - An age is confirmed for exactly these words and this recording. When the title, the text, the audience or the sound changes, it has to be confirmed again.
 - 16 and 18 are never shown by a link, because the oldest group begins at 13. Stories also need `guide_discovery`, and sound needs `audio`, for the grown-up who made the link.
 - The live database has the same rule since 1 January 2027 ([RELEASE_131.md](RELEASE_131.md)). There are no stories in it yet.

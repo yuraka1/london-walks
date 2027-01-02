@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | Any Walks</title>
+<!-- For those who run Any Walks, with a way in of its own. Nothing is in the page itself; the server gives each part only to those who may have it. docs/ADMIN_PAGE.md
+     Stories (#stories): the age of stories and sounds, for accounts in age_reviewers. Numbers (#numbers) and experiments (#experiments): for app_admins, docs/COUNTING.md -->
+<style>
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/fonts/overpass-latin.woff2) format('woff2')}
+:root{color-scheme:light dark;--ground:#f5f5f2;--card:#fff;--ink:#12262b;--soft:#4a5b60;--line:#d9e0dc;--edge:#8b9a94;--go:#14684e;--on-go:#fff;--bar:#14684e;--rest:#e1e9e4}
+@media(prefers-color-scheme:dark){:root{--ground:#1c2840;--card:#25334f;--ink:#edf1f7;--soft:#b9c4d6;--line:#42516e;--edge:#8795b0;--go:#93dcba;--on-go:#12262b;--bar:#93dcba;--rest:#33425f}}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.45 Overpass,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}h1{font-size:30px;line-height:1.15;margin:8px 0 4px}h2{font-size:21px;line-height:1.2;margin:38px 0 4px}p{margin:0 0 12px}.soft,small{color:var(--soft)}small{font-size:15px}
+a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--go);font-weight:600;text-decoration:none}
+.days{display:flex;gap:8px;margin:14px 0 0}button{min-height:44px;padding:4px 16px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px Overpass,sans-serif;cursor:pointer}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--ground)}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.way{list-style:none;margin:14px 0 0;padding:0}.way li{padding:0 0 4px}.way .line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.way strong{font-size:18px}.way b{font-size:24px;line-height:1.2}.track{height:14px;margin:4px 0;border-radius:4px;background:var(--rest);overflow:hidden}.track i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--bar)}.track i.none{min-width:0}
+.lost{margin:6px 0 16px;padding-left:14px;border-left:3px solid var(--line);color:var(--soft);font-size:15px}
+.rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}.rows>li{border-bottom:1px solid var(--line)}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;min-height:52px;padding:8px 0;overflow-wrap:anywhere}.row small{display:block}.row b{text-align:right}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary .name::after{content:' ›';color:var(--soft)}details[open] summary .name::after{content:' ⌄'}.in{margin:0 0 14px;padding:0 0 0 14px;border-left:3px solid var(--line)}.in p{margin:0;padding:3px 0}.in h3{margin:8px 0 2px;font-size:16px}
+h3{font-size:18px;margin:16px 0 4px}.none{padding:14px 0;color:var(--soft)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:6px 0 4px;padding:4px;border-radius:14px;background:var(--rest);margin-bottom:12px}.tabs a{display:grid;place-items:center;min-height:44px;padding-top:3px;border-radius:11px;color:var(--ink);font-weight:600;text-decoration:none}.tabs a[aria-current]{background:var(--card)}
+form,.try{display:grid;gap:14px;margin-top:14px;padding:16px;border-radius:16px;background:var(--card)}.try{gap:6px}.try h3,.try p{margin:0}.try .rows{margin:4px 0}.verdict{font-weight:600}label{display:grid;gap:5px;font-weight:600}select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:400 17px/1.35 Overpass,sans-serif}textarea{min-height:84px;resize:vertical}.go{background:var(--go);border-color:var(--go);color:var(--on-go);min-height:50px}.do{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.do a{display:inline-flex;align-items:center;min-height:44px;color:var(--go);font-weight:600}blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--line);overflow-wrap:anywhere}#said{margin:0}#said:empty{display:none}
+input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:400 17px/1.35 Overpass,sans-serif}.in-way{max-width:420px}.in-way .go{width:100%}
+.story{margin-top:14px;padding:16px;border-radius:16px;background:var(--card)}.story h3{margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.story p{margin:4px 0 0}.story details{margin-top:6px}.story summary{display:flex;align-items:center;min-height:44px;color:var(--go);font-weight:600}.story details summary::after{content:' ›';white-space:pre}.story details[open] summary::after{content:' ⌄'}.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:65ch}.story audio{display:block;width:100%;margin-top:8px}
+fieldset{min-width:0;margin:10px 0 0;padding:0;border:0}legend{padding:0;font-weight:600}.ages{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:8px}.ages button{padding:4px 8px 0;min-height:48px;background:var(--ground);border-color:var(--edge)}.ages button[aria-pressed=true]{background:var(--ink);color:var(--ground)}.in .ages button{background:var(--card)}.in .ages button[aria-pressed=true]{background:var(--ink)}
+.told{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:14px 0 0;padding:10px 14px;border-radius:14px;background:var(--rest);overflow-wrap:anywhere}.told:empty{display:none}.told button,.plain{min-height:44px;padding:4px 0 0;border:0;background:none;color:var(--go);text-decoration:underline}
+</style>
+</head>
+<body>
+<main id="page"><a class="back" href="./">‹ Any Walks</a><h1>Admin</h1><p id="wait" role="status">Loading…</p></main>
+<script src="assets/js/app/config.js"></script>
+<script src="assets/js/services/count.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+'use strict';
+const make=(tag,cls,...inside)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...inside.filter(x=>x!==''&&x!==null&&x!==undefined));return e},say=t=>{document.getElementById('wait').textContent=t};
+const count=n=>Number(n||0).toLocaleString('en-GB'),people=n=>count(n)+(n===1?' person':' people'),times=n=>count(n)+(n===1?' time':' times'),percent=(a,b)=>b?Math.round(100*a/b)+'%':'';
+const SCREENS={home:'First screen','town/find':'Looking for a town','town/town':'A town','town/arrive':'I’ve arrived','town/welcome':'Welcome to a town','town/around':'Around me','town/ready':'A ready walk',plan:'The plan of a walk',walk:'On the walk',new:'A new walk',library:'My walks',ideas:'Ideas',family:'Family',shared:'A shared walk'};
+const words=t=>t.replace(/[-/]+/g,' ').trim(),pageName=n=>n==='site/'?'Site: first page':n.startsWith('site/')?'Site: '+words(n.slice(5)):n.startsWith('app/')?'App: '+(SCREENS[n.slice(4)]||words(n.slice(4))).replace(/^./,c=>c.toLowerCase()):n;
+const PLACE={top:'in the bar',main:'on the page',foot:'in the foot'},clickName=n=>{const [,place,to]=n.match(/^(top|main|foot):(.*)$/)||[];return to?words(to==='home'?'first page':to)+', '+PLACE[place]:words(n)};
+const row=(title,about,value)=>make('div','row',make('span','',make('span','name',title),about?make('small','',about):''),make('b','',value)),list=items=>make('ul','rows',...items.map(x=>make('li','',x))),none=t=>make('p','none',t);
+let db,me={admin:false,reviewer:false},waiting=0; // who is here, as the server says
+const parts=()=>[...(me.reviewer?[['stories','Stories'+(waiting?' ('+count(waiting)+')':'')]]:[]),...(me.admin?[['numbers','Numbers']]:[]),...(me.admin&&LW_CONFIG.count?[['experiments','Experiments']]:[])];
+function head(open){
+ const back=make('a','back','‹ Any Walks'),tabs=make('nav','tabs'),list_=parts();back.href='./';tabs.setAttribute('aria-label','Parts of this page');
+ for(const [id,title] of list_){const a=make('a','',title);a.href='#'+id;if(id===open)a.setAttribute('aria-current','page');tabs.append(a)}
+ return [back,make('h1','','Admin'),...(list_.length>1?[tabs]:[])];
+}
+// ---- stories: from what age ----
+const AGES=[[0,'Everyone'],[8,'8+'],[13,'13+'],[16,'16+'],[18,'18+']],ageName=n=>AGES.find(a=>a[0]===n)?.[1]||'',FOR={children:'Made for children',adults:'Made for adults',general:'Made for everybody'};
+let sounds=[]; // what was loaded to be heard, let go with the list
+function stories(l,told=[]){
+ const page=document.getElementById('page'),said=make('div','told',...told);said.id='said';said.tabIndex=-1;said.setAttribute('role','status');waiting=l.waiting;sounds.forEach(u=>URL.revokeObjectURL(u));sounds=[];
+ page.replaceChildren(...head('stories'),make('p','soft','Read or listen, then choose from what age it is right. A child with a link sees a story only after that. Links are for children up to 17, and 16+ and 18+ never go there.'),said);
+ const answer=async(x,age,back)=>{
+  for(const b of page.querySelectorAll('.ages button,.plain,.told button'))b.disabled=true;
+  let r;try{r=await db.rpc('age_confirm',{p_kind:x.kind,p_id:x.id,p_age:age,p_seen:x.seen})}catch(e){r={error:e}}
+  const undo=make('button','','Undo');undo.type='button';undo.onclick=()=>void answer({...x,age},x.age,true);
+  const words=!r.error?[make('span','',age===null?'“'+x.title+'” waits again.':'“'+x.title+'” is for '+(age?ageName(age):'everyone')+'.'),...(back?[]:[undo])]:r.error.code==='40001'?['“'+x.title+'” has changed since you opened this page. Look at it again.']:r.error.code==='42501'?['Only reviewers can do this.']:['That did not work. Check your connection and try again.'];
+  if(r.error&&!['40001','42501'].includes(r.error.code)){said.replaceChildren(...words);for(const b of page.querySelectorAll('button:disabled'))b.disabled=false}
+  else{const n=await db.rpc('age_list');if(n.error)return fail(n.error);stories(n.data,words)}
+  const s=document.getElementById('said');s.focus({preventScroll:true});s.scrollIntoView({block:'nearest'});
+ };
+ const inside=x=>{
+  const more=make('details',''),what=make('summary','',x.kind==='story'?'Read the story':'Listen'),ages=make('div','ages'),from=make('fieldset','',make('legend','','From what age?'),ages),notes=[FOR[x.audience]+'.',x.published?'':'Not published yet.',x.closed?'Only for people with access, so not in a child’s link.':'',x.proposed===null||x.age!==null?'':'The author suggests '+(x.proposed?ageName(x.proposed):'everyone')+'.'].filter(Boolean).join(' ');
+  if(x.kind==='story')more.append(what,make('p','text',x.body));
+  else{
+   const box=make('div','');more.append(what,box);more.ontoggle=async()=>{
+    if(!more.open||box.firstChild)return;box.replaceChildren(make('p','','Loading…'));let d=null;try{d=(await db.storage.from('audio').download(x.file,{},{cache:'no-store'})).data}catch(e){}
+    if(!d){box.replaceChildren(make('p','','The sound could not be loaded. Close this and try again.'));more.addEventListener('toggle',()=>{if(!more.open)box.replaceChildren()},{once:true});return}
+    const play=make('audio'),u=URL.createObjectURL(d);sounds.push(u);play.controls=true;play.src=u;play.setAttribute('aria-label',x.title);box.replaceChildren(play)};
+  }
+  for(const [n,name] of AGES){const b=make('button','',name);b.type='button';b.setAttribute('aria-pressed',String(x.age===n));b.onclick=()=>{if(x.waits||x.age!==n)void answer(x,n)};ages.append(b)}
+  return [make('p','soft',[x.place,x.city].filter(Boolean).join(', ')+'. By '+x.by+'.'),...(x.also?.some(t=>t!==x.title)?[make('p','soft','Also called '+[...new Set(x.also)].filter(t=>t!==x.title).map(t=>'“'+t+'”').join(', ')+'.')]:[]),make('p','soft',notes),more,from];
+ };
+ const todo=l.items.filter(x=>x.waits),done=l.items.filter(x=>!x.waits),rest=(all,here)=>all>here?[make('p','soft',count(here)+' of '+count(all)+' are shown.')]:[];
+ page.append(make('h2','',todo.length?'To check: '+count(l.waiting):'To check'),...(todo.length?todo.map(x=>{const s=make('section','story',make('h3','',x.title),...inside(x));s.dataset.id=x.id;return s}):[none('Nothing. Everything has its age.')]),...rest(l.waiting,todo.length));
+ if(done.length)page.append(make('h2','','Checked: '+count(l.checked)),list(done.map(x=>{
+  const open=make('details',''),back=make('button','plain','Take the age back');back.type='button';back.onclick=()=>void answer(x,null);open.dataset.id=x.id;
+  open.append(make('summary','',row(x.title,new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),ageName(x.age))),make('div','in story',...inside(x),back));return open})),...rest(l.checked,done.length));
+}
+function show(d,days,load){
+ const page=document.getElementById('page'),p=d.path,s=d.steps,part=(title,about,...inside)=>page.append(make('h2','',title),make('p','soft',about),...inside),choose=make('div','days');
+ page.replaceChildren(...head('numbers'),make('p','soft','Since '+new Date(d.since+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'. New accounts: '+count(d.accounts)+'.'),choose);
+ for(const n of [7,30,90]){const b=make('button','',n+' days');b.type='button';b.setAttribute('aria-pressed',String(n===days));b.onclick=()=>load(n);choose.append(b)}
+ // The way: only people who said yes, because only their steps can be put together.
+ const most=Math.max(p.site,p.app,1),way=make('ol','way'),stage=(title,n,all,share,lost)=>{const bar=make('i',n?'':'none');bar.style.width=100*n/most+'%';const track=make('div','track',bar);track.setAttribute('aria-hidden','true');way.append(make('li','',make('div','line',make('strong','',title),make('b','',count(n))),track,make('small','',[share,all===undefined?'':'All visits: '+count(all)].filter(Boolean).join('. ')+'.'),lost?make('div','lost',lost):''))};
+ stage('Came to the site',p.site,s.site||0,'',p.site-p.siteApp?people(p.site-p.siteApp)+' left without opening the app':'');
+ stage('Opened the app',p.app,s.app||0,p.site?percent(p.siteApp,p.site)+' of the site'+(p.app-p.siteApp?', '+people(p.app-p.siteApp)+' came directly':''):'',p.app-p.plan?people(p.app-p.plan)+' left without a walk':'');
+ stage('Has a walk',p.plan,s.plan||0,percent(p.plan,p.app)+(p.app?' of the step before':''),p.plan-p.start?people(p.plan-p.start)+' did not set out':'');
+ stage('Set out',p.start,s.start||0,percent(p.start,p.plan)+(p.plan?' of the step before':''),p.start-p.done?people(p.start-p.done)+' did not reach the end, '+count(p.stopped)+' of them ended or paused it':'');
+ stage('Reached the last stop',p.done,s.done||0,percent(p.done,p.start)+(p.start?' of the step before':''),'');
+ part('How far people get','The bars are people who said Yes to counting. “All visits” has everybody but those who said No, and somebody who comes twice is two visits.',way,make('p','','Made an account: '+people(p.account)+(p.app?', '+percent(p.account,p.app)+' of those who opened the app':'')+'. A walk needs none.'));
+ const clicksOn=n=>d.clicks.filter(c=>c.page===n);
+ part('Pages and screens','Open one to see where people went from it and what they tapped.',d.pages.length?list(d.pages.map(x=>{
+  const on=x.next.reduce((n,y)=>n+y.n,0),away=Math.max(0,x.n-on),open=make('details',''),inside=make('div','in'),taps=clicksOn(x.name);
+  inside.append(make('h3','','Went on to'),...(x.next.length?x.next.slice(0,8).map(y=>make('p','',pageName(y.name)+': '+times(y.n)+', '+percent(y.n,x.n))):[make('p','','No other page')]),make('p','','Went no further: '+times(away)+', '+percent(away,x.n)),make('h3','','Tapped'),...(taps.length?taps.slice(0,12).map(y=>make('p','',clickName(y.name)+': '+times(y.n))):[make('p','','Nothing')]));
+  open.append(make('summary','',row(pageName(x.name),percent(away,x.n)+' went no further',count(x.n))),inside);return open})):none('Nothing yet.'));
+ part('Where they come from','How far they got is known only of people who said Yes.',d.sources.length?list(d.sources.map(x=>row(x.name==='direct'?'Directly, or it was not told':x.name==='home-screen'?'From the home screen of the phone':x.name,x.people?people(x.people)+' said Yes: '+count(x.app)+' opened the app, '+count(x.start)+' set out':'',count(x.n)))):none('Nothing yet.'));
+ part('Towns','Chosen by people who said Yes.',d.towns.length?list(d.towns.map(x=>row(x.name,'',count(x.people)))):none('Nothing yet.'));
+ part('Day by day','All visits.',d.days.length?list([...d.days].reverse().map(x=>row(new Date(x.day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),'Set out: '+count(x.start),'Site '+count(x.site)+', app '+count(x.app)))):none('Nothing yet.'));
+ part('What these numbers cannot say','The same person on another phone, or after clearing the browser, is somebody new. The app on the home screen of an iPhone is also separate from the browser.');
+}
+// ---- experiments ----
+// Two shares compared: how often chance alone makes a difference like this one (a test of two proportions).
+const GOALS={app:['open the app','opened the app'],plan:['have a walk','have a walk'],account:['make an account','made an account'],start:['set out','set out'],done:['reach the last stop','reached the last stop']},SIZES=[[300,'20% to 30%: 300 people each'],[700,'10% to 15%: 700 people each'],[1400,'30% to 35%: 1,400 people each']];
+function chance(a,n,b,m){const p=(a+b)/(n+m),s=Math.sqrt(p*(1-p)*(1/n+1/m));if(!s)return 1;const z=Math.abs(a/n-b/m)/s,t=1/(1+.2316419*z);return 2*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))))}
+const place=t=>LW_PLACES[t.place]||{what:words(t.place)+', no longer in the pages',now:''},date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),wayOf=(t,w)=>({people:0,...t.ways.find(x=>x.way===w)}),share=(t,w)=>percent(w[t.goal]||0,w.people)||'0%';
+function verdict(t){
+ const a=wayOf(t,'a'),b=wayOf(t,'b'),least=Math.min(a.people,b.people);
+ if(least<t.need&&!t.ended&&Date.now()-Date.parse(t.started)>56*86400000)return 'Eight weeks are over with '+count(least)+' of '+count(t.need)+' people in the smaller group. That says nothing about which is better. Keep what is there, and end it.';
+ if(least<t.need)return (t.ended?'Ended too early to say: ':'Too early to say: ')+count(least)+' of '+count(t.need)+' people in the smaller group.';
+ if(chance(a[t.goal],a.people,b[t.goal],b.people)>=.05)return 'No clear difference. Keep what is there.';
+ return b[t.goal]/b.people>a[t.goal]/a.people?'The other one does better: '+share(t,b)+' against '+share(t,a)+'.'+(t.ended?' To keep it, have it written into the pages.':' You can end it now.'):'What is there now does better: '+share(t,a)+' against '+share(t,b)+'.'+(t.ended?'':' You can end it now.');
+}
+function experiments(db,list_,d,say_=''){
+ const page=document.getElementById('page'),said=make('p','verdict',say_);said.id='said';said.setAttribute('role','status');page.replaceChildren(...head('experiments'),make('p','soft','Half of the people see another text. The numbers say which one brings them further. Only people who said Yes to counting take part.'),said);
+ const again=async text=>{const {data,error}=await db.rpc('count_try_list');if(error)return said.replaceChildren('The experiments could not be loaded. Try again.');experiments(db,data,d,text)},run=async(name,args,done)=>{said.replaceChildren('');const {error}=await db.rpc(name,args);if(error)said.replaceChildren(error.code==='23505'?'An experiment is running there already. End it first.':error.code==='22023'?error.message+'.':'That did not work. Check your connection and try again.');else await again(done);window.scrollTo(0,0)};
+ const card=t=>{
+  const p=place(t),box=make('section','try'),a=wayOf(t,'a'),b=wayOf(t,'b'),line=(title,text,w)=>row(title,(text?'“'+text+'” ':'')+people(w.people)+' saw it, '+count(w[t.goal])+' '+GOALS[t.goal][1]+'.',share(t,w));box.dataset.id=t.id;
+  box.append(make('h3','',p.what),make('p','verdict',verdict(t)),list([line('As it is',p.now,a),line('The other one',t.text||p.other||'',b)]),make('small','',(t.ended?'From '+date(t.started)+' to '+date(t.ended):'Since '+date(t.started)+', and ends by itself after 80 days')+'.'));
+  if(!t.ended){
+   const bar=make('div','do'),end=make('button','','End it'),look=make('a','','Look at the other one');end.type='button';look.href=(p.on==='site'?LW_CONFIG.count.site:'./')+'?try='+t.place;
+   end.onclick=()=>{const yes=make('button','go','Yes, end it'),no=make('button','','Keep it running');yes.type=no.type='button';yes.onclick=()=>run('count_try_end',{p_id:t.id},'Ended. Everybody sees the text of the page again.');no.onclick=()=>again('');bar.replaceChildren(make('span','','Everybody will see the text of the page again.'),yes,no);yes.focus()};
+   bar.append(end,...(LW_PLACES[t.place]?[look]:[]));box.append(bar);
+  }return box;
+ };
+ const on=list_.filter(t=>!t.ended),off=list_.filter(t=>t.ended);page.append(make('h2','','Running now'),...(on.length?on.map(card):[none('None.')]));
+ // ---- a new one ----
+ const form=make('form',''),pick=(id,title,items)=>{const label=make('label','',title),box=make('select','');box.id=id;for(const [v,t] of items){const o=make('option','',t);o.value=v;box.append(o)}label.append(box);form.append(label);return box},free=Object.entries(LW_PLACES).filter(([id])=>!on.some(t=>t.place===id));
+ page.append(make('h2','','A new experiment'));
+ if(!free.length)page.append(none('One is running at every place. End one first.'));
+ else{
+  const where=pick('tryPlace','Where',free.map(([id,p])=>[id,p.what])),now=make('div',''),label=make('label','','The other text'),text=make('textarea','');text.id='tryText';text.maxLength=200;text.required=true;label.append(text);form.append(now,label);
+  const goal=pick('tryGoal','What it should bring people to do',Object.entries(GOALS).map(([id,t])=>[id,t[0].replace(/^./,c=>c.toUpperCase())])),size=pick('trySize','What difference should be noticed',SIZES),pace=make('small',''),go=make('button','go','Start');pace.id='pace';form.append(pace,go);
+  const fill=()=>{
+   const p=LW_PLACES[where.value];now.replaceChildren(make('small','','Now'),make('blockquote','',p.now));label.hidden=text.disabled=!!p.other;if(p.other)now.append(make('small','','The other one'),make('blockquote','',p.other));
+   // An experiment at a step that everybody there has taken already says nothing.
+   for(const o of goal.options)o.disabled=o.hidden=p.on==='app'&&o.value==='app';if(goal.selectedOptions[0]?.disabled)goal.value='plan';
+   const month=d.path[p.on==='site'?'site':'app'],weeks=month?Math.ceil(size.value*2/month*30/7):0;pace.textContent=(month?people(month)+' with a Yes came there in the last 30 days. At this pace it takes about '+(weeks===1?'a week':count(weeks)+' weeks')+'.':'Nobody with a Yes came there in the last 30 days.')+(!month||weeks>11?' That is too few: it ends after 80 days without an answer.':'');
+  };where.onchange=size.onchange=fill;fill();
+  form.onsubmit=e=>{e.preventDefault();const p=LW_PLACES[where.value],other=text.value.replace(/\s+/g,' ').trim();if(!p.other&&other===p.now)return said.replaceChildren('Both texts are the same.'),window.scrollTo(0,0);go.disabled=true;void run('count_try_start',{p_place:where.value,p_text:p.other?null:other,p_goal:goal.value,p_need:Number(size.value)},'Started. People see it from their next page on.').finally(()=>{go.disabled=false})};
+  page.append(form);
+ }
+ if(off.length)page.append(make('h2','','Ended'),...off.map(card));
+}
+// ---- the way in ----
+function fail(error){document.getElementById('page').replaceChildren(...head(''),make('p','',error?.code==='42501'?'This part is not for your account.':'This could not be loaded. Check your connection and try again.'))}
+async function signIn(){
+ const page=document.getElementById('page'),google=make('button','go','Sign in with Google'),said=make('p','');google.type='button';said.setAttribute('role','status');const box=make('div','try in-way',make('p','','This page is for the people who run Any Walks. Sign in with the account you use in the app.'),google,said);page.replaceChildren(...head(''),box);
+ google.onclick=async()=>{
+  google.disabled=true;said.textContent='One moment…';
+  try{
+   const r=await fetch(LW_CONFIG.url+'/auth/v1/settings',{headers:{apikey:LW_CONFIG.key},signal:AbortSignal.timeout(8000)});if(!(await r.json()).external?.google){said.textContent='Google is not switched on here yet.';return}
+   // Google may send people back to the app only. It knows from this note that they were on their way here: goWayBack in features/home.js.
+   const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:LW_CONFIG.page,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}});if(error||!data?.url)throw error;
+   localStorage.setItem('lw-sign-back',JSON.stringify({at:Date.now(),page:'admin'}));location.assign(data.url);
+  }catch(e){said.textContent='That did not work. Check your connection and try again.'}finally{google.disabled=false}
+ };
+ let named=false;try{named=(await db.rpc('app_flags')).data?.name_sign_in?.on===true}catch(e){}
+ if(!named)return;
+ const form=make('form','in-way'),field=(id,title,type,auto)=>{const i=make('input','');i.id=id;i.type=type;i.autocomplete=auto;i.autocapitalize='none';i.spellcheck=false;i.required=true;form.append(make('label','',title,i));return i},name=field('adminName','Name','text','username'),pass=field('adminPass','Password','password','current-password'),go=make('button','','Sign in'),wrong=make('p','');wrong.setAttribute('role','alert');form.append(go,wrong);
+ form.onsubmit=async e=>{e.preventDefault();go.disabled=true;wrong.textContent='';try{const {error}=await db.auth.signInWithPassword({email:name.value.trim().toLowerCase()+'@trial.anywalks.test',password:pass.value});if(error)wrong.textContent=error.status===400?'This name and password do not fit together.':'That did not work. Check your connection and try again.';else await enter()}finally{go.disabled=false}};
+ page.append(make('h2','','Or with a name'),form);
+}
+async function enter(){
+ const {data:{session}}=await db.auth.getSession();if(!session)return signIn();
+ const r=await db.rpc('admin_me');if(r.error)return fail(r.error.code==='42501'?{}:r.error);me=r.data;
+ if(!me.admin&&!me.reviewer){const who=session.user.user_metadata?.full_name||session.user.email;document.getElementById('page').replaceChildren(...head(''),make('p','','This page is only for the people who run Any Walks.'),make('p','soft','You are signed in as '+who+'. To use another account, sign out in the app first.'));return}
+ if(me.reviewer){const n=await db.rpc('age_list');if(n.error)return fail(n.error);waiting=n.data.waiting}
+ const load=async days=>{const {data,error}=await db.rpc('count_report',{p_days:days});if(error)return fail(error);show(data,days,load)};
+ const open=async()=>{try{
+  const at=location.hash.slice(1),part=parts().some(p=>p[0]===at)?at:parts()[0][0];
+  if(part==='stories'){const {data,error}=await db.rpc('age_list');if(error)return fail(error);return stories(data)}
+  if(!LW_CONFIG.count)return document.getElementById('page').replaceChildren(...head('numbers'),none('Visits are not counted in this app yet, so there are no numbers.'));
+  if(part==='numbers')return await load(30);
+  const [r,t]=await Promise.all([db.rpc('count_report',{p_days:30}),db.rpc('count_try_list')]);if(r.error||t.error)return fail(r.error||t.error);experiments(db,t.data,r.data);
+ }catch(e){fail(e)}};
+ window.onhashchange=()=>{window.scrollTo(0,0);void open()};await open();
+}
+(async()=>{try{db=supabase.createClient(LW_CONFIG.url,LW_CONFIG.key);await enter()}catch(e){fail(e)}})();
+</script>
+</body>
+</html>

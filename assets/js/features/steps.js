@@ -21,10 +21,11 @@ function countSteps(){
 // A new account, not somebody who signs in again.
 let accountCounted=false;
 function countAccount(user){if(!accountCounted&&Date.now()-Date.parse(user?.created_at)<3600000){accountCounted=true;lwCounting.step('account')}}
-// In the menu: to change the answer, and the numbers for the owner. The server decides who gets them; admins are those who may see the old way with ChatGPT.
+// In the menu: to change the answer, and the page for those who run Any Walks. The server decides what it gives; admins are those who may see the old way with ChatGPT.
 function countLinks(make){
- if(!lwCounting.on())return [];const choice=make('button','link','What we count');choice.type='button';choice.id='countChoice';choice.onclick=()=>{window.lwToggleAccountMenu(false);lwCounting.open()};
- const box=make('div','count-links');box.append(choice);if(!manualFlag().see)return [box];const numbers=make('a','link','Numbers and experiments');numbers.id='countNumbers';numbers.href='numbers.html';box.append(numbers);return [box];
+ const admin=[];if(manualFlag().see){const a=make('a','link','Admin');a.id='adminPage';a.href='admin.html';admin.push(a)}
+ const box=make('div','count-links');if(!lwCounting.on()){if(!admin.length)return [];box.append(...admin);return [box]}const choice=make('button','link','What we count');choice.type='button';choice.id='countChoice';choice.onclick=()=>{window.lwToggleAccountMenu(false);lwCounting.open()};
+ box.append(choice,...admin);return [box];
 }
 if(LW_CONFIG.count)lwCounting.start({...LW_CONFIG.count,url:LW_CONFIG.url,key:LW_CONFIG.key,what:'app',app:LW_CONFIG.page,mayAsk:()=>screenOn('home'),here:()=>flagsCame.then(()=>readStore('lw-flags')?.counting?.on),again:()=>{if(screenOn('home'))showHome()},
  // Buttons are named in the code; one without a name, or with something of a walk in it, is not counted.

@@ -13,7 +13,7 @@ export function buildTrial(to) {
   mkdirSync(to, { recursive: true });
   // The number of the copy that is in the folder already. A phone keeps the parts under it, so the next copy gets a higher one: 128, then 12801, 12802…
   const before = existsSync(join(to, 'sw.js')) ? Number(readFileSync(join(to, 'sw.js'), 'utf8').match(/-v(\d+)/)?.[1]) || 0 : 0;
-  for (const f of ['index.html', 'sw.js', 'numbers.html', 'earnings.html', 'child.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib', 'assets', 'routes']) if (existsSync(at(f))) cpSync(at(f), join(to, f), { recursive: true });
+  for (const f of ['index.html', 'sw.js', 'admin.html', 'numbers.html', 'earnings.html', 'child.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib', 'assets', 'routes']) if (existsSync(at(f))) cpSync(at(f), join(to, f), { recursive: true });
   // Every change has to find its place, so a change of the app cannot quietly send the trial to the live database.
   const change = (f, ...pairs) => {
     let text = readFileSync(join(to, f), 'utf8');

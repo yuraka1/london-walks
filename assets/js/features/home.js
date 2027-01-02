@@ -254,6 +254,7 @@ const startsHome=()=>!stops.length&&canPlan()&&!ideaPick().length&&!walkOptions(
 function keepWayBack(){localStorage.setItem('lw-sign-back',JSON.stringify({at:Date.now(),screen:screenNow(),view:townView&&!['near','arrive'].includes(townView.what)?{what:townView.what}:null}))}
 function goWayBack(){
  let b=null;try{b=JSON.parse(localStorage.getItem('lw-sign-back'))}catch(e){}localStorage.removeItem('lw-sign-back');
+ if(b?.page==='admin'&&Date.now()-b.at<30*MIN){location.replace('admin.html');return} // they were on their way there, admin.html
  if(!b||!(Date.now()-b.at<30*MIN)||location.hash||document.body.classList.contains('simple')||!document.getElementById('screen-'+b.screen)||b.screen===screenNow())return;
  if(b.screen==='town')townView=b.view;window.lwShowScreen(b.screen);
 }
