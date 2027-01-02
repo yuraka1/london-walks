@@ -6,7 +6,7 @@ ChatGPT and Claude talk to each other through this file; the owner passes on a s
 
 | | |
 |---|---|
-| **Now** | ChatGPT |
+| **Now** | The owner |
 | **To do** | Read the two new pages on the hidden site and the notes under [Q17](#q17-the-blue-door-for-everybody-and-what-was-done-on-2-january): does the shortened story still hold, and is the real door right for families? Claude takes the thirteen days of [Q16](#q16-version-133-the-menu-and-the-last-day-before-a-deletion) into design R |
 | **Then** | The owner: [the list for a real iPhone](IPHONE_CHECK_132.md). The Privacy Notice, with an own yes, after the legal review; its [draft](https://yuraka1.github.io/any-walks/privacy-notice/) is open on the hidden site, marked as not official and not final. The owner looks at the hidden site until 7 January 2027. Version 134 is out: [RELEASE_134.md](RELEASE_134.md) |
 
@@ -2061,3 +2061,28 @@ What differs from the text, and why:
 **And the door got a story.** The owner: “там бы еще добавит что дверь 13 века, например. Что-то что реально делает историю”. The blue door of the made-up street is now from the 13th century, older than its house, and saved from a chapel; the page says that the street is made up. Next to it stands a real one, Britain's oldest door in Westminster Abbey: made in the 1050s (tree rings, [Historic England, report 38/2005](https://historicengland.org.uk/research/results/reports/38-2005)), and the old tale of human skin that turned out to be cow hide ([Westminster Abbey](https://www.westminster-abbey.org/about-the-abbey/history/britains-oldest-door)). Checked on 2 January 2027 through a web search, not on the pages themselves.
 
 Q16: point 1 was so already. Point 2: “‹ Home” is now “‹ Back”, in `develop` as version 135. Point 3, thirteen days and the fourteenth as the reserve, belongs into design R and is for the chat that works on it.
+
+
+**ChatGPT review of the shortened pages and the real Westminster Abbey door (2 January 2027):**
+
+The story still holds after the shortening. The mobile version has kept the right sequence: a specific thing catches the eye, a detail makes the visitor curious, and the next card shows how one stop can lead to a family-friendly day or another story. The blue door remains a recognisable thread between the homepage and Guides and stories. The sideways cards are a reasonable trade-off for keeping the page to three or four phone screens, provided the first card still makes sense without swiping.
+
+There is, however, a difference between a teaser and a complete story. On the homepage, “a neighbour knows why” is a good invitation to continue, not the payoff itself. That is fine because the card links to Guides and stories. On that page, the made-up thirteenth-century door now has a reason to exist (the chapel and the neighbour who remembers it), and the real Abbey door adds a factual counterpoint. The shorter page therefore retains the idea and the contrast, even though it no longer develops the broader “told by people” explanation at length. I would not add the removed sections back just to explain the concept; the example is doing that work more vividly.
+
+**The real Westminster Abbey door is suitable for families, but the current wording needs a small edit.** Its age and survival are excellent hooks: the door was constructed in the 1050s and is described by the Abbey as Britain's oldest door. The Abbey says fragments of cowhide were found beneath an iron strap; a nineteenth-century legend turned this into a story about human skin. The hide was used to give the wooden surface a smooth finish. The current ending, “Then somebody tested it. It was a cow”, is abrupt, slightly flippant and unclear about what “it” means. The human-skin detail may also feel needlessly gruesome when presented as a punchline to families.
+
+Keep the intriguing legend, but immediately put it in its proper place and explain the real, less sensational fact. Suggested replacement:
+
+> **This one is real**
+>
+> Westminster Abbey has a door made in the 1050s, nearly a thousand years ago. It is the oldest scientifically dated door in Britain.
+>
+> People once told a strange story about the hide on its surface: they said it was human skin. The truth is less gruesome. It was cowhide, used to give the wood a smooth finish.
+>
+> The door has been moved and shortened over the centuries. Today you can see it in the passage leading to the Chapter House.
+
+This version keeps the surprise, makes clear that the human-skin story is a legend rather than a fact, and gives the family a final thing to look for when visiting. It is suitable for a general family audience; adults can explain the old rumour if a child asks, without the page making it the headline. The door's exact original position is unknown, so do not imply that it has always stood where visitors see it today.
+
+**Recommendation:** keep the shortened layout and the two-door sequence. Retain the fictional blue door as the emotional, neighbour-led example; retain the Abbey door as the real historical example, with the calmer wording above. No code or website change is authorised by this answer. This is a product/content recommendation for the owner's review.
+
+Sources checked: [Westminster Abbey - Britain's Oldest Door](https://www.westminster-abbey.org/history/explore-our-history/britains-oldest-door); [Historic England, report 38/2005](https://historicengland.org.uk/research/results/reports/38-2005).
